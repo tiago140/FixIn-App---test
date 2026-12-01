@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { precificarItens } from '@/lib/precificarItens';
-import { gerarPdfsDoOrcamento } from '@/lib/renova';
+import { gerarPdfsDoOrcamento, liberarEDevolver } from '@/lib/renova';
 import { normalizarItemEntrada } from '@/lib/iaOrcamento';
 
 export const runtime = 'nodejs';
@@ -43,6 +43,12 @@ export async function POST(req) {
     laudo_id: String(o.origem_renova.ocorrencia_id || o.id), tipo: o.seguro_fianca ? 'fianca' : 'rescisao', endereco: o.endereco, cliente_id: o.cliente_id, orcamento_id: o.id,
     status: motivos.length ? 'para_conferir' : 'pronto', motivo_conferir: motivos, atualizado_em: new Date().toISOString(),
   }, { onConflict: 'laudo_id' });
+  // AUTOMÁTICO: sem dúvida nenhuma, já libera (vira "Enviado") e a Renova recebe os dois PDFs na próxima consulta
+  let liberado = false;
+  if (!motivos.length) {
+    const { data: ent } = await admin.from('renova_entradas').select('id').eq('orcamento_id', o.id).maybeSingle();
+    if (ent) { const r = await liberarEDevolver(ent.id); liberado = r.ok !== false; }
+  }
   try { await admin.from('auditoria').insert({ acao: 'Orçamento Renova precificado automaticamente', detalhe: `${o.numero}: ${zerados.length} item(ns)${motivos.length ? ' — para conferir: ' + motivos.join('; ') : ''}`, alvo_tipo: 'orcamento', alvo_id: o.id, autor_nome: 'Automático', autor_role: 'integracao' }); } catch (e) {}
-  return NextResponse.json({ ok: true, para_conferir: motivos });
+  return NextResponse.json({ ok: true, liberado, para_conferir: motivos });
 }
