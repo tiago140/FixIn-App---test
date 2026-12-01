@@ -110,18 +110,22 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
     setOcupado(null);
     if (erro) return setMsg({ tipo: 'erro', texto: erro });
     const valores = data.valores || [];
+    const interv = data.intervencao || [];
+    if (valores.length === 0 && interv.length > 0) {
+      return setMsg({ tipo: 'erro', texto: `${interv.length} item(ns) precisam de intervenção sua (eletrodoméstico sem preço de referência): preencha à mão.` });
+    }
     if (valores.length === 0) {
       return setMsg({ tipo: 'info', texto: data.aviso || 'A IA não conseguiu estimar valores para estes itens. Acrescente uma observação para ela ou preencha à mão.' });
     }
     const mapa = new Map(valores.map((v) => [String(v.id), v]));
     setDesfazer({ itens, rotulo: 'Gerar valores com IA' });
-    setItens((l) => l.map((it) => (mapa.has(String(it.id)) ? { ...it, mo: mapa.get(String(it.id)).mo, ma: mapa.get(String(it.id)).ma } : it)));
+    setItens((l) => l.map((it) => (mapa.has(String(it.id)) ? { ...it, mo: mapa.get(String(it.id)).mo, ma: mapa.get(String(it.id)).ma, ...(mapa.get(String(it.id)).servico_sugerido ? { servico: mapa.get(String(it.id)).servico_sugerido } : {}) } : it)));
     setMarcas((m) => ({ ...m, ...Object.fromEntries(valores.map((v) => [String(v.id), v.origem])) }));
     const o = data.origens || {};
     const faltou = (data.total_alvos || 0) - valores.length;
     setMsg({
       tipo: 'ok',
-      texto: `${valores.length} de ${data.total_alvos} item(ns) com valor sugerido (${o.regra ? `${o.regra} da tabela do seguro fiança, ` : ''}${o.catalogo || 0} do seu catálogo, ${o.historico || 0} de orçamentos seus, ${o.estimativa || 0} estimados pelo mercado${data.seguro_fianca?.elevados ? `; os ${data.seguro_fianca.elevados} que não são da tabela já saíram com +${data.seguro_fianca.aumento_percentual}%` : ''}).${faltou > 0 ? ` ${faltou} ficaram sem preço: a IA entendeu que não geram custo ou não conseguiu estimar — preencha à mão se precisar.` : ''} ${data.aviso_cortada ? ' ' + data.aviso_cortada : ''} Revise antes de salvar.`,
+      texto: `${valores.length} de ${data.total_alvos} item(ns) com valor sugerido (${o.regra ? `${o.regra} da tabela do seguro fiança, ` : ''}${o.catalogo || 0} do seu catálogo, ${o.historico || 0} de orçamentos seus, ${o.estimativa || 0} estimados pelo mercado${data.seguro_fianca?.elevados ? `; os ${data.seguro_fianca.elevados} que não são da tabela já saíram com +${data.seguro_fianca.aumento_percentual}%` : ''}).${faltou > 0 ? ` ${faltou} ficaram sem preço: a IA entendeu que não geram custo ou não conseguiu estimar — preencha à mão se precisar.` : ''} ${data.aviso_cortada ? ' ' + data.aviso_cortada : ''} Revise antes de salvar.${interv.length ? ` ATENÇÃO: ${interv.length} item(ns) de eletrodoméstico sem preço de referência ficaram sem valor — precisam de intervenção sua.` : ''}`,
     });
   }
 

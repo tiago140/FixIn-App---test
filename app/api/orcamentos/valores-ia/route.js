@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { semNul } from '@/lib/semNul';
 import { getProfile } from '@/lib/getProfile';
 import { ErroIA, LIMITE_ITENS, normalizarItemEntrada, semPreco, carregarBase, promptPrecos, chamarClaudeDetalhado, extrairJson, aplicarPrecos } from '@/lib/iaOrcamento';
+import { aplicarRegrasPreco } from '@/lib/regrasPreco';
 import { separarPrecosSeguroFianca, elevarDemais, AUMENTO_DEMAIS_SEGURO_FIANCA } from '@/lib/precoSeguroFianca';
 
 export const runtime = 'nodejs';
@@ -44,9 +45,11 @@ export async function POST(req) {
     }
     const origens = { catalogo: 0, historico: 0, estimativa: 0, regra: fixos.length };
     for (const v of valores) origens[v.origem_base || v.origem] = (origens[v.origem_base || v.origem] || 0) + 1;
+    const aplicadas = aplicarRegrasPreco(alvos, valores);
+    valores = aplicadas.valores;
     const todos = [...fixos, ...valores];
     return NextResponse.json({
-      valores: todos, preenchidos: todos.length, total_alvos: alvos.length, origens, ...extra,
+      valores: todos, intervencao: aplicadas.intervencao, regras: aplicadas.regras, preenchidos: todos.length, total_alvos: alvos.length, origens, ...extra,
       seguro_fianca: seguro ? { tabela: fixos.length, elevados: valores.length, aumento_percentual: Math.round(AUMENTO_DEMAIS_SEGURO_FIANCA * 100) } : undefined,
     });
   } catch (e) {
