@@ -36,6 +36,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
   const [margemOutro, setMargemOutro] = useState(false);
   const [valorPago, setValorPago] = useState(orcamento.valor_pago || 0);
   const [garantia, setGarantia] = useState(orcamento.garantia || '');
+  const [observacoes, setObservacoes] = useState(orcamento.observacoes || '');
   const [prestadorId, setPrestadorId] = useState(orcamento.prestador_id || '');
   const [valorCombinado, setValorCombinado] = useState(orcamento.valor_combinado_prestador || 0);
   const [valorEntrada, setValorEntrada] = useState(orcamento.valor_entrada_prestador || 0);
@@ -66,6 +67,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
         margem_percentual: Number(margem) || 0,
         valor_pago: Number(valorPago) || 0,
         garantia,
+        observacoes: observacoes.trim() || null,
         prestador_id: prestadorId || null,
         valor_combinado_prestador: Number(valorCombinado) || 0,
         valor_entrada_prestador: Number(valorEntrada) || 0,
@@ -270,6 +272,10 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
         <div className="sm:col-span-2">
           <label className="block text-xs text-marinho/60 mb-1">Garantia</label>
           <textarea value={garantia} onChange={(e) => setGarantia(e.target.value)} rows={2} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+        </div>
+        <div className="sm:col-span-2">
+          <label className="block text-xs text-marinho/60 mb-1">Observações no fim do orçamento <span className="text-marinho/40">(uma linha por item; comece com • para tópico; linha terminada em : vira título)</span></label>
+          <textarea value={observacoes} onChange={(e) => setObservacoes(e.target.value)} rows={6} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
         </div>
 
         <div className="sm:col-span-2">
