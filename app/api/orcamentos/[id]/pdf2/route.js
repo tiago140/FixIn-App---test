@@ -22,7 +22,7 @@ export async function POST(req, { params }) {
   const { itens, ia } = await reescreverTextosItens(itensBanco);
 
   let pdf;
-  try { pdf = await gerarPdfOrcamento2(orcamento, orcamento.clientes, itens); }
+  try { pdf = await gerarPdfOrcamento2(orcamento, orcamento.origem_renova ? null : orcamento.clientes, itens); }
   catch (e) { return NextResponse.json({ error: 'erro ao gerar PDF: ' + e.message }, { status: 500 }); }
 
   const nome = nomeArquivoPdf({ imobiliaria: orcamento.clientes?.nome_empresa, endereco: orcamento.endereco, numero: orcamento.numero, sufixo: 'Orcamento 2' });
