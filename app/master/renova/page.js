@@ -1,36 +1,41 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 import AcoesRenova from '@/components/AcoesRenova';
-import { autoEnvioLigado } from '@/lib/renova';
+import { totalRv } from '@/lib/rvOrcamentos';
+import { fmtBRL } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
-
-const ROTULO = { recebido: 'Recebido', processando: 'Processando…', para_conferir: 'Para conferir', pronto: 'Pronto (aguardando envio)', enviado: 'Devolvido à Renova', erro: 'Erro' };
+const ROTULO = { recebido: 'Processando…', para_conferir: 'Para conferir', pronto: 'Pronto (a Renova já vê)', aprovado: 'Aprovado → virou orçamento FixIn' };
 
 export default async function RenovaPage() {
   const admin = createAdminClient();
-  const { data: lista } = await admin.from('renova_entradas').select('*, orcamentos(numero)').order('criado_em', { ascending: false }).limit(60);
-  const pendentes = (lista || []).filter((e) => e.status !== 'enviado');
-  const feitos = (lista || []).filter((e) => e.status === 'enviado');
-  const card = (e) => (
-    <div key={e.id} className="rounded-lg border bg-white p-4 text-sm space-y-2">
+  const { data: lista } = await admin.from('rv_orcamentos').select('*, orcamentos(numero)').order('criado_em', { ascending: false }).limit(80);
+  const abertos = (lista || []).filter((r) => r.status !== 'aprovado');
+  const aprovados = (lista || []).filter((r) => r.status === 'aprovado');
+  const dias = (d) => Math.max(0, Math.ceil((new Date(d) - Date.now()) / 864e5));
+  const card = (r) => (
+    <div key={r.id} className="rounded-lg border bg-white p-4 text-sm space-y-2">
       <div className="flex flex-wrap justify-between gap-2">
-        <div><b>{e.orcamentos?.numero || 'Laudo ' + e.laudo_id}</b> · {e.imobiliaria_nome || '—'} · {e.tipo === 'fianca' ? 'Fiança' : 'Rescisão'}</div>
-        <div className="text-marinho/70">{ROTULO[e.status] || e.status}</div>
+        <div><b>{r.codigo}</b> · {r.tipo === 'rescisao' ? 'Rescisão' : r.tipo}{r.orcamentos?.numero ? ` · virou ${r.orcamentos.numero}` : ''}</div>
+        <div className="text-marinho/70">{ROTULO[r.status] || r.status}{r.status !== 'aprovado' ? ` · some em ${dias(r.expira_em)} dia(s)` : ''}</div>
       </div>
-      <div className="text-marinho/70">{e.endereco || 'Endereço não identificado'}</div>
-      {(e.motivo_conferir || []).length > 0 && <ul className="list-disc pl-5 text-amber-700">{e.motivo_conferir.map((m, i) => <li key={i}>{m}</li>)}</ul>}
-      {e.erro && <div className="text-red-600">{e.erro}</div>}
-      <AcoesRenova id={e.id} status={e.status} orcamentoId={e.orcamento_id} />
+      <div className="text-marinho/70">{r.endereco}</div>
+      {r.status !== 'aprovado' && <div>Total: <b>{fmtBRL(totalRv(r))}</b> · {(r.itens || []).length} item(ns)</div>}
+      {(r.motivo_conferir || []).length > 0 && <ul className="list-disc pl-5 text-amber-700">{r.motivo_conferir.map((m, i) => <li key={i}>{m}</li>)}</ul>}
+      {r.status !== 'aprovado' && (r.itens || []).length > 0 && (
+        <details><summary className="cursor-pointer text-xs underline">Ver itens</summary>
+          <ul className="mt-1 space-y-0.5 text-xs">{r.itens.map((i, k) => <li key={k}>{i.servico} — MO {fmtBRL(i.mo)} · MA {fmtBRL(i.ma)}</li>)}</ul></details>
+      )}
+      {r.status !== 'aprovado' && <AcoesRenova id={r.id} status={r.status} />}
     </div>
   );
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h1 className="text-xl font-semibold">Renova → Orçamentos automáticos</h1>
-        <p className="text-sm text-marinho/70">Modo atual: {autoEnvioLigado() ? 'AUTOMÁTICO — o que está sem dúvida já volta sozinho para a Renova; só aparece aqui o que precisa de você.' : 'CONFERÊNCIA — nada volta para a Renova até você clicar em "Liberar".'} Os dois orçamentos (oficial + Orçamento 2) sempre voltam juntos.</p>
+        <h1 className="text-xl font-semibold">Renova → pré-orçamentos (RV-ORC)</h1>
+        <p className="text-sm text-marinho/70">Os pedidos do painel Renova ficam aqui, fora da lista de orçamentos e do caixa. Duram 15 dias; só o que a Renova aprovar vira orçamento FixIn. A Renova sempre recebe os dois orçamentos juntos (oficial + Orçamento 2).</p>
       </div>
-      <section className="space-y-3"><h2 className="font-medium">Para conferir / em andamento ({pendentes.length})</h2>{pendentes.length ? pendentes.map(card) : <div className="text-sm text-marinho/60">Nada pendente.</div>}</section>
-      <section className="space-y-3"><h2 className="font-medium">Já devolvidos ({feitos.length})</h2>{feitos.map(card)}</section>
+      <section className="space-y-3"><h2 className="font-medium">Em aberto ({abertos.length})</h2>{abertos.length ? abertos.map(card) : <div className="text-sm text-marinho/60">Nada em aberto.</div>}</section>
+      <section className="space-y-3"><h2 className="font-medium">Aprovados ({aprovados.length})</h2>{aprovados.map(card)}</section>
     </div>
   );
 }
