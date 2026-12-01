@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server';
 import { semNul } from '@/lib/semNul';
 import { getProfile } from '@/lib/getProfile';
-import { ErroIA, LIMITE_ITENS, normalizarItemEntrada, semPreco, carregarBase, promptPrecos, chamarClaudeDetalhado, extrairJson, aplicarPrecos } from '@/lib/iaOrcamento';
-import { aplicarRegrasPreco } from '@/lib/regrasPreco';
-import { separarPrecosSeguroFianca, elevarDemais, AUMENTO_DEMAIS_SEGURO_FIANCA } from '@/lib/precoSeguroFianca';
+import { ErroIA, LIMITE_ITENS, normalizarItemEntrada, semPreco } from '@/lib/iaOrcamento';
+import { precificarItens } from '@/lib/precificarItens';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -28,29 +27,13 @@ export async function POST(req) {
   // SEGURO FIANÇA: pintura de parede/porta/teto e planejado danificado têm preço de tabela (sem IA);
   // os demais itens saem da base/IA com +20%.
   const seguro = corpo.seguro_fianca === true;
-  const { fixos, demais } = seguro ? separarPrecosSeguroFianca(alvos) : { fixos: [], demais: alvos };
 
   try {
-    let valores = [];
-    let extra = {};
-    if (demais.length > 0) {
-      const base = await carregarBase(supabase);
-      const jaPrecificados = itens.filter((i) => !semPreco(i)).slice(0, 60).map((i) => ({ ambiente: i.ambiente, servico: i.servico, mo: i.mo, ma: i.ma }));
-      const prompt = promptPrecos({ base, alvos: demais, jaPrecificados: soSemPreco ? jaPrecificados : [], instrucao: String(corpo.instrucao || '').slice(0, 600), endereco: String(corpo.endereco || '').slice(0, 200) });
-      const { texto, cortada } = await chamarClaudeDetalhado({ prompt, maxTokens: 8000 });
-      const resposta = extrairJson(texto, { tolerante: true });
-      const r = aplicarPrecos(demais, resposta);
-      valores = seguro ? elevarDemais(r.valores) : r.valores;
-      extra = { ignorados: r.ignorados, sem_resposta: r.sem_resposta, aviso_cortada: cortada ? 'A resposta da IA veio incompleta: rode de novo para os itens restantes (deixe marcado "só os sem preço").' : undefined };
-    }
-    const origens = { catalogo: 0, historico: 0, estimativa: 0, regra: fixos.length };
-    for (const v of valores) origens[v.origem_base || v.origem] = (origens[v.origem_base || v.origem] || 0) + 1;
-    const aplicadas = aplicarRegrasPreco(alvos, valores);
-    valores = aplicadas.valores;
-    const todos = [...fixos, ...valores];
+    const p = await precificarItens(supabase, { itens, alvos, soSemPreco, seguro, instrucao: corpo.instrucao, endereco: corpo.endereco });
+    const todos = p.todos;
     return NextResponse.json({
-      valores: todos, intervencao: aplicadas.intervencao, regras: aplicadas.regras, preenchidos: todos.length, total_alvos: alvos.length, origens, ...extra,
-      seguro_fianca: seguro ? { tabela: fixos.length, elevados: valores.length, aumento_percentual: Math.round(AUMENTO_DEMAIS_SEGURO_FIANCA * 100) } : undefined,
+      valores: todos, intervencao: p.intervencao, regras: p.regras, preenchidos: todos.length, total_alvos: alvos.length, origens: p.origens, ...p.extra,
+      seguro_fianca: p.seguro_info,
     });
   } catch (e) {
     if (e instanceof ErroIA) return NextResponse.json({ error: e.message }, { status: e.status });
