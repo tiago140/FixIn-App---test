@@ -157,6 +157,15 @@ export default function AppShell({ profile, tabs, children, homeHref, fullWidth 
           >
             <MessageCircle size={18} /> <span className="hidden sm:inline">Suporte</span>
           </a>
+          {(profile.role === 'master' || profile.renova_ok) && (
+            <a
+              href="/api/sso/voltar"
+              className="bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold rounded-lg px-2.5 sm:px-3 py-2 flex items-center gap-2 whitespace-nowrap"
+              title="Abrir o portal Renova (sem pedir login de novo)"
+            >
+              <Undo2 size={18} /> <span className="hidden sm:inline">Renova</span>
+            </a>
+          )}
           <button onClick={alternarSom} className="bg-white/10 hover:bg-white/20 border border-white/25 text-white rounded-lg px-2.5 py-2 flex items-center gap-2" title={som ? 'Som dos avisos ligado (clique para desligar)' : 'Som dos avisos desligado (clique para ligar)'}>
             {som ? <Volume2 size={18} /> : <VolumeX size={18} />}
           </button>
