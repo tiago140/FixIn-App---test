@@ -3,7 +3,7 @@ import { Plus, ArrowRight, Inbox } from 'lucide-react';
 import SecaoOrcamentos from '@/components/SecaoOrcamentos';
 import BuscaOrcamento from '@/components/BuscaOrcamento';
 import FunilOrcamentos from '@/components/FunilOrcamentos';
-import PorImobiliaria from '@/components/PorImobiliaria';
+import PainelAnalitico from '@/components/PainelAnalitico';
 import { agruparPorEtapa } from '@/lib/painel';
 
 // `orcamentos`: lista já normalizada pela página (campos total, valor_pago, em_atraso, prestador_nome...).
@@ -71,9 +71,10 @@ export default function PainelConteudo({ orcamentos, papel = 'master', veValores
 
       {lista.length > 5 && <BuscaOrcamento orcamentos={lista} basePath={basePath} mostrarCliente={master} />}
 
-      <FunilOrcamentos orcamentos={lista} papel={papel} veValores={veValores && !enxuto} agora={agora || new Date()} escopo={escopo} />
+      {master && veValores && !enxuto && <PainelAnalitico orcamentos={lista} escopo={escopo} agora={agora || new Date()} />}
 
-      {master && !escopo && !enxuto && <PorImobiliaria orcamentos={lista} agora={agora || new Date()} />}
+      <FunilOrcamentos orcamentos={lista} papel={papel} veValores={veValores && !enxuto} agora={agora || new Date()} escopo={escopo} analitico={master && veValores && !enxuto} />
+
 
       <div id="lista-orcamentos" className="scroll-mt-20">
       {secoes.map(([titulo, cor, itens]) => (

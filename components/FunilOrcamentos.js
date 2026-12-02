@@ -2,14 +2,14 @@ import { Hourglass, PencilRuler, CheckCircle2, XCircle, AlertTriangle, Clock } f
 import AlvoRolagem from '@/components/AlvoRolagem';
 import { Rosca } from '@/components/Graficos';
 import { fmtBRL } from '@/lib/format';
-import { SITUACOES, FAIXAS_ESPERA, resumoPorSituacao, visaoDoTodo, caixaLivre } from '@/lib/painel';
+import { SITUACOES, FAIXAS_ESPERA, resumoPorSituacao, visaoDoTodo } from '@/lib/painel';
 
 const TONS_ESPERA = ['#3B6B8C', '#B8862E', '#D9822B', '#C0392B'];
 
 // "O todo": quantos orçamentos E quanto dinheiro em cada situação — o que está esperando resposta, o que ainda vai ser orçado,
 // o que foi fechado e o que foi recusado. Cada linha clica e leva à lista abaixo, destacando os orçamentos que entram na conta.
 // veValores = false (operacional da imobiliária): só quantidades, nenhum R$.
-export default function FunilOrcamentos({ orcamentos, papel = 'master', veValores = true, agora = new Date(), escopo = null }) {
+export default function FunilOrcamentos({ orcamentos, papel = 'master', veValores = true, agora = new Date(), escopo = null, analitico = false }) {
   const lista = orcamentos || [];
   if (lista.length === 0) return null;
   const v = visaoDoTodo(lista, agora);
@@ -18,7 +18,8 @@ export default function FunilOrcamentos({ orcamentos, papel = 'master', veValore
   const totalValor = v.total.valor;
 
   const tituloBase = master ? 'O todo: onde está o dinheiro' : veValores ? 'Seus orçamentos: situação e valores' : 'Seus orçamentos por situação';
-  const titulo = escopo ? `${tituloBase} — ${escopo}` : tituloBase;
+  const tituloBase2 = analitico ? 'Situação dos orçamentos' : tituloBase;
+  const titulo = escopo ? `${tituloBase2} — ${escopo}` : tituloBase2;
 
   const rotulosCartao = master
     ? { espera: 'Esperando resposta da imobiliária', orcar: 'A orçar (FixIn)', fechado: 'Fechado (aprovado)', recusado: 'Recusado (perdido)' }
@@ -34,7 +35,7 @@ export default function FunilOrcamentos({ orcamentos, papel = 'master', veValore
         </span>
       </div>
 
-      {veValores && (
+      {veValores && !analitico && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
             <Cartao alvo="st-enviado" n={v.aguardando.qtd} cor="#3B6B8C" icone={Hourglass} titulo={rotulosCartao.espera} valor={fmtBRL(v.aguardando.valor)} destaque
@@ -48,37 +49,6 @@ export default function FunilOrcamentos({ orcamentos, papel = 'master', veValore
           </div>
         </>
       )}
-
-      {veValores && master && (() => {
-        const c = caixaLivre(lista);
-        if (!c.qtd) return null;
-        const rotPct = (arr) => (arr.length === 1 ? `${arr[0]}%` : 'percentuais variados');
-        const linha = (rotulo, valor, { sinal = '−', forte = false, nota = null } = {}) => (
-          <div className={`flex items-baseline justify-between gap-4 py-1.5 ${forte ? 'border-t-2 border-marinho/30 mt-1 pt-2.5' : ''}`}>
-            <span className={forte ? 'font-bold text-marinho' : 'text-sm text-marinho/80'}>{rotulo}{nota ? <span className="block text-[11px] font-normal text-alerta">{nota}</span> : null}</span>
-            <span className={`font-mono whitespace-nowrap ${forte ? 'text-2xl font-bold ' + (c.sobra >= 0 ? 'text-sucesso' : 'text-erro') : 'text-sm font-semibold text-marinho'}`}>{forte ? '' : sinal + ' '}{fmtBRL(valor)}</span>
-          </div>
-        );
-        return (
-          <div className="bg-white border border-linha rounded-lg p-4 shadow-sm mb-4" style={{ borderLeft: '4px solid #3F7A5E' }} data-caixa-livre>
-            <div className="flex items-baseline justify-between gap-3 flex-wrap mb-1">
-              <div className="text-[11px] font-bold text-marinho/60 uppercase tracking-wide">Quanto sobra no meu caixa livre (orçamentos fechados)</div>
-              {c.margemPct != null && <div className="text-xs text-marinho/60">margem real <b className="text-marinho">{c.margemPct.toFixed(1).replace('.', ',')}%</b> do que o cliente paga</div>}
-            </div>
-            <div className="flex items-baseline justify-between gap-4 py-1.5">
-              <span className="text-sm text-marinho/80">Cliente paga <span className="text-[11px] text-marinho/50">({c.qtd} orçamento(s) fechados)</span></span>
-              <span className="font-mono text-sm font-semibold text-marinho">{fmtBRL(c.receita)}</span>
-            </div>
-            {linha('Prestador', c.prestador, { nota: c.semPrestador > 0 ? `${c.semPrestador} orçamento(s) sem valor do prestador definido: a sobra real pode ser menor` : null })}
-            {linha(`Comissão da imobiliária (${rotPct(c.pctImob)})`, c.imob)}
-            {linha(`Comissão da minha equipe (${rotPct(c.pctEquipe)})`, c.equipe)}
-            {linha('Sobra no meu caixa livre', c.sobra, { forte: true })}
-            <div className="mt-2 pt-2 border-t border-linha text-xs text-marinho/60">
-              Já realizado até agora (recebido {fmtBRL(c.recebido)} − prestador já pago {fmtBRL(c.prestadorPago)} − comissões sobre o recebido {fmtBRL(c.imobRecebido + c.equipeRecebido)}): <b className={c.sobraRealizada >= 0 ? 'text-sucesso' : 'text-erro'}>{fmtBRL(c.sobraRealizada)}</b>
-            </div>
-          </div>
-        );
-      })()}
 
       <div className="grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-4 mb-4 items-start">
       <div className="bg-white border border-linha rounded-xl overflow-hidden">

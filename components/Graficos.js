@@ -1,6 +1,6 @@
 'use client';
 
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend } from 'recharts';
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend, LabelList } from 'recharts';
 
 const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const brlCurto = (v) => {
@@ -86,6 +86,27 @@ export function BarrasRanking({ dados, cor = '#182F50', formato = 'brl' }) {
         <YAxis type="category" dataKey="nome" width={130} tick={{ fontSize: 12, fill: '#182F50' }} axisLine={false} tickLine={false} />
         <Tooltip formatter={(v) => (formato === 'brl' ? brl(v) : v)} cursor={{ fill: 'rgba(24,47,80,.05)' }} contentStyle={dica} />
         <Bar dataKey="valor" fill={cor} radius={[0, 6, 6, 0]} barSize={20} />
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+// Cascata (waterfall): dados = [{ nome, de, ate, cor }] — cada barra vai de `de` até `ate` (o início fica invisível).
+export function Cascata({ dados, altura = 280 }) {
+  if (!dados || !dados.length) return <div className="text-sm text-marinho/40 flex items-center justify-center" style={{ height: altura }}>Sem dados ainda</div>;
+  const pontos = dados.map((d) => ({ nome: d.nome, cor: d.cor, base: Math.min(d.de, d.ate), altura: Math.abs(d.ate - d.de), valor: d.ate - d.de, rotulo: d.rotulo }));
+  return (
+    <ResponsiveContainer width="100%" height={altura}>
+      <BarChart data={pontos} margin={{ top: 22, right: 8, left: -8, bottom: 0 }}>
+        <CartesianGrid strokeDasharray="3 3" stroke="#ECEDE6" vertical={false} />
+        <XAxis dataKey="nome" tick={{ fontSize: 12, fill: '#182F50' }} axisLine={false} tickLine={false} interval={0} />
+        <YAxis tick={{ fontSize: 11, fill: '#8A9088' }} axisLine={false} tickLine={false} tickFormatter={brlCurto} width={56} />
+        <Tooltip formatter={(v, n, ctx) => [brl(ctx?.payload?.valor), ctx?.payload?.nome]} cursor={{ fill: 'rgba(24,47,80,.05)' }} contentStyle={dica} />
+        <Bar dataKey="base" stackId="c" fill="transparent" isAnimationActive={false} />
+        <Bar dataKey="altura" stackId="c" radius={[4, 4, 0, 0]} maxBarSize={64} isAnimationActive={false}>
+          {pontos.map((p, i) => <Cell key={i} fill={p.cor} />)}
+          <LabelList dataKey="rotulo" position="top" style={{ fontSize: 11, fontWeight: 600, fill: '#182F50' }} />
+        </Bar>
       </BarChart>
     </ResponsiveContainer>
   );
