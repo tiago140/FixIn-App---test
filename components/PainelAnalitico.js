@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { fmtBRL } from '@/lib/format';
 import { visaoDoTodo } from '@/lib/painel';
 import { resumoFechados, potencialFunil, serieMensal, porImobiliaria } from '@/lib/analitico';
-import { Cascata, EvolucaoMensal } from '@/components/Graficos';
+import { EvolucaoMensal } from '@/components/Graficos';
 
 const pctTxt = (v, d = 1) => (v == null ? '—' : `${v.toFixed(d).replace('.', ',')}%`);
 const rotPct = (arr) => (arr.length === 1 ? `${arr[0]}%` : 'variável');
@@ -13,6 +13,32 @@ function Kpi({ rotulo, valor, sub, destaque = false, tom = null }) {
       <div className={`text-[11px] font-semibold uppercase tracking-wide ${destaque ? 'text-white/70' : 'text-marinho/55'}`}>{rotulo}</div>
       <div className={`font-slab text-[26px] leading-tight font-bold mt-1 ${destaque ? 'text-white' : tom === 'erro' ? 'text-erro' : 'text-marinho'}`}>{valor}</div>
       {sub && <div className={`text-xs mt-1 ${destaque ? 'text-white/70' : 'text-marinho/55'}`}>{sub}</div>}
+    </div>
+  );
+}
+
+// Cascata horizontal: uma linha por etapa; a barra flutua de `de` até `ate` na escala do faturamento. Sem eixos, sem rótulos sobrepostos.
+function CascataLinhas({ dados, max }) {
+  const pc = (x) => `${Math.max(0, Math.min(100, (x / max) * 100))}%`;
+  return (
+    <div>
+      <div className="grid grid-cols-[minmax(7.5rem,11rem)_1fr_minmax(8rem,10.5rem)] gap-x-3 text-[10.5px] uppercase tracking-wide text-marinho/45 pb-1.5 border-b border-linha">
+        <span>Etapa</span>
+        <span className="flex justify-between"><span>R$ 0</span><span>{fmtBRL(max)}</span></span>
+        <span className="text-right">Valor · % do faturamento</span>
+      </div>
+      {dados.map((d, i) => {
+        const ini = Math.min(d.de, d.ate), tam = Math.abs(d.ate - d.de);
+        return (
+          <div key={d.nome} className={`grid grid-cols-[minmax(7.5rem,11rem)_1fr_minmax(8rem,10.5rem)] gap-x-3 items-center py-2.5 ${d.destaque ? 'bg-papel -mx-2 px-2 rounded' : ''} ${i ? 'border-t border-linha/70' : ''}`}>
+            <span className={`text-sm leading-tight ${d.total ? 'font-semibold text-marinho' : 'text-marinho/80'}`}>{d.nome}{d.nota && <span className="block text-[11px] font-normal text-marinho/50">{d.nota}</span>}</span>
+            <div className="relative h-6 rounded-sm" style={{ background: 'repeating-linear-gradient(90deg, transparent 0, transparent calc(25% - 1px), #ECEDE6 calc(25% - 1px), #ECEDE6 25%)' }}>
+              <div className="absolute top-0.5 bottom-0.5 rounded-[3px]" style={{ left: pc(ini), width: `max(3px, ${pc(tam)})`, background: d.cor }} />
+            </div>
+            <span className="text-right font-mono text-sm whitespace-nowrap"><b className={d.total ? 'text-marinho' : 'text-marinho/80'}>{d.rotulo}</b> <span className="text-[11px] text-marinho/50">· {d.sub}</span></span>
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -38,15 +64,16 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
   const serie = serieMensal(lista, agora);
   const imobs = porImobiliaria(lista);
 
-  const pf = (x) => (f.receita > 0 ? `${((x / f.receita) * 100).toFixed(1).replace('.', ',')}% do fat.` : '');
+  const pf = (x) => (f.receita > 0 ? `${((x / f.receita) * 100).toFixed(1).replace('.', ',')}%` : '—');
+  const neg = (x) => `− ${fmtBRL(x)}`;
   const cascata = f.qtd ? [
-    { nome: 'Cliente paga', de: 0, ate: f.receita, cor: '#182F50', rotulo: fmtBRL(f.receita), sub: '100%' },
-    { nome: 'Prestador', de: f.receita, ate: f.receita - f.prestador, cor: '#A9AEA3', rotulo: `− ${fmtBRL(f.prestador)}`, sub: pf(f.prestador) },
-    { nome: 'Margem bruta', de: 0, ate: f.margem, cor: '#3B6B8C', rotulo: fmtBRL(f.margem), sub: pf(f.margem) },
-    { nome: `Imobiliária ${rotPct(f.pctImob)}`, de: f.margem, ate: f.margem - f.imob, cor: '#D4A24C', rotulo: `− ${fmtBRL(f.imob)}`, sub: pf(f.imob) },
-    { nome: 'Lucro antes da equipe', de: 0, ate: f.lucroAntes, cor: '#5E8FB0', rotulo: fmtBRL(f.lucroAntes), sub: pf(f.lucroAntes) },
-    { nome: `Equipe ${rotPct(f.pctEquipe)} do lucro`, de: f.lucroAntes, ate: f.lucroAntes - f.equipe, cor: '#E3BE78', rotulo: `− ${fmtBRL(f.equipe)}`, sub: pf(f.equipe) },
-    { nome: 'Caixa livre', de: 0, ate: f.sobra, cor: f.sobra >= 0 ? '#3F7A5E' : '#C0392B', rotulo: fmtBRL(f.sobra), sub: pf(f.sobra) },
+    { nome: 'Cliente paga', de: 0, ate: f.receita, cor: '#182F50', rotulo: fmtBRL(f.receita), sub: '100%', total: true },
+    { nome: 'Prestador', nota: 'mão de obra + material', de: f.receita, ate: f.receita - f.prestador, cor: '#A9AEA3', rotulo: neg(f.prestador), sub: pf(f.prestador) },
+    { nome: 'Margem bruta', de: 0, ate: f.margem, cor: '#3B6B8C', rotulo: fmtBRL(f.margem), sub: pf(f.margem), total: true },
+    { nome: 'Imobiliária', nota: `${rotPct(f.pctImob)} do total`, de: f.margem, ate: f.lucroAntes, cor: '#D4A24C', rotulo: neg(f.imob), sub: pf(f.imob) },
+    { nome: 'Lucro antes da equipe', de: 0, ate: f.lucroAntes, cor: '#5E8FB0', rotulo: fmtBRL(f.lucroAntes), sub: pf(f.lucroAntes), total: true },
+    { nome: 'Minha equipe', nota: `${rotPct(f.pctEquipe)} do lucro`, de: f.lucroAntes, ate: f.sobra, cor: '#E3BE78', rotulo: neg(f.equipe), sub: pf(f.equipe) },
+    { nome: 'Caixa livre', nota: 'o que sobra para mim', de: 0, ate: f.sobra, cor: f.sobra >= 0 ? '#3F7A5E' : '#C0392B', rotulo: fmtBRL(f.sobra), sub: pf(f.sobra), total: true, destaque: true },
   ] : [];
 
   const centavos = f.receita > 0 ? [
@@ -115,7 +142,7 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
 
       <div className="grid xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-4">
         <Secao titulo="Do que o cliente paga até o seu caixa livre" nota="cascata dos fechados">
-          {f.qtd ? <Cascata dados={cascata} altura={320} /> : <p className="text-sm text-marinho/50">Ainda não há orçamentos fechados neste filtro.</p>}
+          {f.qtd ? <CascataLinhas dados={cascata} max={f.receita || 1} /> : <p className="text-sm text-marinho/50">Ainda não há orçamentos fechados neste filtro.</p>}
         </Secao>
         <Secao titulo="Para cada R$ 100 que o cliente paga" nota="composição">
           {centavos.length ? (
