@@ -41,6 +41,8 @@ export default function PainelConteudo({ orcamentos, papel = 'master', veValores
 
   return (
     <>
+      {master && veValores && !enxuto && <PainelAnalitico orcamentos={lista} escopo={escopo} agora={agora || new Date()} />}
+
       {novasSolicitacoes.length > 0 && (
         <div className="bg-marinho/5 border border-marinho/30 rounded-lg mb-5 overflow-hidden">
           <div className="px-4 py-2.5 bg-marinho text-white text-sm font-semibold flex items-center gap-2">
@@ -70,8 +72,6 @@ export default function PainelConteudo({ orcamentos, papel = 'master', veValores
       )}
 
       {lista.length > 5 && <BuscaOrcamento orcamentos={lista} basePath={basePath} mostrarCliente={master} />}
-
-      {master && veValores && !enxuto && <PainelAnalitico orcamentos={lista} escopo={escopo} agora={agora || new Date()} />}
 
       <FunilOrcamentos orcamentos={lista} papel={papel} veValores={veValores && !enxuto} agora={agora || new Date()} escopo={escopo} analitico={master && veValores && !enxuto} />
 

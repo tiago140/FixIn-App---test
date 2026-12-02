@@ -63,7 +63,7 @@ export default async function MasterDashboard({ searchParams }) {
       <PageHeader
         icone="painel"
         titulo="Painel geral"
-        subtitulo="Visão consolidada de todas as imobiliárias"
+        subtitulo="Resultado, margem e caixa livre de todas as imobiliárias"
         direita={
           <>
             <ChipIndicador n={n.aguardando} texto="aguardando aprovação" tom="info" alvo="aguardando" />
