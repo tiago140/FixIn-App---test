@@ -7,6 +7,7 @@ import PainelConteudo from '@/components/PainelConteudo';
 import { imobiliariaTabs } from '@/lib/navTabs';
 import { veValores } from '@/lib/permissoes';
 import { contagensFunil } from '@/lib/painel';
+import SuaComissao from '@/components/SuaComissao';
 
 export const dynamic = 'force-dynamic';
 
@@ -25,7 +26,7 @@ export default async function ImobiliariaDashboard() {
     .order('criado_em', { ascending: false })
     .limit(1000);
 
-  const lista = (linhas || []).map((o) => ({ ...o, total: num(o.total), valor_pago: num(o.valor_pago), valor_pendente: num(o.valor_pendente) }));
+  const lista = (linhas || []).map((o) => ({ ...o, total: num(o.total), valor_pago: num(o.valor_pago), valor_pendente: num(o.valor_pendente), comissao_percentual: num(o.comissao_percentual) }));
   const n = contagensFunil(lista);
 
   return (
@@ -41,6 +42,7 @@ export default async function ImobiliariaDashboard() {
           </>
         }
       />
+      {veValores(profile) === true && <SuaComissao orcamentos={lista} />}
       <PainelConteudo orcamentos={lista} papel="imobiliaria" veValores={veValores(profile)} />
     </AppShell>
   );
