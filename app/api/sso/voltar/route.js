@@ -16,7 +16,7 @@ export async function GET(req) {
     const admin = createAdminClient();
     const { data: cli } = await admin.from('clientes').select('renova_imobiliaria_id').eq('id', profile.cliente_id).maybeSingle();
     if (!cli?.renova_imobiliaria_id) return paginaErro('Sua imobiliária ainda não está ligada ao portal Renova.', '/');
-    passe = criarPasse({ aud: 'renova', email: user.email, k: 'imob', i: cli.renova_imobiliaria_id });
+    passe = criarPasse({ aud: 'renova', email: user.email, k: 'imob', i: cli.renova_imobiliaria_id, nm: profile.nome_completo });
   } else {
     return paginaErro('Esta conta não tem acesso ao portal Renova.', '/');
   }
