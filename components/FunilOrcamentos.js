@@ -2,7 +2,7 @@ import { Hourglass, PencilRuler, CheckCircle2, XCircle, AlertTriangle, Clock } f
 import AlvoRolagem from '@/components/AlvoRolagem';
 import { Rosca } from '@/components/Graficos';
 import { fmtBRL } from '@/lib/format';
-import { SITUACOES, FAIXAS_ESPERA, resumoPorSituacao, visaoDoTodo } from '@/lib/painel';
+import { SITUACOES, FAIXAS_ESPERA, resumoPorSituacao, visaoDoTodo, caixaLivre } from '@/lib/painel';
 
 const TONS_ESPERA = ['#3B6B8C', '#B8862E', '#D9822B', '#C0392B'];
 
@@ -50,26 +50,32 @@ export default function FunilOrcamentos({ orcamentos, papel = 'master', veValore
       )}
 
       {veValores && master && (() => {
-        const aprov = lista.filter((o) => ['aprovado', 'em_execucao', 'finalizado'].includes(o.status));
-        if (!aprov.length) return null;
-        const pct = (o, k, pad) => (o[k] != null ? Number(o[k]) : pad);
-        const soma = (k, pad, base) => aprov.reduce((a, o) => a + ((base(o) * pct(o, k, pad)) / 100), 0);
-        const rot = (k, pad) => { const u = [...new Set(aprov.map((o) => pct(o, k, pad)))]; return u.length === 1 ? `${u[0]}%` : 'percentuais variados'; };
-        const cheio = (o) => Number(o.total) || 0;
-        const pago = (o) => Math.min(Number(o.valor_pago) || 0, Number(o.total) || 0);
-        const blocos = [
-          ['Comissão da imobiliária', rot('comissao_percentual', 10), soma('comissao_percentual', 10, cheio), soma('comissao_percentual', 10, pago)],
-          ['Comissão da minha equipe', rot('comissao_equipe_percentual', 10), soma('comissao_equipe_percentual', 10, cheio), soma('comissao_equipe_percentual', 10, pago)],
-        ];
+        const c = caixaLivre(lista);
+        if (!c.qtd) return null;
+        const rotPct = (arr) => (arr.length === 1 ? `${arr[0]}%` : 'percentuais variados');
+        const linha = (rotulo, valor, { sinal = '−', forte = false, nota = null } = {}) => (
+          <div className={`flex items-baseline justify-between gap-4 py-1.5 ${forte ? 'border-t-2 border-marinho/30 mt-1 pt-2.5' : ''}`}>
+            <span className={forte ? 'font-bold text-marinho' : 'text-sm text-marinho/80'}>{rotulo}{nota ? <span className="block text-[11px] font-normal text-alerta">{nota}</span> : null}</span>
+            <span className={`font-mono whitespace-nowrap ${forte ? 'text-2xl font-bold ' + (c.sobra >= 0 ? 'text-sucesso' : 'text-erro') : 'text-sm font-semibold text-marinho'}`}>{forte ? '' : sinal + ' '}{fmtBRL(valor)}</span>
+          </div>
+        );
         return (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4" data-comissoes>
-            {blocos.map(([nome, p, devida, jaRecebida]) => (
-              <div key={nome} className="bg-white border border-linha rounded-lg p-4 shadow-sm" style={{ borderLeft: '4px solid #5A6459' }}>
-                <div className="text-[11px] font-bold text-marinho/60 uppercase tracking-wide">{nome} · {p}</div>
-                <div className="font-slab text-2xl leading-tight font-bold text-marinho mt-1">{fmtBRL(devida)}</div>
-                <div className="text-xs text-marinho/60 mt-0.5">sobre os {aprov.length} orçamento(s) fechados · já sobre o recebido: {fmtBRL(jaRecebida)}</div>
-              </div>
-            ))}
+          <div className="bg-white border border-linha rounded-lg p-4 shadow-sm mb-4" style={{ borderLeft: '4px solid #3F7A5E' }} data-caixa-livre>
+            <div className="flex items-baseline justify-between gap-3 flex-wrap mb-1">
+              <div className="text-[11px] font-bold text-marinho/60 uppercase tracking-wide">Quanto sobra no meu caixa livre (orçamentos fechados)</div>
+              {c.margemPct != null && <div className="text-xs text-marinho/60">margem real <b className="text-marinho">{c.margemPct.toFixed(1).replace('.', ',')}%</b> do que o cliente paga</div>}
+            </div>
+            <div className="flex items-baseline justify-between gap-4 py-1.5">
+              <span className="text-sm text-marinho/80">Cliente paga <span className="text-[11px] text-marinho/50">({c.qtd} orçamento(s) fechados)</span></span>
+              <span className="font-mono text-sm font-semibold text-marinho">{fmtBRL(c.receita)}</span>
+            </div>
+            {linha('Prestador', c.prestador, { nota: c.semPrestador > 0 ? `${c.semPrestador} orçamento(s) sem valor do prestador definido: a sobra real pode ser menor` : null })}
+            {linha(`Comissão da imobiliária (${rotPct(c.pctImob)})`, c.imob)}
+            {linha(`Comissão da minha equipe (${rotPct(c.pctEquipe)})`, c.equipe)}
+            {linha('Sobra no meu caixa livre', c.sobra, { forte: true })}
+            <div className="mt-2 pt-2 border-t border-linha text-xs text-marinho/60">
+              Já realizado até agora (recebido {fmtBRL(c.recebido)} − prestador já pago {fmtBRL(c.prestadorPago)} − comissões sobre o recebido {fmtBRL(c.imobRecebido + c.equipeRecebido)}): <b className={c.sobraRealizada >= 0 ? 'text-sucesso' : 'text-erro'}>{fmtBRL(c.sobraRealizada)}</b>
+            </div>
           </div>
         );
       })()}
