@@ -49,6 +49,31 @@ export default function FunilOrcamentos({ orcamentos, papel = 'master', veValore
         </>
       )}
 
+      {veValores && master && (() => {
+        const aprov = lista.filter((o) => ['aprovado', 'em_execucao', 'finalizado'].includes(o.status));
+        if (!aprov.length) return null;
+        const pct = (o, k, pad) => (o[k] != null ? Number(o[k]) : pad);
+        const soma = (k, pad, base) => aprov.reduce((a, o) => a + ((base(o) * pct(o, k, pad)) / 100), 0);
+        const rot = (k, pad) => { const u = [...new Set(aprov.map((o) => pct(o, k, pad)))]; return u.length === 1 ? `${u[0]}%` : 'percentuais variados'; };
+        const cheio = (o) => Number(o.total) || 0;
+        const pago = (o) => Math.min(Number(o.valor_pago) || 0, Number(o.total) || 0);
+        const blocos = [
+          ['Comissão da imobiliária', rot('comissao_percentual', 10), soma('comissao_percentual', 10, cheio), soma('comissao_percentual', 10, pago)],
+          ['Comissão da minha equipe', rot('comissao_equipe_percentual', 10), soma('comissao_equipe_percentual', 10, cheio), soma('comissao_equipe_percentual', 10, pago)],
+        ];
+        return (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4" data-comissoes>
+            {blocos.map(([nome, p, devida, jaRecebida]) => (
+              <div key={nome} className="bg-white border border-linha rounded-lg p-4 shadow-sm" style={{ borderLeft: '4px solid #5A6459' }}>
+                <div className="text-[11px] font-bold text-marinho/60 uppercase tracking-wide">{nome} · {p}</div>
+                <div className="font-slab text-2xl leading-tight font-bold text-marinho mt-1">{fmtBRL(devida)}</div>
+                <div className="text-xs text-marinho/60 mt-0.5">sobre os {aprov.length} orçamento(s) fechados · já sobre o recebido: {fmtBRL(jaRecebida)}</div>
+              </div>
+            ))}
+          </div>
+        );
+      })()}
+
       <div className="grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-4 mb-4 items-start">
       <div className="bg-white border border-linha rounded-xl overflow-hidden">
         {linhas.filter((l) => l.qtd > 0).map((l, i) => {

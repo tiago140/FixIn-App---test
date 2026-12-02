@@ -7,6 +7,7 @@ import PainelConteudo from '@/components/PainelConteudo';
 import { MASTER_TABS } from '@/lib/navTabs';
 import { calcularTotalComMargem, estaAtrasado } from '@/lib/format';
 import { contagensFunil } from '@/lib/painel';
+import { montarLinhaDoTempo } from '@/lib/linhaTempoOrcamento';
 import FiltroImobiliaria from '@/components/FiltroImobiliaria';
 import { resolverFiltro, opcoesFiltro, resolverPeriodo, mesesComOrcamento } from '@/lib/filtroPainel';
 
@@ -34,9 +35,26 @@ export default async function MasterDashboard({ searchParams }) {
   if (periodo.fim) consulta = consulta.lt('criado_em', periodo.fim);
   const { data: orcamentos } = await consulta;
 
+  // Quem decidiu, quanto tempo está em cada etapa e a previsão de entrega de cada orçamento (mesma conta da tela do orçamento)
+  const [{ data: aud }, { data: oss }, { data: acs }, { data: evs }, { data: lancs }] = await Promise.all([
+    supabase.from('auditoria').select('acao, detalhe, alvo_id, autor_nome, autor_role, criado_em').eq('alvo_tipo', 'orcamento').in('acao', ['Aprovou o orçamento', 'Recusou o orçamento', 'Mudou status', 'Enviou orçamento (PDF e e-mail)']).limit(5000),
+    supabase.from('ordens_servico').select('orcamento_id, criado_em, iniciada_em, concluido_em, prazo_em').not('orcamento_id', 'is', null).limit(5000),
+    supabase.from('acompanhamentos').select('id, orcamento_id, percentual, iniciado_em, concluido_em').limit(5000),
+    supabase.from('acompanhamento_eventos').select('acompanhamento_id, etapa, criado_em, autor_nome').eq('tipo', 'etapa').limit(5000),
+    supabase.from('lancamentos').select('orcamento_id, status, data_pagamento').eq('tipo', 'receber').eq('origem', 'orcamento').neq('status', 'cancelado').limit(5000),
+  ]);
+  const por = (arr, k) => { const m = new Map(); for (const x of arr || []) { if (!m.has(x[k])) m.set(x[k], []); m.get(x[k]).push(x); } return m; };
+  const audPor = por(aud, 'alvo_id'), osPor = por(oss, 'orcamento_id'), evPor = por(evs, 'acompanhamento_id');
+  const acPor = new Map((acs || []).map((a) => [a.orcamento_id, a])), lancPor = new Map((lancs || []).map((l) => [l.orcamento_id, l]));
+  const agora = new Date();
+
   const lista = (orcamentos || []).map((o) => {
     const total = calcularTotalComMargem(o.orcamento_itens, o.margem_percentual);
-    return { ...o, total, em_atraso: estaAtrasado({ ...o, total }), prestador_nome: o.prestadores?.nome || null };
+    const acomp = acPor.get(o.id) || null;
+    const lt = montarLinhaDoTempo({ orcamento: o, auditoria: audPor.get(o.id) || [], ordens: osPor.get(o.id) || [], acomp, eventosEtapa: acomp ? evPor.get(acomp.id) || [] : [], lancamento: lancPor.get(o.id) || null }, agora);
+    const ult = lt.marcos[lt.marcos.length - 1];
+    const tempo = { decisao: lt.decisao, etapa: ult?.rotulo || null, diasNaEtapa: ult?.emAndamento ? ult.dias : null, previsao: lt.previsao, atrasoDias: lt.atrasoDias, percentual: lt.percentual, totalDias: lt.totalDias, encerrado: lt.encerrado };
+    return { ...o, total, em_atraso: estaAtrasado({ ...o, total }), prestador_nome: o.prestadores?.nome || null, tempo };
   });
   const n = contagensFunil(lista);
 

@@ -40,6 +40,17 @@ export default function OrcamentoLinha({ o, basePath, mostrarCliente = false, ve
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-semibold text-marinho" title={o.endereco}>{o.endereco}</div>
         <div className="mt-0.5 truncate text-[11px] text-marinho/55"><span className="font-mono">{o.numero}</span>{subtitulo ? ` · ${subtitulo}` : ''}</div>
+        {papel === 'master' && o.tempo && (() => {
+          const t = o.tempo;
+          const partes = [];
+          if (t.decisao) partes.push(`${t.decisao.decisao === 'aprovado' ? 'Aprovado' : 'Recusado'} por ${t.decisao.quem || 'não registrado'}${t.decisao.papel ? ` (${t.decisao.papel})` : ''} em ${fmtDate(t.decisao.quando)}`);
+          else if (o.status === 'enviado') partes.push(`Aguardando resposta há ${t.diasNaEtapa ?? 0} dia(s)`);
+          if (t.decisao && !t.encerrado && t.etapa && t.diasNaEtapa != null) partes.push(`${t.etapa} há ${t.diasNaEtapa} dia(s)`);
+          if (o.status === 'finalizado') partes.push(`ciclo de ${t.totalDias} dia(s)`);
+          if (t.percentual != null && ['aprovado', 'em_execucao'].includes(o.status)) partes.push(`${t.percentual}% da obra`);
+          if (t.previsao && !t.encerrado) partes.push(t.atrasoDias > 0 ? `entrega prevista ${fmtDate(t.previsao)} (atrasada ${t.atrasoDias} dia(s))` : `entrega prevista ${fmtDate(t.previsao)}`);
+          return partes.length ? <div className="mt-0.5 truncate text-[11px] text-marinho/70" title={partes.join(' · ')}>{partes.join(' · ')}</div> : null;
+        })()}
       </div>
 
       {o.status !== 'rejeitado' && (

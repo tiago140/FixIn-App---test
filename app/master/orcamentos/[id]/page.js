@@ -74,8 +74,6 @@ export default async function OrcamentoDetalhePage({ params }) {
   const { data: eventosEtapa } = acomp ? await supabase.from('acompanhamento_eventos').select('etapa, criado_em, autor_nome').eq('acompanhamento_id', acomp.id).eq('tipo', 'etapa').order('criado_em') : { data: [] };
   const { data: lancRec } = await supabase.from('lancamentos').select('status, data_pagamento').eq('orcamento_id', params.id).eq('tipo', 'receber').eq('origem', 'orcamento').neq('status', 'cancelado').maybeSingle();
   const linhaTempo = montarLinhaDoTempo({ orcamento, auditoria: auditoriaOrc || [], ordens: osTempo || [], acomp, eventosEtapa: eventosEtapa || [], lancamento: lancRec });
-  const pctImob = orcamento.comissao_percentual != null ? Number(orcamento.comissao_percentual) : 10;
-  const pctEquipe = orcamento.comissao_equipe_percentual != null ? Number(orcamento.comissao_equipe_percentual) : 10;
 
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
@@ -96,15 +94,7 @@ export default async function OrcamentoDetalhePage({ params }) {
         />
       </div>
 
-      <div className="mb-6 grid gap-4 lg:grid-cols-[1fr_320px] items-start">
-        <LinhaDoTempoOrcamento lt={linhaTempo} />
-        <div className="card rounded-xl p-4 space-y-2">
-          <div className="text-xs uppercase tracking-wide text-marinho/50">Comissões (sobre {fmtBRL(total)})</div>
-          <div className="flex justify-between text-sm"><span>Imobiliária · {pctImob}%</span><b className="font-mono">{fmtBRL((total * pctImob) / 100)}</b></div>
-          <div className="flex justify-between text-sm"><span>Minha equipe · {pctEquipe}%</span><b className="font-mono">{fmtBRL((total * pctEquipe) / 100)}</b></div>
-          <div className="text-[11px] text-marinho/50 pt-1">Os percentuais se ajustam na aba Controle.</div>
-        </div>
-      </div>
+      <div className="mb-6"><LinhaDoTempoOrcamento lt={linhaTempo} /></div>
 
       {['aprovado', 'em_execucao', 'finalizado'].includes(orcamento.status) && (
         <div className="mb-6 card rounded-xl p-4">
