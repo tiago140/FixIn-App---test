@@ -44,14 +44,15 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
     { nome: 'Prestador', de: f.receita, ate: f.receita - f.prestador, cor: '#A9AEA3', rotulo: `− ${fmtBRL(f.prestador)}`, sub: pf(f.prestador) },
     { nome: 'Margem bruta', de: 0, ate: f.margem, cor: '#3B6B8C', rotulo: fmtBRL(f.margem), sub: pf(f.margem) },
     { nome: `Imobiliária ${rotPct(f.pctImob)}`, de: f.margem, ate: f.margem - f.imob, cor: '#D4A24C', rotulo: `− ${fmtBRL(f.imob)}`, sub: pf(f.imob) },
-    { nome: `Equipe ${rotPct(f.pctEquipe)}`, de: f.margem - f.imob, ate: f.margem - f.imob - f.equipe, cor: '#E3BE78', rotulo: `− ${fmtBRL(f.equipe)}`, sub: pf(f.equipe) },
+    { nome: 'Lucro antes da equipe', de: 0, ate: f.lucroAntes, cor: '#5E8FB0', rotulo: fmtBRL(f.lucroAntes), sub: pf(f.lucroAntes) },
+    { nome: `Equipe ${rotPct(f.pctEquipe)} do lucro`, de: f.lucroAntes, ate: f.lucroAntes - f.equipe, cor: '#E3BE78', rotulo: `− ${fmtBRL(f.equipe)}`, sub: pf(f.equipe) },
     { nome: 'Caixa livre', de: 0, ate: f.sobra, cor: f.sobra >= 0 ? '#3F7A5E' : '#C0392B', rotulo: fmtBRL(f.sobra), sub: pf(f.sobra) },
   ] : [];
 
   const centavos = f.receita > 0 ? [
     ['Prestador (mão de obra + material)', (f.prestador / f.receita) * 100, '#8A9088'],
     [`Comissão da imobiliária (${rotPct(f.pctImob)})`, (f.imob / f.receita) * 100, '#B8862E'],
-    [`Comissão da equipe (${rotPct(f.pctEquipe)})`, (f.equipe / f.receita) * 100, '#D9A441'],
+    [`Comissão da equipe (${rotPct(f.pctEquipe)} do lucro)`, (f.equipe / f.receita) * 100, '#D9A441'],
     ['Caixa livre (meu lucro)', (f.sobra / f.receita) * 100, f.sobra >= 0 ? '#3F7A5E' : '#C0392B'],
   ] : [];
 
@@ -83,7 +84,8 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
                 ['(−) Prestador: mão de obra + material', -f.prestador, 'ded'],
                 ['(=) Margem bruta', f.margem, 'sub'],
                 [`(−) Comissão da imobiliária (${rotPct(f.pctImob)} do total)`, -f.imob, 'ded'],
-                [`(−) Comissão da minha equipe (${rotPct(f.pctEquipe)} do total)`, -f.equipe, 'ded'],
+                ['(=) Lucro líquido antes da equipe', f.lucroAntes, 'sub'],
+                [`(−) Comissão da minha equipe (${rotPct(f.pctEquipe)} do lucro líquido)`, -f.equipe, 'ded'],
                 ['(=) Caixa livre', f.sobra, 'fim'],
               ].map(([n, val, t]) => (
                 <tr key={n} className={`${t === 'sub' ? 'bg-papel font-semibold' : ''} ${t === 'fim' ? 'border-t-2 border-marinho/40 font-bold text-base' : 'border-b border-linha/70'}`}>
@@ -128,7 +130,7 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
                   </li>
                 ))}
               </ul>
-              <p className="text-xs text-marinho/50 mt-4">Margem bruta = o que não vai para o prestador. Caixa livre = margem bruta menos as duas comissões (calculadas sobre o total do orçamento).</p>
+              <p className="text-xs text-marinho/50 mt-4">Margem bruta = o que não vai para o prestador. A comissão da imobiliária é sobre o total do orçamento. A da equipe é sobre o lucro que sobra depois do prestador e da imobiliária. Caixa livre = lucro menos a comissão da equipe.</p>
             </div>
           ) : <p className="text-sm text-marinho/50">Sem dados ainda.</p>}
         </Secao>

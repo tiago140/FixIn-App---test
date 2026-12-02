@@ -44,7 +44,7 @@ export default async function ControlePage() {
       valorImob,
       valorPrest: total - valorImob,
       comissaoEquipe,
-      valorEquipe: (total * comissaoEquipe) / 100,
+      valorEquipe: (Math.max(0, total - (o.orcamento_itens || []).reduce((a, it) => a + (Number(it.mo) || 0) + (Number(it.ma) || 0), 0) - valorImob) * comissaoEquipe) / 100,
       decididoPor: dec?.quem ? `${dec.quem}${dec.papel ? ` (${dec.papel})` : ''}` : '',
       decididoEm: dec?.quando || null,
       prestador: o.prestadores?.nome || '',
