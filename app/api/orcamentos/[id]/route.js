@@ -102,7 +102,7 @@ export async function PATCH(req, { params }) {
         await enviarEmailPorMudancaDeStatus(supabase, id, camposOrcamento.status);
         if (['aprovado', 'em_execucao'].includes(camposOrcamento.status)) await liberarOrdensDoOrcamento(id);
       }
-      const camposControle = ['numero_contrato', 'data_deposito', 'data_inicio', 'comissao_percentual'].filter((c) => c in camposOrcamento);
+      const camposControle = ['numero_contrato', 'data_deposito', 'data_inicio', 'comissao_percentual', 'comissao_equipe_percentual'].filter((c) => c in camposOrcamento);
       if (camposControle.length) {
         await registrarAuditoria(supabase, user, profile, 'Editou controle', `${antes.numero}: ${camposControle.map((c) => `${c} = ${camposOrcamento[c] ?? '(vazio)'}`).join(', ')}`, 'orcamento', id);
       }

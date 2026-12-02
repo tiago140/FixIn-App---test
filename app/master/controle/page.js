@@ -5,6 +5,7 @@ import PageHeader from '@/components/PageHeader';
 import ControleTabela from '@/components/ControleTabela';
 import { MASTER_TABS } from '@/lib/navTabs';
 import { calcularTotalComMargem } from '@/lib/format';
+import { decisaoDoOrcamento } from '@/lib/linhaTempoOrcamento';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,14 +16,21 @@ export default async function ControlePage() {
 
   const { data: orcamentos } = await supabase
     .from('orcamentos')
-    .select('id, numero, endereco, status, numero_contrato, data_deposito, data_inicio, comissao_percentual, margem_percentual, clientes(nome_empresa), prestadores(nome), orcamento_itens(mo, ma)')
+    .select('id, numero, endereco, status, numero_contrato, data_deposito, data_inicio, comissao_percentual, comissao_equipe_percentual, aprovado_em, aprovado_por_nome, margem_percentual, clientes(nome_empresa), prestadores(nome), orcamento_itens(mo, ma)')
     .order('criado_em', { ascending: false })
     .limit(2000);
+
+  // quem aprovou ou recusou cada orçamento (registro do cliente ou mudança feita pela FixIn)
+  const { data: auditoria } = await supabase.from('auditoria').select('acao, detalhe, alvo_id, autor_nome, autor_role, criado_em').eq('alvo_tipo', 'orcamento').in('acao', ['Aprovou o orçamento', 'Recusou o orçamento', 'Mudou status']).limit(5000);
+  const audPorOrc = new Map();
+  for (const a of auditoria || []) { if (!audPorOrc.has(a.alvo_id)) audPorOrc.set(a.alvo_id, []); audPorOrc.get(a.alvo_id).push(a); }
 
   const linhas = (orcamentos || []).map((o) => {
     const total = calcularTotalComMargem(o.orcamento_itens, o.margem_percentual);
     const comissao = o.comissao_percentual != null ? Number(o.comissao_percentual) : 10;
     const valorImob = (total * comissao) / 100;
+    const comissaoEquipe = o.comissao_equipe_percentual != null ? Number(o.comissao_equipe_percentual) : 10;
+    const dec = ['aprovado', 'em_execucao', 'finalizado', 'rejeitado'].includes(o.status) ? decisaoDoOrcamento(o, audPorOrc.get(o.id) || []) : null;
     return {
       id: o.id,
       cliente: o.clientes?.nome_empresa || '',
@@ -35,6 +43,10 @@ export default async function ControlePage() {
       comissao,
       valorImob,
       valorPrest: total - valorImob,
+      comissaoEquipe,
+      valorEquipe: (total * comissaoEquipe) / 100,
+      decididoPor: dec?.quem ? `${dec.quem}${dec.papel ? ` (${dec.papel})` : ''}` : '',
+      decididoEm: dec?.quando || null,
       prestador: o.prestadores?.nome || '',
       data_inicio: o.data_inicio,
     };

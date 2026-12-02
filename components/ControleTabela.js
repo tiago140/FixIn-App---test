@@ -98,16 +98,20 @@ export default function ControleTabela({ linhas, role = 'master', podeEditar = t
   }
 
   function exportarCsv() {
-    const cabecalho = ['Imobiliária', 'Nº Contrato', 'Endereço', 'Orçamento', 'Aprovado', 'Data Depósito'];
+    const cabecalho = ['Imobiliária', 'Nº Contrato', 'Endereço', 'Orçamento', 'Aprovado'];
+    if (role === 'master') cabecalho.push('Aprovado/Recusado por');
+    cabecalho.push('Data Depósito');
     if (veValores) cabecalho.push('Valor Orçamento');
-    if (veMargem) cabecalho.push('Comissão %', 'Valor Imob.', 'Valor Prest.');
+    if (veMargem) cabecalho.push('Comissão %', 'Valor Imob.', 'Valor Prest.', 'Equipe %', 'Valor Equipe');
     cabecalho.push('Prestador', 'Data Início');
 
     const dados = [cabecalho];
     filtradas.forEach((l) => {
-      const linha = [l.cliente, l.numero_contrato || '', l.endereco, l.temItens ? 'SIM' : 'NÃO', STATUS_LABEL[l.status] || l.status, l.data_deposito || ''];
+      const linha = [l.cliente, l.numero_contrato || '', l.endereco, l.temItens ? 'SIM' : 'NÃO', STATUS_LABEL[l.status] || l.status];
+      if (role === 'master') linha.push(l.decididoPor || '');
+      linha.push(l.data_deposito || '');
       if (veValores) linha.push(numeroCsv(l.total));
-      if (veMargem) linha.push(l.comissao, numeroCsv(l.valorImob), numeroCsv(l.valorPrest));
+      if (veMargem) linha.push(l.comissao, numeroCsv(l.valorImob), numeroCsv(l.valorPrest), l.comissaoEquipe, numeroCsv(l.valorEquipe));
       linha.push(l.prestador || '', l.data_inicio || '');
       dados.push(linha);
     });
@@ -178,6 +182,7 @@ export default function ControleTabela({ linhas, role = 'master', podeEditar = t
               <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Endereço</th>
               <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Orçamento</th>
               <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Aprovado</th>
+              {role === 'master' && <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Aprovado/Recusado por</th>}
               <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Data Depósito</th>
               {veValores && <th className="bg-marinho text-white text-right font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Valor Orçamento</th>}
               {veMargem && (
@@ -185,6 +190,8 @@ export default function ControleTabela({ linhas, role = 'master', podeEditar = t
                   <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Comissão %</th>
                   <th className="bg-marinho text-white text-right font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Valor Imob.</th>
                   <th className="bg-marinho text-white text-right font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Valor Prest.</th>
+                  <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Equipe %</th>
+                  <th className="bg-marinho text-white text-right font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Valor Equipe</th>
                 </>
               )}
               <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Prestador</th>
@@ -225,6 +232,7 @@ export default function ControleTabela({ linhas, role = 'master', podeEditar = t
                     <span className={`text-[11px] font-bold rounded px-1.5 py-1 ${CLASSE_STATUS[l.status] || 'bg-alerta/15 text-alerta'}`}>{STATUS_LABEL[l.status]}</span>
                   )}
                 </td>
+                {role === 'master' && <td className="px-3 py-2 border-b border-linha">{l.decididoPor || '—'}{l.decididoEm ? <span className="text-marinho/50"> · {fmtDate(l.decididoEm)}</span> : null}</td>}
                 <td className="px-3 py-2 border-b border-linha" onClick={pararPropagacao}>
                   {podeEditar ? (
                     <input key={`d-${l.id}-${l.data_deposito}`} type="date" defaultValue={l.data_deposito || ''} onBlur={aoSair(l, 'data_deposito', 'texto')} className={`${campo} min-w-[122px]`} />
@@ -246,6 +254,16 @@ export default function ControleTabela({ linhas, role = 'master', podeEditar = t
                     </td>
                     <td className="px-3 py-2 border-b border-linha text-right font-mono">{fmtBRL(l.valorImob)}</td>
                     <td className="px-3 py-2 border-b border-linha text-right font-mono">{fmtBRL(l.valorPrest)}</td>
+                    <td className="px-3 py-2 border-b border-linha" onClick={pararPropagacao}>
+                      {podeEditar ? (
+                        <span className="inline-flex items-center gap-0.5">
+                          <input key={`e-${l.id}-${l.comissaoEquipe}`} type="number" min="0" max="100" step="0.5" defaultValue={l.comissaoEquipe} onBlur={aoSair(l, 'comissao_equipe_percentual', 'numero')} className={`${campo} w-14`} />%
+                        </span>
+                      ) : (
+                        `${l.comissaoEquipe}%`
+                      )}
+                    </td>
+                    <td className="px-3 py-2 border-b border-linha text-right font-mono">{fmtBRL(l.valorEquipe)}</td>
                   </>
                 )}
                 <td className="px-3 py-2 border-b border-linha">{l.prestador || '—'}</td>
