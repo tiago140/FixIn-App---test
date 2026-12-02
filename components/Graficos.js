@@ -1,6 +1,6 @@
 'use client';
 
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend, LabelList } from 'recharts';
+import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend, LabelList, ComposedChart, Line } from 'recharts';
 
 const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const brlCurto = (v) => {
@@ -91,23 +91,52 @@ export function BarrasRanking({ dados, cor = '#182F50', formato = 'brl' }) {
   );
 }
 
-// Cascata (waterfall): dados = [{ nome, de, ate, cor }] — cada barra vai de `de` até `ate` (o início fica invisível).
-export function Cascata({ dados, altura = 280 }) {
+// Cascata (waterfall): dados = [{ nome, de, ate, cor, rotulo, sub }] — cada barra vai de `de` até `ate` (o início fica invisível).
+// `rotulo` = valor em cima da barra; `sub` = linha pequena embaixo do valor (ex.: % do faturamento).
+export function Cascata({ dados, altura = 300 }) {
   if (!dados || !dados.length) return <div className="text-sm text-marinho/40 flex items-center justify-center" style={{ height: altura }}>Sem dados ainda</div>;
-  const pontos = dados.map((d) => ({ nome: d.nome, cor: d.cor, base: Math.min(d.de, d.ate), altura: Math.abs(d.ate - d.de), valor: d.ate - d.de, rotulo: d.rotulo }));
+  const pontos = dados.map((d) => ({ nome: d.nome, cor: d.cor, base: Math.min(d.de, d.ate), altura: Math.abs(d.ate - d.de), valor: d.ate - d.de, rotulo: d.rotulo, sub: d.sub, total: !!d.total }));
+  const topo = (props) => {
+    const { x, y, width, index } = props; const p = pontos[index]; if (!p) return null;
+    return (
+      <g>
+        <text x={x + width / 2} y={y - (p.sub ? 18 : 8)} textAnchor="middle" fontSize={12} fontWeight={700} fill="#182F50">{p.rotulo}</text>
+        {p.sub && <text x={x + width / 2} y={y - 5} textAnchor="middle" fontSize={10.5} fill="#5A6459">{p.sub}</text>}
+      </g>
+    );
+  };
   return (
     <ResponsiveContainer width="100%" height={altura}>
-      <BarChart data={pontos} margin={{ top: 22, right: 8, left: -8, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#ECEDE6" vertical={false} />
-        <XAxis dataKey="nome" tick={{ fontSize: 12, fill: '#182F50' }} axisLine={false} tickLine={false} interval={0} />
-        <YAxis tick={{ fontSize: 11, fill: '#8A9088' }} axisLine={false} tickLine={false} tickFormatter={brlCurto} width={56} />
-        <Tooltip formatter={(v, n, ctx) => [brl(ctx?.payload?.valor), ctx?.payload?.nome]} cursor={{ fill: 'rgba(24,47,80,.05)' }} contentStyle={dica} />
+      <BarChart data={pontos} margin={{ top: 40, right: 8, left: 0, bottom: 4 }} barCategoryGap="18%">
+        <CartesianGrid strokeDasharray="2 4" stroke="#E4E6DF" vertical={false} />
+        <XAxis dataKey="nome" tick={{ fontSize: 12, fill: '#182F50', fontWeight: 500 }} axisLine={{ stroke: '#C9CCC2' }} tickLine={false} interval={0} />
+        <YAxis tick={{ fontSize: 11, fill: '#8A9088' }} axisLine={false} tickLine={false} tickFormatter={brlCurto} width={52} />
+        <Tooltip formatter={(v, n, ctx) => [brl(ctx?.payload?.valor), ctx?.payload?.nome]} cursor={{ fill: 'rgba(24,47,80,.04)' }} contentStyle={dica} />
         <Bar dataKey="base" stackId="c" fill="transparent" isAnimationActive={false} />
-        <Bar dataKey="altura" stackId="c" radius={[4, 4, 0, 0]} maxBarSize={64} isAnimationActive={false}>
+        <Bar dataKey="altura" stackId="c" radius={[3, 3, 0, 0]} maxBarSize={72} isAnimationActive={false}>
           {pontos.map((p, i) => <Cell key={i} fill={p.cor} />)}
-          <LabelList dataKey="rotulo" position="top" style={{ fontSize: 11, fontWeight: 600, fill: '#182F50' }} />
+          <LabelList dataKey="altura" content={topo} />
         </Bar>
       </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
+// Evolução mensal: barras de faturamento e linhas de margem bruta e caixa livre (com pontos).
+export function EvolucaoMensal({ dados, altura = 280 }) {
+  if (!dados || !dados.some((d) => d.faturamento > 0)) return <div className="text-sm text-marinho/40 flex items-center justify-center" style={{ height: altura }}>Sem movimento nos últimos meses</div>;
+  return (
+    <ResponsiveContainer width="100%" height={altura}>
+      <ComposedChart data={dados} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
+        <CartesianGrid strokeDasharray="2 4" stroke="#E4E6DF" vertical={false} />
+        <XAxis dataKey="mes" tick={{ fontSize: 12, fill: '#182F50', fontWeight: 500 }} axisLine={{ stroke: '#C9CCC2' }} tickLine={false} />
+        <YAxis tick={{ fontSize: 11, fill: '#8A9088' }} axisLine={false} tickLine={false} tickFormatter={brlCurto} width={52} />
+        <Tooltip formatter={(v, n) => [brl(v), n]} cursor={{ fill: 'rgba(24,47,80,.04)' }} contentStyle={dica} />
+        <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, paddingTop: 6 }} />
+        <Bar dataKey="faturamento" name="Faturamento" fill="#C9D3E3" radius={[3, 3, 0, 0]} maxBarSize={44} />
+        <Line type="monotone" dataKey="margem" name="Margem bruta" stroke="#3B6B8C" strokeWidth={2.5} dot={{ r: 4, fill: '#3B6B8C', stroke: '#fff', strokeWidth: 1.5 }} />
+        <Line type="monotone" dataKey="caixa" name="Caixa livre" stroke="#3F7A5E" strokeWidth={2.5} dot={{ r: 4, fill: '#3F7A5E', stroke: '#fff', strokeWidth: 1.5 }} />
+      </ComposedChart>
     </ResponsiveContainer>
   );
 }

@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { fmtBRL } from '@/lib/format';
 import { visaoDoTodo } from '@/lib/painel';
 import { resumoFechados, potencialFunil, serieMensal, porImobiliaria } from '@/lib/analitico';
-import { Cascata, BarrasMensais } from '@/components/Graficos';
+import { Cascata, EvolucaoMensal } from '@/components/Graficos';
 
 const pctTxt = (v, d = 1) => (v == null ? '—' : `${v.toFixed(d).replace('.', ',')}%`);
 const rotPct = (arr) => (arr.length === 1 ? `${arr[0]}%` : 'variável');
@@ -38,13 +38,14 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
   const serie = serieMensal(lista, agora);
   const imobs = porImobiliaria(lista);
 
+  const pf = (x) => (f.receita > 0 ? `${((x / f.receita) * 100).toFixed(1).replace('.', ',')}% do fat.` : '');
   const cascata = f.qtd ? [
-    { nome: 'Cliente paga', de: 0, ate: f.receita, cor: '#182F50', rotulo: fmtBRL(f.receita) },
-    { nome: 'Prestador', de: f.receita, ate: f.receita - f.prestador, cor: '#8A9088', rotulo: `− ${fmtBRL(f.prestador)}` },
-    { nome: 'Margem bruta', de: 0, ate: f.margem, cor: '#3B6B8C', rotulo: fmtBRL(f.margem) },
-    { nome: `Imobiliária ${rotPct(f.pctImob)}`, de: f.margem, ate: f.margem - f.imob, cor: '#B8862E', rotulo: `− ${fmtBRL(f.imob)}` },
-    { nome: `Equipe ${rotPct(f.pctEquipe)}`, de: f.margem - f.imob, ate: f.margem - f.imob - f.equipe, cor: '#D9A441', rotulo: `− ${fmtBRL(f.equipe)}` },
-    { nome: 'Caixa livre', de: 0, ate: f.sobra, cor: f.sobra >= 0 ? '#3F7A5E' : '#C0392B', rotulo: fmtBRL(f.sobra) },
+    { nome: 'Cliente paga', de: 0, ate: f.receita, cor: '#182F50', rotulo: fmtBRL(f.receita), sub: '100%' },
+    { nome: 'Prestador', de: f.receita, ate: f.receita - f.prestador, cor: '#A9AEA3', rotulo: `− ${fmtBRL(f.prestador)}`, sub: pf(f.prestador) },
+    { nome: 'Margem bruta', de: 0, ate: f.margem, cor: '#3B6B8C', rotulo: fmtBRL(f.margem), sub: pf(f.margem) },
+    { nome: `Imobiliária ${rotPct(f.pctImob)}`, de: f.margem, ate: f.margem - f.imob, cor: '#D4A24C', rotulo: `− ${fmtBRL(f.imob)}`, sub: pf(f.imob) },
+    { nome: `Equipe ${rotPct(f.pctEquipe)}`, de: f.margem - f.imob, ate: f.margem - f.imob - f.equipe, cor: '#E3BE78', rotulo: `− ${fmtBRL(f.equipe)}`, sub: pf(f.equipe) },
+    { nome: 'Caixa livre', de: 0, ate: f.sobra, cor: f.sobra >= 0 ? '#3F7A5E' : '#C0392B', rotulo: fmtBRL(f.sobra), sub: pf(f.sobra) },
   ] : [];
 
   const centavos = f.receita > 0 ? [
@@ -61,13 +62,46 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
         <span className="text-xs text-marinho/55">Base: {f.qtd} orçamento(s) fechados (aprovados, em execução e finalizados)</span>
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3">
-        <Kpi rotulo="Faturamento fechado" valor={fmtBRL(f.receita)} sub={`ticket médio ${fmtBRL(f.ticket)}`} />
-        <Kpi rotulo="Margem bruta" valor={fmtBRL(f.margem)} sub={`${pctTxt(f.margemPct)} do faturamento · custo do prestador ${fmtBRL(f.prestador)}`} />
-        <Kpi rotulo="Comissões" valor={fmtBRL(f.imob + f.equipe)} sub={`imobiliária ${fmtBRL(f.imob)} · equipe ${fmtBRL(f.equipe)}`} />
-        <Kpi destaque rotulo="Caixa livre (sobra)" valor={fmtBRL(f.sobra)} sub={`${pctTxt(f.sobraPct)} do faturamento · já realizado ${fmtBRL(f.sobraRealizada)}`} />
+      <div className="grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-4" data-resultado>
+        <div className="rounded-lg bg-marinho text-white p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div className="text-[11px] font-semibold uppercase tracking-widest text-white/65">Caixa livre · lucro líquido do fechado</div>
+            <div className={`font-slab text-[44px] leading-none font-bold mt-3 ${f.sobra < 0 ? 'text-red-300' : ''}`}>{fmtBRL(f.sobra)}</div>
+            <div className="mt-3 text-sm text-white/80">{pctTxt(f.sobraPct)} de margem líquida sobre {fmtBRL(f.receita)} faturados</div>
+          </div>
+          <div className="mt-6 grid grid-cols-2 gap-4 pt-4 border-t border-white/15">
+            <div><div className="text-[11px] uppercase tracking-wide text-white/60">Já realizado</div><div className="font-mono text-lg font-semibold">{fmtBRL(f.sobraRealizada)}</div><div className="text-[11px] text-white/60">proporcional ao já recebido</div></div>
+            <div><div className="text-[11px] uppercase tracking-wide text-white/60">A realizar</div><div className="font-mono text-lg font-semibold">{fmtBRL(f.sobraAReceber)}</div><div className="text-[11px] text-white/60">quando o cliente pagar o resto</div></div>
+          </div>
+        </div>
+        <Secao titulo="Demonstrativo de resultado" nota={`${f.qtd} orçamento(s) fechados`}>
+          <table className="w-full text-sm">
+            <thead><tr className="text-[11px] uppercase tracking-wide text-marinho/50 border-b border-linha"><th className="text-left font-semibold pb-2"> </th><th className="text-right font-semibold pb-2">Valor</th><th className="text-right font-semibold pb-2 w-24">% do fat.</th></tr></thead>
+            <tbody>
+              {[
+                ['Faturamento (cliente paga)', f.receita, 'total'],
+                ['(−) Prestador: mão de obra + material', -f.prestador, 'ded'],
+                ['(=) Margem bruta', f.margem, 'sub'],
+                [`(−) Comissão da imobiliária (${rotPct(f.pctImob)} do total)`, -f.imob, 'ded'],
+                [`(−) Comissão da minha equipe (${rotPct(f.pctEquipe)} do total)`, -f.equipe, 'ded'],
+                ['(=) Caixa livre', f.sobra, 'fim'],
+              ].map(([n, val, t]) => (
+                <tr key={n} className={`${t === 'sub' ? 'bg-papel font-semibold' : ''} ${t === 'fim' ? 'border-t-2 border-marinho/40 font-bold text-base' : 'border-b border-linha/70'}`}>
+                  <td className={`py-2.5 pl-1 ${t === 'ded' ? 'text-marinho/75' : 'text-marinho'}`}>{n}</td>
+                  <td className={`py-2.5 text-right font-mono ${t === 'fim' ? (f.sobra >= 0 ? 'text-sucesso' : 'text-erro') : val < 0 ? 'text-marinho/75' : 'text-marinho'}`}>{val < 0 ? `− ${fmtBRL(-val)}` : fmtBRL(val)}</td>
+                  <td className="py-2.5 text-right font-mono text-marinho/60">{f.receita > 0 ? `${((Math.abs(val) / f.receita) * 100).toFixed(1).replace('.', ',')}%` : '—'}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </Secao>
+      </div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         <Kpi rotulo="A receber dos clientes" valor={fmtBRL(f.aReceber)} sub={`recebido ${fmtBRL(f.recebido)} de ${fmtBRL(f.receita)}`} tom={v.atraso.qtd > 0 ? 'erro' : null} />
+        <Kpi rotulo="Ticket médio" valor={fmtBRL(f.ticket)} sub={`margem bruta média ${pctTxt(f.margemPct)}`} />
         <Kpi rotulo="Taxa de aprovação" valor={v.taxaAprovacao != null ? `${v.taxaAprovacao}%` : '—'} sub={`${v.aprovados.qtd} aprovados de ${v.decididos} decididos`} />
+        <Kpi rotulo="Comissões a pagar" valor={fmtBRL(f.imob + f.equipe)} sub={`imobiliária ${fmtBRL(f.imob)} · equipe ${fmtBRL(f.equipe)}`} />
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
@@ -79,7 +113,7 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
 
       <div className="grid xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-4">
         <Secao titulo="Do que o cliente paga até o seu caixa livre" nota="cascata dos fechados">
-          {f.qtd ? <Cascata dados={cascata} altura={290} /> : <p className="text-sm text-marinho/50">Ainda não há orçamentos fechados neste filtro.</p>}
+          {f.qtd ? <Cascata dados={cascata} altura={320} /> : <p className="text-sm text-marinho/50">Ainda não há orçamentos fechados neste filtro.</p>}
         </Secao>
         <Secao titulo="Para cada R$ 100 que o cliente paga" nota="composição">
           {centavos.length ? (
@@ -101,7 +135,7 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
       </div>
 
       <Secao titulo="Evolução mensal" nota="por mês de aprovação, últimos 6 meses">
-        <BarrasMensais dados={serie} series={[{ chave: 'faturamento', nome: 'Faturamento', cor: '#182F50' }, { chave: 'margem', nome: 'Margem bruta', cor: '#3B6B8C' }, { chave: 'caixa', nome: 'Caixa livre', cor: '#3F7A5E' }]} altura={250} />
+        <EvolucaoMensal dados={serie} altura={280} />
       </Secao>
 
       {!escopo && imobs.length > 1 && (
