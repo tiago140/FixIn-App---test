@@ -106,7 +106,7 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
     const { data, erro } = await chamarIA('/api/orcamentos/valores-ia', {
       itens: itens.map(({ id, ambiente, servico, descricao, mo, ma }) => ({ id, ambiente, servico, descricao, mo, ma })),
       endereco, instrucao: obs, apenas_sem_preco: soSemPreco, seguro_fianca: seguroFianca,
-    });
+    }, 290000); // 150 itens de uma vez podem levar alguns minutos
     setOcupado(null);
     if (erro) return setMsg({ tipo: 'erro', texto: erro });
     const valores = data.valores || [];

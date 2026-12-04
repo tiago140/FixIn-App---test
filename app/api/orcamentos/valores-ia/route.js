@@ -5,7 +5,7 @@ import { ErroIA, LIMITE_ITENS, normalizarItemEntrada, semPreco } from '@/lib/iaO
 import { precificarItens } from '@/lib/precificarItens';
 
 export const runtime = 'nodejs';
-export const maxDuration = 60;
+export const maxDuration = 300; // até 150 itens numa chamada só: a IA pode levar mais de 1 minuto
 
 // "Gerar valores com IA": preenche MO e MA dos itens que já estão na tela. Só devolve sugestões
 // (id, mo, ma, origem) — quem decide é o dono, que revisa e salva. Nunca grava nada no banco.
