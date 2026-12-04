@@ -33,3 +33,19 @@ test('tipo_imovel e padrao explícitos mandam na faxina', () => {
   assert.equal(fx.mo, 950);
   assert.equal(fx.responsavel, 'locatario');
 });
+
+import { responsavelUnico, temAreas as temAreas2 } from '../lib/areasResponsavel.js';
+test('áreas só com dois responsáveis; responsável único aparece como campo', () => {
+  assert.equal(temAreas2([{ responsavel: 'locador' }, { responsavel: 'locador' }]), false);
+  assert.equal(temAreas2([{ responsavel: 'locador' }, { responsavel: 'locatario' }]), true);
+  assert.equal(responsavelUnico([{ responsavel: 'locador' }, {}], null), 'locador');
+  assert.equal(responsavelUnico([{ responsavel: 'locador' }, { responsavel: 'locatario' }], null), null);
+  assert.equal(responsavelUnico([{}], 'locatario'), 'locatario');
+});
+
+test('orçamento do locador não cria faxina geral (a faxina fica com o do locatário)', () => {
+  const f = (i) => ({ id: i, ambiente: 'Sala', servico: 'Limpeza', descricao: 'fazer faxina', mo: 0, ma: 0, responsavel: 'locador' });
+  const c = consolidarItens([f('1'), f('2')], { faxina: false });
+  assert.equal(c.itens.length, 2);
+  assert.ok(!c.itens.some((i) => /Faxina geral/.test(i.servico)));
+});
