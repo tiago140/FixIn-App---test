@@ -14,6 +14,8 @@ export async function GET(req) {
   if (!asaasConfigurado()) return NextResponse.json({ error: 'Asaas não configurado' }, { status: 409 });
   try {
     let chave = String(process.env.ASAAS_PIX_CHAVE || '').trim();
+    let todas = [];
+    try { const r0 = await asaas('/pix/addressKeys'); todas = (r0?.data || []).map((x) => ({ tipo: x.type, status: x.status, chave: String(x.key || '').length > 8 ? `${String(x.key).slice(0, 4)}…${String(x.key).slice(-4)}` : x.key, criada: x.dateCreated })); } catch (e) {}
     if (!chave) {
       const r = await asaas('/pix/addressKeys');
       chave = (r?.data || []).find((x) => String(x.status).toUpperCase() === 'ACTIVE')?.key || '';
@@ -28,7 +30,7 @@ export async function GET(req) {
       const n = m ? Number(m[1]) : 0;
       const k = m ? qr.payload.substr(m.index + m[0].length, n) : '';
       const mask = k.length > 8 ? `${k.slice(0, 4)}…${k.slice(-4)}` : k;
-      return NextResponse.json({ ambiente: asaasBase().includes('sandbox') ? 'SANDBOX (teste: os bancos não reconhecem essa chave)' : 'produção', chaveNoCodigo: mask, chaveUsada: chave === k ? 'igual' : 'diferente', payload: qr.payload });
+      return NextResponse.json({ ambiente: asaasBase().includes('sandbox') ? 'SANDBOX (teste: os bancos não reconhecem essa chave)' : 'produção', chaveNoCodigo: mask, chaveUsada: chave === k ? 'igual' : 'diferente', chavesDoAsaas: todas, payload: qr.payload });
     }
     const png = await QRCode.toBuffer(qr.payload, { margin: 2, width: 420, errorCorrectionLevel: 'M' });
     return new NextResponse(png, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' } });
