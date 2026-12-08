@@ -127,8 +127,9 @@ export async function PATCH(req, { params }) {
     const { error: erroDelete } = await supabase.from('orcamento_itens').delete().eq('orcamento_id', id);
     if (erroDelete) return NextResponse.json({ error: erroDelete.message }, { status: 400 });
 
+    let paraInserir = [];
     if (itens.length > 0) {
-      const paraInserir = itens.map((it, i) => ({
+      paraInserir = itens.map((it, i) => ({
         orcamento_id: id,
         ambiente: it.ambiente,
         servico: it.servico,
