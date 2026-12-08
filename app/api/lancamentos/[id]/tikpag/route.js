@@ -30,8 +30,8 @@ export async function POST(req, { params }) {
   if (parcela === 'entrada' && Number(l.valor_pago || 0) > 0) return NextResponse.json({ error: 'A entrada já foi recebida. Gere o saldo.' }, { status: 400 });
   const valor = parcela === 'entrada' ? Math.min(restante, Math.round((Number(l.valor) / 2) * 100) / 100) : restante;
 
-  const { data: orc } = l.orcamento_id ? await admin.from('orcamentos').select('id, numero, endereco').eq('id', l.orcamento_id).maybeSingle() : { data: null };
-  const obs = orc ? textoComprovante(orc, parcela === 'entrada' ? ' entrada 50%' : parcela === 'saldo' ? ' saldo' : '') : l.descricao;
+  const { data: orc } = l.orcamento_id ? await admin.from('orcamentos').select('id, numero, endereco, clientes(nome_empresa)').eq('id', l.orcamento_id).maybeSingle() : { data: null };
+  const obs = orc ? textoComprovante({ ...orc, imobiliaria: orc.clientes?.nome_empresa || '' }, parcela === 'entrada' ? ' entrada 50%' : parcela === 'saldo' ? ' saldo' : '') : l.descricao;
   let ck;
   try {
     ck = await criarCheckout({ valor, descricao: obs, referencia: l.id, pagador: b.pagador || null });

@@ -38,7 +38,12 @@ export async function POST(req) {
 
   const admin = createAdminClient();
   const { data: cob } = await admin.from('cobrancas').select('*').eq('externo_id', pid).maybeSingle();
-  if (!cob) return NextResponse.json({ ok: true }); // não é nossa
+  if (!cob) {
+    // Pix do QR code estático do PDF do orçamento: o pagamento nasce no Asaas sem passar pela nossa cobrança
+    const qrId = ev?.payment?.pixQrCodeId;
+    if (qrId && ['PAYMENT_CONFIRMED', 'PAYMENT_RECEIVED'].includes(evento)) return await baixaPixEstatico(admin, qrId, pid);
+    return NextResponse.json({ ok: true }); // não é nossa
+  }
 
   let real;
   try { real = await asaas(`/payments/${pid}`); } catch (e) { return NextResponse.json({ error: 'tente de novo' }, { status: 500 }); }
@@ -71,5 +76,34 @@ export async function POST(req) {
   } else if (['PAYMENT_DELETED', 'PAYMENT_REFUNDED'].includes(evento)) {
     if (cob.status === 'pendente') await admin.from('cobrancas').update({ status: evento === 'PAYMENT_DELETED' ? 'cancelada' : 'estornada', atualizado_em: agora }).eq('id', cob.id);
   }
+  return NextResponse.json({ ok: true });
+}
+
+// Dá baixa no orçamento pago pelo QR Pix estático do PDF. Confere o valor direto no Asaas e só conta uma vez.
+async function baixaPixEstatico(admin, qrId, pid) {
+  const { data: q } = await admin.from('orcamento_pix_estatico').select('*').eq('asaas_qr_id', qrId).maybeSingle();
+  if (!q) return NextResponse.json({ ok: true });
+  let real;
+  try { real = await asaas(`/payments/${pid}`); } catch (e) { return NextResponse.json({ error: 'tente de novo' }, { status: 500 }); }
+  if (!['CONFIRMED', 'RECEIVED', 'RECEIVED_IN_CASH'].includes(real.status)) return NextResponse.json({ ok: true });
+  const agora = new Date().toISOString();
+  if (Math.abs(Number(real.value) - Number(q.valor)) > 0.009) {
+    try { await admin.from('auditoria').insert({ acao: 'Pix do orçamento com valor divergente (Asaas)', detalhe: `Pago R$ ${Number(real.value).toFixed(2)} · esperado R$ ${Number(q.valor).toFixed(2)} · ${q.descricao || ''}`, alvo_tipo: 'orcamento', alvo_id: q.orcamento_id, autor_nome: 'Asaas', autor_role: 'sistema' }); } catch (e) {}
+    return NextResponse.json({ ok: true, divergente: true });
+  }
+  // reivindica de forma atômica: se dois avisos chegarem juntos, só um dá baixa
+  const { data: reiv } = await admin.from('orcamento_pix_estatico').update({ status: 'pago', pago_em: agora, asaas_payment_id: pid }).eq('id', q.id).eq('status', 'ativo').select('id');
+  if (!(reiv || []).length) return NextResponse.json({ ok: true });
+  const { data: l } = await admin.from('lancamentos').select('*').eq('orcamento_id', q.orcamento_id).eq('tipo', 'receber').eq('origem', 'orcamento').neq('status', 'cancelado').maybeSingle();
+  if (!l) {
+    // pagou antes de o orçamento ser aprovado: não há lançamento para dar baixa. Fica registrado para conciliar.
+    try { await admin.from('auditoria').insert({ acao: 'Pix recebido antes da aprovação do orçamento (Asaas)', detalhe: `R$ ${Number(q.valor).toFixed(2)} · ${q.descricao || ''} · conciliar ao aprovar`, alvo_tipo: 'orcamento', alvo_id: q.orcamento_id, autor_nome: 'Asaas', autor_role: 'sistema' }); } catch (e) {}
+    return NextResponse.json({ ok: true, sem_lancamento: true });
+  }
+  const pago = Math.min(Number(l.valor), Math.round((Number(l.valor_pago || 0) + Number(q.valor)) * 100) / 100);
+  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
+  await admin.from('lancamentos').update({ valor_pago: pago, status: pago >= Number(l.valor) ? 'pago' : l.status, data_pagamento: hoje, atualizado_em: agora }).eq('id', l.id);
+  await admin.from('orcamentos').update({ valor_pago: pago, pagamento_cliente_status: pago >= Number(l.valor) ? 'pago_total' : 'entrada_paga', pagamento_verificado_em: agora, atualizado_em: agora }).eq('id', q.orcamento_id);
+  try { await admin.from('auditoria').insert({ acao: 'Pagamento recebido por Pix do PDF (Asaas)', detalhe: `${l.descricao} · R$ ${Number(q.valor).toFixed(2)}`, alvo_tipo: 'lancamento', alvo_id: l.id, autor_nome: 'Asaas', autor_role: 'sistema' }); } catch (e) {}
   return NextResponse.json({ ok: true });
 }

@@ -18,7 +18,8 @@ export async function POST(req, { params }) {
   if (centavos.length < 1 || centavos.length > MAX_PARTES || centavos.some((c) => !Number.isFinite(c) || c <= 0)) return NextResponse.json({ error: `Divida em 1 a ${MAX_PARTES} partes.` }, { status: 400 });
 
   const admin = createAdminClient();
-  const { data: o } = await admin.from('orcamentos').select('id, numero, endereco, cliente_id, parcelado_negociado').eq('pagar_token', token).maybeSingle();
+  const { data: o } = await admin.from('orcamentos').select('id, numero, endereco, cliente_id, parcelado_negociado, clientes(nome_empresa)').eq('pagar_token', token).maybeSingle();
+  if (o) o.imobiliaria = o.clientes?.nome_empresa || '';
   if (!o?.cliente_id) return NextResponse.json({ error: 'link inválido' }, { status: 404 });
   const { data: cli } = await admin.from('clientes').select('pagamento_provedor').eq('id', o.cliente_id).maybeSingle();
   if (cli?.pagamento_provedor !== 'infinitepay') return NextResponse.json({ error: 'indisponível' }, { status: 400 });
