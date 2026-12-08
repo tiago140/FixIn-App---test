@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import QRCode from 'qrcode';
 import { getProfile } from '@/lib/getProfile';
-import { asaas, asaasConfigurado } from '@/lib/asaas';
+import { asaas, asaasConfigurado, asaasBase } from '@/lib/asaas';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -22,7 +22,14 @@ export async function GET(req) {
     const exp = new Date(Date.now() + 2 * 864e5).toISOString().slice(0, 19).replace('T', ' ');
     const qr = await asaas('/pix/qrCodes/static', { method: 'POST', body: { addressKey: chave, description: 'TESTE FixIn - QR Pix do orcamento', value: 1, format: 'ALL', expirationDate: exp, allowsMultiplePayments: false, externalReference: 'teste-pix' } });
     if (!qr?.payload) return NextResponse.json({ error: 'O Asaas não devolveu o código Pix.' }, { status: 502 });
-    if (new URL(req.url).searchParams.get('texto')) return NextResponse.json({ payload: qr.payload, tamanho: qr.payload.length });
+    if (new URL(req.url).searchParams.get('texto')) {
+      // diagnóstico: ambiente do Asaas e chave que está dentro do código Pix (mascarada)
+      const m = qr.payload.match(/br\.gov\.bcb\.pix01(\d{2})/i);
+      const n = m ? Number(m[1]) : 0;
+      const k = m ? qr.payload.substr(m.index + m[0].length, n) : '';
+      const mask = k.length > 8 ? `${k.slice(0, 4)}…${k.slice(-4)}` : k;
+      return NextResponse.json({ ambiente: asaasBase().includes('sandbox') ? 'SANDBOX (teste: os bancos não reconhecem essa chave)' : 'produção', chaveNoCodigo: mask, chaveUsada: chave === k ? 'igual' : 'diferente', payload: qr.payload });
+    }
     const png = await QRCode.toBuffer(qr.payload, { margin: 2, width: 420, errorCorrectionLevel: 'M' });
     return new NextResponse(png, { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'no-store' } });
   } catch (e) {
