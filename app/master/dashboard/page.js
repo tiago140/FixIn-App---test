@@ -8,6 +8,7 @@ import { MASTER_TABS } from '@/lib/navTabs';
 import { calcularTotalComMargem, estaAtrasado } from '@/lib/format';
 import { contagensFunil } from '@/lib/painel';
 import { montarLinhaDoTempo } from '@/lib/linhaTempoOrcamento';
+import HojeAcao from '@/components/HojeAcao';
 import FiltroImobiliaria from '@/components/FiltroImobiliaria';
 import { resolverFiltro, opcoesFiltro, resolverPeriodo, mesesComOrcamento } from '@/lib/filtroPainel';
 
@@ -57,6 +58,20 @@ export default async function MasterDashboard({ searchParams }) {
     return { ...o, total, em_atraso: estaAtrasado({ ...o, total }), prestador_nome: o.prestadores?.nome || null, tempo };
   });
   const n = contagensFunil(lista);
+  const contar = async (q) => (await q).count || 0;
+  const [nRascunho, nConclusao, nValores, nAPagar] = await Promise.all([
+    contar(supabase.from('ordens_servico').select('id', { count: 'exact', head: true }).eq('status', 'rascunho')),
+    contar(supabase.from('ordens_servico').select('id', { count: 'exact', head: true }).eq('status', 'conclusao_pendente')),
+    contar(supabase.from('ordens_servico').select('id', { count: 'exact', head: true }).eq('status', 'orcada')),
+    contar(supabase.from('ordens_servico').select('id', { count: 'exact', head: true }).eq('status', 'aprovada')),
+  ]);
+  const hoje = [
+    { n: nRascunho, rotulo: 'ordens prontas para enviar ao prestador', href: '/master/ordens?status=rascunho' },
+    { n: nConclusao, rotulo: 'conclusões para aprovar', href: '/master/ordens?status=conclusao_pendente' },
+    { n: nValores, rotulo: 'prestadores com valores para aplicar', href: '/master/ordens?status=orcada' },
+    { n: n.atrasados, rotulo: 'orçamentos em atraso', href: '/master/dashboard?foco=atraso', tom: 'erro' },
+    ...(profile.dono ? [{ n: nAPagar, rotulo: 'serviços finalizados a pagar', href: '/master/ordens?status=aprovada' }] : []),
+  ];
 
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
@@ -71,6 +86,7 @@ export default async function MasterDashboard({ searchParams }) {
           </>
         }
       />
+      <HojeAcao itens={hoje} />
       <FiltroImobiliaria opcoes={opcoes} selecionado={filtro?.id || null} totalGeral={(contagem || []).length} meses={mesesComOrcamento(contagem)} de={periodo.de} ate={periodo.ate} qtdNoPeriodo={lista.length} />
       <PainelConteudo orcamentos={lista} papel="master" veValores enxuto={!profile.dono} escopo={filtro?.nome_empresa || null} />
     </AppShell>
