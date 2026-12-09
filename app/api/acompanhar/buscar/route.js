@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -31,7 +32,7 @@ export async function POST(req) {
   const ip = (req.headers.get('x-forwarded-for') || 'x').split(',')[0].trim();
   if (limitado(ip)) return NextResponse.json({ erro: 'Muitas tentativas. Aguarde alguns minutos.' }, { status: 429 });
   let corpo = {};
-  try { corpo = await req.json(); } catch (e) {}
+  try { corpo = await req.json(); } catch (e) { logErro('api/acompanhar/buscar', e); }
   const cod = codigo(corpo.codigo);
   const naoAchou = NextResponse.json({ erro: 'Não encontramos uma obra com esses dados. Confira o endereço e o código do orçamento ou fale com a FixIn.' }, { status: 404 });
   if (!cod || !corpo.endereco) return naoAchou;

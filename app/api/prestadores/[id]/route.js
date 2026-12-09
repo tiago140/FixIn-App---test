@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { limparCadastro } from '@/lib/prestadores';
@@ -16,6 +17,6 @@ export async function PATCH(req, { params }) {
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   try {
     await supabase.from('auditoria').insert({ acao: 'Editou cadastro do prestador', detalhe: dados.nome, alvo_tipo: 'prestador', alvo_id: params.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role });
-  } catch (e) {}
+  } catch (e) { logErro('api/prestadores/[id]', e); }
   return NextResponse.json({ ok: true });
 }

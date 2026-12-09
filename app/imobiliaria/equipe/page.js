@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getProfile } from '@/lib/getProfile';
@@ -36,7 +37,7 @@ export default async function EquipePage() {
       const { data } = await admin.auth.admin.getUserById(id);
       ultimoAcesso[id] = data?.user?.last_sign_in_at || null;
     }));
-  } catch (e) {}
+  } catch (e) { logErro('imobiliaria/equipe', e); }
 
   const equipe = lista
     .map((p) => ({ ...p, ultimo_acesso: ultimoAcesso[p.id] || null, tem_historico: comHistorico.has(p.id) }))

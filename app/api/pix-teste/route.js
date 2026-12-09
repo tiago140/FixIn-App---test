@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import QRCode from 'qrcode';
 import { getProfile } from '@/lib/getProfile';
@@ -15,7 +16,7 @@ export async function GET(req) {
   try {
     let chave = String(process.env.ASAAS_PIX_CHAVE || '').trim();
     let todas = [];
-    try { const r0 = await asaas('/pix/addressKeys'); todas = (r0?.data || []).map((x) => ({ tipo: x.type, status: x.status, chave: String(x.key || '').length > 8 ? `${String(x.key).slice(0, 4)}…${String(x.key).slice(-4)}` : x.key, criada: x.dateCreated })); } catch (e) {}
+    try { const r0 = await asaas('/pix/addressKeys'); todas = (r0?.data || []).map((x) => ({ tipo: x.type, status: x.status, chave: String(x.key || '').length > 8 ? `${String(x.key).slice(0, 4)}…${String(x.key).slice(-4)}` : x.key, criada: x.dateCreated })); } catch (e) { logErro('api/pix-teste', e); }
     if (!chave) {
       const r = await asaas('/pix/addressKeys');
       chave = (r?.data || []).find((x) => String(x.status).toUpperCase() === 'ACTIVE')?.key || '';

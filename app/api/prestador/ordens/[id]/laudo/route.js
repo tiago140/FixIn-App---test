@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -37,7 +38,7 @@ export async function POST(req, { params }) {
   const hash = hashLaudo({ osNumero: os.numero, endereco: os.endereco, nome, doc, obs, assinaturaPng: png, quando });
   const { error } = await admin.from('os_laudos_finalizacao').insert({ os_id: os.id, rodada, criado_em: quando, assinante_nome: nome, assinante_doc: doc, observacoes: obs, assinatura_png: png, ip, user_agent: String(req.headers.get('user-agent') || '').slice(0, 300), hash });
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  try { await admin.from('auditoria').insert({ acao: 'Prestador assinou o laudo de finalização', detalhe: `${os.numero} · ${os.endereco}`, alvo_tipo: 'ordem_servico', alvo_id: os.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: 'prestador' }); } catch (e) {}
+  try { await admin.from('auditoria').insert({ acao: 'Prestador assinou o laudo de finalização', detalhe: `${os.numero} · ${os.endereco}`, alvo_tipo: 'ordem_servico', alvo_id: os.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: 'prestador' }); } catch (e) { logErro('api/prestador/ordens/[id]/laudo', e); }
 
   if (['em_execucao', 'reprovada'].includes(os.status)) {
     const r = await concluirOS(admin, os, obs, profile.nome_completo || nome);

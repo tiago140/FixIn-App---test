@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -50,9 +51,9 @@ export async function POST(req, { params }) {
       const r = await enviarEmailAvisoImobiliaria({ para: [email], assunto: `Acompanhe a obra — ${os.endereco}`, titulo: 'Acompanhe a obra', corpoHtml: `<p>Olá, ${esc(nome)}.</p><p>A obra do imóvel <strong>${esc(os.endereco)}</strong> foi iniciada. Pelo link abaixo você acompanha as fotos do início, da execução e do final, sem precisar de senha.</p>`, link, textoBotao: 'Acompanhar a obra' });
       emailEnviado = !!r?.enviado || r?.ok === true;
       if (emailEnviado) await admin.from('os_interessados').update({ avisado_em: new Date().toISOString() }).eq('id', data.id);
-    } catch (e) {}
+    } catch (e) { logErro('api/imobiliaria/obra/[osId]/interessados', e); }
   }
-  try { await admin.from('auditoria').insert({ acao: 'Incluiu interessado no acompanhamento da obra', detalhe: `${os.numero} · ${nome}`, alvo_tipo: 'ordem_servico', alvo_id: os.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) {}
+  try { await admin.from('auditoria').insert({ acao: 'Incluiu interessado no acompanhamento da obra', detalhe: `${os.numero} · ${nome}`, alvo_tipo: 'ordem_servico', alvo_id: os.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) { logErro('api/imobiliaria/obra/[osId]/interessados', e); }
   const texto = encodeURIComponent(`Olá, ${nome}! Acompanhe a obra do imóvel ${os.endereco} por este link: ${link}`);
   return NextResponse.json({ ok: true, id: data.id, emailEnviado, whatsappUrl: whatsapp ? `https://wa.me/${whatsapp}?text=${texto}` : null });
 }

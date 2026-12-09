@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -18,7 +19,7 @@ async function registrar(ctx, texto, detalhe) {
       autor_nome: ctx.profile.nome_completo,
       autor_role: ctx.profile.role,
     });
-  } catch (e) {}
+  } catch (e) { logErro('api/acessos/[id]', e); }
 }
 
 // Só equipe FixIn (master) chega aqui. Usuários master (funcionários e o dono) só o dono gerencia.
@@ -39,7 +40,7 @@ export async function PATCH(req, { params }) {
   const { user, admin, alvo } = ctx;
 
   let corpo = {};
-  try { corpo = await req.json(); } catch (e) {}
+  try { corpo = await req.json(); } catch (e) { logErro('api/acessos/[id]', e); }
   const { acao, senha } = corpo;
 
   if (acao === 'editar') {

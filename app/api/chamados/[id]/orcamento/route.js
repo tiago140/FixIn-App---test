@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -41,7 +42,7 @@ export async function POST(req, { params }) {
       const { error: up } = await admin.storage.from('chat-anexos').upload(destino, Buffer.from(await blob.arrayBuffer()), { contentType: an.anexo_tipo });
       if (!up) await admin.from('mensagens').insert({ orcamento_id: id, autor_id: null, autor_nome: `${ch.solicitante_nome} (chamado ${ch.numero})`, autor_role: 'chamado', texto: '', anexo_path: destino, anexo_tipo: an.anexo_tipo });
     }
-  } catch (e) {}
+  } catch (e) { logErro('api/chamados/[id]/orcamento', e); }
   await admin.from('chamados').update({ orcamento_id: id, status: 'em_analise', atualizado_em: new Date().toISOString() }).eq('id', ch.id);
   await admin.from('chamado_mensagens').insert({ chamado_id: ch.id, autor_tipo: 'sistema', autor_nome: 'Sistema', texto: 'Estamos preparando o orçamento deste chamado.' });
   return NextResponse.json({ ok: true, id });

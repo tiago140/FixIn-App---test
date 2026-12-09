@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { TIPOS, VALOR_MAXIMO, dataValida } from '@/lib/lancamentos';
@@ -29,6 +30,6 @@ export async function POST(req) {
     origem: 'manual', criado_por: user.id,
   }).select('id').single();
   if (error) return NextResponse.json({ error: 'Não foi possível salvar.' }, { status: 400 });
-  try { await supabase.from('auditoria').insert({ acao: 'Lançamento criado', detalhe: `${TIPOS[tipo]} · ${descricao} · R$ ${valor.toFixed(2)}`, alvo_tipo: 'lancamento', alvo_id: data.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) {}
+  try { await supabase.from('auditoria').insert({ acao: 'Lançamento criado', detalhe: `${TIPOS[tipo]} · ${descricao} · R$ ${valor.toFixed(2)}`, alvo_tipo: 'lancamento', alvo_id: data.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) { logErro('api/lancamentos', e); }
   return NextResponse.json({ ok: true, id: data.id });
 }

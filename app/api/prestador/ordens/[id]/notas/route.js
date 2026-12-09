@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -30,7 +31,7 @@ export async function POST(req, { params }) {
     valor: Number.isFinite(valor) && valor > 0 ? Math.round(valor * 100) / 100 : null,
   });
   if (error) { await removerArquivo(r.path); return erro(error.message); }
-  try { await c.admin.from('auditoria').insert({ acao: 'Prestador anexou nota fiscal', detalhe: `${c.os.numero} · ${c.os.endereco}`, alvo_tipo: 'ordem_servico', alvo_id: c.os.id, autor_nome: c.profile.nome_completo, autor_role: 'prestador' }); } catch (e) {}
+  try { await c.admin.from('auditoria').insert({ acao: 'Prestador anexou nota fiscal', detalhe: `${c.os.numero} · ${c.os.endereco}`, alvo_tipo: 'ordem_servico', alvo_id: c.os.id, autor_nome: c.profile.nome_completo, autor_role: 'prestador' }); } catch (e) { logErro('api/prestador/ordens/[id]/notas', e); }
   return NextResponse.json({ ok: true });
 }
 

@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -42,7 +43,7 @@ async function registrar(ctx, texto, detalhe) {
       autor_nome: ctx.profile.nome_completo,
       autor_role: ctx.profile.role,
     });
-  } catch (e) {}
+  } catch (e) { logErro('api/imobiliaria/acessos/[id]', e); }
 }
 
 // Editar cadastro, trocar senha, desativar e reativar.
@@ -53,7 +54,7 @@ export async function PATCH(req, { params }) {
   const eu = alvo.id === user.id;
 
   let corpo = {};
-  try { corpo = await req.json(); } catch (e) {}
+  try { corpo = await req.json(); } catch (e) { logErro('api/imobiliaria/acessos/[id]', e); }
   const { acao } = corpo;
 
   if (acao === 'editar') {

@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -95,7 +96,7 @@ export async function POST(req) {
       autor_nome: profile.nome_completo,
       autor_role: profile.role,
     });
-  } catch (e) {}
+  } catch (e) { logErro('api/acessos', e); }
 
   return NextResponse.json({ ok: true });
 }

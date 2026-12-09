@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -56,7 +57,7 @@ export async function POST(req) {
     await admin.from('os_itens').insert(lista.map((i, n) => ({ os_id: os.id, ambiente: i.ambiente || '', servico: i.servico, descricao: i.descricao || null, mo: i.mo || 0, ma: i.ma || 0, ordem: n })));
     try {
       await admin.from('auditoria').insert({ acao: 'Criou ordem de serviço', detalhe: `${os.numero} · ${p.nome} · ${o.endereco} · ${ids.length} item(ns) (divisão do orçamento)`, alvo_tipo: 'ordem_servico', alvo_id: os.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role });
-    } catch (e) {}
+    } catch (e) { logErro('api/ordens/dividir', e); }
     await avisarPrestadorOS(os, emExecucao ? 'liberada' : 'nova');
     criadas.push({ id: os.id, numero: os.numero, prestador: p.nome, itens: ids.length });
   }

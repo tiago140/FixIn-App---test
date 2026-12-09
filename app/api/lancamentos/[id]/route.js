@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { hojeSP, dataValida, VALOR_MAXIMO } from '@/lib/lancamentos';
@@ -31,7 +32,7 @@ export async function PATCH(req, { params }) {
       ok = !error;
     }
     if (!ok) return NextResponse.json({ error: 'Não foi possível atribuir o prestador.' }, { status: 400 });
-    try { await supabase.from('auditoria').insert({ acao: 'Prestador atribuído', detalhe: `${pr.nome} · R$ ${valor.toFixed(2)} · ${l.descricao}`, alvo_tipo: 'lancamento', alvo_id: l.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) {}
+    try { await supabase.from('auditoria').insert({ acao: 'Prestador atribuído', detalhe: `${pr.nome} · R$ ${valor.toFixed(2)} · ${l.descricao}`, alvo_tipo: 'lancamento', alvo_id: l.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) { logErro('api/lancamentos/[id]', e); }
     return NextResponse.json({ ok: true });
   }
 
@@ -48,7 +49,7 @@ export async function PATCH(req, { params }) {
     const { error: e1 } = await supabase.from('orcamentos').update({ parcelado_negociado: ativo }).eq('id', l.orcamento_id);
     if (e1) return NextResponse.json({ error: 'Não foi possível salvar.' }, { status: 400 });
     if (ativo) await supabase.from('lancamentos').update({ vencimento: b.saldo_vencimento, atualizado_em: new Date().toISOString() }).eq('id', l.id);
-    try { await supabase.from('auditoria').insert({ acao: ativo ? 'Pagamento negociado 50% + 50%' : 'Pagamento voltou para à vista', detalhe: `${l.descricao}${ativo ? ` · saldo vence ${b.saldo_vencimento}` : ''}`, alvo_tipo: 'lancamento', alvo_id: l.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) {}
+    try { await supabase.from('auditoria').insert({ acao: ativo ? 'Pagamento negociado 50% + 50%' : 'Pagamento voltou para à vista', detalhe: `${l.descricao}${ativo ? ` · saldo vence ${b.saldo_vencimento}` : ''}`, alvo_tipo: 'lancamento', alvo_id: l.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) { logErro('api/lancamentos/[id]', e); }
     return NextResponse.json({ ok: true });
   }
 
@@ -84,6 +85,6 @@ export async function PATCH(req, { params }) {
 
   const { error } = await supabase.from('lancamentos').update(campos).eq('id', l.id);
   if (error) return NextResponse.json({ error: 'Não foi possível salvar.' }, { status: 400 });
-  try { await supabase.from('auditoria').insert({ acao: rotulo, detalhe: `${l.descricao} · R$ ${Number(l.valor).toFixed(2)}`, alvo_tipo: 'lancamento', alvo_id: l.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) {}
+  try { await supabase.from('auditoria').insert({ acao: rotulo, detalhe: `${l.descricao} · R$ ${Number(l.valor).toFixed(2)}`, alvo_tipo: 'lancamento', alvo_id: l.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) { logErro('api/lancamentos/[id]', e); }
   return NextResponse.json({ ok: true });
 }

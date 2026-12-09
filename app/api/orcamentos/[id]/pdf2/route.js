@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { urlArquivo } from '@/lib/arquivos';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
@@ -37,6 +38,6 @@ export async function POST(req, { params }) {
       acao: 'Gerou Orçamento 2 (PDF)', detalhe: `${orcamento.numero} — +30% sobre o valor final (empresa 2)${ia ? ', textos reescritos pela IA' : ', textos originais (IA indisponível)'}`,
       alvo_tipo: 'orcamento', alvo_id: id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role,
     });
-  } catch (e) {}
+  } catch (e) { logErro('api/orcamentos/[id]/pdf2', e); }
   return NextResponse.json({ ok: true, pdf_url: pdfUrl, ia, nome_arquivo: nome });
 }

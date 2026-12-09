@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -64,7 +65,7 @@ export async function POST(req) {
       }
       try {
         const nf = await emitirNota(admin, cfg, reg);
-        try { await admin.from('auditoria').insert({ acao: 'NFS-e pedida (mão de obra)', detalhe: `nota #${reg.id} · R$ ${Number(reg.valor).toFixed(2)}`, alvo_tipo: 'orcamento', alvo_id: reg.orcamento_id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) {}
+        try { await admin.from('auditoria').insert({ acao: 'NFS-e pedida (mão de obra)', detalhe: `nota #${reg.id} · R$ ${Number(reg.valor).toFixed(2)}`, alvo_tipo: 'orcamento', alvo_id: reg.orcamento_id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) { logErro('api/nfse', e); }
         return NextResponse.json({ ok: true, id: reg.id, nota_fiscal: nf });
       } catch (e) {
         const erro = String(e?.message || e).slice(0, 300); const agora = new Date().toISOString();

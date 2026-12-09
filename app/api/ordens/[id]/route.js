@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -19,7 +20,7 @@ export async function PATCH(req, { params }) {
   const { data: os } = await admin.from('ordens_servico').select('*, os_itens(*)').eq('id', params.id).maybeSingle();
   if (!os) return NextResponse.json({ error: 'ordem não encontrada' }, { status: 404 });
   const agora = new Date().toISOString();
-  const auditar = async (a, d) => { try { await admin.from('auditoria').insert({ acao: a, detalhe: `${os.numero} · ${d}`, alvo_tipo: 'ordem_servico', alvo_id: os.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) {} };
+  const auditar = async (a, d) => { try { await admin.from('auditoria').insert({ acao: a, detalhe: `${os.numero} · ${d}`, alvo_tipo: 'ordem_servico', alvo_id: os.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) { logErro('api/ordens/[id]', e); } };
 
   if (acao === 'editar_valores') {
     if (['paga', 'cancelada', 'recusada'].includes(os.status)) return NextResponse.json({ error: 'esta ordem não aceita mais alteração de valores' }, { status: 400 });
@@ -38,8 +39,8 @@ export async function PATCH(req, { params }) {
     const f = (v) => v.toFixed(2).replace('.', ',');
     const texto = `A FixIn ajustou os valores da ordem: mão de obra R$ ${f(tMO)}, material R$ ${f(tMA)}, total R$ ${f(tMO + tMA)}.`;
     await admin.from('os_mensagens').insert({ os_id: os.id, lado: 'equipe', autor_nome: 'FixIn (automático)', texto });
-    try { await avisarPrestadorOS(os, 'mensagem', texto); } catch (e) {}
-    try { await recalcularPagamentoOS(admin, os.id); } catch (e) {}
+    try { await avisarPrestadorOS(os, 'mensagem', texto); } catch (e) { logErro('api/ordens/[id]', e); }
+    try { await recalcularPagamentoOS(admin, os.id); } catch (e) { logErro('api/ordens/[id]', e); }
     await auditar('Editou valores do repasse', `MO ${f(tMO)} · MA ${f(tMA)} · total ${f(tMO + tMA)}`);
     return NextResponse.json({ ok: true });
   }

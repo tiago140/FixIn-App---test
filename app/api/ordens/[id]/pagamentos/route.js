@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -53,7 +54,7 @@ export async function POST(req, { params }) {
   });
   if (error) { if (comprovante) await removerArquivo(comprovante); return erro(error.message); }
   const res = await recalcularPagamentoOS(admin, os.id);
-  try { await admin.from('auditoria').insert({ acao: 'Registrou pagamento ao prestador', detalhe: `${os.numero} · ${fmtBRL(valor)}`, alvo_tipo: 'ordem_servico', alvo_id: os.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) {}
+  try { await admin.from('auditoria').insert({ acao: 'Registrou pagamento ao prestador', detalhe: `${os.numero} · ${fmtBRL(valor)}`, alvo_tipo: 'ordem_servico', alvo_id: os.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) { logErro('api/ordens/[id]/pagamentos', e); }
   await avisarPrestadorOS({ ...os, status: res?.status || os.status }, 'paga', fmtBRL(valor));
   return NextResponse.json({ ok: true, quitada: !!res?.quitada });
 }

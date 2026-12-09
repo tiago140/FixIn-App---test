@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -16,6 +17,6 @@ export async function PATCH(req) {
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   try {
     await admin.from('auditoria').insert({ acao: 'Prestador atualizou os próprios dados', detalhe: profile.nome_completo, alvo_tipo: 'prestador', alvo_id: profile.prestador_id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: 'prestador' });
-  } catch (e) {}
+  } catch (e) { logErro('api/prestador/dados', e); }
   return NextResponse.json({ ok: true });
 }

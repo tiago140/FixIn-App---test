@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { avisarSolicitante, avisarImobiliariaChamado } from '@/lib/chamadosEmail';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
@@ -40,6 +41,6 @@ export async function DELETE(req, { params }) {
   await admin.from('chamado_mensagens').delete().eq('chamado_id', a.chamado.id);
   const { error } = await admin.from('chamados').delete().eq('id', a.chamado.id);
   if (error) return NextResponse.json({ error: 'Não foi possível excluir (' + error.message + ').' }, { status: 500 });
-  try { await admin.from('auditoria').insert({ acao: 'Chamado excluído', detalhe: `Chamado ${a.chamado.numero || a.chamado.id}`, alvo_tipo: 'chamado', autor_nome: a.profile.nome_completo || 'Dono', autor_role: 'master' }); } catch (e) {}
+  try { await admin.from('auditoria').insert({ acao: 'Chamado excluído', detalhe: `Chamado ${a.chamado.numero || a.chamado.id}`, alvo_tipo: 'chamado', autor_nome: a.profile.nome_completo || 'Dono', autor_role: 'master' }); } catch (e) { logErro('api/chamados/[id]', e); }
   return NextResponse.json({ ok: true });
 }

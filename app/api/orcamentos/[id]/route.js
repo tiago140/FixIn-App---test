@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { semNul } from '@/lib/semNul';
 import { getProfile } from '@/lib/getProfile';
@@ -33,7 +34,7 @@ export async function DELETE(req, { params }) {
   // A tela já faz isso; aqui garantimos que ninguém contorne chamando a API direto.
   const sensivel = (Number(orc.valor_pago) || 0) > 0 || ['aprovado', 'em_execucao', 'finalizado'].includes(orc.status);
   let confirmacao = '';
-  try { confirmacao = (await req.json())?.confirmacao || ''; } catch (e) {}
+  try { confirmacao = (await req.json())?.confirmacao || ''; } catch (e) { logErro('api/orcamentos/[id]', e); }
   if (sensivel && confirmacao.trim().toUpperCase() !== String(orc.numero).toUpperCase()) {
     return NextResponse.json({ error: `Este orçamento está ${STATUS_LABEL[orc.status] || orc.status}${Number(orc.valor_pago) > 0 ? ' e tem pagamento registrado' : ''}. Digite o número (${orc.numero}) para confirmar a exclusão.` }, { status: 400 });
   }
@@ -206,6 +207,6 @@ async function sincronizarOrdemComOrcamento(orcamentoId, itens, numeroOrc) {
   const f = (v) => v.toFixed(2).replace('.', ',');
   const texto = `O orçamento ${numeroOrc || ''} foi alterado e a ordem foi atualizada: mão de obra R$ ${f(tMO)}, material R$ ${f(tMA)}, total R$ ${f(tMO + tMA)}.`;
   await admin.from('os_mensagens').insert({ os_id: os.id, lado: 'equipe', autor_nome: 'FixIn (automático)', texto });
-  try { await avisarPrestadorOS(os, 'mensagem', texto); } catch (e) {}
-  try { await recalcularPagamentoOS(admin, os.id); } catch (e) {}
+  try { await avisarPrestadorOS(os, 'mensagem', texto); } catch (e) { logErro('api/orcamentos/[id]', e); }
+  try { await recalcularPagamentoOS(admin, os.id); } catch (e) { logErro('api/orcamentos/[id]', e); }
 }

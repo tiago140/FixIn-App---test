@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { redirect, notFound } from 'next/navigation';
 import Link from 'next/link';
 import EditarChaves from '@/components/EditarChaves';
@@ -34,7 +35,7 @@ export default async function OrdemPage({ params }) {
 
   const { data: os } = await supabase.from('ordens_servico').select('*, prestadores(nome, telefone, email, pix_tipo, pix_chave), os_itens(*)').eq('id', params.id).maybeSingle();
   if (!os) notFound();
-  if (profile.dono && os.status === 'aprovada') { try { await atualizarPixDaOrdem(createAdminClient(), os.id); } catch (e) {} }
+  if (profile.dono && os.status === 'aprovada') { try { await atualizarPixDaOrdem(createAdminClient(), os.id); } catch (e) { logErro('master/ordens/[id]', e); } }
   const itens = (os.os_itens || []).sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
   const total = totalItensOS(itens);
   // Tudo em paralelo (antes eram consultas em fila e a tela demorava para abrir).

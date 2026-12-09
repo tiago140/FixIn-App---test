@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { redirect } from 'next/navigation';
 import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
@@ -34,7 +35,7 @@ export default async function NotasPage({ searchParams }) {
     numPorId[o.id] = o.numero;
     return { id: o.id, numero: o.numero, endereco: o.endereco, cliente: o.clientes?.nome_empresa || '', tomador: o.clientes?.nf_tomador || null, mo: v.mo, ma: v.ma };
   });
-  let ambiente = 'producao'; try { ambiente = asaasBase().includes('sandbox') ? 'sandbox' : 'producao'; } catch (e) {}
+  let ambiente = 'producao'; try { ambiente = asaasBase().includes('sandbox') ? 'sandbox' : 'producao'; } catch (e) { logErro('master/financeiro/notas', e); }
   const lista = (notas || []).map((n) => ({ ...n, numero_orc: numPorId[n.orcamento_id] || '' }));
 
   return (

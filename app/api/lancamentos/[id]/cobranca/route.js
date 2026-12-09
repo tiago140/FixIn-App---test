@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -69,7 +70,7 @@ export async function POST(req, { params }) {
 
   const { error } = await admin.from('cobrancas').insert({ lancamento_id: l.id, parcela, valor, externo_id: cob.id, url: cob.invoiceUrl, tipo_cobranca: 'UNDEFINED', vencimento, criado_por: user.id });
   if (error) return NextResponse.json({ error: 'A cobrança foi criada no Asaas, mas não foi salva aqui. Avise o suporte.' }, { status: 500 });
-  try { await supabase.from('auditoria').insert({ acao: 'Cobrança gerada', detalhe: `${l.descricao} · ${parcela} · R$ ${valor.toFixed(2)}`, alvo_tipo: 'lancamento', alvo_id: l.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) {}
+  try { await supabase.from('auditoria').insert({ acao: 'Cobrança gerada', detalhe: `${l.descricao} · ${parcela} · R$ ${valor.toFixed(2)}`, alvo_tipo: 'lancamento', alvo_id: l.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) { logErro('api/lancamentos/[id]/cobranca', e); }
   return NextResponse.json({ ok: true, url: cob.invoiceUrl });
 }
 

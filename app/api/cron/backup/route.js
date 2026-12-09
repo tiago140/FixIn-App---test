@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { gerarBackup, nomeBackup, enviarParaDrive, criptografarBackup } from '@/lib/backup';
@@ -33,6 +34,6 @@ export async function GET(req) {
   }
 
   const resumo = `${Object.values(info.tabelas).reduce((a, b) => a + b, 0)} linhas, ${info.arquivos} arquivos, ${(zip.length / 1048576).toFixed(1)} MB · Criptografado: ${cifrado ? 'sim' : 'não'} · Drive: ${drive.ok ? 'ok' : drive.motivo} · E-mail: ${email.enviado ? 'ok' : email.motivo || '-'}${info.avisos.length ? ` · avisos: ${info.avisos.length}` : ''}`;
-  try { await admin.from('auditoria').insert({ acao: 'Backup automático', detalhe: resumo, alvo_tipo: 'sistema', autor_nome: 'Sistema', autor_role: 'master' }); } catch (e) {}
+  try { await admin.from('auditoria').insert({ acao: 'Backup automático', detalhe: resumo, alvo_tipo: 'sistema', autor_nome: 'Sistema', autor_role: 'master' }); } catch (e) { logErro('api/cron/backup', e); }
   return NextResponse.json({ ok: drive.ok || email.enviado, resumo, avisos: info.avisos });
 }

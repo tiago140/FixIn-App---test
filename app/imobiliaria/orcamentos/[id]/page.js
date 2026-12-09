@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import BotaoVoltar from '@/components/BotaoVoltar';
 import { urlArquivo } from '@/lib/arquivos';
 import { redirect, notFound } from 'next/navigation';
@@ -60,12 +61,12 @@ export default async function ImobiliariaOrcamentoDetalhe({ params }) {
   // O PDF do orçamento pode ser impresso por qualquer usuário da imobiliária (a visão protegida o esconde do operacional, então lemos só esse campo no servidor, após a checagem acima).
   let pdfUrlImpressao = orcamento.pdf_url || null;
   if (!pdfUrlImpressao) {
-    try { const { data: p } = await createAdminClient().from('orcamentos').select('pdf_url').eq('id', params.id).single(); pdfUrlImpressao = p?.pdf_url || null; } catch (e) {}
+    try { const { data: p } = await createAdminClient().from('orcamentos').select('pdf_url').eq('id', params.id).single(); pdfUrlImpressao = p?.pdf_url || null; } catch (e) { logErro('imobiliaria/orcamentos/[id]', e); }
   }
   // Seguro fiança: o segundo orçamento (PDF) também fica disponível para baixar/imprimir, quando já foi gerado.
   let pdf2Url = null;
   if (orcamento.seguro_fianca) {
-    try { const { data: p2 } = await createAdminClient().from('orcamentos').select('pdf2_url').eq('id', params.id).single(); pdf2Url = p2?.pdf2_url || null; } catch (e) {}
+    try { const { data: p2 } = await createAdminClient().from('orcamentos').select('pdf2_url').eq('id', params.id).single(); pdf2Url = p2?.pdf2_url || null; } catch (e) { logErro('imobiliaria/orcamentos/[id]', e); }
   }
   const obras = await carregarObras(params.id);
   const { data: acompRow } = await supabase.from('acompanhamentos').select('id').eq('orcamento_id', params.id).maybeSingle();

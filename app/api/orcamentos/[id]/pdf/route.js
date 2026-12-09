@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { urlArquivo } from '@/lib/arquivos';
 import { urlSite } from '@/lib/chamados';
 import { NextResponse } from 'next/server';
@@ -49,7 +50,7 @@ export async function POST(req, { params }) {
   }
 
   // tira a versão antiga (nome só com o número) para não ficar PDF duplicado
-  if (caminhoAntigo !== caminhoArquivo) { try { await supabase.storage.from('orcamentos-pdfs').remove([caminhoAntigo]); } catch (e) {} }
+  if (caminhoAntigo !== caminhoArquivo) { try { await supabase.storage.from('orcamentos-pdfs').remove([caminhoAntigo]); } catch (e) { logErro('api/orcamentos/[id]/pdf', e); } }
   // ?v= evita o navegador/CDN mostrar uma versão ANTIGA do PDF (o nome do arquivo é sempre o mesmo para o mesmo orçamento)
   const pdfUrl = `${urlArquivo('orcamentos-pdfs', caminhoArquivo)}?v=${Date.now()}&pg=8`;
 
@@ -59,7 +60,7 @@ export async function POST(req, { params }) {
   // aprovar ou recusar. NÃO manda e-mail: o e-mail é um passo separado ("Enviar por e-mail").
   // Só sai de Pendente/Em preparação; orçamento que já está adiante (ex.: Aprovado) mantém a etapa.
   let soGerar = false;
-  try { soGerar = new URL(req.url).searchParams.get('enviar') === '0'; } catch (e) {}
+  try { soGerar = new URL(req.url).searchParams.get('enviar') === '0'; } catch (e) { logErro('api/orcamentos/[id]/pdf', e); }
   if (soGerar) {
     let statusNovo = null;
     // ?manter=1 (usado ao CRIAR o orçamento): gera o PDF mas deixa a etapa como está — ainda pode faltar preencher valores
@@ -73,7 +74,7 @@ export async function POST(req, { params }) {
         acao: 'Gerou PDF do orçamento (sem e-mail)', detalhe: `${orcamento.numero}${statusNovo ? ' — passou para Enviado (liberado para a imobiliária aprovar)' : ''}`, alvo_tipo: 'orcamento', alvo_id: id,
         autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role,
       });
-    } catch (e) {}
+    } catch (e) { logErro('api/orcamentos/[id]/pdf', e); }
     return NextResponse.json({ ok: true, pdf_url: pdfUrl, email: null, status_novo: statusNovo, so_pdf: true, nome_arquivo: nomeArquivo });
   }
 
@@ -104,7 +105,7 @@ export async function POST(req, { params }) {
       alvo_tipo: 'orcamento', alvo_id: id,
       autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role,
     });
-  } catch (e) {}
+  } catch (e) { logErro('api/orcamentos/[id]/pdf', e); }
 
   return NextResponse.json({ ok: true, pdf_url: pdfUrl, email: resultadoEmail, status_novo: statusNovo });
 }

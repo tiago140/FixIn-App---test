@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { avisarSolicitante, avisarImobiliariaChamado } from '@/lib/chamadosEmail';
 import { criarCodigoAcesso } from '@/lib/chamados';
 import { NextResponse } from 'next/server';
@@ -49,6 +50,6 @@ export async function POST(req) {
   await avisarImobiliariaChamado(admin, ch, 'novo');
   try {
     await admin.from('auditoria').insert({ acao: 'Chamado aberto pelo link externo', detalhe: `${ch.numero} · ${cli.nome_empresa} · ${tipo}`, alvo_tipo: 'chamado', alvo_id: ch.id, autor_nome: nome, autor_role: 'externo' });
-  } catch (e) {}
+  } catch (e) { logErro('api/chamados/abrir', e); }
   return NextResponse.json({ ok: true, numero: ch.numero, token, codigo });
 }

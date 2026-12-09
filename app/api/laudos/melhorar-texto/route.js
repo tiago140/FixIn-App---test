@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { ErroIA, chamarClaude } from '@/lib/iaOrcamento';
@@ -12,7 +13,7 @@ export async function POST(req) {
   if (!user || profile?.role !== 'master') return NextResponse.json({ error: 'sem permissão' }, { status: 403 });
 
   let b = {};
-  try { b = await req.json(); } catch (e) {}
+  try { b = await req.json(); } catch (e) { logErro('api/laudos/melhorar-texto', e); }
   const descricao = String(b.descricao || '').trim();
   if (descricao.length < 15) return NextResponse.json({ error: 'Descreva o que foi observado (pelo menos uma frase) para a IA melhorar o texto.' }, { status: 400 });
   if (descricao.length > 12000) return NextResponse.json({ error: 'A descrição é longa demais para uma vez só (máximo 12.000 caracteres).' }, { status: 400 });

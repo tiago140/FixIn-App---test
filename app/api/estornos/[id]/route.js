@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -29,7 +30,7 @@ export async function PATCH(req, { params }) {
   });
   if (error) return NextResponse.json({ error: error.message || 'Não foi possível salvar.' }, { status: 400 });
 
-  try { await supabase.from('auditoria').insert({ acao: `Estorno ${acao === 'aprovar' ? 'aprovado' : acao === 'recusar' ? 'recusado' : 'em análise'}`, detalhe: `${est.numero} · ${fmtBRL(est.valor)}`, alvo_tipo: 'estorno', alvo_id: est.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) {}
+  try { await supabase.from('auditoria').insert({ acao: `Estorno ${acao === 'aprovar' ? 'aprovado' : acao === 'recusar' ? 'recusado' : 'em análise'}`, detalhe: `${est.numero} · ${fmtBRL(est.valor)}`, alvo_tipo: 'estorno', alvo_id: est.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) { logErro('api/estornos/[id]', e); }
 
   // Avisa o administrador da imobiliária por e-mail quando o pedido é decidido. Nunca derruba a resposta.
   if (acao !== 'em_analise') {
@@ -43,7 +44,7 @@ export async function PATCH(req, { params }) {
           link: `${urlSite()}/imobiliaria/estornos`,
         });
       }
-    } catch (e) {}
+    } catch (e) { logErro('api/estornos/[id]', e); }
   }
   return NextResponse.json({ ok: true });
 }

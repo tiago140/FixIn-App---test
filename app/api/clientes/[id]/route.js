@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -10,7 +11,7 @@ const erro = (m, s = 400) => NextResponse.json({ error: m }, { status: s });
 async function registrar(ctx, acao, detalhe) {
   try {
     await ctx.supabase.from('auditoria').insert({ acao, detalhe, alvo_tipo: 'cliente', alvo_id: ctx.cliente.id, autor_id: ctx.user.id, autor_nome: ctx.profile.nome_completo, autor_role: ctx.profile.role });
-  } catch (e) {}
+  } catch (e) { logErro('api/clientes/[id]', e); }
 }
 
 // Só equipe FixIn. Editar o cadastro, desativar e reativar a imobiliária. Nada é apagado: orçamentos, financeiro e histórico ficam.
@@ -23,7 +24,7 @@ export async function PATCH(req, { params }) {
   const ctx = { user, profile, supabase, cliente };
 
   let corpo = {};
-  try { corpo = await req.json(); } catch (e) {}
+  try { corpo = await req.json(); } catch (e) { logErro('api/clientes/[id]', e); }
 
   if (corpo.acao === 'editar') {
     const empresa = String(corpo.nome_empresa || '').trim().slice(0, 150);

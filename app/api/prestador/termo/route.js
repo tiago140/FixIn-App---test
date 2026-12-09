@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -22,6 +23,6 @@ export async function POST(req) {
     documento: p?.cnpj || p?.cpf || null, texto_hash: termoHash(), ip, user_agent: (req.headers.get('user-agent') || '').slice(0, 300),
   }, { onConflict: 'prestador_id,versao', ignoreDuplicates: true });
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-  try { await admin.from('auditoria').insert({ acao: 'Prestador assinou o termo de garantia', detalhe: `${nome} · versão ${TERMO_VERSAO}`, alvo_tipo: 'prestador', alvo_id: profile.prestador_id, autor_id: user.id, autor_nome: nome, autor_role: 'prestador' }); } catch (e) {}
+  try { await admin.from('auditoria').insert({ acao: 'Prestador assinou o termo de garantia', detalhe: `${nome} · versão ${TERMO_VERSAO}`, alvo_tipo: 'prestador', alvo_id: profile.prestador_id, autor_id: user.id, autor_nome: nome, autor_role: 'prestador' }); } catch (e) { logErro('api/prestador/termo', e); }
   return NextResponse.json({ ok: true });
 }

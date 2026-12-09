@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -14,6 +15,6 @@ export async function POST(_req, { params }) {
   if (!p) return NextResponse.json({ error: 'prestador não encontrado' }, { status: 404 });
   if (p.ativo === false) return NextResponse.json({ error: 'Este prestador está inativo. Reative-o antes.' }, { status: 409 });
   const r = await liberarAcessoPrestador(admin, p);
-  try { await admin.from('auditoria').insert({ acao: 'Enviou acesso ao prestador por e-mail', detalhe: p.nome, alvo_tipo: 'prestador', alvo_id: p.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) {}
+  try { await admin.from('auditoria').insert({ acao: 'Enviou acesso ao prestador por e-mail', detalhe: p.nome, alvo_tipo: 'prestador', alvo_id: p.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) { logErro('api/prestadores/[id]/acesso', e); }
   return NextResponse.json({ ok: true, ...r });
 }

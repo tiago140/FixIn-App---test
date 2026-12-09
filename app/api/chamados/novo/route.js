@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { avisarSolicitante, avisarImobiliariaChamado } from '@/lib/chamadosEmail';
 import { criarCodigoAcesso } from '@/lib/chamados';
 import { NextResponse } from 'next/server';
@@ -39,6 +40,6 @@ export async function POST(req) {
   const codigo = await criarCodigoAcesso(admin, ch.id);
   await avisarSolicitante(admin, ch, 'aberto', { codigo });
   if (profile.role === 'master') await avisarImobiliariaChamado(admin, ch, 'novo');
-  try { await admin.from('auditoria').insert({ acao: 'Chamado aberto internamente', detalhe: `${ch.numero} · ${tipo}`, alvo_tipo: 'chamado', alvo_id: ch.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) {}
+  try { await admin.from('auditoria').insert({ acao: 'Chamado aberto internamente', detalhe: `${ch.numero} · ${tipo}`, alvo_tipo: 'chamado', alvo_id: ch.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) { logErro('api/chamados/novo', e); }
   return NextResponse.json({ ok: true, id: ch.id, numero: ch.numero, token, codigo });
 }

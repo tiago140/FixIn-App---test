@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -13,7 +14,7 @@ const erro = (m, s = 400) => NextResponse.json({ error: m }, { status: s });
 async function registrar(ctx, acao, detalhe) {
   try {
     await ctx.supabase.from('auditoria').insert({ acao, detalhe, alvo_tipo: 'laudo', alvo_id: ctx.laudo.id, autor_id: ctx.user.id, autor_nome: ctx.profile.nome_completo, autor_role: ctx.profile.role });
-  } catch (e) {}
+  } catch (e) { logErro('api/laudos/[id]', e); }
 }
 
 async function carregar(params) {
@@ -30,7 +31,7 @@ export async function PATCH(req, { params }) {
   if (ctx.falha) return ctx.falha;
   const { supabase, laudo, admin } = ctx;
   let b = {};
-  try { b = await req.json(); } catch (e) {}
+  try { b = await req.json(); } catch (e) { logErro('api/laudos/[id]', e); }
 
   if (b.acao === 'publicar') {
     const texto = String(laudo.texto_tecnico || '').trim() || String(laudo.descricao_original || '').trim();

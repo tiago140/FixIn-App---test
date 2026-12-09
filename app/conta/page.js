@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { redirect } from 'next/navigation';
 import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
@@ -26,7 +27,7 @@ export default async function MinhaConta() {
     try {
       const { data } = await createAdminClient().from('auditoria').select('criado_em, detalhe').eq('acao', 'Backup automático').order('criado_em', { ascending: false }).limit(1).maybeSingle();
       if (data) ultimoBackup = `${fmtDataHoraSP(data.criado_em)} — ${data.detalhe}`;
-    } catch (e) {}
+    } catch (e) { logErro('conta', e); }
   }
   const emailPronto = statusEnvioEmail().ok;
   const drivePronto = !!(process.env.BACKUP_DRIVE_URL && process.env.BACKUP_DRIVE_SEGREDO);

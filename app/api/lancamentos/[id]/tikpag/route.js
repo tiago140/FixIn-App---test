@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -40,6 +41,6 @@ export async function POST(req, { params }) {
   }
   const { error } = await admin.from('cobrancas').insert({ lancamento_id: l.id, provedor: 'tikpag', parcela, valor, externo_id: ck.externo_id, url: ck.url, tipo_cobranca: 'CARTAO', criado_por: user.id, observacao: obs });
   if (error) return NextResponse.json({ error: 'O checkout foi criado, mas não foi salvo aqui. Avise o suporte.' }, { status: 500 });
-  try { await supabase.from('auditoria').insert({ acao: 'Cobrança gerada (TikPag)', detalhe: `${l.descricao} · ${parcela} · R$ ${valor.toFixed(2)}`, alvo_tipo: 'lancamento', alvo_id: l.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) {}
+  try { await supabase.from('auditoria').insert({ acao: 'Cobrança gerada (TikPag)', detalhe: `${l.descricao} · ${parcela} · R$ ${valor.toFixed(2)}`, alvo_tipo: 'lancamento', alvo_id: l.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) { logErro('api/lancamentos/[id]/tikpag', e); }
   return NextResponse.json({ ok: true, url: ck.url });
 }

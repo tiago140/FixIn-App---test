@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -61,7 +62,7 @@ export async function POST(req) {
   }
   try {
     await admin.from('auditoria').insert({ acao: 'Criou ordem de serviço', detalhe: `${os.numero} · ${prest.nome} · ${endereco}`, alvo_tipo: 'ordem_servico', alvo_id: os.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role });
-  } catch (e) {}
+  } catch (e) { logErro('api/ordens', e); }
   await avisarPrestadorOS(os, statusInicial === 'em_execucao' ? 'liberada' : 'nova');
   return NextResponse.json({ ok: true, id: os.id, numero: os.numero });
 }

@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { redirect } from 'next/navigation';
 import Link from 'next/link';
 import { getProfile } from '@/lib/getProfile';
@@ -30,7 +31,7 @@ export default async function AcessosPage() {
   try {
     const { data: hist } = await createAdminClient().rpc('pessoas_com_historico', { p_ids: (todos || []).map((p) => p.id) });
     comHistorico = new Set((hist || []).map((h) => (typeof h === 'string' ? h : Object.values(h)[0])));
-  } catch (e) {}
+  } catch (e) { logErro('master/acessos', e); }
 
   const lista = (todos || []).map((p) => ({ ...p, tem_historico: comHistorico.has(p.id), clientes: p.cliente_id ? { nome_empresa: nomePorId[p.cliente_id] || null } : null }));
   const equipe = lista.filter((p) => p.role === 'master').sort((a, b) => Number(b.dono) - Number(a.dono));

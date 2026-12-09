@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { semNul } from '@/lib/semNul';
 import { getProfile } from '@/lib/getProfile';
@@ -26,7 +27,7 @@ export async function POST(req) {
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   // a função do banco não recebe o campo: grava no orçamento recém-criado (que é desta imobiliária) pelo servidor
   if (seguro && data) {
-    try { await createAdminClient().from('orcamentos').update({ seguro_fianca: true }).eq('id', data).eq('cliente_id', profile.cliente_id); } catch (e) {}
+    try { await createAdminClient().from('orcamentos').update({ seguro_fianca: true }).eq('id', data).eq('cliente_id', profile.cliente_id); } catch (e) { logErro('api/orcamentos/solicitar', e); }
   }
   return NextResponse.json({ ok: true, id: data });
 }

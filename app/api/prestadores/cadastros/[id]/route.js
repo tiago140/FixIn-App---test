@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -36,6 +37,6 @@ export async function POST(req, { params }) {
   await admin.from('prestadores_cadastros').update({ prestador_id: novo.id }).eq('id', c.id);
 
   const { acesso, aviso, senha } = await liberarAcessoPrestador(admin, { ...dados, id: novo.id }, { aprovacao: true });
-  try { await admin.from('auditoria').insert({ acao: 'Aprovou cadastro externo de prestador', detalhe: dados.nome, alvo_tipo: 'prestador', alvo_id: novo.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) {}
+  try { await admin.from('auditoria').insert({ acao: 'Aprovou cadastro externo de prestador', detalhe: dados.nome, alvo_tipo: 'prestador', alvo_id: novo.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) { logErro('api/prestadores/cadastros/[id]', e); }
   return NextResponse.json({ ok: true, id: novo.id, acesso, aviso, senha });
 }

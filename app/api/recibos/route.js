@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { gerarPdfRecibo } from '@/lib/gerarPdfRecibo';
@@ -32,6 +33,6 @@ export async function POST(req) {
     const admin = createAdminClient();
     await admin.from('recibos').insert({ criado_por: user.id, valor, dados });
     await admin.from('recibos').delete().lt('criado_em', new Date(Date.now() - 30 * 86400000).toISOString());
-  } catch (e) {}
+  } catch (e) { logErro('api/recibos', e); }
   return new NextResponse(pdf, { status: 200, headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': 'inline; filename="recibo.pdf"', 'Cache-Control': 'private, no-store' } });
 }

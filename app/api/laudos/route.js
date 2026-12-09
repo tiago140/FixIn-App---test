@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { dataValida } from '@/lib/laudos';
@@ -9,7 +10,7 @@ export async function POST(req) {
   const { user, profile, supabase } = await getProfile();
   if (!user || profile?.role !== 'master') return erro('sem permissão', 403);
   let b = {};
-  try { b = await req.json(); } catch (e) {}
+  try { b = await req.json(); } catch (e) { logErro('api/laudos', e); }
 
   const endereco = String(b.endereco || '').trim().slice(0, 200);
   if (!endereco) return erro('Informe o endereço do imóvel.');
@@ -33,6 +34,6 @@ export async function POST(req) {
 
   try {
     await supabase.from('auditoria').insert({ acao: 'Criou laudo de inspeção', detalhe: `${criado.numero} — ${cliente.nome_empresa} — ${endereco}`, alvo_tipo: 'laudo', alvo_id: criado.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role });
-  } catch (e) {}
+  } catch (e) { logErro('api/laudos', e); }
   return NextResponse.json({ ok: true, id: criado.id, numero: criado.numero });
 }

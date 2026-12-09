@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -17,7 +18,7 @@ export async function POST(req, { params }) {
   const { data: os } = await admin.from('ordens_servico').select('*').eq('id', params.id).eq('prestador_id', profile.prestador_id).maybeSingle();
   if (!os) return NextResponse.json({ error: 'ordem não encontrada' }, { status: 404 });
   const agora = new Date().toISOString();
-  const auditar = async (a) => { try { await admin.from('auditoria').insert({ acao: a, detalhe: `${os.numero} · ${os.endereco}`, alvo_tipo: 'ordem_servico', alvo_id: os.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: 'prestador' }); } catch (e) {} };
+  const auditar = async (a) => { try { await admin.from('auditoria').insert({ acao: a, detalhe: `${os.numero} · ${os.endereco}`, alvo_tipo: 'ordem_servico', alvo_id: os.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: 'prestador' }); } catch (e) { logErro('api/prestador/ordens/[id]', e); } };
 
   if (acao === 'aceitar') {
     if (os.status !== 'enviada') return NextResponse.json({ error: 'esta ordem não está aguardando aceite' }, { status: 400 });

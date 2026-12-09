@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { timingSafeEqual } from 'crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -31,7 +32,7 @@ export async function POST(req) {
   if (ev?.invoice?.id && String(evento || '').startsWith('INVOICE_')) {
     const admin1 = createAdminClient();
     const { data: regs } = await admin1.from('notas_fiscais').select('id, nota_fiscal').eq('nota_fiscal->>id', ev.invoice.id).limit(1);
-    if (regs?.[0]) { try { await aplicarNotaDoAsaas(admin1, regs[0], ev.invoice, evento); } catch (e) {} }
+    if (regs?.[0]) { try { await aplicarNotaDoAsaas(admin1, regs[0], ev.invoice, evento); } catch (e) { logErro('api/webhooks/asaas', e); } }
     return NextResponse.json({ ok: true });
   }
   if (!pid || !evento) return NextResponse.json({ ok: true });
@@ -69,7 +70,7 @@ export async function POST(req) {
       if (l.orcamento_id) {
         await admin.from('orcamentos').update({ valor_pago: pago, pagamento_cliente_status: pago >= Number(l.valor) ? 'pago_total' : 'entrada_paga', pagamento_verificado_em: agora, atualizado_em: agora }).eq('id', l.orcamento_id);
       }
-      try { await admin.from('auditoria').insert({ acao: 'Pagamento recebido (Asaas)', detalhe: `${l.descricao} · R$ ${Number(cob.valor).toFixed(2)}`, alvo_tipo: 'lancamento', alvo_id: l.id, autor_nome: 'Asaas', autor_role: 'sistema' }); } catch (e) {}
+      try { await admin.from('auditoria').insert({ acao: 'Pagamento recebido (Asaas)', detalhe: `${l.descricao} · R$ ${Number(cob.valor).toFixed(2)}`, alvo_tipo: 'lancamento', alvo_id: l.id, autor_nome: 'Asaas', autor_role: 'sistema' }); } catch (e) { logErro('api/webhooks/asaas', e); }
     }
   } else if (evento === 'PAYMENT_OVERDUE') {
     if (cob.status === 'pendente') await admin.from('cobrancas').update({ status: 'vencida', atualizado_em: agora }).eq('id', cob.id);
@@ -88,7 +89,7 @@ async function baixaPixEstatico(admin, qrId, pid) {
   if (!['CONFIRMED', 'RECEIVED', 'RECEIVED_IN_CASH'].includes(real.status)) return NextResponse.json({ ok: true });
   const agora = new Date().toISOString();
   if (Math.abs(Number(real.value) - Number(q.valor)) > 0.009) {
-    try { await admin.from('auditoria').insert({ acao: 'Pix do orçamento com valor divergente (Asaas)', detalhe: `Pago R$ ${Number(real.value).toFixed(2)} · esperado R$ ${Number(q.valor).toFixed(2)} · ${q.descricao || ''}`, alvo_tipo: 'orcamento', alvo_id: q.orcamento_id, autor_nome: 'Asaas', autor_role: 'sistema' }); } catch (e) {}
+    try { await admin.from('auditoria').insert({ acao: 'Pix do orçamento com valor divergente (Asaas)', detalhe: `Pago R$ ${Number(real.value).toFixed(2)} · esperado R$ ${Number(q.valor).toFixed(2)} · ${q.descricao || ''}`, alvo_tipo: 'orcamento', alvo_id: q.orcamento_id, autor_nome: 'Asaas', autor_role: 'sistema' }); } catch (e) { logErro('api/webhooks/asaas', e); }
     return NextResponse.json({ ok: true, divergente: true });
   }
   // reivindica de forma atômica: se dois avisos chegarem juntos, só um dá baixa
@@ -97,13 +98,13 @@ async function baixaPixEstatico(admin, qrId, pid) {
   const { data: l } = await admin.from('lancamentos').select('*').eq('orcamento_id', q.orcamento_id).eq('tipo', 'receber').eq('origem', 'orcamento').neq('status', 'cancelado').maybeSingle();
   if (!l) {
     // pagou antes de o orçamento ser aprovado: não há lançamento para dar baixa. Fica registrado para conciliar.
-    try { await admin.from('auditoria').insert({ acao: 'Pix recebido antes da aprovação do orçamento (Asaas)', detalhe: `R$ ${Number(q.valor).toFixed(2)} · ${q.descricao || ''} · conciliar ao aprovar`, alvo_tipo: 'orcamento', alvo_id: q.orcamento_id, autor_nome: 'Asaas', autor_role: 'sistema' }); } catch (e) {}
+    try { await admin.from('auditoria').insert({ acao: 'Pix recebido antes da aprovação do orçamento (Asaas)', detalhe: `R$ ${Number(q.valor).toFixed(2)} · ${q.descricao || ''} · conciliar ao aprovar`, alvo_tipo: 'orcamento', alvo_id: q.orcamento_id, autor_nome: 'Asaas', autor_role: 'sistema' }); } catch (e) { logErro('api/webhooks/asaas', e); }
     return NextResponse.json({ ok: true, sem_lancamento: true });
   }
   const pago = Math.min(Number(l.valor), Math.round((Number(l.valor_pago || 0) + Number(q.valor)) * 100) / 100);
   const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   await admin.from('lancamentos').update({ valor_pago: pago, status: pago >= Number(l.valor) ? 'pago' : l.status, data_pagamento: hoje, atualizado_em: agora }).eq('id', l.id);
   await admin.from('orcamentos').update({ valor_pago: pago, pagamento_cliente_status: pago >= Number(l.valor) ? 'pago_total' : 'entrada_paga', pagamento_verificado_em: agora, atualizado_em: agora }).eq('id', q.orcamento_id);
-  try { await admin.from('auditoria').insert({ acao: 'Pagamento recebido por Pix do PDF (Asaas)', detalhe: `${l.descricao} · R$ ${Number(q.valor).toFixed(2)}`, alvo_tipo: 'lancamento', alvo_id: l.id, autor_nome: 'Asaas', autor_role: 'sistema' }); } catch (e) {}
+  try { await admin.from('auditoria').insert({ acao: 'Pagamento recebido por Pix do PDF (Asaas)', detalhe: `${l.descricao} · R$ ${Number(q.valor).toFixed(2)}`, alvo_tipo: 'lancamento', alvo_id: l.id, autor_nome: 'Asaas', autor_role: 'sistema' }); } catch (e) { logErro('api/webhooks/asaas', e); }
   return NextResponse.json({ ok: true });
 }

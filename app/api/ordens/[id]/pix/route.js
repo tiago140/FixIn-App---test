@@ -1,3 +1,4 @@
+import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -53,7 +54,7 @@ export async function POST(req, { params }) {
     return erro(`O Asaas recusou o Pix: ${e.message}`, 502);
   }
   await admin.from('pagamentos_prestador').update({ asaas_transfer_id: tr.id }).eq('id', pag.id);
-  try { await admin.from('auditoria').insert({ acao: 'Enviou Pix ao prestador (Asaas)', detalhe: `${os.numero} · ${pr.nome} · ${fmtBRL(valor)}`, alvo_tipo: 'ordem_servico', alvo_id: os.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) {}
+  try { await admin.from('auditoria').insert({ acao: 'Enviou Pix ao prestador (Asaas)', detalhe: `${os.numero} · ${pr.nome} · ${fmtBRL(valor)}`, alvo_tipo: 'ordem_servico', alvo_id: os.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) { logErro('api/ordens/[id]/pix', e); }
   const estado = await aplicarTransferencia(admin, { ...pag, asaas_transfer_id: tr.id }, tr);
   return NextResponse.json({ ok: true, estado });
 }
