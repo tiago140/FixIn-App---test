@@ -2,7 +2,7 @@ import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { avisarPrestadorOS } from '@/lib/ordens';
+import { avisarPrestadorOS, enviarOrdemAoPrestador } from '@/lib/ordens';
 import { totalItensOS } from '@/lib/ordensStatus';
 import { novoToken } from '@/lib/ordensArquivos';
 import { recalcularPagamentoOS } from '@/lib/ordensExec';
@@ -52,11 +52,18 @@ export async function PATCH(req, { params }) {
     return NextResponse.json({ ok: true });
   }
 
+  if (acao === 'enviar') {
+    const r = await enviarOrdemAoPrestador(os.id);
+    if (r.erro) return NextResponse.json({ error: r.erro }, { status: 400 });
+    await auditar('Enviou ordem ao prestador', r.status === 'em_execucao' ? 'liberada para execução' : 'aguardando aceite');
+    return NextResponse.json({ ok: true, status: r.status });
+  }
+
   if (acao === 'cancelar') {
     if (['paga', 'cancelada'].includes(os.status)) return NextResponse.json({ error: 'esta ordem não pode mais ser cancelada' }, { status: 400 });
     await admin.from('ordens_servico').update({ status: 'cancelada', atualizado_em: agora }).eq('id', os.id);
     await auditar('Cancelou ordem de serviço', 'cancelada');
-    await avisarPrestadorOS(os, 'cancelada');
+    if (os.status !== 'rascunho') await avisarPrestadorOS(os, 'cancelada');
     return NextResponse.json({ ok: true });
   }
 

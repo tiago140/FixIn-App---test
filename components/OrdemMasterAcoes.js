@@ -24,6 +24,12 @@ export default function OrdemMasterAcoes({ os, clientes = [] }) {
   return (
     <div className="space-y-3">
       {erro && <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded-lg">{erro}</div>}
+      {os.status === 'rascunho' && (
+        <div className="card p-4 rounded-xl border-l-4 border-l-verde space-y-3">
+          <p className="text-sm">Esta ordem está pronta e <b>ainda não foi enviada</b>. O prestador só vê quando você enviar.</p>
+          <button disabled={ocupado} onClick={() => agir('enviar', 'Enviar esta ordem ao prestador agora? Ele será avisado.')} className="w-full bg-verde text-white rounded-lg px-4 py-2.5 text-sm font-semibold disabled:opacity-50">{ocupado ? 'Enviando…' : 'Enviar ao prestador'}</button>
+        </div>
+      )}
       {os.status === 'orcada' && (
         <div className="card p-4 rounded-xl border-l-4 border-l-accent space-y-3">
           <p className="text-sm">O prestador enviou os valores. Ao aplicar, os itens entram no orçamento (como custo) e você define a margem lá.</p>

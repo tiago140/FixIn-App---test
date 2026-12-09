@@ -11,7 +11,7 @@ import { fmtBRL, fmtDataHoraSP } from '@/lib/format';
 export const dynamic = 'force-dynamic';
 
 const FILTROS = [
-  ['', 'Todas'], ['enviada', 'Aguardando aceite'], ['aceita', 'Aceitas'], ['orcada', 'Valores enviados'],
+  ['', 'Todas'], ['rascunho', 'Prontas para enviar'], ['enviada', 'Aguardando aceite'], ['aceita', 'Aceitas'], ['orcada', 'Valores enviados'],
   ['aplicada', 'Em aprovação'], ['em_execucao', 'Aprovadas · em execução'], ['conclusao_pendente', 'Conclusão em análise'], ['reprovada', 'Reprovadas'],
   ['aprovada', 'Finalizadas a pagar'], ['paga', 'Pagas'], ['recusada', 'Recusadas'],
 ];
@@ -30,7 +30,7 @@ export default async function OrdensPage({ searchParams }) {
   const filtro = STATUS_OS[searchParams?.status] ? searchParams.status : '';
   const lista = filtro ? todas.filter((o) => o.status === filtro) : todas;
   const conta = (s) => todas.filter((o) => o.status === s).length;
-  const precisaAcao = conta('orcada') + conta('recusada') + conta('conclusao_pendente');
+  const precisaAcao = conta('rascunho') + conta('orcada') + conta('recusada') + conta('conclusao_pendente');
   const soma = (...st) => todas.filter((o) => st.includes(o.status)).reduce((s, o) => s + totalItensOS(o.os_itens), 0);
 
   return (
@@ -43,6 +43,7 @@ export default async function OrdensPage({ searchParams }) {
       />
       {precisaAcao > 0 && (
         <div className="mb-4 rounded-xl border border-alerta/40 bg-alerta/10 px-4 py-3 text-sm">
+          {conta('rascunho') > 0 && <span><b>{conta('rascunho')}</b> ordem(ns) pronta(s) esperando você enviar ao prestador. </span>}
           {conta('conclusao_pendente') > 0 && <span><b>{conta('conclusao_pendente')}</b> conclusão(ões) esperando sua aprovação. </span>}
           {conta('orcada') > 0 && <span><b>{conta('orcada')}</b> com valores para você aplicar ao orçamento. </span>}
           {conta('recusada') > 0 && <span><b>{conta('recusada')}</b> recusada(s): escolha outro prestador.</span>}
