@@ -41,7 +41,7 @@ export async function POST(req) {
   const { data: cob } = await admin.from('cobrancas').select('*').eq('externo_id', pid).maybeSingle();
   if (!cob) {
     // Pix do QR code estático do PDF do orçamento: o pagamento nasce no Asaas sem passar pela nossa cobrança
-    const qrId = ev?.payment?.pixQrCodeId;
+    const qrId = ev?.payment?.pixQrCodeId || pid; // Pix dinâmico do PDF: o id da cobrança é o que guardamos
     if (qrId && ['PAYMENT_CONFIRMED', 'PAYMENT_RECEIVED'].includes(evento)) return await baixaPixEstatico(admin, qrId, pid);
     return NextResponse.json({ ok: true }); // não é nossa
   }
