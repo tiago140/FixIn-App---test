@@ -25,7 +25,8 @@ export default function ComprovantesPagamento({ orcamentoId, comprovantes, role,
   async function enviar(e) {
     e.preventDefault();
     const file = e.target.arquivo.files?.[0];
-    if (!file) { setErro('Selecione o PDF do comprovante.'); return; }
+    if (!file) { setErro('Selecione o comprovante (PDF ou foto).'); return; }
+    if (file.size > 10 * 1024 * 1024) { setErro('Arquivo muito grande (máximo 10 MB).'); return; }
     setErro('');
     setEnviando(true);
     const fd = new FormData();
@@ -115,7 +116,7 @@ export default function ComprovantesPagamento({ orcamentoId, comprovantes, role,
 
       {role === 'imobiliaria' && (
         <form onSubmit={enviar} className="border-t border-linha pt-3 space-y-2">
-          <div className="text-xs font-semibold">Anexar comprovante (PDF)</div>
+          <div className="text-xs font-semibold">Anexar comprovante (PDF ou foto)</div>
           <div className="flex flex-wrap gap-2 items-end">
             <div>
               <label className="block text-[11px] text-marinho/60 mb-1">Tipo</label>
@@ -135,8 +136,8 @@ export default function ComprovantesPagamento({ orcamentoId, comprovantes, role,
               <input type="date" value={dataPagamento} max={hojeLocal()} onChange={(e) => setDataPagamento(e.target.value)} required className="border border-linha rounded px-2 py-1.5 bg-papel text-sm" />
             </div>
             <div>
-              <label className="block text-[11px] text-marinho/60 mb-1">Arquivo (PDF)</label>
-              <input type="file" name="arquivo" accept="application/pdf" className="text-sm" />
+              <label className="block text-[11px] text-marinho/60 mb-1">Arquivo (PDF, JPG ou PNG)</label>
+              <input type="file" name="arquivo" accept="application/pdf,image/*" className="text-sm" />
             </div>
             <button disabled={enviando} className="bg-marinho text-white text-xs font-semibold rounded px-3 py-1.5 disabled:opacity-50">
               {enviando ? 'Enviando…' : 'Enviar comprovante'}

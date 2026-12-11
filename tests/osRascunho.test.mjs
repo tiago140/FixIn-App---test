@@ -23,3 +23,11 @@ test('enviar ao prestador só age sobre rascunho, com reserva atômica', () => {
 test('cancelar rascunho não avisa o prestador', () => {
   assert.match(api, /status !== 'rascunho'\) await avisarPrestadorOS\(os, 'cancelada'\)/);
 });
+
+test('comprovante do orçamento aceita PDF e imagem, com limite de tamanho', () => {
+  const api2 = readFileSync('app/api/orcamentos/[id]/comprovantes/route.js', 'utf8');
+  assert.match(api2, /image\/jpeg/);
+  assert.match(api2, /image\/png/);
+  assert.match(api2, /10 \* 1024 \* 1024/);
+  assert.match(readFileSync('components/ComprovantesPagamento.js', 'utf8'), /accept="application\/pdf,image\/\*"/);
+});

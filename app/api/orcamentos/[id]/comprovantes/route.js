@@ -47,11 +47,18 @@ export async function POST(req, { params }) {
     return NextResponse.json({ error: 'a data do pagamento não pode ser no futuro' }, { status: 400 });
   }
 
+  // Aceita PDF e imagens (JPG, PNG, WebP, HEIC). Confere pelo tipo informado ou, se vier vazio, pela extensão.
+  const TIPOS = { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', heif: 'image/heif' };
+  const ext = String(file.name || '').split('.').pop().toLowerCase();
+  const tipoArquivo = Object.values(TIPOS).includes(file.type) ? file.type : (TIPOS[ext] || '');
+  if (!tipoArquivo) return NextResponse.json({ error: 'envie o comprovante em PDF ou imagem (JPG, PNG)' }, { status: 400 });
+  if (file.size > 10 * 1024 * 1024) return NextResponse.json({ error: 'arquivo muito grande (máximo 10 MB)' }, { status: 400 });
   const buffer = Buffer.from(await file.arrayBuffer());
-  const caminho = `${id}/${Date.now()}-${file.name}`;
+  const nomeSeguro = String(file.name || 'comprovante').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9._-]+/g, '_').slice(-80);
+  const caminho = `${id}/${Date.now()}-${nomeSeguro}`;
   const { error: erroUpload } = await supabase.storage
     .from('comprovantes-pagamento')
-    .upload(caminho, buffer, { contentType: file.type, upsert: false });
+    .upload(caminho, buffer, { contentType: tipoArquivo, upsert: false });
   if (erroUpload) return NextResponse.json({ error: erroUpload.message }, { status: 400 });
 
   const { error: erroInsert } = await supabase
