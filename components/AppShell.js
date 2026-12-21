@@ -6,6 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { BarChart3, Hammer, Send, Undo2, Wrench, UserRound, Bell, BookOpen, Building2, CalendarDays, ChevronDown, ChevronsLeft, ChevronsRight, ClipboardCheck, FileSpreadsheet, HardHat, KeyRound, LayoutDashboard, LogOut, Menu, MessageCircle, MessageSquare, ShieldCheck, Table2, Users, Volume2, VolumeX, Wallet } from 'lucide-react';
 import { rotuloPerfil } from '@/lib/permissoes';
+import BuscaRapida from '@/components/BuscaRapida';
 import { destravarSom, somLigado, definirSom, tocarSomAviso } from '@/lib/somAviso';
 
 // Cor do ponto ao lado do perfil (a etiqueta em si é neutra: marinho suave)
@@ -158,6 +159,7 @@ export default function AppShell({ profile, tabs, children, homeHref, fullWidth 
           </Link>
         </div>
         <div className="flex items-center gap-1.5 sm:gap-3 text-sm">
+          <BuscaRapida role={profile.role} />
           <a
             href="https://wa.me/5515996540710?text=Ol%C3%A1%2C%20preciso%20de%20ajuda%20com%20o%20sistema%20de%20or%C3%A7amentos%20FixIn."
             target="_blank"
