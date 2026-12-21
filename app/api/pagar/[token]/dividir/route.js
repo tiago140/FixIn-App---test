@@ -38,7 +38,7 @@ export async function POST(req, { params }) {
       const valor = centavos[i] / 100; const orderNsu = randomUUID();
       const sufixo = centavos.length > 1 ? ` parte ${i + 1} de ${centavos.length}` : (entrada ? ' entrada 50%' : parcela === 'saldo' ? ' saldo' : '');
       const obs = textoComprovante(o, sufixo);
-      const url = await criarLink({ orderNsu, valor, descricao: obs, redirectUrl: urlPagamento(token), webhookUrl: `${SITE}/api/webhooks/infinitepay` });
+      const url = await criarLink({ orderNsu, valor, descricao: textoComprovante(o, sufixo, 120), redirectUrl: urlPagamento(token), webhookUrl: `${SITE}/api/webhooks/infinitepay` });
       novas.push({ lancamento_id: l.id, provedor: 'infinitepay', parcela, valor, externo_id: orderNsu, url, tipo_cobranca: 'LINK', vencimento, observacao: obs });
     }
     const { error } = await admin.from('cobrancas').insert(novas);
