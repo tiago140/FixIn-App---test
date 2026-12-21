@@ -94,7 +94,7 @@ export default function Chat({ orcamentoId, profile, mensagensIniciais }) {
                 m.autor_id === profile.id ? 'bg-marinho text-white' : 'bg-papel border border-linha'
               }`}
             >
-              <div className="text-[10px] opacity-70 mb-0.5 flex items-center gap-1">
+              <div className="text-xs opacity-70 mb-0.5 flex items-center gap-1">
                 <span
                   className="inline-block w-1.5 h-1.5 rounded-full"
                   style={{ background: m.autor_role === 'master' ? '#14532F' : '#1D5FA8' }}

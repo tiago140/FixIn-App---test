@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 const ent = 'w-full border border-linha-forte rounded-lg px-3 py-2.5 bg-white text-sm';
 const Campo = ({ rotulo, dica, children }) => (
-  <label className="block"><span className="block text-xs font-semibold text-marinho/75 mb-1">{rotulo}</span>{children}{dica && <span className="block text-[11px] text-marinho/75 mt-1">{dica}</span>}</label>
+  <label className="block"><span className="block text-xs font-semibold text-marinho/75 mb-1">{rotulo}</span>{children}{dica && <span className="block text-xs text-marinho/75 mt-1">{dica}</span>}</label>
 );
 
 export default function CadastroImobiliariaForm() {

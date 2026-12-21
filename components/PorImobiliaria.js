@@ -27,7 +27,7 @@ export default function PorImobiliaria({ orcamentos, agora = new Date() }) {
             <Link key={l.id} href={`?cliente=${l.id}`} data-imobiliaria={l.id} className={`grid ${cab} gap-3 px-4 py-2.5 border-t border-linha items-center hover:bg-papel text-sm`}>
               <span className="font-semibold text-marinho truncate">{l.nome}</span>
               <span className="text-right font-mono font-bold text-marinho">{l.v.total.qtd}</span>
-              <span className="text-right font-mono text-marinho"><b>{l.v.aguardando.qtd}</b> · {fmtBRL(l.v.aguardando.valor)}{l.v.aguardando.maisAntigoDias >= 8 ? <span className="block text-[11px] text-alerta">mais antigo: {l.v.aguardando.maisAntigoDias} dias</span> : null}</span>
+              <span className="text-right font-mono text-marinho"><b>{l.v.aguardando.qtd}</b> · {fmtBRL(l.v.aguardando.valor)}{l.v.aguardando.maisAntigoDias >= 8 ? <span className="block text-xs text-alerta">mais antigo: {l.v.aguardando.maisAntigoDias} dias</span> : null}</span>
               <span className="text-right font-mono text-marinho"><b>{l.v.aOrcar.qtd}</b>{l.v.aOrcar.valor > 0 ? <> · {fmtBRL(l.v.aOrcar.valor)}</> : null}</span>
               <span className="text-right font-mono text-sucesso"><b>{l.v.aprovados.qtd}</b> · {fmtBRL(l.v.aprovados.valor)}</span>
               <span className="text-right font-mono text-erro"><b>{l.v.recusados.qtd}</b> · {fmtBRL(l.v.recusados.valor)}</span>

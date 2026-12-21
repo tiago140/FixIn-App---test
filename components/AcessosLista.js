@@ -81,7 +81,7 @@ function Linha({ a, meuId, souDono }) {
         <div>
           <div className="font-semibold flex items-center gap-2 flex-wrap">
             {a.nome_completo}
-            {eu && <span className="text-[10px] font-normal text-marinho/75">(você)</span>}
+            {eu && <span className="text-xs font-normal text-marinho/75">(você)</span>}
             {a.dono && <span className="tag bg-marinho text-white">Dono</span>}
             {a.ativo === false && <span className="tag bg-erro/15 text-erro">Desativado</span>}
           </div>

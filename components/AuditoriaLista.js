@@ -27,7 +27,7 @@ export default function AuditoriaLista({ registros }) {
       ) : (
         registros.map((r) => (
           <div key={r.id} className="py-3 border-b border-linha">
-            <span className="block text-[11px] font-mono text-marinho/75">
+            <span className="block text-xs font-mono text-marinho/75">
               {fmtDataHora(r.criado_em)} · {r.autor_nome} ({r.autor_role === 'master' ? 'master' : r.autor_role})
             </span>
             <span className="font-semibold">

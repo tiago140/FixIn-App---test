@@ -12,7 +12,7 @@ function Campo({ rotulo, dica, children, className = '' }) {
     <label className={`block ${className}`}>
       <span className="block text-xs font-semibold text-marinho/75 mb-1">{rotulo}</span>
       {children}
-      {dica && <span className="block text-[11px] text-marinho/75 mt-1">{dica}</span>}
+      {dica && <span className="block text-xs text-marinho/75 mt-1">{dica}</span>}
     </label>
   );
 }

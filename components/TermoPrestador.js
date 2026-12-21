@@ -39,7 +39,7 @@ export default function TermoPrestador({ titulo, clausulas, versao, nomeEsperado
           <input value={nome} onChange={(e) => setNome(e.target.value)} required className="w-full border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm" placeholder="Seu nome completo" />
         </label>
         <button disabled={ocupado || !aceito || !nome.trim()} className="btn btn-primario disabled:opacity-50">{ocupado ? 'Registrando…' : 'Assinar e continuar'}</button>
-        <p className="text-[11px] text-marinho/75">O aceite registra seu nome, data, hora, endereço de rede e dispositivo.</p>
+        <p className="text-xs text-marinho/75">O aceite registra seu nome, data, hora, endereço de rede e dispositivo.</p>
       </form>
     </div>
   );

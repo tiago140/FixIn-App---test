@@ -225,7 +225,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
                   <div className="text-right">
                     <div className="font-bold">{fmtBRL(l.valor)}</div>
                     {Number(l.valor_pago) > 0 && l.status !== 'pago' && <div className="text-xs text-marinho/75">pago {fmtBRL(l.valor_pago)}</div>}
-                    <span className={`inline-block mt-1 text-[11px] font-semibold rounded-full px-2 py-0.5 ${atrasado ? 'bg-red-100 text-red-700' : l.status === 'pago' ? 'bg-verde/15 text-verde' : 'bg-marinho/10 text-marinho'}`}>
+                    <span className={`inline-block mt-1 text-xs font-semibold rounded-full px-2 py-0.5 ${atrasado ? 'bg-red-100 text-red-700' : l.status === 'pago' ? 'bg-verde/15 text-verde' : 'bg-marinho/10 text-marinho'}`}>
                       {atrasado ? 'Vencido' : STATUS_LANC[l.status]}
                     </span>
                   </div>
@@ -234,7 +234,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
                 {l.tipo === 'receber' && Number(l.valor) > 0 && (
                   <div className="mt-3">
                     <div className="h-2 rounded bg-marinho/10 overflow-hidden"><div className="h-2 bg-verde" style={{ width: `${Math.min(100, (Number(l.valor_pago || 0) / Number(l.valor)) * 100)}%` }} /></div>
-                    <div className="text-[11px] text-marinho/75 mt-1">
+                    <div className="text-xs text-marinho/75 mt-1">
                       {negociados.includes(l.orcamento_id)
                         ? <>Negociado em 50% + 50% · entrada {fmtBRL(Number(l.valor) / 2)} · saldo {fmtBRL(Number(l.valor) / 2)} vence {fmtDate(l.vencimento)} · recebido {fmtBRL(l.valor_pago || 0)}</>
                         : <>À vista (100%) · recebido {fmtBRL(l.valor_pago || 0)}</>}
@@ -262,7 +262,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
                       <div key={c.id} className="flex flex-wrap items-center gap-2 text-xs border border-linha rounded px-2 py-1.5">
                         <span className="font-semibold">Cobrança {c.parcela === 'entrada' ? 'entrada 50%' : c.parcela === 'saldo' ? 'saldo' : 'integral'}</span>
                         <span className="text-marinho/75">{fmtBRL(c.valor)} · vence {fmtDate(c.vencimento)}</span>
-                        {c.observacao && <span className="basis-full text-[11px] text-marinho/75 break-all">Ref. do comprovante: {c.observacao}</span>}
+                        {c.observacao && <span className="basis-full text-xs text-marinho/75 break-all">Ref. do comprovante: {c.observacao}</span>}
                         <span className="flex-1" />
                         {c.status === 'no_caixa' && <span className="text-verde font-semibold">✓ No caixa</span>}
                         {c.status === 'aprovado' && <span className="text-verde font-semibold">Aprovado (aguardando repasse)</span>}
@@ -276,7 +276,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
                     ))}
                     {emAberto(l) && !(cobrDoLanc[l.id] || []).some((c) => c.status === 'pendente') && (
                       <div className="flex flex-wrap gap-2 items-center">
-                        <span className="text-[11px] text-marinho/75">Gerar cobrança{ambiente === 'sandbox' ? ' (teste)' : ''}:</span>
+                        <span className="text-xs text-marinho/75">Gerar cobrança{ambiente === 'sandbox' ? ' (teste)' : ''}:</span>
                         {negociados.includes(l.orcamento_id) && Number(l.valor_pago || 0) === 0 && <Btn onClick={() => setGerando({ id: l.id, parcela: 'entrada', avulso: false, nome: '', documento: '', email: '' })} off={ocupado === l.id}>Cobrar entrada 50%</Btn>}
                         {Number(l.valor_pago || 0) > 0 && <Btn onClick={() => setGerando({ id: l.id, parcela: 'saldo', avulso: false, nome: '', documento: '', email: '' })} off={ocupado === l.id}>Cobrar saldo</Btn>}
                         {!negociados.includes(l.orcamento_id) && Number(l.valor_pago || 0) === 0 && <Btn onClick={() => setGerando({ id: l.id, parcela: 'total', avulso: false, nome: '', documento: '', email: '' })} off={ocupado === l.id}>Cobrar 100%</Btn>}
@@ -479,13 +479,13 @@ function PorOrcamento({ lancamentos, pagarDoOrcamento }) {
                   </div>
                   <div className="whitespace-nowrap text-right">
                     <div className="text-sm font-semibold text-marinho">{fmtBRL(falta)}</div>
-                    <div className="text-[11px] text-marinho/75">falta receber</div>
+                    <div className="text-xs text-marinho/75">falta receber</div>
                   </div>
                 </div>
                 <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-marinho/10" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
                   <div className="h-full rounded-full bg-verde" style={{ width: `${pago > 0 ? Math.max(pct, 3) : 0}%` }} />
                 </div>
-                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-marinho/75">
+                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-xs text-marinho/75">
                   <span>Recebido {fmtBRL(pago)} de {fmtBRL(valor)} · {pct}%</span>
                   {p
                     ? <span>{p.prestadores?.nome || 'Prestador'} {fmtBRL(p.valor)} · margem {fmtBRL(valor - Number(p.valor))}</span>
@@ -496,7 +496,7 @@ function PorOrcamento({ lancamentos, pagarDoOrcamento }) {
           })}
         </ul>
       )}
-      {todas.length > linhas.length && <p className="mt-3 text-[11px] text-marinho/75">Mais {todas.length - linhas.length} em aberto. A lista completa está logo abaixo, em "A receber".</p>}
+      {todas.length > linhas.length && <p className="mt-3 text-xs text-marinho/75">Mais {todas.length - linhas.length} em aberto. A lista completa está logo abaixo, em "A receber".</p>}
     </div>
   );
 }
@@ -518,9 +518,9 @@ function Proximos30({ lancamentos, hoje }) {
     <div className="card p-5">
       <h3 className="text-base font-semibold text-marinho">Próximos 30 dias</h3>
       <div className="mt-3 grid grid-cols-3 gap-3">
-        <div className="rounded-lg bg-verde/10 px-3 py-2"><div className="text-[11px] font-semibold text-verde">Entra</div><div className="text-sm font-semibold text-marinho">{fmtBRL(totEnt)}</div></div>
-        <div className="rounded-lg bg-marinho/10 px-3 py-2"><div className="text-[11px] font-semibold text-marinho/75">Sai</div><div className="text-sm font-semibold text-marinho">{fmtBRL(totSai)}</div></div>
-        <div className={`rounded-lg px-3 py-2 ${saldo < 0 ? 'bg-erro/10' : 'bg-sucesso/10'}`}><div className={`text-[11px] font-semibold ${saldo < 0 ? 'text-erro' : 'text-sucesso'}`}>Saldo</div><div className="text-sm font-semibold text-marinho">{fmtBRL(saldo)}</div></div>
+        <div className="rounded-lg bg-verde/10 px-3 py-2"><div className="text-xs font-semibold text-verde">Entra</div><div className="text-sm font-semibold text-marinho">{fmtBRL(totEnt)}</div></div>
+        <div className="rounded-lg bg-marinho/10 px-3 py-2"><div className="text-xs font-semibold text-marinho/75">Sai</div><div className="text-sm font-semibold text-marinho">{fmtBRL(totSai)}</div></div>
+        <div className={`rounded-lg px-3 py-2 ${saldo < 0 ? 'bg-erro/10' : 'bg-sucesso/10'}`}><div className={`text-xs font-semibold ${saldo < 0 ? 'text-erro' : 'text-sucesso'}`}>Saldo</div><div className="text-sm font-semibold text-marinho">{fmtBRL(saldo)}</div></div>
       </div>
       <ul className="mt-4 space-y-3">
         {faixas.map((f) => {
@@ -528,15 +528,15 @@ function Proximos30({ lancamentos, hoje }) {
           return (
             <li key={f.rot} className="grid grid-cols-[88px_1fr] items-center gap-3">
               <div className={`text-xs font-semibold ${vazio ? 'text-marinho/75' : 'text-marinho'}`}>{f.rot}</div>
-              {vazio ? <div className="text-[11px] text-marinho/75">Sem movimento</div> : (
+              {vazio ? <div className="text-xs text-marinho/75">Sem movimento</div> : (
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <div className="h-2.5 flex-1 rounded-full bg-marinho/5"><div className="h-full rounded-full bg-verde" style={{ width: `${f.ent > 0 ? Math.max((f.ent / max) * 100, 2) : 0}%` }} /></div>
-                    <span className="w-24 text-right text-[11px] font-medium text-verde">{f.ent > 0 ? `+ ${fmtBRL(f.ent)}` : '—'}</span>
+                    <span className="w-24 text-right text-xs font-medium text-verde">{f.ent > 0 ? `+ ${fmtBRL(f.ent)}` : '—'}</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="h-2.5 flex-1 rounded-full bg-marinho/5"><div className="h-full rounded-full bg-marinho" style={{ width: `${f.sai > 0 ? Math.max((f.sai / max) * 100, 2) : 0}%` }} /></div>
-                    <span className="w-24 text-right text-[11px] font-medium text-marinho">{f.sai > 0 ? `− ${fmtBRL(f.sai)}` : '—'}</span>
+                    <span className="w-24 text-right text-xs font-medium text-marinho">{f.sai > 0 ? `− ${fmtBRL(f.sai)}` : '—'}</span>
                   </div>
                 </div>
               )}
@@ -544,7 +544,7 @@ function Proximos30({ lancamentos, hoje }) {
           );
         })}
       </ul>
-      <p className="mt-4 text-[11px] text-marinho/75">Atrasados entram em "Esta semana". Verde = entra, azul = sai.</p>
+      <p className="mt-4 text-xs text-marinho/75">Atrasados entram em "Esta semana". Verde = entra, azul = sai.</p>
     </div>
   );
 }
@@ -561,7 +561,7 @@ function BotaoTikpag({ pronto, off, onClick }) {
       {semLogo
         ? <span className="font-bold tracking-tight">TikPag</span>
         : <img src="/tikpag-logo.png" alt="TikPag" height="16" style={{ height: 16, width: 'auto' }} onError={() => setSemLogo(true)} />}
-      {!pronto && <span className="text-[10px] font-normal text-marinho/75">(em breve)</span>}
+      {!pronto && <span className="text-xs font-normal text-marinho/75">(em breve)</span>}
     </button>
   );
 }

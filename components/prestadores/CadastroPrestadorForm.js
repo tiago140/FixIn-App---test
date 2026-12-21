@@ -4,7 +4,7 @@ import { AREAS_SERVICO } from '@/lib/areasServico';
 
 const ent = 'w-full border border-linha-forte rounded-lg px-3 py-2.5 bg-white text-sm';
 const Campo = ({ rotulo, dica, children, className = '' }) => (
-  <label className={`block ${className}`}><span className="block text-xs font-semibold text-marinho/75 mb-1">{rotulo}</span>{children}{dica && <span className="block text-[11px] text-marinho/75 mt-1">{dica}</span>}</label>
+  <label className={`block ${className}`}><span className="block text-xs font-semibold text-marinho/75 mb-1">{rotulo}</span>{children}{dica && <span className="block text-xs text-marinho/75 mt-1">{dica}</span>}</label>
 );
 
 export default function CadastroPrestadorForm() {
@@ -76,7 +76,7 @@ export default function CadastroPrestadorForm() {
           <Campo rotulo="Tipo da chave Pix *"><select value={f.pix_tipo} onChange={set('pix_tipo')} className={ent}><option value="cpf">CPF</option><option value="cnpj">CNPJ</option><option value="email">E-mail</option><option value="telefone">Telefone</option><option value="aleatoria">Chave aleatória</option></select></Campo>
           <Campo rotulo="Chave Pix *"><input value={f.pix_chave} onChange={set('pix_chave')} className={ent} /></Campo>
         </div>
-        <p className="text-[11px] text-marinho/75">Dados bancários são opcionais.</p>
+        <p className="text-xs text-marinho/75">Dados bancários são opcionais.</p>
         <div className="grid sm:grid-cols-3 gap-3">
           <Campo rotulo="Banco"><input value={f.banco} onChange={set('banco')} className={ent} /></Campo>
           <Campo rotulo="Agência"><input value={f.agencia} onChange={set('agencia')} className={ent} /></Campo>

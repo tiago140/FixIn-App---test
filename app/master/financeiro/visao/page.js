@@ -18,7 +18,7 @@ function Kpi({ rotulo, valor, sub, cor }) {
     <div className="card p-4">
       <div className="text-xl font-bold" style={{ color: cor }}>{fmtBRL(valor)}</div>
       <div className="text-xs text-marinho/75">{rotulo}</div>
-      {sub && <div className="text-[11px] text-marinho/75 mt-0.5">{sub}</div>}
+      {sub && <div className="text-xs text-marinho/75 mt-0.5">{sub}</div>}
     </div>
   );
 }
@@ -121,7 +121,7 @@ export default async function VisaoPage({ searchParams }) {
                 <td className="p-3 text-right whitespace-nowrap">{fmtBRL(r.total)}</td>
                 <td className="p-3 text-right whitespace-nowrap text-verde font-semibold">
                   {fmtBRL(r.recebido)}
-                  {r.recebido > 0 && r.rec.data_pagamento && <div className="text-[11px] font-normal text-marinho/75">em {fmtDate(r.rec.data_pagamento)}</div>}
+                  {r.recebido > 0 && r.rec.data_pagamento && <div className="text-xs font-normal text-marinho/75">em {fmtDate(r.rec.data_pagamento)}</div>}
                 </td>
                 <td className="p-3 text-right whitespace-nowrap">{r.falta > 0 ? fmtBRL(r.falta) : <span className="text-marinho/75">–</span>}</td>
                 <td className="p-3">
@@ -138,7 +138,7 @@ export default async function VisaoPage({ searchParams }) {
                 <td className="p-3 text-right whitespace-nowrap">
                   {r.pag && r.faltaPrest > 0 && (<>
                     <span className={r.prestAtrasado ? 'text-red-700 font-semibold' : 'font-semibold'}>{fmtBRL(r.faltaPrest)}</span>
-                    <div className="text-[11px] text-marinho/75">{r.pag.status === 'previsto' ? 'aguardando aprovação' : 'aprovado para pagar'}{r.prestAtrasado ? ' · atrasado' : ''}</div>
+                    <div className="text-xs text-marinho/75">{r.pag.status === 'previsto' ? 'aguardando aprovação' : 'aprovado para pagar'}{r.prestAtrasado ? ' · atrasado' : ''}</div>
                   </>)}
                   {r.pag && r.faltaPrest === 0 && <span className="text-xs text-verde font-semibold">Pago</span>}
                 </td>

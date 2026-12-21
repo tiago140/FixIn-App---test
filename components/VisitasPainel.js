@@ -373,7 +373,7 @@ export default function VisitasPainel({ visitas, role = 'master' }) {
                   <div className="flex flex-wrap gap-1">
                     {doDia.slice(0, 6).map((v) => <span key={v.id} className={`h-2.5 w-2.5 rounded-full ${COR[situacao(v, role).cor].ponto}`} />)}
                   </div>
-                  {doDia.length > 0 && <div className="mt-1 hidden text-[11px] font-semibold text-marinho/75 sm:block">{doDia.length} visita{doDia.length === 1 ? '' : 's'}</div>}
+                  {doDia.length > 0 && <div className="mt-1 hidden text-xs font-semibold text-marinho/75 sm:block">{doDia.length} visita{doDia.length === 1 ? '' : 's'}</div>}
                 </button>
               );
             })}

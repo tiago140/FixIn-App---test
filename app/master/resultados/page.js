@@ -122,7 +122,7 @@ export default async function ResultadosPage() {
         return (
           <div key={o.id} className="flex justify-between items-center py-3 border-b border-linha gap-2 flex-wrap">
             <div>
-              <div className="text-[11px] font-mono text-marinho/75">
+              <div className="text-xs font-mono text-marinho/75">
                 <Link href={`/master/orcamentos/${o.id}`} className="hover:underline">{o.numero}</Link> ·{' '}
                 <Link href={`/master/clientes/${o.cliente_id}`} className="hover:underline">{o.clientes?.nome_empresa}</Link>
               </div>
@@ -146,7 +146,7 @@ export default async function ResultadosPage() {
           {reprovados.map((o) => (
             <div key={o.id} className="flex justify-between items-center py-3 border-b border-linha">
               <div>
-                <div className="text-[11px] font-mono text-marinho/75">
+                <div className="text-xs font-mono text-marinho/75">
                   <Link href={`/master/orcamentos/${o.id}`} className="hover:underline">{o.numero}</Link> ·{' '}
                   <Link href={`/master/clientes/${o.cliente_id}`} className="hover:underline">{o.clientes?.nome_empresa}</Link>
                 </div>

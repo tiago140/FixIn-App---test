@@ -62,7 +62,7 @@ export default function DocumentosFiscais({ orcamentoId, documentos, role }) {
         documentos.map((d) => (
           <div key={d.id} className="flex justify-between items-center py-2 border-b border-linha text-sm">
             <div>
-              <span className="font-mono text-[10px] text-marinho/75">{d.tipo === 'nf' ? 'NOTA FISCAL' : 'BOLETO'}</span>
+              <span className="font-mono text-xs text-marinho/75">{d.tipo === 'nf' ? 'NOTA FISCAL' : 'BOLETO'}</span>
               <div className="font-medium">{d.numero || '—'}</div>
             </div>
             <div className="flex gap-2">

@@ -44,7 +44,7 @@ export function PainelPrestadorView({ profile, todas, fin, cadastro = { pct: 100
                 <span className="block font-semibold truncate">{o.endereco}</span>
                 <span className="block text-xs text-marinho/75">{o.numero} · {ORIGEM_OS[o.origem]}</span>
                 {o.status === 'reprovada' && o.reprovacao_motivo && <span className="block text-xs text-erro mt-1 line-clamp-2">Ajustar: {o.reprovacao_motivo}</span>}
-                {(() => { const pz = situacaoPrazo(o.prazo_em, o.status); return pz ? <span className={`inline-block text-[11px] font-semibold mt-1 ${pz.cor === 'erro' ? 'text-erro' : pz.cor === 'alerta' ? 'text-alerta' : 'text-marinho/75'}`}>{pz.texto}</span> : null; })()}
+                {(() => { const pz = situacaoPrazo(o.prazo_em, o.status); return pz ? <span className={`inline-block text-xs font-semibold mt-1 ${pz.cor === 'erro' ? 'text-erro' : pz.cor === 'alerta' ? 'text-alerta' : 'text-marinho/75'}`}>{pz.texto}</span> : null; })()}
               </span>
               <span className="flex items-center gap-3 shrink-0"><StatusOS status={o.status} /><ArrowRight size={16} className="text-marinho/75" /></span>
             </Link>
@@ -54,10 +54,10 @@ export function PainelPrestadorView({ profile, todas, fin, cadastro = { pct: 100
 
       <h2 className="font-semibold text-lg mb-3">Seu dinheiro</h2>
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-8">
-        <Link href="/prestador/financeiro" className="card rounded-xl p-4 border-l-4 border-l-alerta"><span className="block text-xs text-marinho/75">A receber</span><span className="block text-xl font-bold font-mono mt-1">{brl(fin.aReceber)}</span><span className="block text-[11px] text-marinho/75 mt-1">aprovado, ainda não pago</span></Link>
-        <Link href="/prestador/financeiro" className="card rounded-xl p-4 border-l-4 border-l-sucesso"><span className="block text-xs text-marinho/75">Já recebido</span><span className="block text-xl font-bold font-mono mt-1">{brl(fin.recebido)}</span><span className="block text-[11px] text-marinho/75 mt-1">{fin.processando > 0 ? `${brl(fin.processando)} em processamento` : 'com comprovante'}</span></Link>
-        <Link href="/prestador/financeiro" className="card rounded-xl p-4 border-l-4 border-l-marinho"><span className="block text-xs text-marinho/75">Em execução</span><span className="block text-xl font-bold font-mono mt-1">{brl(fin.emExecucao)}</span><span className="block text-[11px] text-marinho/75 mt-1">serviços em andamento</span></Link>
-        <Link href="/prestador/financeiro" className={`card rounded-xl p-4 border-l-4 ${fin.semNota ? 'border-l-erro' : 'border-l-sucesso'}`}><span className="block text-xs text-marinho/75">Notas fiscais</span><span className="block text-xl font-bold mt-1">{fin.semNota ? `${fin.semNota} pendente${fin.semNota > 1 ? 's' : ''}` : 'Em dia'}</span><span className="block text-[11px] text-marinho/75 mt-1">{fin.semNota ? 'anexe para receber' : 'nada pendente'}</span></Link>
+        <Link href="/prestador/financeiro" className="card rounded-xl p-4 border-l-4 border-l-alerta"><span className="block text-xs text-marinho/75">A receber</span><span className="block text-xl font-bold font-mono mt-1">{brl(fin.aReceber)}</span><span className="block text-xs text-marinho/75 mt-1">aprovado, ainda não pago</span></Link>
+        <Link href="/prestador/financeiro" className="card rounded-xl p-4 border-l-4 border-l-sucesso"><span className="block text-xs text-marinho/75">Já recebido</span><span className="block text-xl font-bold font-mono mt-1">{brl(fin.recebido)}</span><span className="block text-xs text-marinho/75 mt-1">{fin.processando > 0 ? `${brl(fin.processando)} em processamento` : 'com comprovante'}</span></Link>
+        <Link href="/prestador/financeiro" className="card rounded-xl p-4 border-l-4 border-l-marinho"><span className="block text-xs text-marinho/75">Em execução</span><span className="block text-xl font-bold font-mono mt-1">{brl(fin.emExecucao)}</span><span className="block text-xs text-marinho/75 mt-1">serviços em andamento</span></Link>
+        <Link href="/prestador/financeiro" className={`card rounded-xl p-4 border-l-4 ${fin.semNota ? 'border-l-erro' : 'border-l-sucesso'}`}><span className="block text-xs text-marinho/75">Notas fiscais</span><span className="block text-xl font-bold mt-1">{fin.semNota ? `${fin.semNota} pendente${fin.semNota > 1 ? 's' : ''}` : 'Em dia'}</span><span className="block text-xs text-marinho/75 mt-1">{fin.semNota ? 'anexe para receber' : 'nada pendente'}</span></Link>
       </div>
 
       <h2 className="font-semibold text-lg mb-3">Suas ordens</h2>

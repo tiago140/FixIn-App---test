@@ -77,7 +77,7 @@ function Pessoa({ p, eu }) {
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-semibold text-lg text-marinho">{p.nome_completo}</span>
-            {eu && <span className="text-[11px] font-bold rounded-full px-2 py-0.5 bg-marinho/10 text-marinho">Você</span>}
+            {eu && <span className="text-xs font-bold rounded-full px-2 py-0.5 bg-marinho/10 text-marinho">Você</span>}
             <span className="text-[11px] font-bold uppercase tracking-wide rounded px-2 py-0.5 text-white" style={{ background: admin ? '#17704A' : '#475569' }}>
               {admin ? 'Administrador' : 'Operacional'}
             </span>
@@ -123,7 +123,7 @@ function Pessoa({ p, eu }) {
                   <option value="admin">Administrador — vê tudo, inclusive valores e a equipe</option>
                   <option value="operacional">Operacional — sem valores em R$</option>
                 </select>
-                {eu && <span className="block mt-1 text-[11px]">Você não pode mudar o seu próprio perfil.</span>}
+                {eu && <span className="block mt-1 text-xs">Você não pode mudar o seu próprio perfil.</span>}
               </label>
               <div className="sm:col-span-2 flex gap-2 justify-end">
                 <button type="button" onClick={() => setModo(null)} className={botao}>Cancelar</button>

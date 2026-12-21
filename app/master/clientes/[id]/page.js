@@ -42,7 +42,7 @@ export default async function ClienteDetalhePage({ params }) {
         orcamentos.map((o) => (
           <Link key={o.id} href={`/master/orcamentos/${o.id}`} className="flex items-center justify-between py-3 border-b border-linha hover:bg-papel">
             <div>
-              <span className="block text-[11px] font-mono text-marinho/75">{o.numero}</span>
+              <span className="block text-xs font-mono text-marinho/75">{o.numero}</span>
               <span className="font-semibold">{o.endereco}</span>
               <div className="text-xs text-marinho/75">{fmtDate(o.criado_em)}</div>
             </div>

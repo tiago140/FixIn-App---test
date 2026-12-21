@@ -51,7 +51,7 @@ export default function PainelConteudo({ orcamentos, papel = 'master', veValores
           {novasSolicitacoes.slice(0, 4).map((o) => (
             <Link key={o.id} href={`/master/orcamentos/${o.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 border-t border-marinho/15 hover:bg-white text-sm">
               <span className="min-w-0">
-                <span className="font-mono text-[11px] text-marinho/75 mr-2">{o.numero}</span>
+                <span className="font-mono text-xs text-marinho/75 mr-2">{o.numero}</span>
                 <b>{o.endereco}</b>
                 {o.clientes?.nome_empresa && <span className="text-marinho/75"> · {o.clientes.nome_empresa}</span>}
               </span>
