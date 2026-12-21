@@ -31,3 +31,12 @@ test('comprovante do orçamento aceita PDF e imagem, com limite de tamanho', () 
   assert.match(api2, /10 \* 1024 \* 1024/);
   assert.match(readFileSync('components/ComprovantesPagamento.js', 'utf8'), /accept="application\/pdf,image\/\*"/);
 });
+
+test('autocadastro de imobiliária: público, com isca anti-robô e aprovação só do master', () => {
+  const pub = readFileSync('app/api/cadastro-imobiliaria/route.js', 'utf8');
+  assert.match(pub, /b\.site/);
+  assert.match(pub, /imobiliarias_cadastros/);
+  const dec = readFileSync('app/api/imobiliarias/cadastros/[id]/route.js', 'utf8');
+  assert.match(dec, /profile\?\.role !== 'master'/);
+  assert.match(dec, /subrole: 'admin'/);
+});
