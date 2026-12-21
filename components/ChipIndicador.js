@@ -7,7 +7,7 @@ export default function ChipIndicador({ n, texto, tom = 'info', alvo }) {
   if (!n) return null;
   const cor = TONS[tom] || TONS.info;
   const chip = (
-    <span className="inline-flex items-center gap-1.5 text-sm font-semibold rounded-full px-3 py-1 border" style={{ color: cor, borderColor: `${cor}55`, background: `${cor}14` }}>
+    <span className="inline-flex items-center gap-1.5 text-sm font-semibold rounded-full px-3 py-1 border" style={{ color: cor, borderColor: `${cor}55`, background: `${cor}1A` }}>
       <span className="font-bold">{n}</span> {texto}
     </span>
   );
