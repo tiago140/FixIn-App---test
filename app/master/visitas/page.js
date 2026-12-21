@@ -24,7 +24,7 @@ export default async function VisitasPage() {
         subtitulo="Responda aos pedidos das imobiliárias e acompanhe o que está combinado"
         direita={
           <>
-        <Link href="/master/visitas/novo" className="bg-verde text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-sm">
+        <Link href="/master/visitas/novo" className="btn btn-primario">
           + Agendar visita
         </Link>
           </>

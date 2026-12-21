@@ -131,7 +131,7 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
             </div>
             <label className="flex items-center gap-2 text-xs text-marinho/75">
         Ordenar cartões
-        <select value={ordem} onChange={(e) => setOrdem(e.target.value)} className="border border-linha rounded-lg bg-white px-2 py-2 text-sm text-marinho">
+        <select value={ordem} onChange={(e) => setOrdem(e.target.value)} className="border border-linha-forte rounded-lg bg-white px-2 py-2 text-sm text-marinho">
           <option value="padrao">Padrão (aprovados: o mais antigo primeiro)</option>
           <option value="aprovacao">Aprovados há mais tempo primeiro</option>
           <option value="aprovacao_recente">Aprovados mais recentes primeiro</option>

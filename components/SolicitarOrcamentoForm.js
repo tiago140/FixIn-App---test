@@ -81,7 +81,7 @@ export default function SolicitarOrcamentoForm() {
       <div className="card p-5 space-y-4">
         <div>
           <label className="block text-xs text-marinho/75 mb-1">Tipo de solicitação</label>
-          <select value={form.tipo} onChange={set('tipo')} className="w-full border border-linha rounded px-3 py-2 bg-papel">
+          <select value={form.tipo} onChange={set('tipo')} className="w-full border border-linha-forte rounded px-3 py-2 bg-white">
             <option value="rescisao">Rescisão / desocupação</option>
             <option value="manutencao">Manutenção (contrato ativo)</option>
           </select>
@@ -99,11 +99,11 @@ export default function SolicitarOrcamentoForm() {
         </div>
         <div>
           <label className="block text-xs text-marinho/75 mb-1">Endereço do imóvel</label>
-          <input value={form.endereco} onChange={set('endereco')} required className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+          <input value={form.endereco} onChange={set('endereco')} required className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
         </div>
         <div>
           <label className="block text-xs text-marinho/75 mb-1">Descreva o que precisa</label>
-          <textarea value={form.descricao} onChange={set('descricao')} rows={4} placeholder="Conte o que está acontecendo ou o que precisa ser orçado" className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+          <textarea value={form.descricao} onChange={set('descricao')} rows={4} placeholder="Conte o que está acontecendo ou o que precisa ser orçado" className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
         </div>
       </div>
 
@@ -126,16 +126,16 @@ export default function SolicitarOrcamentoForm() {
         <h3 className="font-semibold text-sm">Dados do cliente final (para NF/boleto, quando necessário)</h3>
         <div>
           <label className="block text-xs text-marinho/75 mb-1">Nome completo</label>
-          <input value={form.nome_cliente_final} onChange={set('nome_cliente_final')} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+          <input value={form.nome_cliente_final} onChange={set('nome_cliente_final')} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
         </div>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs text-marinho/75 mb-1">CPF</label>
-            <input value={form.cpf_cliente_final} onChange={set('cpf_cliente_final')} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+            <input value={form.cpf_cliente_final} onChange={set('cpf_cliente_final')} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
           </div>
           <div>
             <label className="block text-xs text-marinho/75 mb-1">CNPJ (se aplicável)</label>
-            <input value={form.cnpj_cliente_final} onChange={set('cnpj_cliente_final')} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+            <input value={form.cnpj_cliente_final} onChange={set('cnpj_cliente_final')} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
           </div>
         </div>
       </div>

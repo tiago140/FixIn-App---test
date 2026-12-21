@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { PIX_TIPOS } from '@/lib/estornos';
 
-const campo = 'w-full border border-linha rounded px-3 py-2 bg-papel';
+const campo = 'w-full border border-linha-forte rounded px-3 py-2 bg-white';
 
 export default function EstornoForm({ orcamentos = [] }) {
   const router = useRouter();
@@ -65,7 +65,7 @@ export default function EstornoForm({ orcamentos = [] }) {
       </div>
 
       <div className="text-xs text-marinho/75">A FixIn analisa o pedido e responde por aqui e por e-mail. Se for aprovado, o pagamento é feito no Pix informado.</div>
-      <button disabled={salvando} className="bg-verde text-white rounded px-4 py-2.5 text-sm font-semibold disabled:opacity-50 w-full">{salvando ? 'Enviando…' : 'Enviar pedido de estorno'}</button>
+      <button disabled={salvando} className="btn btn-primario disabled:opacity-50 w-full">{salvando ? 'Enviando…' : 'Enviar pedido de estorno'}</button>
     </form>
   );
 }

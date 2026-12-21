@@ -67,7 +67,7 @@ export default function FiltroImobiliaria({ opcoes, selecionado = null, totalGer
     ir({ de: a, ate: b });
   };
 
-  const campo = 'border border-linha rounded-lg px-3 py-2 bg-papel text-sm text-marinho';
+  const campo = 'border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm text-marinho';
   return (
     <div role="search" className="flex items-center gap-3 flex-wrap mb-5 bg-white border border-linha rounded-lg px-4 py-3 shadow-sm">
       <label htmlFor="filtro-imobiliaria" className="inline-flex items-center gap-2 text-sm font-semibold text-marinho"><Building2 size={16} /> Imobiliária</label>

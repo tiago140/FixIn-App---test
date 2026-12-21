@@ -39,7 +39,7 @@ export default function NovoClienteForm() {
       <Field label="Pessoa de contato" value={form.nome} onChange={set('nome')} />
       <Field label="E-mail" type="email" value={form.email} onChange={set('email')} />
       <Field label="CNPJ" value={form.cnpj} onChange={set('cnpj')} />
-      <button disabled={salvando} className="bg-marinho text-white rounded px-4 py-2 text-sm font-semibold disabled:opacity-50">
+      <button disabled={salvando} className="btn btn-primario disabled:opacity-50">
         {salvando ? 'Salvando…' : 'Cadastrar'}
       </button>
     </form>

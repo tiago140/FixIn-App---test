@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-const ent = 'w-full border border-linha rounded-lg px-3 py-2 bg-papel text-sm';
+const ent = 'w-full border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm';
 const ORIGENS = [
   ['visita', 'Visita'], ['chamado', 'Chamado'], ['orcamento', 'Orçamento'], ['avulsa', 'Avulsa'],
 ];
@@ -92,7 +92,7 @@ export default function NovaOrdemForm({ prestadores, visitas, chamados, orcament
         <input value={f.chaves} onChange={set('chaves')} className={ent} placeholder="Ex.: portaria do condomínio com o João, imobiliária AE (Rua X, 100), caixinha com senha 1234…" />
       </label>
 
-      <button disabled={salvando} className="bg-verde text-white rounded-lg px-5 py-2.5 text-sm font-semibold disabled:opacity-50">
+      <button disabled={salvando} className="btn btn-primario disabled:opacity-50">
         {salvando ? 'Enviando…' : 'Enviar para o prestador'}
       </button>
     </form>

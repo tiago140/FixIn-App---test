@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { CheckCircle2, Plus, Trash2, XCircle } from 'lucide-react';
 import { fmtBRL } from '@/lib/format';
 
-const ent = 'w-full border border-linha rounded-lg px-3 py-2 bg-papel text-sm';
+const ent = 'w-full border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm';
 const vazio = () => ({ ambiente: '', servico: '', descricao: '', mo: '', ma: '' });
 const n = (v) => Number(String(v ?? '').replace(',', '.')) || 0;
 
@@ -40,7 +40,7 @@ export default function OrdemPrestadorAcoes({ os, itensIniciais = [] }) {
           <h3 className="font-semibold mb-1">Você aceita esta ordem?</h3>
           <p className="text-sm text-marinho/75 mb-3">Ao aceitar, você vai ao local, tira as fotos e envia os valores por item.</p>
           <div className="flex gap-2">
-            <button disabled={ocupado} onClick={() => enviar({ acao: 'aceitar' })} className="bg-verde text-white rounded-lg px-5 py-2.5 text-sm font-semibold flex items-center gap-2 disabled:opacity-50"><CheckCircle2 size={17} /> Aceitar</button>
+            <button disabled={ocupado} onClick={() => enviar({ acao: 'aceitar' })} className="btn btn-primario items-center gap-2 disabled:opacity-50 !inline-flex"><CheckCircle2 size={17} /> Aceitar</button>
             <button disabled={ocupado} onClick={() => setRecusando(true)} className="border border-linha rounded-lg px-5 py-2.5 text-sm flex items-center gap-2"><XCircle size={17} /> Recusar</button>
           </div>
         </div>
@@ -87,7 +87,7 @@ export default function OrdemPrestadorAcoes({ os, itensIniciais = [] }) {
             <div className="flex items-center justify-between"><span className="text-sm text-marinho/75">Total que você está orçando</span><span className="text-xl font-bold font-mono">{fmtBRL(total)}</span></div>
           </div>
           <div className="flex flex-wrap gap-2">
-            <button disabled={ocupado} onClick={() => enviar({ acao: 'enviar_valores', itens })} className="bg-verde text-white rounded-lg px-5 py-2.5 text-sm font-semibold disabled:opacity-50">{ocupado ? 'Enviando…' : os.status === 'orcada' ? 'Reenviar valores' : 'Enviar valores'}</button>
+            <button disabled={ocupado} onClick={() => enviar({ acao: 'enviar_valores', itens })} className="btn btn-primario disabled:opacity-50">{ocupado ? 'Enviando…' : os.status === 'orcada' ? 'Reenviar valores' : 'Enviar valores'}</button>
             {os.status === 'aceita' && <button disabled={ocupado} onClick={() => setRecusando(true)} className="border border-linha rounded-lg px-4 py-2.5 text-sm">Desistir da ordem</button>}
           </div>
         </div>

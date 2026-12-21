@@ -6,7 +6,7 @@ const dt = (d) => (d ? new Date(d).toLocaleDateString('pt-BR', { timeZone: 'Amer
 // Cartão de uma obra na lista de acompanhamento (equipe e imobiliária).
 export default function CartaoObra({ href, a, numero, endereco, empresa }) {
   return (
-    <Link href={href} className="card rounded-xl p-4 block hover:shadow-md transition-shadow">
+    <Link href={href} className="card card-link rounded-xl p-4 block">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="text-xs text-marinho/75">{numero}{empresa ? ` · ${empresa}` : ''}</div>

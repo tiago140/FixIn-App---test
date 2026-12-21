@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Copy, Link2 } from 'lucide-react';
 
-const ent = 'w-full border border-linha rounded-lg px-3 py-2 bg-papel text-sm font-mono text-xs';
+const ent = 'w-full border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm font-mono text-xs';
 
 // Equipe: liga/desliga o link da linha do tempo da obra (para o cliente acompanhar sem login).
 export default function AcompanhamentoOS({ osId, status, linkAtual = null, ativo = false }) {
@@ -35,7 +35,7 @@ export default function AcompanhamentoOS({ osId, status, linkAtual = null, ativo
       </div>
       {erro && <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded-lg">{erro}</div>}
       {on && link && (
-        <div className="flex gap-2"><input readOnly value={link} className={ent} /><button type="button" onClick={copiar} className="border border-linha bg-white rounded-lg px-3 text-sm flex items-center gap-1"><Copy size={14} /> {copiado ? 'Copiado' : 'Copiar'}</button></div>
+        <div className="flex gap-2"><input readOnly value={link} className={ent} /><button type="button" onClick={copiar} className="border border-linha-forte bg-white rounded-lg px-3 text-sm flex items-center gap-1"><Copy size={14} /> {copiado ? 'Copiado' : 'Copiar'}</button></div>
       )}
       <div className="flex gap-4">
         <button type="button" disabled={ocupado} onClick={() => acao('gerar_acompanhamento')} className="text-sm underline disabled:opacity-50">{on ? 'Mostrar link' : 'Ativar link de acompanhamento'}</button>

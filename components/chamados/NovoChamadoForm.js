@@ -20,7 +20,7 @@ export default function NovoChamadoForm({ clientes, base }) {
     if (!r.ok) { setErro(j.error || 'Erro ao abrir.'); return; }
     setOk(j);
   }
-  const campo = 'w-full border border-linha rounded-md px-3 py-2 text-sm bg-white';
+  const campo = 'w-full border border-linha-forte rounded-md px-3 py-2 text-sm bg-white';
   if (ok) {
     const link = `${window.location.origin}/c/${ok.token}`;
     return (

@@ -30,7 +30,7 @@ export default function EditarValoresRepasse({ osId, itens, recebido, varias }) 
     setOcupado(false);
   }
 
-  const ent = 'w-28 border border-linha rounded-lg px-2 py-1.5 text-right font-mono text-sm';
+  const ent = 'w-28 border border-linha-forte rounded-lg px-2 py-1.5 text-right font-mono text-sm';
   return (
     <div className="card rounded-xl overflow-x-auto">
       <div className="px-5 py-3 border-b border-linha font-semibold">Valores a repassar ao prestador <span className="text-xs font-normal text-marinho/75">· você pode editar</span></div>
@@ -59,7 +59,7 @@ export default function EditarValoresRepasse({ osId, itens, recebido, varias }) 
           <div className={`flex justify-between text-base ${fica < 0 ? 'text-erro' : 'text-sucesso'}`}><span className="font-semibold">{fica < 0 ? 'Prejuízo' : 'Fica com a FixIn'}</span><span className="font-mono font-bold">{fmtBRL(fica)}{pct != null && !varias ? ` (${pct.toFixed(1).replace('.', ',')}%)` : ''}</span></div>
         </>)}
         <div className="flex items-center gap-3 pt-2">
-          <button disabled={ocupado || !mudou} onClick={salvar} className="bg-verde text-white rounded-lg px-5 py-2.5 text-sm font-semibold disabled:opacity-50">{ocupado ? 'Salvando…' : 'Salvar valores'}</button>
+          <button disabled={ocupado || !mudou} onClick={salvar} className="btn btn-primario disabled:opacity-50">{ocupado ? 'Salvando…' : 'Salvar valores'}</button>
           {msg && <span className="text-sm text-marinho/75">{msg}</span>}
         </div>
       </div>

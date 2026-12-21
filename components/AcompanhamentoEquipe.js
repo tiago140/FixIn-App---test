@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Camera, Copy, Link2, MessageCircle, Send } from 'lucide-react';
 import { enviarFotos } from '@/lib/reduzirImagem';
 
-const ent = 'w-full border border-linha rounded-lg px-3 py-2 bg-papel text-sm';
+const ent = 'w-full border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm';
 const ETAPAS = [
   ['aprovado', 'Aprovado'], ['iniciada', 'Obra iniciada'], ['em_execucao', 'Em execução'], ['aguardando_material', 'Aguardando material'], ['concluida', 'Concluída'],
 ];
@@ -78,7 +78,7 @@ export default function AcompanhamentoEquipe({ acomp, link, mensagem, interessad
         </div>
         <input type="range" min="0" max="100" step="5" value={etapa === 'concluida' ? 100 : (Number(pct) || 0)} onChange={(e) => setPct(e.target.value)} className="w-full accent-verde" aria-label="Percentual" />
         <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={2} placeholder="O que foi feito (opcional) — o locador lê esta frase" className={ent} />
-        <button disabled={ocupado} className="bg-verde text-white text-sm font-semibold rounded-lg px-4 py-2 disabled:opacity-50">Atualizar andamento</button>
+        <button disabled={ocupado} className="btn btn-primario disabled:opacity-50">Atualizar andamento</button>
       </form>
 
       <div className="card rounded-xl p-4 space-y-3">
@@ -95,14 +95,14 @@ export default function AcompanhamentoEquipe({ acomp, link, mensagem, interessad
         <h3 className="font-semibold text-sm">Anotação do que foi feito</h3>
         <textarea value={nota} onChange={(e) => setNota(e.target.value)} rows={3} placeholder="Ex.: Finalizamos a pintura da sala e iniciamos o piso do quarto." className={ent} />
         <label className="flex items-center gap-2 text-xs text-marinho/75"><input type="checkbox" checked={notaPublica} onChange={(e) => setNotaPublica(e.target.checked)} /> Mostrar ao locador (desmarque para nota só da equipe e da imobiliária)</label>
-        <button disabled={ocupado} className="bg-marinho text-white text-sm font-semibold rounded-lg px-4 py-2 disabled:opacity-50 inline-flex items-center gap-2"><Send size={14} /> Registrar anotação</button>
+        <button disabled={ocupado} className="btn btn-primario disabled:opacity-50 inline-flex items-center gap-2"><Send size={14} /> Registrar anotação</button>
       </form>
 
       <div className="card rounded-xl p-4 space-y-3">
         <h3 className="font-semibold text-sm flex items-center gap-2"><Link2 size={15} /> Link do locador (sem login)</h3>
         {link ? (
           <>
-            <div className="flex gap-2"><input readOnly value={link} className={`${ent} font-mono text-xs`} onFocus={(e) => e.target.select()} /><button type="button" onClick={() => copiar(link)} className="border border-linha rounded-lg px-3 text-sm inline-flex items-center gap-1"><Copy size={14} />{copiado ? 'Copiado' : 'Copiar'}</button></div>
+            <div className="flex gap-2"><input readOnly value={link} className={`${ent} font-mono text-xs`} onFocus={(e) => e.target.select()} /><button type="button" onClick={() => copiar(link)} className="border border-linha-forte rounded-lg px-3 text-sm inline-flex items-center gap-1"><Copy size={14} />{copiado ? 'Copiado' : 'Copiar'}</button></div>
             <div className="grid sm:grid-cols-[1fr_auto] gap-2">
               <input value={fone} onChange={(e) => setFone(e.target.value)} placeholder="WhatsApp com DDD" list="fones-obra" className={ent} />
               <a href={digitos.length >= 10 ? wa : undefined} target="_blank" rel="noreferrer" aria-disabled={digitos.length < 10} className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white ${digitos.length >= 10 ? 'bg-verde' : 'bg-marinho/30 pointer-events-none'}`}><MessageCircle size={15} /> Enviar pelo WhatsApp</a>
@@ -117,7 +117,7 @@ export default function AcompanhamentoEquipe({ acomp, link, mensagem, interessad
         ) : (
           <>
             <p className="text-xs text-marinho/75">Ative para o locador acompanhar fotos e andamento por um link privado. Ele não vê valores nem dados do prestador.</p>
-            <button type="button" disabled={ocupado} onClick={() => linkLigado(true)} className="bg-verde text-white text-sm font-semibold rounded-lg px-4 py-2 disabled:opacity-50">Ativar link do locador</button>
+            <button type="button" disabled={ocupado} onClick={() => linkLigado(true)} className="btn btn-primario disabled:opacity-50">Ativar link do locador</button>
           </>
         )}
       </div>

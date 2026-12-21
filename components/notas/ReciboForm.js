@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 
-const inp = 'w-full rounded-lg border border-linha px-3 py-2 text-sm bg-white';
+const inp = 'w-full rounded-lg border border-linha-forte px-3 py-2 text-sm bg-white';
 const hoje = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
 
 import { useRouter } from 'next/navigation';

@@ -20,7 +20,7 @@ export default async function PrestadorGarantias() {
           {lista.map((g) => {
             const vigente = g.vencimento && g.vencimento > hoje;
             return (
-              <Link key={g.id} href={`/prestador/ordens/${g.id}`} className="card rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 hover:shadow-md transition-shadow">
+              <Link key={g.id} href={`/prestador/ordens/${g.id}`} className="card card-link rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
                 <span className="min-w-0">
                   <span className="block font-semibold">{g.endereco}</span>
                   <span className="block text-xs text-marinho/75">{g.numero}{g.orcamento_numero ? ` · orçamento ${g.orcamento_numero}` : ''} · aprovado em {g.revisado_em ? fmt(g.revisado_em) : '—'}</span>

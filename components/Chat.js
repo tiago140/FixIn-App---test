@@ -128,7 +128,7 @@ export default function Chat({ orcamentoId, profile, mensagensIniciais }) {
           placeholder="Escreva uma mensagem…"
           className="flex-1 border border-linha rounded px-3 py-2 bg-papel text-sm"
         />
-        <button disabled={enviando} className="bg-marinho text-white rounded px-4 py-2 text-sm font-semibold disabled:opacity-50">
+        <button disabled={enviando} className="btn btn-primario disabled:opacity-50">
           Enviar
         </button>
       </form>

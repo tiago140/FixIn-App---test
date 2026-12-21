@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { ClipboardList, ShieldCheck, Wallet } from 'lucide-react';
 
-const CAMPO = 'w-full border border-linha rounded-lg px-3.5 py-3 bg-papel text-base outline-none transition focus:border-marinho focus:ring-2 focus:ring-marinho/15';
+const CAMPO = 'w-full border border-linha-forte rounded-lg px-3.5 py-3 bg-white text-base outline-none transition focus:border-marinho focus:ring-2 focus:ring-marinho/20';
 
 // Moldura da tela de entrada: painel azul com a marca à esquerda (some no celular) e o formulário à direita.
 function Moldura({ children }) {
@@ -17,10 +17,9 @@ function Moldura({ children }) {
   ];
   return (
     <div className="min-h-screen grid lg:grid-cols-[1.05fr_1fr]">
-      <aside className="hidden lg:flex flex-col justify-between bg-marinho text-white px-14 py-12">
+      <aside className="hidden lg:flex flex-col justify-between bg-marinho-escuro text-white px-14 py-12">
         <div>
-          <div className="font-slab text-4xl font-bold tracking-tight">FixIn</div>
-          <div className="text-xs font-mono font-semibold tracking-[0.3em] text-white/70 mt-1">REFORMAS</div>
+          <img src="/logo-fixin-horizontal-branco.png" alt="FixIn Reformas" className="h-12 w-auto" />
         </div>
         <div className="max-w-md">
           <h1 className="font-slab text-4xl font-bold leading-tight">Reformas de imóveis sem complicação.</h1>
@@ -41,9 +40,8 @@ function Moldura({ children }) {
       </aside>
 
       <main className="flex flex-col">
-        <div className="lg:hidden bg-marinho text-white px-6 py-6 text-center">
-          <div className="font-slab text-3xl font-bold tracking-tight">FixIn</div>
-          <div className="text-[11px] font-mono font-semibold tracking-[0.3em] text-white/70">REFORMAS</div>
+        <div className="lg:hidden bg-marinho-escuro px-6 py-5 flex justify-center">
+          <img src="/logo-fixin-horizontal-branco.png" alt="FixIn Reformas" className="h-10 w-auto" />
         </div>
         <div className="flex-1 flex items-center justify-center px-5 py-10">
           <div className="w-full max-w-md">{children}</div>
@@ -109,12 +107,12 @@ export default function LoginPage() {
       <Moldura>
         <form onSubmit={verificarCodigo} className="space-y-5">
           <div>
-            <h2 className="font-slab text-2xl font-bold text-marinho">Verificação em duas etapas</h2>
+            <h2 className="font-slab text-2xl font-semibold text-marinho">Verificação em duas etapas</h2>
             <p className="text-sm text-marinho/75 mt-2">Digite o código de 6 números do seu aplicativo autenticador (Google Authenticator, Microsoft Authenticator, Authy…).</p>
           </div>
           {erro && <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded-lg">{erro}</div>}
           <input inputMode="numeric" autoComplete="one-time-code" maxLength={7} value={codigo} onChange={(e) => setCodigo(e.target.value)} required autoFocus className={`${CAMPO} text-center text-3xl tracking-[0.4em] font-mono`} />
-          <button disabled={carregando} className="w-full bg-marinho hover:brightness-110 text-white rounded-lg py-3 text-base font-semibold shadow-sm transition disabled:opacity-50">{carregando ? 'Verificando…' : 'Confirmar'}</button>
+          <button disabled={carregando} className="btn btn-primario w-full !py-3 !text-base">{carregando ? 'Verificando…' : 'Confirmar'}</button>
         </form>
       </Moldura>
     );
@@ -124,7 +122,7 @@ export default function LoginPage() {
     <Moldura>
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
-          <h2 className="font-slab text-3xl font-bold text-marinho">Bem-vindo de volta</h2>
+          <h2 className="font-slab text-3xl font-semibold text-marinho">Bem-vindo de volta</h2>
           <p className="text-sm text-marinho/75 mt-1.5">Entre com seu e-mail e senha para acessar o painel.</p>
         </div>
         {erro && (
@@ -133,7 +131,7 @@ export default function LoginPage() {
           </div>
         )}
         <div>
-          <label className="block text-sm font-medium text-marinho/80 mb-1.5">E-mail</label>
+          <label className="block text-sm font-medium text-marinho mb-1.5">E-mail</label>
           <input
             type="email"
             required
@@ -146,7 +144,7 @@ export default function LoginPage() {
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-marinho/80 mb-1.5">Senha</label>
+          <label className="block text-sm font-medium text-marinho mb-1.5">Senha</label>
           <SenhaInput
             required
             autoComplete="current-password"
@@ -158,7 +156,7 @@ export default function LoginPage() {
         </div>
         <button
           disabled={carregando}
-          className="w-full bg-marinho hover:brightness-110 text-white rounded-lg py-3 text-base font-semibold shadow-sm transition disabled:opacity-50"
+          className="btn btn-primario w-full !py-3 !text-base"
         >
           {carregando ? 'Entrando…' : 'Entrar'}
         </button>

@@ -39,28 +39,28 @@ export default function NovoAcessoImobiliariaForm() {
       {erro && <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded">{erro}</div>}
       <div>
         <label className="block text-xs text-marinho/75 mb-1">Setor / nível de acesso</label>
-        <select value={form.subrole} onChange={set('subrole')} className="w-full border border-linha rounded px-3 py-2 bg-papel">
+        <select value={form.subrole} onChange={set('subrole')} className="w-full border border-linha-forte rounded px-3 py-2 bg-white">
           <option value="operacional">Operacional (solicita e acompanha orçamentos, usa o chat)</option>
           <option value="admin">Administrador (acessa tudo, cria outros usuários)</option>
         </select>
       </div>
       <div>
         <label className="block text-xs text-marinho/75 mb-1">Nome completo</label>
-        <input value={form.nome_completo} onChange={set('nome_completo')} required className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+        <input value={form.nome_completo} onChange={set('nome_completo')} required className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
       </div>
       <div>
         <label className="block text-xs text-marinho/75 mb-1">CPF</label>
-        <input value={form.cpf} onChange={set('cpf')} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+        <input value={form.cpf} onChange={set('cpf')} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
       </div>
       <div>
         <label className="block text-xs text-marinho/75 mb-1">E-mail de login</label>
-        <input type="email" value={form.email} onChange={set('email')} required className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+        <input type="email" value={form.email} onChange={set('email')} required className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
       </div>
       <div>
         <label className="block text-xs text-marinho/75 mb-1">Senha</label>
-        <SenhaInput autoComplete="new-password" value={form.senha} onChange={set('senha')} required minLength={SENHA_MIN} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+        <SenhaInput autoComplete="new-password" value={form.senha} onChange={set('senha')} required minLength={SENHA_MIN} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
       </div>
-      <button disabled={salvando} className="bg-marinho text-white rounded px-4 py-2 text-sm font-semibold disabled:opacity-50">
+      <button disabled={salvando} className="btn btn-primario disabled:opacity-50">
         {salvando ? 'Criando…' : 'Criar usuário'}
       </button>
     </form>

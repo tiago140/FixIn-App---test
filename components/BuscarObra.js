@@ -18,9 +18,9 @@ export default function BuscarObra() {
   return (
     <form onSubmit={buscar} className="mt-6 space-y-4">
       <label className="block"><span className="text-sm font-semibold">Endereço da obra</span>
-        <input value={endereco} onChange={(e) => setEndereco(e.target.value)} required placeholder="Ex.: Rua das Flores, 120" className="mt-1 w-full rounded-lg border border-linha px-3 py-3 text-base" /></label>
+        <input value={endereco} onChange={(e) => setEndereco(e.target.value)} required placeholder="Ex.: Rua das Flores, 120" className="mt-1 w-full rounded-lg border border-linha-forte px-3 py-3 text-base" /></label>
       <label className="block"><span className="text-sm font-semibold">Código do orçamento</span>
-        <input value={codigo} onChange={(e) => setCodigo(e.target.value)} required placeholder="Ex.: ORC-0123" className="mt-1 w-full rounded-lg border border-linha px-3 py-3 text-base" /></label>
+        <input value={codigo} onChange={(e) => setCodigo(e.target.value)} required placeholder="Ex.: ORC-0123" className="mt-1 w-full rounded-lg border border-linha-forte px-3 py-3 text-base" /></label>
       {erro && <p className="text-sm text-red-700 bg-red-50 rounded-lg p-3">{erro}</p>}
       <button disabled={busy} className="w-full rounded-lg bg-marinho text-white font-semibold py-3 disabled:opacity-60">{busy ? 'Buscando…' : 'Ver andamento da obra'}</button>
     </form>

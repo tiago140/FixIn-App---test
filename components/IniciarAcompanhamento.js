@@ -26,8 +26,8 @@ export default function IniciarAcompanhamento({ orcamentoId, acomp }) {
         {erro && <p className="text-xs text-erro mt-1">{erro}</p>}
       </div>
       {acomp
-        ? <Link href={`/master/acompanhamento/${acomp.id}`} className="bg-marinho text-white text-sm font-semibold rounded-lg px-4 py-2">Abrir acompanhamento</Link>
-        : <button type="button" disabled={ocupado} onClick={abrir} className="bg-verde text-white text-sm font-semibold rounded-lg px-4 py-2 disabled:opacity-50">Iniciar acompanhamento</button>}
+        ? <Link href={`/master/acompanhamento/${acomp.id}`} className="btn btn-primario">Abrir acompanhamento</Link>
+        : <button type="button" disabled={ocupado} onClick={abrir} className="btn btn-primario disabled:opacity-50">Iniciar acompanhamento</button>}
     </div>
   );
 }

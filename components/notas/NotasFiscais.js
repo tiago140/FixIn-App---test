@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 
 const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const ROT = { SCHEDULED: ['Agendada', 'bg-amber-100 text-amber-800'], SYNCHRONIZED: ['Na prefeitura', 'bg-amber-100 text-amber-800'], AUTHORIZED: ['Emitida', 'bg-emerald-100 text-emerald-800'], ERROR: ['Erro', 'bg-red-100 text-red-800'], ERRO: ['Erro', 'bg-red-100 text-red-800'], PROCESSING_CANCELLATION: ['Cancelando', 'bg-amber-100 text-amber-800'], CANCELED: ['Cancelada', 'bg-gray-200 text-gray-700'], CANCELLATION_DENIED: ['Cancelamento negado', 'bg-red-100 text-red-800'] };
-const inp = 'w-full rounded-lg border border-linha px-3 py-2 text-sm bg-white';
+const inp = 'w-full rounded-lg border border-linha-forte px-3 py-2 text-sm bg-white';
 const btn = 'rounded-full px-4 py-1.5 text-sm font-medium border border-linha bg-white text-marinho hover:border-marinho disabled:opacity-50';
 const btnP = 'rounded-full px-5 py-2 text-sm font-semibold bg-marinho text-white disabled:opacity-50';
 

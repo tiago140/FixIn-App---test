@@ -66,20 +66,20 @@ function Linha({ c }) {
       {modo === 'editar' && (
         <form onSubmit={(e) => { e.preventDefault(); enviar({ acao: 'editar', ...form }, () => 'Cadastro atualizado.'); }} className="mt-3 grid sm:grid-cols-2 gap-3 bg-papel/60 border border-linha rounded-lg p-3">
           <label className="block text-xs text-marinho/75">Nome da imobiliária
-            <input value={form.nome_empresa} onChange={set('nome_empresa')} required className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho" />
+            <input value={form.nome_empresa} onChange={set('nome_empresa')} required className="mt-1 w-full border border-linha-forte rounded px-3 py-2 bg-white text-sm text-marinho" />
           </label>
           <label className="block text-xs text-marinho/75">Responsável / contato
-            <input value={form.nome} onChange={set('nome')} className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho" />
+            <input value={form.nome} onChange={set('nome')} className="mt-1 w-full border border-linha-forte rounded px-3 py-2 bg-white text-sm text-marinho" />
           </label>
           <label className="block text-xs text-marinho/75">E-mail do cadastro
-            <input type="email" value={form.email} onChange={set('email')} className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho" />
+            <input type="email" value={form.email} onChange={set('email')} className="mt-1 w-full border border-linha-forte rounded px-3 py-2 bg-white text-sm text-marinho" />
           </label>
           <label className="block text-xs text-marinho/75">CNPJ
-            <input value={form.cnpj} onChange={set('cnpj')} className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho" placeholder="00.000.000/0000-00" />
+            <input value={form.cnpj} onChange={set('cnpj')} className="mt-1 w-full border border-linha-forte rounded px-3 py-2 bg-white text-sm text-marinho" placeholder="00.000.000/0000-00" />
           </label>
           <div className="sm:col-span-2 flex gap-2 justify-end">
             <button type="button" className={botao} onClick={() => setModo(null)}>Cancelar</button>
-            <button disabled={carregando} className="bg-marinho text-white text-sm font-semibold rounded-lg px-4 py-1.5 disabled:opacity-50">{carregando ? 'Salvando…' : 'Salvar alterações'}</button>
+            <button disabled={carregando} className="btn btn-primario disabled:opacity-50">{carregando ? 'Salvando…' : 'Salvar alterações'}</button>
           </div>
         </form>
       )}

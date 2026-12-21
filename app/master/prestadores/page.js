@@ -40,7 +40,7 @@ export default async function PrestadoresPage({ searchParams }) {
         icone="prestadores"
         titulo="Prestadores"
         subtitulo="Quem faz o quê, quem está com serviço em aberto e dados de pagamento"
-        direita={<Link href="/master/prestadores/novo" className="bg-verde text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-sm">+ Novo prestador</Link>}
+        direita={<Link href="/master/prestadores/novo" className="btn btn-primario">+ Novo prestador</Link>}
       />
 
       <div className="card rounded-xl p-4 mb-4 flex flex-wrap items-center gap-3">
@@ -49,13 +49,13 @@ export default async function PrestadoresPage({ searchParams }) {
           <div className="text-xs text-marinho/75 truncate">{linkCadastro}</div>
         </div>
         <div className="w-40"><BotaoCopiar texto={linkCadastro} rotulo="Copiar link" /></div>
-        <Link href="/master/cadastros" className="bg-marinho text-white text-sm font-semibold px-4 py-2 rounded-lg">Cadastros recebidos{pendentes > 0 ? ` (${pendentes})` : ''}</Link>
+        <Link href="/master/cadastros" className="btn btn-secundario">Cadastros recebidos{pendentes > 0 ? ` (${pendentes})` : ''}</Link>
       </div>
 
       <form className="flex flex-wrap items-center gap-2 mb-3" action="/master/prestadores">
-        <input name="q" defaultValue={busca} placeholder="Buscar por nome, telefone ou serviço" className="flex-1 min-w-[220px] border border-linha rounded-lg px-3 py-2 text-sm bg-white" />
+        <input name="q" defaultValue={busca} placeholder="Buscar por nome, telefone ou serviço" className="flex-1 min-w-[220px] border border-linha-forte rounded-lg px-3 py-2 text-sm bg-white" />
         {areaSel && <input type="hidden" name="area" value={areaSel} />}
-        <button className="bg-marinho text-white text-sm font-semibold px-4 py-2 rounded-lg">Buscar</button>
+        <button className="btn btn-secundario">Buscar</button>
       </form>
       {todasAreas.length > 0 && (
         <div className="flex flex-wrap gap-2 mb-4">
@@ -72,7 +72,7 @@ export default async function PrestadoresPage({ searchParams }) {
       ) : (
         <div className="grid gap-3 lg:grid-cols-2">
           {lista.map((p) => (
-            <Link key={p.id} href={`/master/prestadores/${p.id}`} className="card rounded-xl p-4 hover:shadow-md transition-shadow block">
+            <Link key={p.id} href={`/master/prestadores/${p.id}`} className="card card-link rounded-xl p-4 block">
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="font-semibold truncate">{p.nome}</div>

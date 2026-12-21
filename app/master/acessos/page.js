@@ -48,11 +48,11 @@ export default async function AcessosPage() {
           <>
         <div className="flex gap-2">
           {profile.dono && (
-            <Link href="/master/acessos/novo?tipo=master" className="bg-verde text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-sm">
+            <Link href="/master/acessos/novo?tipo=master" className="btn btn-primario">
               Novo funcionário
             </Link>
           )}
-          <Link href="/master/acessos/novo" className="border border-linha bg-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-sm hover:bg-papel">
+          <Link href="/master/acessos/novo" className="btn btn-secundario">
             Novo acesso de imobiliária
           </Link>
         </div>

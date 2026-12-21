@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-const ent = 'w-full border border-linha rounded-lg px-3 py-2 bg-papel text-sm';
+const ent = 'w-full border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm';
 const hoje = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
 
 // Só o perfil de gestão: registra pagamento ao prestador com comprovante.
@@ -39,7 +39,7 @@ export default function RegistrarPagamentoOS({ osId, saldo }) {
         <input ref={arq} type="file" accept="application/pdf,image/jpeg,image/png" className={`${ent} text-xs`} />
       </div>
       <input value={f.observacao} onChange={set('observacao')} placeholder="Observação (opcional)" className={ent} />
-      <button disabled={ocupado} className="bg-marinho text-white rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50">{ocupado ? 'Registrando…' : 'Registrar pagamento'}</button>
+      <button disabled={ocupado} className="btn btn-primario disabled:opacity-50">{ocupado ? 'Registrando…' : 'Registrar pagamento'}</button>
     </form>
   );
 }

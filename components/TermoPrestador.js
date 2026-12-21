@@ -36,9 +36,9 @@ export default function TermoPrestador({ titulo, clausulas, versao, nomeEsperado
         <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={aceito} onChange={(e) => setAceito(e.target.checked)} className="mt-1" /> Li o termo inteiro e concordo com todas as cláusulas, inclusive a garantia e a responsabilidade pelos serviços que executar.</label>
         <label className="block text-sm">
           <span className="block text-xs font-semibold text-marinho/75 mb-1">Para assinar, digite seu nome completo: <b>{nomeEsperado}</b></span>
-          <input value={nome} onChange={(e) => setNome(e.target.value)} required className="w-full border border-linha rounded-lg px-3 py-2 bg-papel text-sm" placeholder="Seu nome completo" />
+          <input value={nome} onChange={(e) => setNome(e.target.value)} required className="w-full border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm" placeholder="Seu nome completo" />
         </label>
-        <button disabled={ocupado || !aceito || !nome.trim()} className="bg-verde text-white rounded-lg px-5 py-2.5 text-sm font-semibold disabled:opacity-50">{ocupado ? 'Registrando…' : 'Assinar e continuar'}</button>
+        <button disabled={ocupado || !aceito || !nome.trim()} className="btn btn-primario disabled:opacity-50">{ocupado ? 'Registrando…' : 'Assinar e continuar'}</button>
         <p className="text-[11px] text-marinho/75">O aceite registra seu nome, data, hora, endereço de rede e dispositivo.</p>
       </form>
     </div>

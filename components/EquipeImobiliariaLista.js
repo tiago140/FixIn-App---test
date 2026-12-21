@@ -110,16 +110,16 @@ function Pessoa({ p, eu }) {
               className="grid sm:grid-cols-2 gap-3"
             >
               <label className="block text-xs text-marinho/75">Nome completo
-                <input value={form.nome_completo} onChange={set('nome_completo')} required className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho" />
+                <input value={form.nome_completo} onChange={set('nome_completo')} required className="mt-1 w-full border border-linha-forte rounded px-3 py-2 bg-white text-sm text-marinho" />
               </label>
               <label className="block text-xs text-marinho/75">E-mail (é o login)
-                <input type="email" value={form.email} onChange={set('email')} required className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho" />
+                <input type="email" value={form.email} onChange={set('email')} required className="mt-1 w-full border border-linha-forte rounded px-3 py-2 bg-white text-sm text-marinho" />
               </label>
               <label className="block text-xs text-marinho/75">CPF (opcional)
-                <input value={form.cpf} onChange={set('cpf')} className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho" />
+                <input value={form.cpf} onChange={set('cpf')} className="mt-1 w-full border border-linha-forte rounded px-3 py-2 bg-white text-sm text-marinho" />
               </label>
               <label className="block text-xs text-marinho/75">Perfil
-                <select value={form.subrole} onChange={set('subrole')} disabled={eu} className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho disabled:opacity-60">
+                <select value={form.subrole} onChange={set('subrole')} disabled={eu} className="mt-1 w-full border border-linha-forte rounded px-3 py-2 bg-white text-sm text-marinho disabled:opacity-60">
                   <option value="admin">Administrador — vê tudo, inclusive valores e a equipe</option>
                   <option value="operacional">Operacional — sem valores em R$</option>
                 </select>
@@ -127,7 +127,7 @@ function Pessoa({ p, eu }) {
               </label>
               <div className="sm:col-span-2 flex gap-2 justify-end">
                 <button type="button" onClick={() => setModo(null)} className={botao}>Cancelar</button>
-                <button disabled={carregando} className="bg-marinho text-white text-sm font-semibold rounded-lg px-4 py-1.5 disabled:opacity-50">{carregando ? 'Salvando…' : 'Salvar alterações'}</button>
+                <button disabled={carregando} className="btn btn-primario disabled:opacity-50">{carregando ? 'Salvando…' : 'Salvar alterações'}</button>
               </div>
             </form>
           )}
@@ -137,13 +137,13 @@ function Pessoa({ p, eu }) {
               <div className="text-sm text-marinho/75">Defina uma nova senha para <b>{p.nome_completo}</b> (mínimo de {SENHA_MIN} caracteres). Depois avise a pessoa por fora (WhatsApp, telefone).</div>
               <div className="flex gap-2 flex-wrap items-start">
                 <div className="w-full max-w-xs">
-                  <SenhaInput value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="new-password" placeholder="Nova senha" className="w-full border border-linha rounded px-3 py-2 bg-white text-sm" />
+                  <SenhaInput value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="new-password" placeholder="Nova senha" className="w-full border border-linha-forte rounded px-3 py-2 bg-white text-sm" />
                 </div>
                 <button type="button" className={botao} onClick={() => { setSenha(gerarSenha()); setAviso(''); }}>Gerar senha</button>
                 <button
                   type="button"
                   disabled={carregando || senha.length < SENHA_MIN}
-                  className="bg-marinho text-white text-sm font-semibold rounded-lg px-4 py-1.5 disabled:opacity-50"
+                  className="btn btn-primario disabled:opacity-50"
                   onClick={() => chamar('PATCH', { acao: 'redefinir_senha', senha }, () => setAviso(`Senha redefinida. Passe para a pessoa: ${senha}`))}
                 >
                   {carregando ? 'Salvando…' : 'Salvar nova senha'}

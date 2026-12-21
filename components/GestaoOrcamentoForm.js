@@ -207,7 +207,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
       <div className="card p-5 grid sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs text-marinho/75 mb-1">Status</label>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full border border-linha rounded px-3 py-2 bg-papel">
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white">
             {Object.entries(STATUS_LABEL).map(([v, l]) => (
               <option key={v} value={v}>{l}</option>
             ))}
@@ -215,7 +215,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
         </div>
         <div>
           <label className="block text-xs text-marinho/75 mb-1">Valor já pago (R$)</label>
-          <input type="number" step="0.01" value={valorPago} onChange={(e) => setValorPago(e.target.value)} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+          <input type="number" step="0.01" value={valorPago} onChange={(e) => setValorPago(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
         </div>
         <details className="sm:col-span-2 rounded-lg border border-linha bg-papel/60 px-4 py-3 group">
           <summary className="cursor-pointer text-sm font-semibold text-marinho/75 select-none">Mais opções <span className="font-normal text-marinho/75">(imobiliária, aprovação, garantia, atraso)</span></summary>
@@ -250,7 +250,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
                       });
                       router.refresh();
                     }}
-                    className="bg-verde text-white rounded px-3 py-1 text-xs font-semibold"
+                    className="btn btn-primario !text-xs !px-3 !py-1.5"
                   >
                     Sim, trocar
                   </button>
@@ -271,11 +271,11 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
         </div>
         <div className="sm:col-span-2">
           <label className="block text-xs text-marinho/75 mb-1">Garantia</label>
-          <textarea value={garantia} onChange={(e) => setGarantia(e.target.value)} rows={2} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+          <textarea value={garantia} onChange={(e) => setGarantia(e.target.value)} rows={2} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
         </div>
         <div className="sm:col-span-2">
           <label className="block text-xs text-marinho/75 mb-1">Observações no fim do orçamento <span className="text-marinho/75">(uma linha por item; comece com • para tópico; linha terminada em : vira título)</span></label>
-          <textarea value={observacoes} onChange={(e) => setObservacoes(e.target.value)} rows={6} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+          <textarea value={observacoes} onChange={(e) => setObservacoes(e.target.value)} rows={6} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
         </div>
 
         <div className="sm:col-span-2">
@@ -301,7 +301,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
             <button type="button" onClick={() => setMargemOutro(true)}
               className={`px-4 py-1.5 rounded text-sm border ${margemOutro || ![20, 30, 40].includes(Number(margem)) ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/75'}`}>Outro</button>
             {(margemOutro || ![20, 30, 40].includes(Number(margem))) && (
-              <input type="number" value={margem} onChange={(e) => setMargem(e.target.value)} placeholder="%" className="w-20 border border-linha rounded px-2 py-1.5 bg-papel text-sm" />
+              <input type="number" value={margem} onChange={(e) => setMargem(e.target.value)} placeholder="%" className="w-20 border border-linha-forte rounded px-2 py-1.5 bg-white text-sm" />
             )}
           </div>
           <div className="mt-4 flex justify-between text-sm text-marinho/75">
@@ -359,7 +359,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
         <div className="grid sm:grid-cols-2 gap-3 items-end">
           <div>
             <label className="block text-xs text-marinho/75 mb-1">Prestador responsável</label>
-            <select value={prestadorId} onChange={(e) => setPrestadorId(e.target.value)} className="w-full border border-linha rounded px-3 py-2 bg-papel">
+            <select value={prestadorId} onChange={(e) => setPrestadorId(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white">
               <option value="">— nenhum —</option>
               {(prestadores || []).map((p) => (
                 <option key={p.id} value={p.id}>{p.nome}</option>
@@ -377,15 +377,15 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
             <div className="grid sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-xs text-marinho/75 mb-1">Valor combinado (R$)</label>
-                <input type="number" value={valorCombinado} onChange={(e) => setValorCombinado(e.target.value)} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+                <input type="number" value={valorCombinado} onChange={(e) => setValorCombinado(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
               </div>
               <div>
                 <label className="block text-xs text-marinho/75 mb-1">Valor de entrada (R$)</label>
-                <input type="number" value={valorEntrada} onChange={(e) => setValorEntrada(e.target.value)} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+                <input type="number" value={valorEntrada} onChange={(e) => setValorEntrada(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
               </div>
               <div>
                 <label className="block text-xs text-marinho/75 mb-1">Status do pagamento</label>
-                <select value={statusPagamentoPrestador} onChange={(e) => setStatusPagamentoPrestador(e.target.value)} className="w-full border border-linha rounded px-3 py-2 bg-papel">
+                <select value={statusPagamentoPrestador} onChange={(e) => setStatusPagamentoPrestador(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white">
                   <option value="aguardando">Aguardando pagamento</option>
                   <option value="entrada_paga">Entrada paga — falta parcela final</option>
                   <option value="pago_total">Pago integralmente (realizado)</option>

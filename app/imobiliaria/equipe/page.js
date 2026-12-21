@@ -51,7 +51,7 @@ export default async function EquipePage() {
         etiqueta={profile.empresa}
         subtitulo="Quem tem acesso ao painel da sua imobiliária"
         direita={
-          <Link href="/imobiliaria/equipe/novo" className="bg-verde text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-sm">
+          <Link href="/imobiliaria/equipe/novo" className="btn btn-primario">
             + Novo usuário
           </Link>
         }

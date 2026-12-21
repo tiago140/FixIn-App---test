@@ -30,7 +30,7 @@ export default async function ClientesPage() {
         subtitulo="Clientes cadastrados"
         direita={
           <>
-        <Link href="/master/clientes/novo" className="bg-verde text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-sm">
+        <Link href="/master/clientes/novo" className="btn btn-primario">
           Nova imobiliária
         </Link>
           </>

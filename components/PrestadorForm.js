@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { AREAS_SERVICO } from '@/lib/areasServico';
 
 const BANCOS = ['Asaas', 'Banco do Brasil', 'Bradesco', 'Caixa Econômica', 'C6 Bank', 'Inter', 'Itaú', 'Mercado Pago', 'Nubank', 'PagBank', 'Santander', 'Sicoob', 'Sicredi', 'Outro'];
-const ent = 'w-full border border-linha rounded-lg px-3 py-2 bg-papel text-sm';
+const ent = 'w-full border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm';
 
 function Campo({ rotulo, dica, children, className = '' }) {
   return (
@@ -122,7 +122,7 @@ export default function PrestadorForm({ inicial = {}, modo = 'novo' }) {
         </label>
       )}
 
-      <button disabled={salvando} className="bg-marinho text-white rounded-lg px-5 py-2.5 text-sm font-semibold disabled:opacity-50">
+      <button disabled={salvando} className="btn btn-primario disabled:opacity-50">
         {salvando ? 'Salvando…' : modo === 'novo' ? 'Cadastrar prestador' : 'Salvar dados'}
       </button>
     </form>

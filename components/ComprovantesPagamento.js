@@ -102,7 +102,7 @@ export default function ComprovantesPagamento({ orcamentoId, comprovantes, role,
                 <button
                   onClick={() => verificar(c)}
                   disabled={verificando === c.id}
-                  className="bg-verde text-white text-xs font-semibold rounded px-3 py-1.5 disabled:opacity-50"
+                  className="btn btn-primario !text-xs !px-3 !py-1.5 disabled:opacity-50"
                 >
                   {verificando === c.id ? 'Confirmando…' : 'Aprovado — confirmar'}
                 </button>
@@ -120,7 +120,7 @@ export default function ComprovantesPagamento({ orcamentoId, comprovantes, role,
           <div className="flex flex-wrap gap-2 items-end">
             <div>
               <label className="block text-[11px] text-marinho/75 mb-1">Tipo</label>
-              <select value={tipo} onChange={(e) => setTipo(e.target.value)} className="border border-linha rounded px-2 py-1.5 bg-papel text-sm">
+              <select value={tipo} onChange={(e) => setTipo(e.target.value)} className="border border-linha-forte rounded px-2 py-1.5 bg-white text-sm">
                 <option value="entrada">Entrada 50%</option>
                 <option value="integral">Pago integral</option>
               </select>
@@ -128,18 +128,18 @@ export default function ComprovantesPagamento({ orcamentoId, comprovantes, role,
             {veValores && (
               <div>
                 <label className="block text-[11px] text-marinho/75 mb-1">Valor pago (R$)</label>
-                <input type="number" step="0.01" value={valor} onChange={(e) => setValor(e.target.value)} className="border border-linha rounded px-2 py-1.5 bg-papel text-sm w-32" />
+                <input type="number" step="0.01" value={valor} onChange={(e) => setValor(e.target.value)} className="border border-linha-forte rounded px-2 py-1.5 bg-white text-sm w-32" />
               </div>
             )}
             <div>
               <label className="block text-[11px] text-marinho/75 mb-1">Data do pagamento</label>
-              <input type="date" value={dataPagamento} max={hojeLocal()} onChange={(e) => setDataPagamento(e.target.value)} required className="border border-linha rounded px-2 py-1.5 bg-papel text-sm" />
+              <input type="date" value={dataPagamento} max={hojeLocal()} onChange={(e) => setDataPagamento(e.target.value)} required className="border border-linha-forte rounded px-2 py-1.5 bg-white text-sm" />
             </div>
             <div>
               <label className="block text-[11px] text-marinho/75 mb-1">Arquivo (PDF, JPG ou PNG)</label>
               <input type="file" name="arquivo" accept="application/pdf,image/*" className="text-sm" />
             </div>
-            <button disabled={enviando} className="bg-marinho text-white text-xs font-semibold rounded px-3 py-1.5 disabled:opacity-50">
+            <button disabled={enviando} className="btn btn-primario !text-xs !px-3 !py-1.5 disabled:opacity-50">
               {enviando ? 'Enviando…' : 'Enviar comprovante'}
             </button>
           </div>

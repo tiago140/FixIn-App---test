@@ -15,7 +15,7 @@ export default function EditarChaves({ osId, valor }) {
   return (
     <div className="sm:col-span-2">
       <span className="text-xs text-marinho/75 block mb-1">Onde pegar as chaves</span>
-      <div className="flex gap-2"><input value={v} onChange={(e) => setV(e.target.value)} className="flex-1 border border-linha rounded-lg px-3 py-2 text-sm" placeholder="Ex.: portaria, imobiliária, caixinha com senha…" />
+      <div className="flex gap-2"><input value={v} onChange={(e) => setV(e.target.value)} className="flex-1 border border-linha-forte rounded-lg px-3 py-2 text-sm" placeholder="Ex.: portaria, imobiliária, caixinha com senha…" />
         <button type="button" disabled={busy || v === (valor || '')} onClick={salvar} className="rounded-lg bg-marinho text-white px-4 text-sm font-semibold disabled:opacity-40">{busy ? '…' : 'Salvar'}</button></div>
     </div>
   );

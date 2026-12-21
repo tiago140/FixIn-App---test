@@ -40,14 +40,14 @@ export default function DocumentosFiscais({ orcamentoId, documentos, role }) {
         <div className="flex flex-wrap gap-2 mb-4 items-end">
           <div>
             <label className="block text-xs text-marinho/75 mb-1">Tipo</label>
-            <select value={tipo} onChange={(e) => setTipo(e.target.value)} className="border border-linha rounded px-2 py-1.5 bg-papel text-sm">
+            <select value={tipo} onChange={(e) => setTipo(e.target.value)} className="border border-linha-forte rounded px-2 py-1.5 bg-white text-sm">
               <option value="nf">Nota Fiscal</option>
               <option value="boleto">Boleto</option>
             </select>
           </div>
           <div>
             <label className="block text-xs text-marinho/75 mb-1">Número/referência</label>
-            <input value={numero} onChange={(e) => setNumero(e.target.value)} placeholder="Ex: NF 1234" className="border border-linha rounded px-2 py-1.5 bg-papel text-sm" />
+            <input value={numero} onChange={(e) => setNumero(e.target.value)} placeholder="Ex: NF 1234" className="border border-linha-forte rounded px-2 py-1.5 bg-white text-sm" />
           </div>
           <label className="border border-dashed border-linha rounded px-3 py-1.5 text-sm cursor-pointer text-marinho/75">
             {enviando ? 'Enviando…' : 'Selecionar arquivo'}

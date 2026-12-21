@@ -57,7 +57,7 @@ export default function NovoAcessoForm({ clientes, podeCriarMaster = false, tipo
           <div>Senha: {criado.senha}</div>
         </div>
         <div className="flex gap-2">
-          <button onClick={() => router.push('/master/acessos')} className="bg-marinho text-white rounded px-4 py-2 text-sm font-semibold">Ver equipe e acessos</button>
+          <button onClick={() => router.push('/master/acessos')} className="btn btn-primario">Ver equipe e acessos</button>
           <button onClick={() => { setCriado(null); setForm((f) => ({ ...f, nome_completo: '', cpf: '', email: '', senha: '' })); }} className="border border-linha rounded px-4 py-2 text-sm">Criar outro</button>
         </div>
       </div>
@@ -70,7 +70,7 @@ export default function NovoAcessoForm({ clientes, podeCriarMaster = false, tipo
 
       <div>
         <label className="block text-xs text-marinho/75 mb-1">Tipo de usuário</label>
-        <select value={form.role} onChange={set('role')} className="w-full border border-linha rounded px-3 py-2 bg-papel">
+        <select value={form.role} onChange={set('role')} className="w-full border border-linha-forte rounded px-3 py-2 bg-white">
           {podeCriarMaster && <option value="master">Funcionário FixIn — acesso total (master)</option>}
           <option value="imobiliaria">Imobiliária (cliente)</option>
         </select>
@@ -85,7 +85,7 @@ export default function NovoAcessoForm({ clientes, podeCriarMaster = false, tipo
         <>
           <div>
             <label className="block text-xs text-marinho/75 mb-1">Imobiliária vinculada</label>
-            <select value={form.cliente_id} onChange={set('cliente_id')} className="w-full border border-linha rounded px-3 py-2 bg-papel">
+            <select value={form.cliente_id} onChange={set('cliente_id')} className="w-full border border-linha-forte rounded px-3 py-2 bg-white">
               {(clientes || []).map((c) => (
                 <option key={c.id} value={c.id}>{c.nome_empresa}</option>
               ))}
@@ -96,7 +96,7 @@ export default function NovoAcessoForm({ clientes, podeCriarMaster = false, tipo
           </div>
           <div>
             <label className="block text-xs text-marinho/75 mb-1">Setor / nível de acesso</label>
-            <select value={form.subrole} onChange={set('subrole')} className="w-full border border-linha rounded px-3 py-2 bg-papel">
+            <select value={form.subrole} onChange={set('subrole')} className="w-full border border-linha-forte rounded px-3 py-2 bg-white">
               <option value="admin">Administrador (acessa tudo, cria outros usuários)</option>
               <option value="operacional">Operacional (só solicita e acompanha orçamentos)</option>
             </select>
@@ -106,25 +106,25 @@ export default function NovoAcessoForm({ clientes, podeCriarMaster = false, tipo
 
       <div>
         <label className="block text-xs text-marinho/75 mb-1">Nome completo</label>
-        <input value={form.nome_completo} onChange={set('nome_completo')} required className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+        <input value={form.nome_completo} onChange={set('nome_completo')} required className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
       </div>
       <div>
         <label className="block text-xs text-marinho/75 mb-1">CPF (opcional)</label>
-        <input value={form.cpf} onChange={set('cpf')} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+        <input value={form.cpf} onChange={set('cpf')} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
       </div>
       <div>
         <label className="block text-xs text-marinho/75 mb-1">E-mail de login</label>
-        <input type="email" value={form.email} onChange={set('email')} required className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+        <input type="email" value={form.email} onChange={set('email')} required className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
       </div>
       <div>
         <label className="block text-xs text-marinho/75 mb-1">Senha inicial (mín. {SENHA_MIN} caracteres)</label>
         <div className="flex gap-2">
-          <input value={form.senha} onChange={set('senha')} required minLength={SENHA_MIN} className="flex-1 border border-linha rounded px-3 py-2 bg-papel" />
+          <input value={form.senha} onChange={set('senha')} required minLength={SENHA_MIN} className="flex-1 border border-linha-forte rounded px-3 py-2 bg-white" />
           <button type="button" onClick={() => setForm((f) => ({ ...f, senha: gerarSenha() }))} className="text-xs border border-linha rounded px-3 bg-white hover:bg-papel whitespace-nowrap">Gerar senha</button>
         </div>
       </div>
 
-      <button disabled={salvando} className="bg-marinho text-white rounded px-4 py-2 text-sm font-semibold disabled:opacity-50">
+      <button disabled={salvando} className="btn btn-primario disabled:opacity-50">
         {salvando ? 'Criando…' : 'Criar acesso'}
       </button>
     </form>

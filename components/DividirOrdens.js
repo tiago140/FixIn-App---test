@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { Split } from 'lucide-react';
 import { fmtBRL } from '@/lib/format';
 
-const ent = 'border border-linha rounded-lg px-2 py-1.5 bg-papel text-sm';
+const ent = 'border border-linha-forte rounded-lg px-2 py-1.5 bg-white text-sm';
 
 // Divide os itens do orçamento entre 2 ou mais prestadores: uma ordem de serviço para cada um.
 // itens: [{ id, ambiente, servico, mo, ma }]; prestadores: [{ id, nome }]; ordens: ordens já criadas deste orçamento.
@@ -65,7 +65,7 @@ export default function DividirOrdens({ orcamentoId, itens, prestadores, ordens 
           <div className="flex flex-wrap items-center gap-2 rounded-lg bg-papel border border-linha px-3 py-2 text-sm">
             <b>{marcados.size}</b> item(ns) marcado(s) →
             <select value={alvo} onChange={(e) => setAlvo(e.target.value)} className={ent}>{escolhidos.map((id) => <option key={id} value={id}>{nome(id)}</option>)}</select>
-            <button type="button" onClick={atribuirMarcados} disabled={!marcados.size || !alvo} className="bg-verde text-white font-semibold rounded-lg px-3 py-1.5 disabled:opacity-40">Atribuir</button>
+            <button type="button" onClick={atribuirMarcados} disabled={!marcados.size || !alvo} className="btn btn-primario disabled:opacity-40">Atribuir</button>
             <button type="button" onClick={limparMarcados} disabled={!marcados.size} className="border border-linha rounded-lg px-3 py-1.5 disabled:opacity-40">Tirar atribuição</button>
             <button type="button" onClick={() => setMarcados(new Set(semDono.map((i) => i.id)))} className="ml-auto text-xs underline text-marinho/75">Marcar os sem prestador</button>
           </div>
@@ -95,7 +95,7 @@ export default function DividirOrdens({ orcamentoId, itens, prestadores, ordens 
             ))}
           </div>
           {semDono.length > 0 && <p className="text-xs text-marinho/75">{semDono.length} item(ns) ficam de fora (sem prestador) e não entram em nenhuma ordem.</p>}
-          <button type="button" onClick={criar} disabled={ocupado || !porPrestador.some((g) => g.its.length)} className="bg-verde text-white font-semibold rounded-lg px-4 py-2 text-sm disabled:opacity-40 inline-flex items-center gap-2"><Split size={15} />{ocupado ? 'Criando…' : `Criar ${porPrestador.filter((g) => g.its.length).length} ordem(ns) de serviço`}</button>
+          <button type="button" onClick={criar} disabled={ocupado || !porPrestador.some((g) => g.its.length)} className="btn btn-primario disabled:opacity-40 inline-flex items-center gap-2"><Split size={15} />{ocupado ? 'Criando…' : `Criar ${porPrestador.filter((g) => g.its.length).length} ordem(ns) de serviço`}</button>
         </>
       )}
       {erro && <p className="text-sm text-erro">{erro}</p>}

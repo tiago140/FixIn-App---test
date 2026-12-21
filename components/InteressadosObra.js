@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Copy, HardHat, MessageCircle, Trash2, UserPlus } from 'lucide-react';
 
-const ent = 'w-full border border-linha rounded-lg px-3 py-2 bg-papel text-sm';
+const ent = 'w-full border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm';
 
 // Imobiliária (e equipe FixIn): acompanha a obra e inclui quem vai recebê-la (nome, WhatsApp, e-mail).
 // obras: [{ id, numero, iniciada_por, iniciada_em, link, interessados: [{ id, nome, email, whatsapp }] }]
@@ -50,7 +50,7 @@ function Obra({ o, podeEditar }) {
         <p className="text-sm mt-1">{o.iniciada_por ? <>Obra iniciada por: <b>{o.iniciada_por}</b>{quando && ` em ${quando}`}</> : <span className="text-marinho/75">A obra ainda não começou. O link liga sozinho quando o prestador enviar a primeira foto de início.</span>}</p>
       </div>
       {o.link && (
-        <div className="flex gap-2"><input readOnly value={o.link} className={`${ent} font-mono text-xs`} /><button type="button" onClick={copiar} className="border border-linha bg-white rounded-lg px-3 text-sm flex items-center gap-1"><Copy size={14} /> {copiado ? 'Copiado' : 'Copiar'}</button></div>
+        <div className="flex gap-2"><input readOnly value={o.link} className={`${ent} font-mono text-xs`} /><button type="button" onClick={copiar} className="border border-linha-forte bg-white rounded-lg px-3 text-sm flex items-center gap-1"><Copy size={14} /> {copiado ? 'Copiado' : 'Copiar'}</button></div>
       )}
       {o.link && (
         <div>

@@ -125,7 +125,7 @@ export default function ControleTabela({ linhas, role = 'master', podeEditar = t
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
 
-  const campo = 'w-full bg-transparent border border-transparent hover:border-linha focus:border-marinho focus:bg-white rounded px-1 py-0.5 text-[12px] outline-none';
+  const campo = 'w-full bg-transparent border border-transparent hover:border-linha-forte focus:border-marinho focus:bg-white rounded px-1 py-0.5 text-[12px] outline-none';
   // impede que um clique num campo editável dispare o link de navegação da linha
   const pararPropagacao = (e) => e.stopPropagation();
 

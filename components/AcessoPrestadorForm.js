@@ -44,12 +44,12 @@ export default function AcessoPrestadorForm({ prestador }) {
       <h3 className="font-semibold">Criar acesso ao portal</h3>
       <p className="text-xs text-marinho/75">O prestador entra com e-mail e senha para ver as ordens, aceitar e enviar valores.</p>
       {erro && <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded-lg">{erro}</div>}
-      <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="E-mail de login" className="w-full border border-linha rounded-lg px-3 py-2 bg-papel text-sm" />
+      <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="E-mail de login" className="w-full border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm" />
       <div className="flex gap-2">
-        <input required value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Senha provisória (mín. 8)" className="flex-1 border border-linha rounded-lg px-3 py-2 bg-papel text-sm font-mono" />
+        <input required value={senha} onChange={(e) => setSenha(e.target.value)} placeholder="Senha provisória (mín. 8)" className="flex-1 border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm font-mono" />
         <button type="button" onClick={() => setSenha(gerarSenha(10))} className="border border-linha rounded-lg px-3 text-sm">Gerar</button>
       </div>
-      <button disabled={salvando} className="bg-verde text-white rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50">{salvando ? 'Criando…' : 'Criar acesso'}</button>
+      <button disabled={salvando} className="btn btn-primario disabled:opacity-50">{salvando ? 'Criando…' : 'Criar acesso'}</button>
     </form>
   );
 }

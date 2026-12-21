@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { MessageSquare } from 'lucide-react';
 
-const ent = 'w-full border border-linha rounded-lg px-3 py-2 bg-papel text-sm';
+const ent = 'w-full border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm';
 
 // Conversa curta sobre a ordem entre prestador e equipe. lado: quem está vendo ('prestador' ou 'equipe').
 export default function MensagensOS({ osId, mensagens, lado, api }) {

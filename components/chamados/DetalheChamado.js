@@ -81,13 +81,13 @@ export default function DetalheChamado({ chamado: c, mensagens, meuTipo, orcamen
           </div>
           <div>
             <label className="text-xs font-semibold text-marinho/75">Status</label>
-            <select disabled={ocupado} value={c.status} onChange={(e) => patch({ status: e.target.value })} className="w-full border border-linha rounded-md px-2 py-1.5 text-sm">
+            <select disabled={ocupado} value={c.status} onChange={(e) => patch({ status: e.target.value })} className="w-full border border-linha-forte rounded-md px-2 py-1.5 text-sm">
               {Object.entries(STATUS_CHAMADO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </div>
           <div>
             <label className="text-xs font-semibold text-marinho/75">Prioridade</label>
-            <select disabled={ocupado} value={c.prioridade || 'normal'} onChange={(e) => patch({ prioridade: e.target.value })} className="w-full border border-linha rounded-md px-2 py-1.5 text-sm">
+            <select disabled={ocupado} value={c.prioridade || 'normal'} onChange={(e) => patch({ prioridade: e.target.value })} className="w-full border border-linha-forte rounded-md px-2 py-1.5 text-sm">
               {Object.entries(PRIORIDADES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </div>

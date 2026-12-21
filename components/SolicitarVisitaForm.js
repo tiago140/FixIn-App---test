@@ -37,18 +37,18 @@ export default function SolicitarVisitaForm() {
       {erro && <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded">{erro}</div>}
       <div>
         <label className="block text-xs text-marinho/75 mb-1">Endereço do imóvel</label>
-        <input value={form.endereco} onChange={set('endereco')} required className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+        <input value={form.endereco} onChange={set('endereco')} required className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
       </div>
       <div>
         <label className="block text-xs text-marinho/75 mb-1">Data e hora desejada (horário de Brasília)</label>
-        <input type="datetime-local" value={form.data_hora} onChange={set('data_hora')} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+        <input type="datetime-local" value={form.data_hora} onChange={set('data_hora')} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
       </div>
       <div>
         <label className="block text-xs text-marinho/75 mb-1">Observações</label>
-        <textarea value={form.observacoes} onChange={set('observacoes')} rows={3} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+        <textarea value={form.observacoes} onChange={set('observacoes')} rows={3} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
       </div>
       <div className="text-xs text-marinho/75">Sua solicitação fica pendente até a FixIn confirmar.</div>
-      <button disabled={salvando} className="bg-verde text-white rounded px-4 py-2 text-sm font-semibold disabled:opacity-50 w-full">
+      <button disabled={salvando} className="btn btn-primario disabled:opacity-50 w-full">
         {salvando ? 'Enviando…' : 'Enviar solicitação'}
       </button>
     </form>

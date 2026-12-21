@@ -59,7 +59,7 @@ export default function AtivarNotificacoes({ chavePublica }) {
               <p className="font-semibold">Receber aviso de nova ordem no celular?</p>
               <p className="text-xs text-marinho/75 mt-0.5">Quando a FixIn enviar uma ordem, o celular avisa e abre o PDF dela.</p>
               {erro && <p className="text-xs text-erro mt-1">{erro}</p>}
-              <div className="flex gap-2 mt-2"><button onClick={ativar} className="bg-verde text-white rounded-lg px-3 py-1.5 text-xs font-semibold">Ativar</button><button onClick={() => dispensar('fixin_push_dispensado')} className="border border-linha rounded-lg px-3 py-1.5 text-xs">Agora não</button></div>
+              <div className="flex gap-2 mt-2"><button onClick={ativar} className="btn btn-primario !text-xs !px-3 !py-1.5">Ativar</button><button onClick={() => dispensar('fixin_push_dispensado')} className="border border-linha rounded-lg px-3 py-1.5 text-xs">Agora não</button></div>
             </>)}
             {estado === 'ios' && (<>
               <p className="font-semibold">Para receber avisos no iPhone</p>

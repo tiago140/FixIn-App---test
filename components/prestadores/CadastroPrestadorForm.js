@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { AREAS_SERVICO } from '@/lib/areasServico';
 
-const ent = 'w-full border border-linha rounded-lg px-3 py-2.5 bg-white text-sm';
+const ent = 'w-full border border-linha-forte rounded-lg px-3 py-2.5 bg-white text-sm';
 const Campo = ({ rotulo, dica, children, className = '' }) => (
   <label className={`block ${className}`}><span className="block text-xs font-semibold text-marinho/75 mb-1">{rotulo}</span>{children}{dica && <span className="block text-[11px] text-marinho/75 mt-1">{dica}</span>}</label>
 );

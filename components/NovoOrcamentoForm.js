@@ -134,7 +134,7 @@ export default function NovoOrcamentoForm({ clientes, catalogo, tipoInicial, end
       <div className="card p-5 space-y-4">
         <div>
           <label className="block text-xs text-marinho/75 mb-1">Tipo de solicitação</label>
-          <select value={tipo} onChange={(e) => setTipo(e.target.value)} className="w-full border border-linha rounded px-3 py-2 bg-papel">
+          <select value={tipo} onChange={(e) => setTipo(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white">
             <option value="rescisao">Rescisão / desocupação</option>
             <option value="manutencao">Manutenção (contrato ativo)</option>
           </select>
@@ -145,7 +145,7 @@ export default function NovoOrcamentoForm({ clientes, catalogo, tipoInicial, end
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs text-marinho/75 mb-1">Imobiliária</label>
-            <select value={clienteId} onChange={(e) => setClienteId(e.target.value)} className="w-full border border-linha rounded px-3 py-2 bg-papel">
+            <select value={clienteId} onChange={(e) => setClienteId(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white">
               {clientes.map((c) => (
                 <option key={c.id} value={c.id}>{c.nome_empresa}</option>
               ))}
@@ -153,28 +153,28 @@ export default function NovoOrcamentoForm({ clientes, catalogo, tipoInicial, end
           </div>
           <div>
             <label className="block text-xs text-marinho/75 mb-1">Endereço do imóvel</label>
-            <input value={endereco} onChange={(e) => setEndereco(e.target.value)} required className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+            <input value={endereco} onChange={(e) => setEndereco(e.target.value)} required className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
           </div>
         </div>
 
         <div className="grid sm:grid-cols-3 gap-4">
           <div>
             <label className="block text-xs text-marinho/75 mb-1">Validade (dias)</label>
-            <input type="number" value={validadeDias} onChange={(e) => setValidadeDias(e.target.value)} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+            <input type="number" value={validadeDias} onChange={(e) => setValidadeDias(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
           </div>
           <div>
             <label className="block text-xs text-marinho/75 mb-1">Prazo estimado de execução (dias)</label>
-            <input type="number" value={prazoExecucao} onChange={(e) => setPrazoExecucao(e.target.value)} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+            <input type="number" value={prazoExecucao} onChange={(e) => setPrazoExecucao(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
           </div>
           <div>
             <label className="block text-xs text-marinho/75 mb-1">Forma de pagamento</label>
-            <input value={formaPagamento} onChange={(e) => setFormaPagamento(e.target.value)} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+            <input value={formaPagamento} onChange={(e) => setFormaPagamento(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
           </div>
         </div>
 
         <div>
           <label className="block text-xs text-marinho/75 mb-1">Garantia (texto livre, avalie caso a caso)</label>
-          <textarea value={garantia} onChange={(e) => setGarantia(e.target.value)} rows={2} className="w-full border border-linha rounded px-3 py-2 bg-papel" placeholder="Ex: 90 dias para serviços de pintura, 30 dias para reparos hidráulicos." />
+          <textarea value={garantia} onChange={(e) => setGarantia(e.target.value)} rows={2} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" placeholder="Ex: 90 dias para serviços de pintura, 30 dias para reparos hidráulicos." />
         </div>
       </div>
 
@@ -182,16 +182,16 @@ export default function NovoOrcamentoForm({ clientes, catalogo, tipoInicial, end
         <h3 className="font-semibold text-sm">Dados do cliente final (para NF/boleto, quando necessário)</h3>
         <div>
           <label className="block text-xs text-marinho/75 mb-1">Nome completo</label>
-          <input value={nomeClienteFinal} onChange={(e) => setNomeClienteFinal(e.target.value)} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+          <input value={nomeClienteFinal} onChange={(e) => setNomeClienteFinal(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
         </div>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-xs text-marinho/75 mb-1">CPF</label>
-            <input value={cpfClienteFinal} onChange={(e) => setCpfClienteFinal(e.target.value)} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+            <input value={cpfClienteFinal} onChange={(e) => setCpfClienteFinal(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
           </div>
           <div>
             <label className="block text-xs text-marinho/75 mb-1">CNPJ (se aplicável)</label>
-            <input value={cnpjClienteFinal} onChange={(e) => setCnpjClienteFinal(e.target.value)} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+            <input value={cnpjClienteFinal} onChange={(e) => setCnpjClienteFinal(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
           </div>
         </div>
       </div>

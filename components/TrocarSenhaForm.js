@@ -38,13 +38,13 @@ export default function TrocarSenhaForm({ obrigatoria = false }) {
       {ok && <div className="text-sm bg-sucesso/10 border border-sucesso text-sucesso px-3 py-2 rounded">Senha alterada. Use a nova senha no próximo login.</div>}
       <div>
         <label className="block text-xs text-marinho/75 mb-1">Nova senha</label>
-        <SenhaInput autoComplete="new-password" value={nova} onChange={(e) => setNova(e.target.value)} required className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+        <SenhaInput autoComplete="new-password" value={nova} onChange={(e) => setNova(e.target.value)} required className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
       </div>
       <div>
         <label className="block text-xs text-marinho/75 mb-1">Repita a nova senha</label>
-        <SenhaInput autoComplete="new-password" value={confirma} onChange={(e) => setConfirma(e.target.value)} required className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+        <SenhaInput autoComplete="new-password" value={confirma} onChange={(e) => setConfirma(e.target.value)} required className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
       </div>
-      <button disabled={salvando} className="bg-marinho text-white rounded px-4 py-2 text-sm font-semibold disabled:opacity-50">
+      <button disabled={salvando} className="btn btn-primario disabled:opacity-50">
         {salvando ? 'Salvando…' : 'Salvar nova senha'}
       </button>
     </form>

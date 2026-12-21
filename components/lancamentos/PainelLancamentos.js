@@ -9,7 +9,7 @@ import { STATUS_LANC, CATEGORIAS_RECEBER, CATEGORIAS_PAGAR, emAberto, saldoAbert
 const FILTROS = [
   ['aberto', 'Em aberto'], ['conferir', 'Para conferir'], ['liberados', 'Liberados'], ['vencidos', 'Vencidos'], ['pagos', 'Pagos'], ['cancelados', 'Cancelados'], ['todos', 'Todos'],
 ];
-const campo = 'border border-linha rounded px-3 py-2 bg-papel text-sm w-full';
+const campo = 'border border-linha-forte rounded px-3 py-2 bg-white text-sm w-full';
 
 export default function PainelLancamentos({ lancamentos, clientes, prestadores, comprovantes = [], cobrancas = [], negociados = [], asaasPronto = false, tikpagPronto = false, ambiente = 'sandbox', hoje }) {
   const router = useRouter();
@@ -191,7 +191,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
           <button key={k} onClick={() => { setAba(k); setNovo(false); }} className={`px-4 py-2 rounded-lg text-sm font-semibold border ${aba === k ? 'bg-marinho text-white border-marinho' : 'bg-white border-linha text-marinho'}`}>{t}</button>
         ))}
         <div className="flex-1" />
-        <button onClick={() => setNovo(!novo)} className="bg-verde text-white text-sm font-semibold px-4 py-2 rounded-lg">{novo ? 'Fechar' : '+ Novo lançamento'}</button>
+        <button onClick={() => setNovo(!novo)} className="btn btn-primario">{novo ? 'Fechar' : '+ Novo lançamento'}</button>
       </div>
 
       {novo && <NovoLancamento tipo={aba} clientes={clientes} prestadores={prestadores} hoje={hoje} onFeito={() => { setNovo(false); router.refresh(); }} />}
@@ -200,7 +200,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
         {FILTROS.map(([k, t]) => (
           <button key={k} onClick={() => setFiltro(k)} className={`px-3 py-1 rounded-full text-xs font-semibold border ${filtro === k ? 'bg-verde text-white border-verde' : 'bg-white border-linha text-marinho/75'}`}>{t}</button>
         ))}
-        <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar…" className="border border-linha rounded px-3 py-1.5 bg-papel text-sm ml-auto w-full sm:w-56" />
+        <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar…" className="border border-linha-forte rounded px-3 py-1.5 bg-white text-sm ml-auto w-full sm:w-56" />
       </div>
 
       {msg && <p className="text-sm text-red-700 mb-3">{msg}</p>}
@@ -292,7 +292,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
                     <div className="font-semibold">Negociar 50% + 50%</div>
                     <p className="text-marinho/75">O link do orçamento passa a cobrar 50% agora ({fmtBRL(Number(l.valor) / 2)}). Os outros 50% ficam em aberto e aparecem como atrasados se passarem da data abaixo.</p>
                     <label className="block">Saldo (50%) vence em
-                      <input type="date" value={negociando.data} onChange={(e) => setNegociando({ ...negociando, data: e.target.value })} className="ml-2 border border-linha rounded px-2 py-1 bg-white" />
+                      <input type="date" value={negociando.data} onChange={(e) => setNegociando({ ...negociando, data: e.target.value })} className="ml-2 border border-linha-forte rounded px-2 py-1 bg-white" />
                     </label>
                     <div className="flex gap-2"><Btn onClick={() => negociar(l.id, true, negociando.data)} off={ocupado === l.id}>Confirmar negociação</Btn><Btn suave onClick={() => setNegociando(null)}>Cancelar</Btn></div>
                   </div>
@@ -413,7 +413,7 @@ function NovoLancamento({ tipo, clientes, prestadores, hoje, onFeito }) {
       </label>
       <label className="text-xs sm:col-span-2">Observação<input className={campo + ' mt-1'} value={f.observacao} onChange={set('observacao')} maxLength={500} /></label>
       {erro && <p className="text-sm text-red-700 sm:col-span-2">{erro}</p>}
-      <div className="sm:col-span-2"><button disabled={salvando} className="bg-marinho text-white rounded px-4 py-2 text-sm font-semibold disabled:opacity-50">{salvando ? 'Salvando…' : 'Salvar lançamento'}</button></div>
+      <div className="sm:col-span-2"><button disabled={salvando} className="btn btn-primario disabled:opacity-50">{salvando ? 'Salvando…' : 'Salvar lançamento'}</button></div>
     </form>
   );
 }

@@ -29,7 +29,7 @@ export default async function ImobiliariaVisitas() {
         subtitulo="Peça uma visita e acompanhe se a FixIn confirmou"
         direita={
           <>
-        <Link href="/imobiliaria/visitas/nova" className="bg-verde text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-sm">
+        <Link href="/imobiliaria/visitas/nova" className="btn btn-primario">
           + Solicitar visita
         </Link>
           </>

@@ -7,7 +7,7 @@ import { enviarFotos } from '@/lib/reduzirImagem';
 import { urlArquivo } from '@/lib/arquivos';
 import { ETAPAS_FOTO, ROTULO_ETAPA } from '@/lib/etapasObra';
 
-const ent = 'w-full border border-linha rounded-lg px-3 py-2 bg-papel text-sm';
+const ent = 'w-full border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm';
 
 // Portal do prestador: fotos antes/depois, link da rua e botão de concluir o serviço.
 export default function FotosExecucao({ os, fotos, linkFotos = null }) {
@@ -71,14 +71,14 @@ export default function FotosExecucao({ os, fotos, linkFotos = null }) {
                 <button key={v} type="button" onClick={() => setTipo(v)} className={`px-4 py-2 ${tipo === v ? 'bg-marinho text-white font-semibold' : 'bg-white'}`}>{r} <span className={`ml-1 text-xs ${tipo === v ? 'text-white/70' : 'text-marinho/75'}`}>({qtd(v)})</span></button>
               ))}
             </div>
-            <button type="button" disabled={!!prog} onClick={() => input.current?.click()} className="bg-verde text-white rounded-lg px-4 py-2 text-sm font-semibold flex items-center gap-2 disabled:opacity-50"><Camera size={17} /> {prog || 'Tirar ou escolher fotos'}</button>
+            <button type="button" disabled={!!prog} onClick={() => input.current?.click()} className="btn btn-primario items-center gap-2 disabled:opacity-50 !inline-flex"><Camera size={17} /> {prog || 'Tirar ou escolher fotos'}</button>
             <input ref={input} type="file" accept="image/*" capture="environment" multiple onChange={subir} className="hidden" />
           </div>
           {linkFotos && (
             <div className="rounded-xl bg-papel border border-linha p-3 text-sm space-y-2">
               <div className="flex items-center gap-2 font-semibold"><Smartphone size={16} /> App da rua (sem login)</div>
               <p className="text-xs text-marinho/75">Abra este link no celular, no local do serviço. Dá para instalar na tela inicial e tirar as fotos direto.</p>
-              <div className="flex gap-2"><input readOnly value={linkFotos} className={`${ent} font-mono text-xs`} /><button type="button" onClick={copiar} className="border border-linha bg-white rounded-lg px-3 text-sm flex items-center gap-1"><Copy size={14} /> {copiado ? 'Copiado' : 'Copiar'}</button></div>
+              <div className="flex gap-2"><input readOnly value={linkFotos} className={`${ent} font-mono text-xs`} /><button type="button" onClick={copiar} className="border border-linha-forte bg-white rounded-lg px-3 text-sm flex items-center gap-1"><Copy size={14} /> {copiado ? 'Copiado' : 'Copiar'}</button></div>
             </div>
           )}
         </>
@@ -102,7 +102,7 @@ export default function FotosExecucao({ os, fotos, linkFotos = null }) {
       {aberta && (
         <div className="border-t border-linha pt-4 space-y-3">
           <textarea rows={2} value={obs} onChange={(e) => setObs(e.target.value)} placeholder="Observações da conclusão (opcional)" className={ent} />
-          <button disabled={ocupado || qtdDepois === 0} onClick={concluir} className="bg-marinho text-white rounded-lg px-5 py-2.5 text-sm font-semibold flex items-center gap-2 disabled:opacity-40">
+          <button disabled={ocupado || qtdDepois === 0} onClick={concluir} className="btn btn-primario items-center gap-2 disabled:opacity-40 !inline-flex">
             <CheckCircle2 size={17} /> {ocupado ? 'Enviando…' : os.status === 'reprovada' ? 'Reenviar conclusão' : 'Concluir serviço'}
           </button>
           {qtdDepois === 0 && <p className="text-xs text-marinho/75">Envie ao menos uma foto &quot;Final&quot; para liberar o botão.</p>}

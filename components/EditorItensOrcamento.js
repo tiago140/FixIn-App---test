@@ -45,7 +45,7 @@ async function chamarIA(rota, corpo, ms = 58000) {
 }
 
 const COLUNAS = 'md:grid-cols-[minmax(0,1.3fr)_minmax(0,2.4fr)_8.5rem_8.5rem_7.5rem_2.25rem]';
-const campo = 'w-full border border-linha rounded px-2 py-1.5 bg-papel text-sm';
+const campo = 'w-full border border-linha-forte rounded px-2 py-1.5 bg-white text-sm';
 
 // Itens do orçamento (tabela agrupada por ambiente) + ferramentas de IA logo abaixo, para quem é o dono.
 export default function EditorItensOrcamento({ itens, setItens, endereco = '', catalogo = [], seguroFianca = false, margem = 0, veCusto = true }) {
@@ -187,7 +187,7 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
               setDesfazer({ itens, rotulo: 'Organizar para seguro fiança' });
               setItens(r.itens);
               setMsg({ tipo: 'ok', texto: `Organizado no formato seguro fiança: ${antes} → ${r.itens.length} itens.${r.unidas ? ` ${r.unidas} ação(ões) como "fazer repintura" ficaram junto do item de origem, sem cobrar de novo.` : ''} Preencha o preço dos itens novos e salve.` });
-            }} className="bg-marinho text-white rounded-lg px-4 py-2 text-sm font-semibold">Organizar para seguro fiança</button>
+            }} className="btn btn-primario">Organizar para seguro fiança</button>
             <button type="button" onClick={() => {
               const r = unirAcoesSoltas(itens);
               if (!r.unidas) return setMsg({ tipo: 'info', texto: 'Não achei nenhuma ação solta ("Fazer repintura", "Retirar"…) para juntar ao item de origem.' });
@@ -218,7 +218,7 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
           <div className="ml-auto flex gap-2 flex-wrap items-center">
             {catalogo && catalogo.length > 0 && (
               <>
-                <select value={catSel} onChange={(e) => setCatSel(e.target.value)} aria-label="Item do catálogo" className="border border-linha rounded px-2 py-1.5 bg-papel text-sm max-w-[220px]">
+                <select value={catSel} onChange={(e) => setCatSel(e.target.value)} aria-label="Item do catálogo" className="border border-linha-forte rounded px-2 py-1.5 bg-white text-sm max-w-[220px]">
                   {catalogo.map((c) => <option key={c.id} value={c.id}>{c.ambiente} — {c.servico}</option>)}
                 </select>
                 <button type="button" onClick={adicionarDoCatalogo} className="inline-flex items-center gap-1.5 border border-linha bg-white rounded-lg px-3 py-1.5 text-sm font-semibold hover:bg-papel"><PackagePlus size={15} /> Do catálogo</button>
@@ -348,7 +348,7 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
           <div className="rounded-lg border border-linha p-4">
             <h4 className="font-semibold text-marinho flex items-center gap-2"><Wand2 size={16} /> 2. Editar com IA</h4>
             <p className="text-sm text-marinho/75 mt-0.5 mb-3">Escreva o que mudar e a IA ajusta a lista. Ex.: “tire os itens da fachada” ou “troque o piso do banheiro por porcelanato”.</p>
-            <textarea value={comando} onChange={(e) => setComando(e.target.value)} rows={2} aria-label="O que mudar nos itens" placeholder="O que você quer mudar nos itens?" className="w-full border border-linha rounded px-3 py-2 bg-papel text-sm mb-3" />
+            <textarea value={comando} onChange={(e) => setComando(e.target.value)} rows={2} aria-label="O que mudar nos itens" placeholder="O que você quer mudar nos itens?" className="w-full border border-linha-forte rounded px-3 py-2 bg-white text-sm mb-3" />
             <button type="button" onClick={editarComIA} disabled={!!ocupado || itens.length === 0} className="inline-flex items-center gap-2 bg-white border border-marinho text-marinho rounded-lg px-4 py-2 text-sm font-bold hover:bg-papel disabled:opacity-50">
               {rodando('editar', <><Wand2 size={16} /> Aplicar edição</>)}
             </button>
@@ -356,7 +356,7 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
           <div className="rounded-lg border border-linha p-4">
             <h4 className="font-semibold text-marinho flex items-center gap-2"><Plus size={16} /> 3. Criar itens com IA</h4>
             <p className="text-sm text-marinho/75 mt-0.5 mb-3">Descreva o imóvel ou o serviço e a IA acrescenta os itens (com valores) à lista.</p>
-            <textarea value={descCriar} onChange={(e) => setDescCriar(e.target.value)} rows={2} aria-label="Descrição para criar itens" placeholder="Ex.: pintura de 2 quartos e sala, troca de piso do banheiro e reparo elétrico na cozinha." className="w-full border border-linha rounded px-3 py-2 bg-papel text-sm mb-3" />
+            <textarea value={descCriar} onChange={(e) => setDescCriar(e.target.value)} rows={2} aria-label="Descrição para criar itens" placeholder="Ex.: pintura de 2 quartos e sala, troca de piso do banheiro e reparo elétrico na cozinha." className="w-full border border-linha-forte rounded px-3 py-2 bg-white text-sm mb-3" />
             <button type="button" onClick={criarComIA} disabled={!!ocupado} className="inline-flex items-center gap-2 bg-white border border-marinho text-marinho rounded-lg px-4 py-2 text-sm font-bold hover:bg-papel disabled:opacity-50">
               {rodando('criar', <><Plus size={16} /> Criar itens</>)}
             </button>

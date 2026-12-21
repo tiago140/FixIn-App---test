@@ -6,7 +6,7 @@ import { FileText, Trash2, Upload } from 'lucide-react';
 import { urlArquivo } from '@/lib/arquivos';
 import { fmtBRL } from '@/lib/format';
 
-const ent = 'w-full border border-linha rounded-lg px-3 py-2 bg-papel text-sm';
+const ent = 'w-full border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm';
 
 // O prestador anexa a nota fiscal da ordem (PDF, JPG ou PNG).
 export default function NotasFiscaisOS({ os, notas }) {
@@ -60,7 +60,7 @@ export default function NotasFiscaisOS({ os, notas }) {
             <input value={numero} onChange={(e) => setNumero(e.target.value)} placeholder="Número da NF" className={ent} />
             <input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} placeholder="Valor (R$)" className={ent} />
           </div>
-          <button type="button" disabled={ocupado} onClick={() => input.current?.click()} className="border border-linha bg-white rounded-lg px-4 py-2 text-sm font-semibold flex items-center gap-2 disabled:opacity-50"><Upload size={16} /> {ocupado ? 'Enviando…' : 'Anexar nota fiscal'}</button>
+          <button type="button" disabled={ocupado} onClick={() => input.current?.click()} className="btn btn-secundario items-center gap-2 disabled:opacity-50"><Upload size={16} /> {ocupado ? 'Enviando…' : 'Anexar nota fiscal'}</button>
           <input ref={input} type="file" accept="application/pdf,image/jpeg,image/png" onChange={subir} className="hidden" />
         </div>
       ) : <p className="text-sm text-marinho/75">Você poderá anexar a nota depois de concluir o serviço.</p>}

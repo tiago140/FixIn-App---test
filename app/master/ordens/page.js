@@ -39,10 +39,10 @@ export default async function OrdensPage({ searchParams }) {
         icone="ordens"
         titulo="Ordens de serviço"
         subtitulo="O que foi enviado aos prestadores, o que eles aceitaram e os valores que devolveram"
-        direita={<Link href="/master/ordens/nova" className="bg-verde text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-sm">+ Nova ordem</Link>}
+        direita={<Link href="/master/ordens/nova" className="btn btn-primario">+ Nova ordem</Link>}
       />
       {precisaAcao > 0 && (
-        <div className="mb-4 rounded-xl border border-alerta/40 bg-alerta/10 px-4 py-3 text-sm">
+        <div className="card border-l-4 border-l-alerta mb-4 px-4 py-3 text-sm">
           {conta('rascunho') > 0 && <span><b>{conta('rascunho')}</b> ordem(ns) pronta(s) esperando você enviar ao prestador. </span>}
           {conta('conclusao_pendente') > 0 && <span><b>{conta('conclusao_pendente')}</b> conclusão(ões) esperando sua aprovação. </span>}
           {conta('orcada') > 0 && <span><b>{conta('orcada')}</b> com valores para você aplicar ao orçamento. </span>}
@@ -56,17 +56,17 @@ export default async function OrdensPage({ searchParams }) {
           ['Finalizadas a pagar', ['aprovada'], 'aprovada'],
           ['Pagas', ['paga'], 'paga'],
         ].map(([r, st, f]) => (
-          <Link key={r} href={`/master/ordens?status=${f}`} className="card rounded-xl p-4 hover:shadow-md transition-shadow">
-            <span className="block text-xs text-marinho/75">{r}</span>
-            <span className="block text-2xl font-bold mt-1">{todas.filter((o) => st.includes(o.status)).length}</span>
-            <span className="block text-xs text-marinho/75 font-mono">{fmtBRL(soma(...st))}</span>
+          <Link key={r} href={`/master/ordens?status=${f}`} className="card card-link p-4">
+            <span className="block text-sm text-marinho/75">{r}</span>
+            <span className="block text-3xl font-bold mt-1 tabular-nums">{todas.filter((o) => st.includes(o.status)).length}</span>
+            <span className="block text-sm text-marinho/75 tabular-nums">{fmtBRL(soma(...st))}</span>
           </Link>
         ))}
       </div>
       <div className="flex flex-wrap gap-2 mb-4">
         {FILTROS.map(([v, r]) => (
           <Link key={v} href={v ? `/master/ordens?status=${v}` : '/master/ordens'}
-            className={`px-3 py-1.5 rounded-full text-sm border ${filtro === v ? 'bg-marinho text-white border-marinho' : 'border-linha bg-white hover:bg-papel'}`}>
+            className={`px-3 py-1.5 rounded-full text-sm font-medium border ${filtro === v ? 'bg-marinho text-white border-marinho' : 'border-linha bg-white hover:bg-papel'}`}>
             {r}{v ? <span className="ml-1.5 opacity-70">{conta(v)}</span> : ''}
           </Link>
         ))}
@@ -78,7 +78,7 @@ export default async function OrdensPage({ searchParams }) {
         <div className="card rounded-xl overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-[11px] uppercase tracking-wide text-marinho/75 border-b border-linha">
+              <tr className="text-left text-xs font-semibold uppercase tracking-wide text-marinho/75 bg-papel border-b border-linha">
                 <th className="px-4 py-3">Ordem</th><th className="px-4 py-3">Prestador</th><th className="px-4 py-3">Endereço</th>
                 <th className="px-4 py-3">Origem</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Valor orçado</th><th className="px-4 py-3">Criada</th>
               </tr>
@@ -91,7 +91,7 @@ export default async function OrdensPage({ searchParams }) {
                   <td className="px-4 py-3 max-w-[280px] truncate">{o.endereco}</td>
                   <td className="px-4 py-3 text-marinho/75">{ORIGEM_OS[o.origem]}</td>
                   <td className="px-4 py-3"><StatusOS status={o.status} /></td>
-                  <td className="px-4 py-3 text-right font-mono">{o.os_itens?.length ? fmtBRL(totalItensOS(o.os_itens)) : '—'}</td>
+                  <td className="px-4 py-3 text-right tabular-nums">{o.os_itens?.length ? fmtBRL(totalItensOS(o.os_itens)) : '—'}</td>
                   <td className="px-4 py-3 text-marinho/75 whitespace-nowrap">{fmtDataHoraSP(o.criado_em)}</td>
                 </tr>
               ))}

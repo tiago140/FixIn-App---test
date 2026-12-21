@@ -40,22 +40,22 @@ export default function OrcamentoCard({ o, basePath, mostrarCliente = false, veV
     <Link
       href={`${basePath}/${o.id}`}
       data-kpi={contas.join(' ')}
-      className="group block bg-white border border-linha rounded-lg overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition duration-200"
+      className="group card card-link block overflow-hidden"
     >
-      <div className="h-1.5" style={{ background: cor }} />
+      <div className="h-1" style={{ background: cor }} />
       <div className="p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <span className="block text-[11px] font-mono text-marinho/75 truncate">
+            <span className="block text-xs font-medium text-marinho/75 truncate">
               {o.numero}
               {mostrarCliente && o.clientes?.nome_empresa ? ` · ${o.clientes.nome_empresa}` : ''}
               {o.tipo === 'manutencao' ? ' · MANUTENÇÃO' : ''}
             </span>
-            <h3 className="font-semibold text-base sm:text-lg text-marinho leading-snug mt-0.5">{o.endereco}</h3>
+            <h3 className="font-semibold text-base text-marinho leading-snug mt-0.5">{o.endereco}</h3>
             <div className="text-xs text-marinho/75 mt-0.5">{fmtDate(o.criado_em)}</div>
           </div>
           <span
-            className="flex-shrink-0 inline-flex items-center gap-1.5 text-xs font-bold rounded-full px-2.5 py-1 text-white"
+            className="flex-shrink-0 inline-flex items-center gap-1.5 text-xs font-semibold rounded-full px-2.5 py-1 text-white"
             style={{ background: sit.cor }}
           >
             <Icone size={14} /> {rotulo}
@@ -81,20 +81,20 @@ export default function OrcamentoCard({ o, basePath, mostrarCliente = false, veV
               return (
                 <div key={nome} className="relative flex-1 flex flex-col items-center">
                   {i > 0 && (
-                    <span className="absolute top-3 -left-1/2 w-full h-0.5" style={{ background: ativo ? cor : '#DADCD3' }} />
+                    <span className="absolute top-3 -left-1/2 w-full h-0.5" style={{ background: ativo ? cor : '#C5CDD9' }} />
                   )}
                   <span
                     className="relative z-10 w-6 h-6 rounded-full flex items-center justify-center text-white"
                     style={{
                       background: ativo ? cor : '#fff',
-                      border: ativo ? 'none' : '2px solid #DADCD3',
+                      border: ativo ? 'none' : '2px solid #C5CDD9',
                       boxShadow: naEtapa ? `0 0 0 4px ${cor}33` : 'none',
                     }}
                   >
                     {feito && <Check size={14} strokeWidth={3} />}
                     {naEtapa && <span className="w-2 h-2 rounded-full bg-white" />}
                   </span>
-                  <span className={`mt-1.5 text-[10px] leading-tight text-center ${naEtapa ? 'font-bold text-marinho' : 'text-marinho/75'}`}>
+                  <span className={`mt-1.5 text-[11px] leading-tight text-center ${naEtapa ? 'font-semibold text-marinho' : 'text-marinho/75'}`}>
                     {nome}
                   </span>
                 </div>
@@ -107,14 +107,14 @@ export default function OrcamentoCard({ o, basePath, mostrarCliente = false, veV
           <div className="mt-4">
             <div className="flex items-center justify-between text-xs mb-1">
               <span className="font-semibold text-marinho/75">{PAGAMENTO_TEXTO[o.pagamento_cliente_status] || PAGAMENTO_TEXTO.aguardando}</span>
-              {veValores && <span className="text-marinho/75 font-mono">{pct}%</span>}
+              {veValores && <span className="text-marinho/75 tabular-nums">{pct}%</span>}
             </div>
             {veValores && (
               <>
                 <div className="h-2 rounded-full bg-papel overflow-hidden border border-linha">
                   <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: corBarra }} />
                 </div>
-                <div className="text-[11px] text-marinho/75 mt-1">
+                <div className="text-xs text-marinho/75 mt-1">
                   Pago {fmtBRL(pago)} de {fmtBRL(total)}
                 </div>
               </>
@@ -131,7 +131,7 @@ export default function OrcamentoCard({ o, basePath, mostrarCliente = false, veV
                 </>
               )}
             </span>
-            {veValores && o.total != null && <span className="font-mono font-bold text-lg text-marinho">{fmtBRL(o.total)}</span>}
+            {veValores && o.total != null && <span className="font-bold text-lg text-marinho tabular-nums">{fmtBRL(o.total)}</span>}
           </div>
         )}
       </div>

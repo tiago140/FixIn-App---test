@@ -135,7 +135,7 @@ function CartaoVisita({ v, role, hoje, mostrarData = false, destaque = false }) 
         <div className="mt-3 flex flex-wrap items-end gap-3 rounded-lg bg-papel p-3">
           <label className="text-sm text-marinho/75">
             Qual dia e horário você pode? <span className="text-marinho/75">(horário de Brasília)</span>
-            <input type="datetime-local" value={novaData} onChange={(e) => setNovaData(e.target.value)} className="mt-1 block rounded-lg border border-linha bg-white px-3 py-2 text-base" />
+            <input type="datetime-local" value={novaData} onChange={(e) => setNovaData(e.target.value)} className="mt-1 block rounded-lg border border-linha-forte bg-white px-3 py-2 text-base" />
           </label>
           <Botao tipo="escuro" disabled={carregando || !novaData} onClick={() => enviar({ status: 'sugerida', data_hora_sugerida: novaData })}>Enviar proposta</Botao>
           <Botao onClick={() => setSugerindo(false)}>Voltar</Botao>
@@ -259,7 +259,7 @@ export default function VisitasPainel({ visitas, role = 'master' }) {
         {master && (
           <label className="text-xs font-semibold text-marinho/75">
             Imobiliária
-            <select value={imob} onChange={(e) => setImob(e.target.value)} className="mt-1 block rounded-lg border border-linha bg-white px-3 py-2 text-sm font-normal text-marinho">
+            <select value={imob} onChange={(e) => setImob(e.target.value)} className="mt-1 block rounded-lg border border-linha-forte bg-white px-3 py-2 text-sm font-normal text-marinho">
               <option value="">Todas ({imobs.length})</option>
               {imobs.map(([id, nome]) => <option key={id} value={id}>{nome}</option>)}
             </select>

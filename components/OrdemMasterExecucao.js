@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Camera, CheckCircle2, Copy, Link2, MessageCircle, XCircle } from 'lucide-react';
 import { enviarFotos } from '@/lib/reduzirImagem';
 
-const ent = 'w-full border border-linha rounded-lg px-3 py-2 bg-papel text-sm';
+const ent = 'w-full border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm';
 
 // Equipe FixIn: link de fotos da rua e revisão da conclusão (aprovar ou reprovar com descritivo e fotos).
 export default function OrdemMasterExecucao({ os, linkAtual = null, telefone = '' }) {
@@ -83,7 +83,7 @@ export default function OrdemMasterExecucao({ os, linkAtual = null, telefone = '
         <div className="card p-4 rounded-xl border-l-4 border-l-alerta space-y-3">
           <p className="text-sm font-semibold">O prestador enviou a conclusão. Confira as fotos e decida.</p>
           <div className="flex flex-wrap gap-2">
-            <button disabled={ocupado} onClick={aprovar} className="bg-verde text-white rounded-lg px-4 py-2 text-sm font-semibold flex items-center gap-2 disabled:opacity-50"><CheckCircle2 size={16} /> Aprovar</button>
+            <button disabled={ocupado} onClick={aprovar} className="btn btn-primario items-center gap-2 disabled:opacity-50 !inline-flex"><CheckCircle2 size={16} /> Aprovar</button>
             <button disabled={ocupado} onClick={() => setReprovando(true)} className="border border-erro text-erro rounded-lg px-4 py-2 text-sm font-semibold flex items-center gap-2"><XCircle size={16} /> Reprovar</button>
           </div>
         </div>

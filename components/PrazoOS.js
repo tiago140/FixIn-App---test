@@ -21,8 +21,8 @@ export default function PrazoOS({ osId, prazo }) {
     <div className="card p-5 rounded-xl space-y-2">
       <h3 className="font-semibold">Prazo da ordem</h3>
       <div className="flex gap-2 items-center">
-        <input type="date" value={v} onChange={(e) => setV(e.target.value)} className="border border-linha rounded-lg px-3 py-2 bg-papel text-sm" />
-        <button type="button" disabled={ocupado} onClick={salvar} className="bg-marinho text-white rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50">{ocupado ? 'Salvando…' : 'Salvar'}</button>
+        <input type="date" value={v} onChange={(e) => setV(e.target.value)} className="border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm" />
+        <button type="button" disabled={ocupado} onClick={salvar} className="btn btn-primario disabled:opacity-50">{ocupado ? 'Salvando…' : 'Salvar'}</button>
       </div>
       {erro && <div className="text-sm text-erro">{erro}</div>}
       <p className="text-xs text-marinho/75">O prestador vê o prazo no painel e na ordem, com aviso quando faltar 2 dias ou menos.</p>

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-const ent = 'border border-linha rounded-lg px-3 py-2 bg-papel text-sm';
+const ent = 'border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm';
 
 // Gestão: paga o prestador por Pix pelo Asaas (só precisa da chave Pix cadastrada).
 export default function PagarPixOS({ osId, saldo, chaveMasc, ativo, motivo, temProcessando }) {
@@ -37,7 +37,7 @@ export default function PagarPixOS({ osId, saldo, chaveMasc, ativo, motivo, temP
           <form onSubmit={pagar} className="flex flex-wrap items-center gap-2">
             <span className="text-xs text-marinho/75">Chave: <b className="font-mono">{chaveMasc}</b></span>
             <input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className={`${ent} w-32`} />
-            <button disabled={ocupado || saldo <= 0} className="bg-marinho text-white rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50">{ocupado ? 'Enviando…' : 'Enviar Pix'}</button>
+            <button disabled={ocupado || saldo <= 0} className="btn btn-primario disabled:opacity-50">{ocupado ? 'Enviando…' : 'Enviar Pix'}</button>
           </form>
         )}
       {temProcessando && <button type="button" disabled={ocupado} onClick={() => chamar({ acao: 'atualizar' })} className="text-xs underline">Atualizar situação do Pix</button>}

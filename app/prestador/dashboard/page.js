@@ -39,7 +39,7 @@ export function PainelPrestadorView({ profile, todas, fin, cadastro = { pct: 100
       ) : (
         <div className="space-y-2 mb-8">
           {agir.map((o) => (
-            <Link key={o.id} href={`/prestador/ordens/${o.id}`} className="card rounded-xl px-4 py-3 flex items-center justify-between gap-3 hover:shadow-md transition-shadow">
+            <Link key={o.id} href={`/prestador/ordens/${o.id}`} className="card card-link rounded-xl px-4 py-3 flex items-center justify-between gap-3">
               <span className="min-w-0">
                 <span className="block font-semibold truncate">{o.endereco}</span>
                 <span className="block text-xs text-marinho/75">{o.numero} · {ORIGEM_OS[o.origem]}</span>

@@ -48,7 +48,7 @@ export default function NovaVisitaForm({ clientes, prestadores }) {
       {erro && <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded">{erro}</div>}
       <div>
         <label className="block text-xs text-marinho/75 mb-1">Imobiliária</label>
-        <select value={form.cliente_id} onChange={set('cliente_id')} className="w-full border border-linha rounded px-3 py-2 bg-papel">
+        <select value={form.cliente_id} onChange={set('cliente_id')} className="w-full border border-linha-forte rounded px-3 py-2 bg-white">
           {clientes.map((c) => (
             <option key={c.id} value={c.id}>{c.nome_empresa}</option>
           ))}
@@ -56,19 +56,19 @@ export default function NovaVisitaForm({ clientes, prestadores }) {
       </div>
       <div>
         <label className="block text-xs text-marinho/75 mb-1">Endereço do imóvel</label>
-        <input value={form.endereco} onChange={set('endereco')} required className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+        <input value={form.endereco} onChange={set('endereco')} required className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
       </div>
       <div>
         <label className="block text-xs text-marinho/75 mb-1">Data e hora (horário de Brasília)</label>
-        <input type="datetime-local" value={form.data_hora} onChange={set('data_hora')} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+        <input type="datetime-local" value={form.data_hora} onChange={set('data_hora')} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
       </div>
       <div>
         <label className="block text-xs text-marinho/75 mb-1">Responsável (texto livre)</label>
-        <input value={form.responsavel} onChange={set('responsavel')} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+        <input value={form.responsavel} onChange={set('responsavel')} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
       </div>
       <div>
         <label className="block text-xs text-marinho/75 mb-1">Prestador (cadastrado)</label>
-        <select value={form.prestador_id} onChange={set('prestador_id')} className="w-full border border-linha rounded px-3 py-2 bg-papel">
+        <select value={form.prestador_id} onChange={set('prestador_id')} className="w-full border border-linha-forte rounded px-3 py-2 bg-white">
           <option value="">— nenhum —</option>
           {(prestadores || []).map((p) => (
             <option key={p.id} value={p.id}>{p.nome}</option>
@@ -77,9 +77,9 @@ export default function NovaVisitaForm({ clientes, prestadores }) {
       </div>
       <div>
         <label className="block text-xs text-marinho/75 mb-1">Observações</label>
-        <textarea value={form.observacoes} onChange={set('observacoes')} rows={3} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
+        <textarea value={form.observacoes} onChange={set('observacoes')} rows={3} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
       </div>
-      <button disabled={salvando} className="bg-verde text-white rounded px-4 py-2 text-sm font-semibold disabled:opacity-50 w-full">
+      <button disabled={salvando} className="btn btn-primario disabled:opacity-50 w-full">
         {salvando ? 'Agendando…' : 'Agendar (já confirmada)'}
       </button>
     </form>

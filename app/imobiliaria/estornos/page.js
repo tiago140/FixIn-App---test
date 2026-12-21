@@ -24,7 +24,7 @@ export default async function ImobiliariaEstornos() {
         titulo="Estornos"
         etiqueta={profile.empresa}
         subtitulo="Peça a devolução de um valor e acompanhe a resposta da FixIn"
-        direita={<Link href="/imobiliaria/estornos/novo" className="bg-verde text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-sm">+ Pedir estorno</Link>}
+        direita={<Link href="/imobiliaria/estornos/novo" className="btn btn-primario">+ Pedir estorno</Link>}
       />
       {lista.length === 0 ? (
         <div className="rounded-xl border border-dashed border-linha bg-white p-8 text-center text-marinho/75">Nenhum pedido de estorno ainda. Use “+ Pedir estorno” para enviar o primeiro.</div>

@@ -102,13 +102,13 @@ export default async function DrePage({ searchParams }) {
       <form method="get" className="card rounded-xl p-3 mb-5 flex flex-wrap items-end gap-3 text-sm">
         <input type="hidden" name="ano" value={ano} /><input type="hidden" name="regime" value={regime} />
         <label className="flex flex-col gap-0.5 text-[10.5px] uppercase tracking-wide font-semibold text-marinho/75">Imobiliária
-          <select name="cliente" defaultValue={filtroCliente} className="border border-linha rounded-lg bg-white px-2 py-2 text-sm normal-case font-normal text-marinho min-w-[14rem]">
+          <select name="cliente" defaultValue={filtroCliente} className="border border-linha-forte rounded-lg bg-white px-2 py-2 text-sm normal-case font-normal text-marinho min-w-[14rem]">
             <option value="">Todas (empresa toda)</option>
             {(clientes || []).map((c) => <option key={c.id} value={c.id}>{c.nome_empresa}</option>)}
           </select>
         </label>
         <label className="flex flex-col gap-0.5 text-[10.5px] uppercase tracking-wide font-semibold text-marinho/75">Obra (orçamento)
-          <select name="orc" defaultValue={filtroOrc} className="border border-linha rounded-lg bg-white px-2 py-2 text-sm normal-case font-normal text-marinho min-w-[16rem]">
+          <select name="orc" defaultValue={filtroOrc} className="border border-linha-forte rounded-lg bg-white px-2 py-2 text-sm normal-case font-normal text-marinho min-w-[16rem]">
             <option value="">Todas</option>
             {obras.map((o) => <option key={o.id} value={o.id}>{o.numero} · {o.endereco}</option>)}
           </select>

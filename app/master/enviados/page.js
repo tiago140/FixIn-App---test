@@ -71,8 +71,8 @@ export default async function EnviadosPage({ searchParams }) {
           {PERIODOS.map(([v, l]) => <Link key={v} href={url({ p: v })} className={chip(!personalizado && p === v)}>{l}</Link>)}
         </div>
         <form className="flex flex-wrap items-end gap-3 text-xs text-marinho/75" action="/master/enviados">
-          <label>De <input type="date" name="de" defaultValue={de} className="block border border-linha rounded-lg px-2 py-1.5 bg-papel text-sm text-marinho" /></label>
-          <label>Até <input type="date" name="ate" defaultValue={ate} className="block border border-linha rounded-lg px-2 py-1.5 bg-papel text-sm text-marinho" /></label>
+          <label>De <input type="date" name="de" defaultValue={de} className="block border border-linha-forte rounded-lg px-2 py-1.5 bg-white text-sm text-marinho" /></label>
+          <label>Até <input type="date" name="ate" defaultValue={ate} className="block border border-linha-forte rounded-lg px-2 py-1.5 bg-white text-sm text-marinho" /></label>
           {quem && <input type="hidden" name="u" value={quem} />}{cli && <input type="hidden" name="c" value={cli} />}{so && <input type="hidden" name="so" value={so} />}
           <button className="border border-linha rounded-lg px-3 py-1.5 text-sm text-marinho bg-white">Ver período</button>
         </form>
@@ -88,7 +88,7 @@ export default async function EnviadosPage({ searchParams }) {
           <form action="/master/enviados" className="ml-auto flex gap-2 items-center">
             {personalizado ? <><input type="hidden" name="de" value={de} /><input type="hidden" name="ate" value={ate} /></> : <input type="hidden" name="p" value={p} />}
             {quem && <input type="hidden" name="u" value={quem} />}{so && <input type="hidden" name="so" value={so} />}
-            <select name="c" defaultValue={cli} className="border border-linha rounded-lg px-2 py-1.5 bg-papel text-sm"><option value="">Todas as imobiliárias</option>{(clientes || []).map((c) => <option key={c.id} value={c.id}>{c.nome_empresa}</option>)}</select>
+            <select name="c" defaultValue={cli} className="border border-linha-forte rounded-lg px-2 py-1.5 bg-white text-sm"><option value="">Todas as imobiliárias</option>{(clientes || []).map((c) => <option key={c.id} value={c.id}>{c.nome_empresa}</option>)}</select>
             <button className="border border-linha rounded-lg px-3 py-1.5 text-sm bg-white">Filtrar</button>
           </form>
         </div>

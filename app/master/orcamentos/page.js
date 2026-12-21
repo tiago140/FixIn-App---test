@@ -40,7 +40,7 @@ export default async function OrcamentosPage() {
           <Link href="/master/orcamentos/novo?tipo=manutencao" className="border border-linha text-sm font-semibold px-3 py-2 rounded">
             + Manutenção
           </Link>
-          <Link href="/master/orcamentos/novo" className="bg-verde text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-sm">
+          <Link href="/master/orcamentos/novo" className="btn btn-primario">
             Novo
           </Link>
         </div>

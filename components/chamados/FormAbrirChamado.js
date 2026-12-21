@@ -52,7 +52,7 @@ export default function FormAbrirChamado({ slug, imobiliaria }) {
     );
   }
 
-  const campo = 'w-full border border-linha rounded-md px-3 py-2 text-sm bg-white';
+  const campo = 'w-full border border-linha-forte rounded-md px-3 py-2 text-sm bg-white';
   return (
     <form onSubmit={enviar} className="bg-white border border-linha rounded-lg p-5 space-y-4">
       <div className="grid grid-cols-2 gap-2">

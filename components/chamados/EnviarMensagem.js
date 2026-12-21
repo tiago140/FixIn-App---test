@@ -28,7 +28,7 @@ export default function EnviarMensagem({ url, onEnviado }) {
 
   return (
     <form onSubmit={enviar} className="mt-3 space-y-2">
-      <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={2} maxLength={3000} placeholder="Escreva uma mensagem…" className="w-full border border-linha rounded-md px-3 py-2 text-sm" />
+      <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={2} maxLength={3000} placeholder="Escreva uma mensagem…" className="w-full border border-linha-forte rounded-md px-3 py-2 text-sm" />
       <div className="flex items-center gap-2 flex-wrap">
         <label className="text-sm border border-linha rounded-md px-3 py-1.5 cursor-pointer hover:bg-fundo">
           📷 Anexar foto/PDF

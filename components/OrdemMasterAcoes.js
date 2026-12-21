@@ -34,13 +34,13 @@ export default function OrdemMasterAcoes({ os, clientes = [] }) {
         <div className="card p-4 rounded-xl border-l-4 border-l-accent space-y-3">
           <p className="text-sm">O prestador enviou os valores. Ao aplicar, os itens entram no orçamento (como custo) e você define a margem lá.</p>
           {!os.orcamento_id && !os.cliente_id && (
-            <select value={cliente} onChange={(e) => setCliente(e.target.value)} className="w-full border border-linha rounded-lg px-3 py-2 bg-papel text-sm">
+            <select value={cliente} onChange={(e) => setCliente(e.target.value)} className="w-full border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm">
               <option value="">Imobiliária do novo orçamento…</option>
               {clientes.map((c) => <option key={c.id} value={c.id}>{c.nome_empresa}</option>)}
             </select>
           )}
           <div className="flex flex-wrap gap-2">
-            <button disabled={ocupado} onClick={() => agir('aplicar_orcamento')} className="bg-verde text-white rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50">
+            <button disabled={ocupado} onClick={() => agir('aplicar_orcamento')} className="btn btn-primario disabled:opacity-50">
               {os.orcamento_id ? 'Aplicar valores ao orçamento' : 'Criar orçamento com estes valores'}
             </button>
             <button disabled={ocupado} onClick={() => agir('devolver', 'Devolver ao prestador para ajustar os valores?')} className="border border-linha rounded-lg px-4 py-2 text-sm">Devolver para ajuste</button>

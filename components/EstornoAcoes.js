@@ -34,10 +34,10 @@ export default function EstornoAcoes({ e, dono }) {
       {modo === 'aprovar' && (
         <div className="mb-3 flex flex-wrap items-end gap-3 rounded-lg bg-papel p-3">
           <label className="text-sm text-marinho/75">Pagar até
-            <input type="date" value={venc} onChange={(ev) => setVenc(ev.target.value)} className="mt-1 block rounded-lg border border-linha bg-white px-3 py-2 text-base" />
+            <input type="date" value={venc} onChange={(ev) => setVenc(ev.target.value)} className="mt-1 block rounded-lg border border-linha-forte bg-white px-3 py-2 text-base" />
           </label>
           <label className="min-w-[200px] flex-1 text-sm text-marinho/75">Recado para a imobiliária (opcional)
-            <input value={resposta} onChange={(ev) => setResposta(ev.target.value)} className="mt-1 block w-full rounded-lg border border-linha bg-white px-3 py-2 text-base" />
+            <input value={resposta} onChange={(ev) => setResposta(ev.target.value)} className="mt-1 block w-full rounded-lg border border-linha-forte bg-white px-3 py-2 text-base" />
           </label>
           <button type="button" disabled={carregando || !venc} onClick={() => enviar({ acao: 'aprovar', vencimento: venc, resposta })} className={`${btn} bg-verde text-white`}>Confirmar e criar conta a pagar</button>
           <button type="button" onClick={() => setModo(null)} className={`${btn} border border-linha bg-white text-marinho`}>Voltar</button>
@@ -46,7 +46,7 @@ export default function EstornoAcoes({ e, dono }) {
       {modo === 'recusar' && (
         <div className="mb-3 flex flex-wrap items-end gap-3 rounded-lg bg-papel p-3">
           <label className="min-w-[240px] flex-1 text-sm text-marinho/75">Por que está recusando? (a imobiliária vê)
-            <input value={resposta} onChange={(ev) => setResposta(ev.target.value)} className="mt-1 block w-full rounded-lg border border-linha bg-white px-3 py-2 text-base" />
+            <input value={resposta} onChange={(ev) => setResposta(ev.target.value)} className="mt-1 block w-full rounded-lg border border-linha-forte bg-white px-3 py-2 text-base" />
           </label>
           <button type="button" disabled={carregando || !resposta.trim()} onClick={() => enviar({ acao: 'recusar', resposta })} className={`${btn} bg-erro text-white`}>Confirmar recusa</button>
           <button type="button" onClick={() => setModo(null)} className={`${btn} border border-linha bg-white text-marinho`}>Voltar</button>

@@ -125,17 +125,17 @@ function Linha({ a, meuId, souDono }) {
       {modo === 'editar' && (
         <form onSubmit={(e) => { e.preventDefault(); enviar({ acao: 'editar', ...form }, 'Cadastro atualizado.'); }} className="mt-3 grid sm:grid-cols-2 gap-3 bg-papel/60 border border-linha rounded-lg p-3">
           <label className="block text-xs text-marinho/75">Nome completo
-            <input value={form.nome_completo} onChange={set('nome_completo')} required className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho" />
+            <input value={form.nome_completo} onChange={set('nome_completo')} required className="mt-1 w-full border border-linha-forte rounded px-3 py-2 bg-white text-sm text-marinho" />
           </label>
           <label className="block text-xs text-marinho/75">E-mail (é o login)
-            <input type="email" value={form.email} onChange={set('email')} required className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho" />
+            <input type="email" value={form.email} onChange={set('email')} required className="mt-1 w-full border border-linha-forte rounded px-3 py-2 bg-white text-sm text-marinho" />
           </label>
           <label className="block text-xs text-marinho/75">CPF (opcional)
-            <input value={form.cpf} onChange={set('cpf')} className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho" />
+            <input value={form.cpf} onChange={set('cpf')} className="mt-1 w-full border border-linha-forte rounded px-3 py-2 bg-white text-sm text-marinho" />
           </label>
           {!ehMaster && (
             <label className="block text-xs text-marinho/75">Perfil na imobiliária
-              <select value={form.subrole} onChange={set('subrole')} className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho">
+              <select value={form.subrole} onChange={set('subrole')} className="mt-1 w-full border border-linha-forte rounded px-3 py-2 bg-white text-sm text-marinho">
                 <option value="admin">Administrador — vê tudo, inclusive valores e a equipe</option>
                 <option value="operacional">Operacional — só vê valor do que ela pediu</option>
               </select>

@@ -30,7 +30,7 @@ export default async function PrestadorPage({ params }) {
         icone="prestadores"
         titulo={p.nome}
         subtitulo="Cadastro, acesso e ordens de serviço"
-        direita={<Link href={`/master/ordens/nova?prestador=${p.id}`} className="bg-verde text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-sm">+ Nova ordem</Link>}
+        direita={<Link href={`/master/ordens/nova?prestador=${p.id}`} className="btn btn-primario">+ Nova ordem</Link>}
       />
       <div className="grid xl:grid-cols-[minmax(0,1fr)_380px] gap-6 items-start">
         <PrestadorForm modo="editar" inicial={p} />
