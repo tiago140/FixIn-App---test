@@ -35,7 +35,7 @@ export default function PageHeader({ icone = 'painel', titulo, subtitulo, etique
         </div>
         {direita && <div className="flex items-center gap-2 flex-wrap">{direita}</div>}
       </div>
-      <div className="h-1 bg-gradient-to-r from-marinho via-[#2C5570] to-verde" />
+      <div className="h-1 bg-gradient-to-r from-marinho via-[#174C86] to-verde" />
     </header>
   );
 }

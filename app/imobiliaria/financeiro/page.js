@@ -35,19 +35,19 @@ export default async function ImobiliariaFinanceiro() {
       <PageHeader icone="financeiro" titulo="Financeiro" etiqueta={profile.empresa} subtitulo="Situação dos seus orçamentos" />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <KpiCard icone={Hourglass} cor="#3B6B8C" num={String(aguardando.length)} lbl="aguardando sua aprovação" />
+        <KpiCard icone={Hourglass} cor="#1D5FA8" num={String(aguardando.length)} lbl="aguardando sua aprovação" />
         <KpiCard icone={CircleDollarSign} cor="#182F50" num={fmtBRL(totalAprovado)} lbl="total aprovado" />
-        <KpiCard icone={Banknote} cor="#3F7A5E" num={fmtBRL(totalPago)} lbl="já pago" />
-        <KpiCard icone={AlertTriangle} cor="#B8862E" num={fmtBRL(totalFalta)} lbl="falta pagar" />
+        <KpiCard icone={Banknote} cor="#17704A" num={fmtBRL(totalPago)} lbl="já pago" />
+        <KpiCard icone={AlertTriangle} cor="#8A5A00" num={fmtBRL(totalFalta)} lbl="falta pagar" />
       </div>
 
       <div className="card rounded-xl p-5 mb-8">
         <h3 className="font-semibold text-marinho mb-0.5">Para onde vai o seu dinheiro</h3>
         <p className="text-xs text-marinho/75 mb-3">Do que já foi aprovado e do que ainda espera a sua resposta</p>
         <Rosca altura={180} centroTitulo="total" dados={[
-          { nome: 'Já pago', valor: totalPago, cor: '#3F7A5E' },
-          { nome: 'Falta pagar', valor: totalFalta, cor: '#B8862E' },
-          { nome: 'Aguardando sua aprovação', valor: aguardando.reduce((a, o) => a + (o.total || 0), 0), cor: '#3B6B8C' },
+          { nome: 'Já pago', valor: totalPago, cor: '#17704A' },
+          { nome: 'Falta pagar', valor: totalFalta, cor: '#8A5A00' },
+          { nome: 'Aguardando sua aprovação', valor: aguardando.reduce((a, o) => a + (o.total || 0), 0), cor: '#1D5FA8' },
         ]} />
       </div>
 

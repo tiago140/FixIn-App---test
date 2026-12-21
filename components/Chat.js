@@ -97,7 +97,7 @@ export default function Chat({ orcamentoId, profile, mensagensIniciais }) {
               <div className="text-[10px] opacity-70 mb-0.5 flex items-center gap-1">
                 <span
                   className="inline-block w-1.5 h-1.5 rounded-full"
-                  style={{ background: m.autor_role === 'master' ? '#253728' : '#3B6B8C' }}
+                  style={{ background: m.autor_role === 'master' ? '#14532F' : '#1D5FA8' }}
                 />
                 {m.autor_nome} · {fmtHora(m.criado_em)}
               </div>

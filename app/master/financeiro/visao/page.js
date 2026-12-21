@@ -76,19 +76,19 @@ export default async function VisaoPage({ searchParams }) {
       </nav>
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-5">
-        <Kpi rotulo="Já caiu na conta" valor={kRecebido} cor="#3F7A5E" />
+        <Kpi rotulo="Já caiu na conta" valor={kRecebido} cor="#17704A" />
         <Kpi rotulo="A receber, em dia" valor={kEmDia} cor="#182F50" />
         <Kpi rotulo="Em atraso" valor={kAtraso} cor="#B91C1C" sub={`${linhas.filter((r) => r.atrasado).length} orçamentos`} />
         <Kpi rotulo="A pagar aos prestadores" valor={kPrestAberto} cor="#B45309" />
-        <Kpi rotulo="Já pago aos prestadores" valor={kPrestPago} cor="#3F7A5E" />
+        <Kpi rotulo="Já pago aos prestadores" valor={kPrestPago} cor="#17704A" />
       </div>
 
       <div className="card rounded-xl p-5 mb-5">
         <h3 className="font-semibold text-marinho mb-3">Onde está o dinheiro dos orçamentos aprovados</h3>
         <Rosca altura={180} centroTitulo="total aprovado" dados={[
-          { nome: 'Já caiu', valor: kRecebido, cor: '#3F7A5E' },
-          { nome: 'A receber, em dia', valor: kEmDia, cor: '#3B6B8C' },
-          { nome: 'Em atraso', valor: kAtraso, cor: '#C0392B' },
+          { nome: 'Já caiu', valor: kRecebido, cor: '#17704A' },
+          { nome: 'A receber, em dia', valor: kEmDia, cor: '#1D5FA8' },
+          { nome: 'Em atraso', valor: kAtraso, cor: '#B42318' },
         ]} />
       </div>
 

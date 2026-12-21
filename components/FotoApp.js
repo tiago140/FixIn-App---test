@@ -64,7 +64,7 @@ export default function FotoApp({ token }) {
     </main>
   );
 
-  if (erroGeral) return casca(<div className="bg-white border border-[#E4E6DF] rounded-xl p-6 text-center"><p className="font-semibold">Link indisponível</p><p className="text-sm text-[#182F50]/60 mt-1">{erroGeral}</p></div>);
+  if (erroGeral) return casca(<div className="bg-white border border-[#D5DBE3] rounded-xl p-6 text-center"><p className="font-semibold">Link indisponível</p><p className="text-sm text-[#182F50]/60 mt-1">{erroGeral}</p></div>);
   if (!dados) return casca(<p className="text-center text-sm text-[#182F50]/60 py-10">Carregando…</p>);
 
   const execucao = dados.fotos.filter((f) => f.tipo !== 'reprovacao');
@@ -73,34 +73,34 @@ export default function FotoApp({ token }) {
 
   return casca(
     <>
-      <div className="bg-white border border-[#E4E6DF] rounded-xl p-4">
+      <div className="bg-white border border-[#D5DBE3] rounded-xl p-4">
         <p className="text-xs text-[#182F50]/55">{dados.numero}</p>
         <p className="font-semibold text-lg leading-tight">{dados.endereco}</p>
         {dados.prestador && <p className="text-xs text-[#182F50]/55 mt-1">Prestador: {dados.prestador}</p>}
       </div>
 
       {dados.reprovacao_motivo && (
-        <div className="rounded-xl border border-[#A63A2D]/40 bg-[#A63A2D]/10 p-4 text-sm space-y-2">
-          <p className="font-bold text-[#A63A2D]">A FixIn pediu ajustes</p>
+        <div className="rounded-xl border border-[#B42318]/40 bg-[#B42318]/10 p-4 text-sm space-y-2">
+          <p className="font-bold text-[#B42318]">A FixIn pediu ajustes</p>
           <p className="whitespace-pre-wrap">{dados.reprovacao_motivo}</p>
           {reprov.length > 0 && <div className="grid grid-cols-3 gap-2">{reprov.map((f) => /* eslint-disable-next-line @next/next/no-img-element */ <img key={f.id} src={f.url} alt="Problema apontado" className="w-full aspect-square object-cover rounded-lg" />)}</div>}
         </div>
       )}
 
-      {dados.status === 'conclusao_pendente' && <div className="rounded-xl border border-[#3F7A5E]/40 bg-[#3F7A5E]/10 p-4 text-sm flex gap-2"><CheckCircle2 size={18} className="shrink-0 text-[#3F7A5E]" /> Conclusão enviada. A FixIn está analisando as fotos.</div>}
-      {['aprovada', 'paga'].includes(dados.status) && <div className="rounded-xl border border-[#3F7A5E]/40 bg-[#3F7A5E]/10 p-4 text-sm flex gap-2"><CheckCircle2 size={18} className="shrink-0 text-[#3F7A5E]" /> Serviço aprovado. Obrigado!</div>}
-      {!dados.aberta && !['conclusao_pendente', 'aprovada', 'paga'].includes(dados.status) && <div className="rounded-xl border border-[#E4E6DF] bg-white p-4 text-sm">Esta ordem não está aberta para envio de fotos agora.</div>}
+      {dados.status === 'conclusao_pendente' && <div className="rounded-xl border border-[#17704A]/40 bg-[#17704A]/10 p-4 text-sm flex gap-2"><CheckCircle2 size={18} className="shrink-0 text-[#17704A]" /> Conclusão enviada. A FixIn está analisando as fotos.</div>}
+      {['aprovada', 'paga'].includes(dados.status) && <div className="rounded-xl border border-[#17704A]/40 bg-[#17704A]/10 p-4 text-sm flex gap-2"><CheckCircle2 size={18} className="shrink-0 text-[#17704A]" /> Serviço aprovado. Obrigado!</div>}
+      {!dados.aberta && !['conclusao_pendente', 'aprovada', 'paga'].includes(dados.status) && <div className="rounded-xl border border-[#D5DBE3] bg-white p-4 text-sm">Esta ordem não está aberta para envio de fotos agora.</div>}
 
       {dados.aberta && (
-        <div className="bg-white border border-[#E4E6DF] rounded-xl p-4 space-y-3">
+        <div className="bg-white border border-[#D5DBE3] rounded-xl p-4 space-y-3">
           <div className="flex gap-2">
             {[['antes', 'Início'], ['durante', 'Execução'], ['depois', 'Final']].map(([v, r]) => (
-              <button key={v} onClick={() => setTipo(v)} className={`flex-1 py-3 rounded-xl text-base font-semibold border ${tipo === v ? 'bg-[#182F50] text-white border-[#182F50]' : 'bg-white border-[#E4E6DF]'}`}>{r}</button>
+              <button key={v} onClick={() => setTipo(v)} className={`flex-1 py-3 rounded-xl text-base font-semibold border ${tipo === v ? 'bg-[#182F50] text-white border-[#182F50]' : 'bg-white border-[#D5DBE3]'}`}>{r}</button>
             ))}
           </div>
-          <button disabled={!!prog} onClick={() => input.current?.click()} className="w-full bg-[#3F7A5E] text-white rounded-xl py-4 text-lg font-bold flex items-center justify-center gap-2 disabled:opacity-60"><Camera size={22} /> {prog || 'Tirar foto'}</button>
+          <button disabled={!!prog} onClick={() => input.current?.click()} className="w-full bg-[#17704A] text-white rounded-xl py-4 text-lg font-bold flex items-center justify-center gap-2 disabled:opacity-60"><Camera size={22} /> {prog || 'Tirar foto'}</button>
           <input ref={input} type="file" accept="image/*" capture="environment" multiple onChange={subir} className="hidden" />
-          {erro && <div className="text-sm bg-[#A63A2D]/10 border border-[#A63A2D] text-[#A63A2D] px-3 py-2 rounded-lg">{erro}</div>}
+          {erro && <div className="text-sm bg-[#B42318]/10 border border-[#B42318] text-[#B42318] px-3 py-2 rounded-lg">{erro}</div>}
         </div>
       )}
 
@@ -109,7 +109,7 @@ export default function FotoApp({ token }) {
           {execucao.map((f) => (
             <div key={f.id} className="relative">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={f.url} alt={f.tipo} className="w-full aspect-square object-cover rounded-lg border border-[#E4E6DF]" />
+              <img src={f.url} alt={f.tipo} className="w-full aspect-square object-cover rounded-lg border border-[#D5DBE3]" />
               <span className="absolute left-1 top-1 text-[10px] font-bold uppercase bg-[#182F50]/80 text-white rounded px-1.5 py-0.5">{{ antes: 'Início', durante: 'Execução', depois: 'Final' }[f.tipo]}</span>
             </div>
           ))}
@@ -117,8 +117,8 @@ export default function FotoApp({ token }) {
       )}
 
       {dados.aberta && (
-        <div className="bg-white border border-[#E4E6DF] rounded-xl p-4 space-y-3">
-          <textarea rows={2} value={obs} onChange={(e) => setObs(e.target.value)} placeholder="Observações (opcional)" className="w-full border border-[#E4E6DF] rounded-lg px-3 py-2 text-sm bg-[#F3F4F0]" />
+        <div className="bg-white border border-[#D5DBE3] rounded-xl p-4 space-y-3">
+          <textarea rows={2} value={obs} onChange={(e) => setObs(e.target.value)} placeholder="Observações (opcional)" className="w-full border border-[#D5DBE3] rounded-lg px-3 py-2 text-sm bg-[#F3F4F0]" />
           <button disabled={ocupado || qtdDepois === 0} onClick={concluir} className="w-full bg-[#182F50] text-white rounded-xl py-4 text-base font-bold disabled:opacity-40">{ocupado ? 'Enviando…' : 'Concluir serviço'}</button>
           {qtdDepois === 0 && <p className="text-xs text-center text-[#182F50]/55">Tire ao menos uma foto &quot;Depois&quot; para concluir.</p>}
         </div>

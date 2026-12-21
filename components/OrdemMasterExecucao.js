@@ -71,7 +71,7 @@ export default function OrdemMasterExecucao({ os, linkAtual = null, telefone = '
               <input readOnly value={link} className={`${ent} font-mono text-xs`} />
               <div className="flex flex-wrap gap-2">
                 <button type="button" onClick={copiar} className="border border-linha bg-white rounded-lg px-3 py-1.5 text-sm flex items-center gap-1"><Copy size={14} /> {copiado ? 'Copiado' : 'Copiar'}</button>
-                <a href={whats} target="_blank" rel="noreferrer" className="bg-[#3F7A5E] text-white rounded-lg px-3 py-1.5 text-sm flex items-center gap-1"><MessageCircle size={14} /> Enviar por WhatsApp</a>
+                <a href={whats} target="_blank" rel="noreferrer" className="bg-[#17704A] text-white rounded-lg px-3 py-1.5 text-sm flex items-center gap-1"><MessageCircle size={14} /> Enviar por WhatsApp</a>
               </div>
             </div>
           )}

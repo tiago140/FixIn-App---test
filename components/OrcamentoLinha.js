@@ -66,7 +66,7 @@ export default function OrcamentoLinha({ o, basePath, mostrarCliente = false, ve
 
       {veValores && aprovadoOuAdiante && total > 0 && (
         <div className="hidden w-24 shrink-0 lg:block" title={`Pago ${fmtBRL(pago)} de ${fmtBRL(total)}`}>
-          <div className="h-1.5 overflow-hidden rounded-full bg-marinho/10"><div className="h-full rounded-full" style={{ width: `${pct}%`, background: pct >= 100 ? '#3F7A5E' : emAtraso ? COR_ATRASO : '#B8862E' }} /></div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-marinho/10"><div className="h-full rounded-full" style={{ width: `${pct}%`, background: pct >= 100 ? '#17704A' : emAtraso ? COR_ATRASO : '#8A5A00' }} /></div>
           <div className="mt-0.5 text-[10px] text-marinho/75">{pct}% pago</div>
         </div>
       )}

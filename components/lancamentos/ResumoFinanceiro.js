@@ -37,24 +37,24 @@ export default function ResumoFinanceiro({ lancamentos, hoje }) {
         <h3 className="font-semibold text-marinho mb-0.5">A receber: distribuição</h3>
         <p className="text-xs text-marinho/75 mb-3">Quanto já caiu, o que está em dia e o que está atrasado</p>
         <Rosca vertical altura={170} centroTitulo="total" dados={[
-          { nome: 'Já caiu', valor: recebido, cor: '#3F7A5E' },
-          { nome: 'A receber em dia', valor: recEmDia, cor: '#3B6B8C' },
-          { nome: 'Atrasado', valor: recAtraso, cor: '#C0392B' },
+          { nome: 'Já caiu', valor: recebido, cor: '#17704A' },
+          { nome: 'A receber em dia', valor: recEmDia, cor: '#1D5FA8' },
+          { nome: 'Atrasado', valor: recAtraso, cor: '#B42318' },
         ]} />
       </div>
       <div className="card rounded-xl p-5">
         <h3 className="font-semibold text-marinho mb-0.5">A pagar: distribuição</h3>
         <p className="text-xs text-marinho/75 mb-3">Prestadores e despesas: pago, a pagar e atrasado</p>
         <Rosca vertical altura={170} centroTitulo="total" dados={[
-          { nome: 'Já pago', valor: pago, cor: '#3F7A5E' },
-          { nome: 'A pagar em dia', valor: pagEmDia, cor: '#B8862E' },
-          { nome: 'Atrasado', valor: pagAtraso, cor: '#C0392B' },
+          { nome: 'Já pago', valor: pago, cor: '#17704A' },
+          { nome: 'A pagar em dia', valor: pagEmDia, cor: '#8A5A00' },
+          { nome: 'Atrasado', valor: pagAtraso, cor: '#B42318' },
         ]} />
       </div>
       <div className="card rounded-xl p-5">
         <h3 className="font-semibold text-marinho mb-0.5">Entrou x saiu</h3>
         <p className="text-xs text-marinho/75 mb-3">Últimos 6 meses, pelo dia do pagamento · saldo {fmtBRL(meses.reduce((a, m) => a + m.Entrou - m.Saiu, 0))}</p>
-        <BarrasMensais altura={190} dados={meses} series={[{ chave: 'Entrou', nome: 'Entrou', cor: '#3F7A5E' }, { chave: 'Saiu', nome: 'Saiu', cor: '#B8862E' }]} />
+        <BarrasMensais altura={190} dados={meses} series={[{ chave: 'Entrou', nome: 'Entrou', cor: '#17704A' }, { chave: 'Saiu', nome: 'Saiu', cor: '#8A5A00' }]} />
       </div>
     </div>
   );

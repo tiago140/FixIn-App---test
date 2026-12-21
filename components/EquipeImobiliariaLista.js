@@ -71,14 +71,14 @@ function Pessoa({ p, eu }) {
   return (
     <div className={`bg-white border rounded-lg shadow-sm ${desativado ? 'border-erro/30 bg-papel/60' : 'border-linha'}`}>
       <div className="p-4 flex items-start gap-3 flex-wrap">
-        <span className={`flex-shrink-0 w-11 h-11 rounded-full flex items-center justify-center text-white font-bold ${desativado ? 'bg-marinho/30' : admin ? 'bg-marinho' : 'bg-[#6B7280]'}`}>
+        <span className={`flex-shrink-0 w-11 h-11 rounded-full flex items-center justify-center text-white font-bold ${desativado ? 'bg-marinho/30' : admin ? 'bg-marinho' : 'bg-[#475569]'}`}>
           {iniciais(p.nome_completo)}
         </span>
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-semibold text-lg text-marinho">{p.nome_completo}</span>
             {eu && <span className="text-[11px] font-bold rounded-full px-2 py-0.5 bg-marinho/10 text-marinho">Você</span>}
-            <span className="text-[11px] font-bold uppercase tracking-wide rounded px-2 py-0.5 text-white" style={{ background: admin ? '#3F7A5E' : '#6B7280' }}>
+            <span className="text-[11px] font-bold uppercase tracking-wide rounded px-2 py-0.5 text-white" style={{ background: admin ? '#17704A' : '#475569' }}>
               {admin ? 'Administrador' : 'Operacional'}
             </span>
             {desativado && <span className="text-[11px] font-bold uppercase tracking-wide rounded px-2 py-0.5 bg-erro text-white">Desativado</span>}

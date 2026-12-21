@@ -18,22 +18,22 @@ export default function PainelConteudo({ orcamentos, papel = 'master', veValores
 
   const secoes = master
     ? [
-        ['Em atraso', '#C0392B', g.atrasados],
+        ['Em atraso', '#B42318', g.atrasados],
         ['Novas solicitações', '#D9A441', g.solicitados],
-        ['Em análise pela FixIn', '#B8862E', g.emAnalise],
-        ['Aguardando a imobiliária', '#3B6B8C', g.aguardando],
-        ['Aprovado / em execução', '#3F7A5E', g.andamento],
-        ['Finalizado', '#5A6459', g.finalizados],
-        ['Rejeitado', '#A63A2D', g.rejeitados],
+        ['Em análise pela FixIn', '#8A5A00', g.emAnalise],
+        ['Aguardando a imobiliária', '#1D5FA8', g.aguardando],
+        ['Aprovado / em execução', '#17704A', g.andamento],
+        ['Finalizado', '#475569', g.finalizados],
+        ['Rejeitado', '#B42318', g.rejeitados],
       ]
     : [
-        ['Em atraso', '#C0392B', g.atrasados],
-        ['Aguardando sua aprovação', '#3B6B8C', g.aguardando],
+        ['Em atraso', '#B42318', g.atrasados],
+        ['Aguardando sua aprovação', '#1D5FA8', g.aguardando],
         ['Solicitados (a FixIn vai orçar)', '#D9A441', g.solicitados],
-        ['Em análise pela FixIn', '#B8862E', g.emAnalise],
-        ['Aprovado / em execução', '#3F7A5E', g.andamento],
-        ['Finalizado', '#5A6459', g.finalizados],
-        ['Rejeitado', '#A63A2D', g.rejeitados],
+        ['Em análise pela FixIn', '#8A5A00', g.emAnalise],
+        ['Aprovado / em execução', '#17704A', g.andamento],
+        ['Finalizado', '#475569', g.finalizados],
+        ['Rejeitado', '#B42318', g.rejeitados],
       ];
 
   // Só o dono: solicitações que as imobiliárias mandaram e que ainda ninguém orçou

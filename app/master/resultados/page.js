@@ -60,10 +60,10 @@ export default async function ResultadosPage() {
       />
 
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
-        <KpiCard icone={CheckCircle2} cor="#3F7A5E" num={fmtBRL(totalAprovadoGeral)} lbl="Aprovado" />
-        <KpiCard icone={Wallet} cor="#3B6B8C" num={fmtBRL(totalAprovadoGeral - totalPagoGeral)} lbl="A receber" />
-        <KpiCard icone={AlertTriangle} cor={atrasadosGeral.length ? '#C0392B' : '#5A6459'} num={String(atrasadosGeral.length)} lbl="Em atraso" />
-        <KpiCard icone={XCircle} cor="#A63A2D" num={fmtBRL(totalReprovadoGeral)} lbl="Reprovado" />
+        <KpiCard icone={CheckCircle2} cor="#17704A" num={fmtBRL(totalAprovadoGeral)} lbl="Aprovado" />
+        <KpiCard icone={Wallet} cor="#1D5FA8" num={fmtBRL(totalAprovadoGeral - totalPagoGeral)} lbl="A receber" />
+        <KpiCard icone={AlertTriangle} cor={atrasadosGeral.length ? '#B42318' : '#475569'} num={String(atrasadosGeral.length)} lbl="Em atraso" />
+        <KpiCard icone={XCircle} cor="#B42318" num={fmtBRL(totalReprovadoGeral)} lbl="Reprovado" />
         <KpiCard icone={Percent} cor="#182F50" num={fmtBRL(margemGeral)} lbl="Margem FixIn (só aqui)" />
       </div>
 
@@ -71,8 +71,8 @@ export default async function ResultadosPage() {
         <h3 className="font-semibold text-marinho mb-0.5">Dos orçamentos aprovados: quanto já caiu</h3>
         <p className="text-xs text-marinho/75 mb-3">Recebido e o que ainda falta receber</p>
         <Rosca altura={170} centroTitulo="aprovado" dados={[
-          { nome: 'Já recebido', valor: totalPagoGeral, cor: '#3F7A5E' },
-          { nome: 'Falta receber', valor: Math.max(0, totalAprovadoGeral - totalPagoGeral), cor: '#B8862E' },
+          { nome: 'Já recebido', valor: totalPagoGeral, cor: '#17704A' },
+          { nome: 'Falta receber', valor: Math.max(0, totalAprovadoGeral - totalPagoGeral), cor: '#8A5A00' },
         ]} />
       </div>
 

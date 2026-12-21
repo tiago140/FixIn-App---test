@@ -157,10 +157,10 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
   return (
     <div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
-        <KpiCard icone={ArrowDownCircle} cor="#3F7A5E" num={fmtBRL(receberAberto)} lbl="A receber em aberto" />
+        <KpiCard icone={ArrowDownCircle} cor="#17704A" num={fmtBRL(receberAberto)} lbl="A receber em aberto" />
         <KpiCard icone={AlertTriangle} cor="#B45309" num={fmtBRL(receberVencido)} lbl="Vencido a receber" />
         <KpiCard icone={ArrowUpCircle} cor="#182F50" num={fmtBRL(pagarAberto)} lbl="A pagar em aberto" sub={pagarVencido > 0 ? `${fmtBRL(pagarVencido)} vencido` : undefined} />
-        <KpiCard icone={Scale} cor={receberAberto - pagarAberto >= 0 ? '#3F7A5E' : '#B91C1C'} num={fmtBRL(receberAberto - pagarAberto)} lbl="Saldo previsto" />
+        <KpiCard icone={Scale} cor={receberAberto - pagarAberto >= 0 ? '#17704A' : '#B91C1C'} num={fmtBRL(receberAberto - pagarAberto)} lbl="Saldo previsto" />
       </div>
 
 

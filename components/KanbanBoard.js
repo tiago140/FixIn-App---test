@@ -9,8 +9,8 @@ import { intervalo, inicioSP, fimSP } from '@/lib/periodos';
 
 // Cor de cada etapa: aparece na faixa da coluna e na lateral de cada cartão, para bater o olho.
 const COR_ETAPA = {
-  pendente: '#B8862E', em_preparacao: '#6C9BB8', enviado: '#3B6B8C', aprovado: '#3F7A5E',
-  em_execucao: '#2C5570', finalizado: '#5A6459', rejeitado: '#A63A2D',
+  pendente: '#8A5A00', em_preparacao: '#6C9BB8', enviado: '#1D5FA8', aprovado: '#17704A',
+  em_execucao: '#174C86', finalizado: '#475569', rejeitado: '#B42318',
 };
 
 // Texto sem acento e em minúsculas, para a busca não depender de acentuação nem de maiúsculas.
@@ -191,7 +191,7 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
                     draggable={!readOnly}
                     onDragStart={() => setDragId(o.id)}
                     className="bg-white border border-linha rounded-lg p-2.5 mb-2 text-xs cursor-pointer shadow-sm hover:shadow-md hover:-translate-y-px transition"
-                    style={{ borderLeft: `4px solid ${estaAtrasado(o) ? '#C0392B' : (COR_ETAPA[status] || '#182F50')}` }}
+                    style={{ borderLeft: `4px solid ${estaAtrasado(o) ? '#B42318' : (COR_ETAPA[status] || '#182F50')}` }}
                     onClick={() => router.push(`${basePath}/${o.id}`)}
                   >
                     <span className="block font-mono text-[10px] text-marinho/75">

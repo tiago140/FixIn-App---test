@@ -69,18 +69,18 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
   const cascata = f.qtd ? [
     { nome: 'Cliente paga', de: 0, ate: f.receita, cor: '#182F50', rotulo: fmtBRL(f.receita), sub: '100%', total: true },
     { nome: 'Prestador', nota: 'mão de obra + material', de: f.receita, ate: f.receita - f.prestador, cor: '#A9AEA3', rotulo: neg(f.prestador), sub: pf(f.prestador) },
-    { nome: 'Margem bruta', de: 0, ate: f.margem, cor: '#3B6B8C', rotulo: fmtBRL(f.margem), sub: pf(f.margem), total: true },
+    { nome: 'Margem bruta', de: 0, ate: f.margem, cor: '#1D5FA8', rotulo: fmtBRL(f.margem), sub: pf(f.margem), total: true },
     { nome: 'Imobiliária', nota: `${rotPct(f.pctImob)} do total`, de: f.margem, ate: f.lucroAntes, cor: '#D4A24C', rotulo: neg(f.imob), sub: pf(f.imob) },
     { nome: 'Lucro antes da equipe', de: 0, ate: f.lucroAntes, cor: '#5E8FB0', rotulo: fmtBRL(f.lucroAntes), sub: pf(f.lucroAntes), total: true },
     { nome: 'Minha equipe', nota: `${rotPct(f.pctEquipe)} do lucro`, de: f.lucroAntes, ate: f.sobra, cor: '#E3BE78', rotulo: neg(f.equipe), sub: pf(f.equipe) },
-    { nome: 'Caixa livre', nota: 'o que sobra para mim', de: 0, ate: f.sobra, cor: f.sobra >= 0 ? '#3F7A5E' : '#C0392B', rotulo: fmtBRL(f.sobra), sub: pf(f.sobra), total: true, destaque: true },
+    { nome: 'Caixa livre', nota: 'o que sobra para mim', de: 0, ate: f.sobra, cor: f.sobra >= 0 ? '#17704A' : '#B42318', rotulo: fmtBRL(f.sobra), sub: pf(f.sobra), total: true, destaque: true },
   ] : [];
 
   const centavos = f.receita > 0 ? [
-    ['Prestador (mão de obra + material)', (f.prestador / f.receita) * 100, '#8A9088'],
-    [`Comissão da imobiliária (${rotPct(f.pctImob)})`, (f.imob / f.receita) * 100, '#B8862E'],
+    ['Prestador (mão de obra + material)', (f.prestador / f.receita) * 100, '#475569'],
+    [`Comissão da imobiliária (${rotPct(f.pctImob)})`, (f.imob / f.receita) * 100, '#8A5A00'],
     [`Comissão da equipe (${rotPct(f.pctEquipe)} do lucro)`, (f.equipe / f.receita) * 100, '#D9A441'],
-    ['Caixa livre (meu lucro)', (f.sobra / f.receita) * 100, f.sobra >= 0 ? '#3F7A5E' : '#C0392B'],
+    ['Caixa livre (meu lucro)', (f.sobra / f.receita) * 100, f.sobra >= 0 ? '#17704A' : '#B42318'],
   ] : [];
 
   return (

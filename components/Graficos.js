@@ -16,7 +16,7 @@ const numCentro = (v) => {
   if (Math.abs(n) >= 10000) return `${(n / 1000).toFixed(1).replace('.', ',').replace(',0', '')} mil`;
   return Math.round(n).toLocaleString('pt-BR');
 };
-const dica = { borderRadius: 10, border: '1px solid #E4E6DF', boxShadow: '0 4px 14px rgba(24,47,80,.12)', fontSize: 12 };
+const dica = { borderRadius: 10, border: '1px solid #D5DBE3', boxShadow: '0 4px 14px rgba(24,47,80,.12)', fontSize: 12 };
 
 // Rosca com o total no meio e legenda ao lado (some a legenda no celular, o total continua).
 // dados: [{ nome, valor, cor }]; formato: 'brl' | 'num'
@@ -64,8 +64,8 @@ export function BarrasMensais({ dados, series, altura = 240 }) {
     <ResponsiveContainer width="100%" height={altura}>
       <BarChart data={dados} margin={{ top: 8, right: 8, left: -8, bottom: 0 }} barGap={3}>
         <CartesianGrid strokeDasharray="3 3" stroke="#ECEDE6" vertical={false} />
-        <XAxis dataKey="mes" tick={{ fontSize: 12, fill: '#5A6459' }} axisLine={false} tickLine={false} />
-        <YAxis tick={{ fontSize: 11, fill: '#8A9088' }} axisLine={false} tickLine={false} tickFormatter={brlCurto} width={56} />
+        <XAxis dataKey="mes" tick={{ fontSize: 12, fill: '#475569' }} axisLine={false} tickLine={false} />
+        <YAxis tick={{ fontSize: 11, fill: '#475569' }} axisLine={false} tickLine={false} tickFormatter={brlCurto} width={56} />
         <Tooltip formatter={(v, n) => [brl(v), n]} cursor={{ fill: 'rgba(24,47,80,.05)' }} contentStyle={dica} />
         <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
         {series.map((s) => <Bar key={s.chave} dataKey={s.chave} name={s.nome} fill={s.cor} radius={[6, 6, 0, 0]} maxBarSize={34} />)}
@@ -82,7 +82,7 @@ export function BarrasRanking({ dados, cor = '#182F50', formato = 'brl' }) {
     <ResponsiveContainer width="100%" height={altura}>
       <BarChart data={dados} layout="vertical" margin={{ top: 0, right: 16, left: 0, bottom: 0 }}>
         <CartesianGrid strokeDasharray="3 3" stroke="#ECEDE6" horizontal={false} />
-        <XAxis type="number" tick={{ fontSize: 11, fill: '#8A9088' }} axisLine={false} tickLine={false} tickFormatter={formato === 'brl' ? brlCurto : undefined} />
+        <XAxis type="number" tick={{ fontSize: 11, fill: '#475569' }} axisLine={false} tickLine={false} tickFormatter={formato === 'brl' ? brlCurto : undefined} />
         <YAxis type="category" dataKey="nome" width={130} tick={{ fontSize: 12, fill: '#182F50' }} axisLine={false} tickLine={false} />
         <Tooltip formatter={(v) => (formato === 'brl' ? brl(v) : v)} cursor={{ fill: 'rgba(24,47,80,.05)' }} contentStyle={dica} />
         <Bar dataKey="valor" fill={cor} radius={[0, 6, 6, 0]} barSize={20} />
@@ -101,16 +101,16 @@ export function Cascata({ dados, altura = 300 }) {
     return (
       <g>
         <text x={x + width / 2} y={y - (p.sub ? 18 : 8)} textAnchor="middle" fontSize={12} fontWeight={700} fill="#182F50">{p.rotulo}</text>
-        {p.sub && <text x={x + width / 2} y={y - 5} textAnchor="middle" fontSize={10.5} fill="#5A6459">{p.sub}</text>}
+        {p.sub && <text x={x + width / 2} y={y - 5} textAnchor="middle" fontSize={10.5} fill="#475569">{p.sub}</text>}
       </g>
     );
   };
   return (
     <ResponsiveContainer width="100%" height={altura}>
       <BarChart data={pontos} margin={{ top: 40, right: 8, left: 0, bottom: 4 }} barCategoryGap="18%">
-        <CartesianGrid strokeDasharray="2 4" stroke="#E4E6DF" vertical={false} />
+        <CartesianGrid strokeDasharray="2 4" stroke="#D5DBE3" vertical={false} />
         <XAxis dataKey="nome" tick={{ fontSize: 12, fill: '#182F50', fontWeight: 500 }} axisLine={{ stroke: '#C9CCC2' }} tickLine={false} interval={0} />
-        <YAxis tick={{ fontSize: 11, fill: '#8A9088' }} axisLine={false} tickLine={false} tickFormatter={brlCurto} width={52} />
+        <YAxis tick={{ fontSize: 11, fill: '#475569' }} axisLine={false} tickLine={false} tickFormatter={brlCurto} width={52} />
         <Tooltip formatter={(v, n, ctx) => [brl(ctx?.payload?.valor), ctx?.payload?.nome]} cursor={{ fill: 'rgba(24,47,80,.04)' }} contentStyle={dica} />
         <Bar dataKey="base" stackId="c" fill="transparent" isAnimationActive={false} />
         <Bar dataKey="altura" stackId="c" radius={[3, 3, 0, 0]} maxBarSize={72} isAnimationActive={false}>
@@ -128,14 +128,14 @@ export function EvolucaoMensal({ dados, altura = 280 }) {
   return (
     <ResponsiveContainer width="100%" height={altura}>
       <ComposedChart data={dados} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
-        <CartesianGrid strokeDasharray="2 4" stroke="#E4E6DF" vertical={false} />
+        <CartesianGrid strokeDasharray="2 4" stroke="#D5DBE3" vertical={false} />
         <XAxis dataKey="mes" tick={{ fontSize: 12, fill: '#182F50', fontWeight: 500 }} axisLine={{ stroke: '#C9CCC2' }} tickLine={false} />
-        <YAxis tick={{ fontSize: 11, fill: '#8A9088' }} axisLine={false} tickLine={false} tickFormatter={brlCurto} width={52} />
+        <YAxis tick={{ fontSize: 11, fill: '#475569' }} axisLine={false} tickLine={false} tickFormatter={brlCurto} width={52} />
         <Tooltip formatter={(v, n) => [brl(v), n]} cursor={{ fill: 'rgba(24,47,80,.04)' }} contentStyle={dica} />
         <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, paddingTop: 6 }} />
         <Bar dataKey="faturamento" name="Faturamento" fill="#C9D3E3" radius={[3, 3, 0, 0]} maxBarSize={44} />
-        <Line type="monotone" dataKey="margem" name="Margem bruta" stroke="#3B6B8C" strokeWidth={2.5} dot={{ r: 4, fill: '#3B6B8C', stroke: '#fff', strokeWidth: 1.5 }} />
-        <Line type="monotone" dataKey="caixa" name="Caixa livre" stroke="#3F7A5E" strokeWidth={2.5} dot={{ r: 4, fill: '#3F7A5E', stroke: '#fff', strokeWidth: 1.5 }} />
+        <Line type="monotone" dataKey="margem" name="Margem bruta" stroke="#1D5FA8" strokeWidth={2.5} dot={{ r: 4, fill: '#1D5FA8', stroke: '#fff', strokeWidth: 1.5 }} />
+        <Line type="monotone" dataKey="caixa" name="Caixa livre" stroke="#17704A" strokeWidth={2.5} dot={{ r: 4, fill: '#17704A', stroke: '#fff', strokeWidth: 1.5 }} />
       </ComposedChart>
     </ResponsiveContainer>
   );

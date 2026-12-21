@@ -4,7 +4,7 @@ import { Rosca } from '@/components/Graficos';
 import { fmtBRL } from '@/lib/format';
 import { SITUACOES, FAIXAS_ESPERA, resumoPorSituacao, visaoDoTodo } from '@/lib/painel';
 
-const TONS_ESPERA = ['#3B6B8C', '#B8862E', '#D9822B', '#C0392B'];
+const TONS_ESPERA = ['#1D5FA8', '#8A5A00', '#D9822B', '#B42318'];
 
 // "O todo": quantos orçamentos E quanto dinheiro em cada situação — o que está esperando resposta, o que ainda vai ser orçado,
 // o que foi fechado e o que foi recusado. Cada linha clica e leva à lista abaixo, destacando os orçamentos que entram na conta.
@@ -38,13 +38,13 @@ export default function FunilOrcamentos({ orcamentos, papel = 'master', veValore
       {veValores && !analitico && (
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
-            <Cartao alvo="st-enviado" n={v.aguardando.qtd} cor="#3B6B8C" icone={Hourglass} titulo={rotulosCartao.espera} valor={fmtBRL(v.aguardando.valor)} destaque
+            <Cartao alvo="st-enviado" n={v.aguardando.qtd} cor="#1D5FA8" icone={Hourglass} titulo={rotulosCartao.espera} valor={fmtBRL(v.aguardando.valor)} destaque
               linhas={[`${v.aguardando.qtd} orçamento(s)`, v.aguardando.maisAntigoDias >= 8 ? `⚠ o mais antigo espera há ${v.aguardando.maisAntigoDias} dias` : null]} />
-            <Cartao alvo="aorcar" n={v.aOrcar.qtd} cor="#B8862E" icone={PencilRuler} titulo={rotulosCartao.orcar} valor={fmtBRL(v.aOrcar.valor)}
+            <Cartao alvo="aorcar" n={v.aOrcar.qtd} cor="#8A5A00" icone={PencilRuler} titulo={rotulosCartao.orcar} valor={fmtBRL(v.aOrcar.valor)}
               linhas={[`${v.aOrcar.qtd} orçamento(s)`, v.aOrcar.semPreco > 0 ? `${v.aOrcar.semPreco} ainda sem preço` : null]} />
-            <Cartao alvo="aprovado" n={v.aprovados.qtd} cor="#3F7A5E" icone={CheckCircle2} titulo={rotulosCartao.fechado} valor={fmtBRL(v.aprovados.valor)}
+            <Cartao alvo="aprovado" n={v.aprovados.qtd} cor="#17704A" icone={CheckCircle2} titulo={rotulosCartao.fechado} valor={fmtBRL(v.aprovados.valor)}
               linhas={[`${v.aprovados.qtd} orçamento(s)`, `Recebido ${fmtBRL(v.aprovados.recebido)} · A receber ${fmtBRL(v.aprovados.aReceber)}`]} />
-            <Cartao alvo="st-rejeitado" n={v.recusados.qtd} cor="#A63A2D" icone={XCircle} titulo={rotulosCartao.recusado} valor={fmtBRL(v.recusados.valor)}
+            <Cartao alvo="st-rejeitado" n={v.recusados.qtd} cor="#B42318" icone={XCircle} titulo={rotulosCartao.recusado} valor={fmtBRL(v.recusados.valor)}
               linhas={[`${v.recusados.qtd} orçamento(s)`, v.taxaAprovacao !== null ? `Taxa de aprovação ${v.taxaAprovacao}% (${v.aprovados.qtd} de ${v.decididos} decididos)` : null]} />
           </div>
         </>

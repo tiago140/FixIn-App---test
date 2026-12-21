@@ -11,7 +11,7 @@ export default function SuaComissao({ orcamentos }) {
   const total = fechados.reduce((a, o) => a + ((Number(o.total) || 0) * Number(o.comissao_percentual)) / 100, 0);
   const jaPago = fechados.reduce((a, o) => a + ((Math.min(Number(o.valor_pago) || 0, Number(o.total) || 0)) * Number(o.comissao_percentual)) / 100, 0);
   return (
-    <section className="mb-6 bg-white border border-linha rounded-lg shadow-sm p-5 flex flex-wrap items-center gap-x-10 gap-y-3" style={{ borderLeft: '4px solid #3F7A5E' }} data-sua-comissao>
+    <section className="mb-6 bg-white border border-linha rounded-lg shadow-sm p-5 flex flex-wrap items-center gap-x-10 gap-y-3" style={{ borderLeft: '4px solid #17704A' }} data-sua-comissao>
       <div>
         <div className="text-[11px] font-bold uppercase tracking-wide text-marinho/75">Sua comissão</div>
         <div className="font-slab text-4xl font-bold text-marinho leading-tight">{rot}</div>

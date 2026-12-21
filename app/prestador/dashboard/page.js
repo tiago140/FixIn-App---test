@@ -63,7 +63,7 @@ export function PainelPrestadorView({ profile, todas, fin, cadastro = { pct: 100
       <h2 className="font-semibold text-lg mb-3">Suas ordens</h2>
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
         <Bloco Icone={Inbox} titulo="Para aceitar" desc="Aceite ou recuse" qtd={conta('enviada')} cor="bg-alerta/15 text-alerta" href="/prestador/ordens?status=enviada" />
-        <Bloco Icone={ClipboardCheck} titulo="Enviar valores" desc="Mão de obra e material" qtd={conta('aceita')} cor="bg-[#3B6B8C]/15 text-[#2c5570]" href="/prestador/ordens?status=aceita" />
+        <Bloco Icone={ClipboardCheck} titulo="Enviar valores" desc="Mão de obra e material" qtd={conta('aceita')} cor="bg-[#1D5FA8]/15 text-[#174C86]" href="/prestador/ordens?status=aceita" />
         <Bloco Icone={Hammer} titulo="Em execução" desc="Faça e envie as fotos (inclui refazer)" qtd={conta('em_execucao', 'reprovada')} cor="bg-sucesso/15 text-sucesso" href="/prestador/ordens?status=em_execucao" />
         <Bloco Icone={Hourglass} titulo="Com a FixIn" desc="Valores ou fotos em conferência" qtd={conta('orcada', 'aplicada', 'conclusao_pendente')} cor="bg-marinho/10 text-marinho" href="/prestador/ordens" />
         <Bloco Icone={BadgeCheck} titulo="Concluídas" desc="Aprovadas e pagas" qtd={conta('aprovada', 'paga')} cor="bg-sucesso/20 text-sucesso" href="/prestador/ordens?status=aprovada" />

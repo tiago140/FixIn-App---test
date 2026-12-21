@@ -1,6 +1,6 @@
 import AlvoRolagem from '@/components/AlvoRolagem';
 
-const TONS = { info: '#3B6B8C', alerta: '#B8862E', erro: '#C0392B', ok: '#3F7A5E' };
+const TONS = { info: '#1D5FA8', alerta: '#8A5A00', erro: '#B42318', ok: '#17704A' };
 
 // Indicador rápido do cabeçalho, ex.: "2 aguardando você". Não aparece quando n = 0.
 export default function ChipIndicador({ n, texto, tom = 'info', alvo }) {

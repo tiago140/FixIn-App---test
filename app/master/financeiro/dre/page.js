@@ -56,11 +56,11 @@ export default async function DrePage({ searchParams }) {
   const pctMargem = tRec > 0 ? `${((tMargem / tRec) * 100).toFixed(1).replace('.', ',')}% da receita` : undefined;
   const dadosMes = MESES.map((mes, i) => ({ mes, Receita: d.receitaBruta[i], Saídas: d.L.impostos[i] + d.custos[i] + d.despesas[i], Resultado: d.resultado[i] }));
   const composicao = [
-    { nome: 'Prestadores', valor: totalAno(d.L.prestadores), cor: '#B8862E' },
+    { nome: 'Prestadores', valor: totalAno(d.L.prestadores), cor: '#8A5A00' },
     { nome: 'Material', valor: totalAno(d.L.material), cor: '#D9A441' },
     { nome: 'Impostos e taxas', valor: totalAno(d.L.impostos), cor: '#6C9BB8' },
-    { nome: 'Software, pessoal e outras', valor: totalAno(d.despesas), cor: '#5A6459' },
-    { nome: 'Sobrou (resultado)', valor: Math.max(0, tRes), cor: '#3F7A5E' },
+    { nome: 'Software, pessoal e outras', valor: totalAno(d.despesas), cor: '#475569' },
+    { nome: 'Sobrou (resultado)', valor: Math.max(0, tRes), cor: '#17704A' },
   ];
 
   // tipo: 'linha' normal, 'sub' subtotal (negrito), 'res' resultado final
@@ -120,16 +120,16 @@ export default async function DrePage({ searchParams }) {
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
         <KpiCard icone={CircleDollarSign} cor="#182F50" num={fmtBRL(tRec)} lbl="Receita bruta no ano" />
-        <KpiCard icone={TrendingUp} cor="#3B6B8C" num={fmtBRL(tMargem)} lbl="Margem de contribuição" sub={pctMargem} />
-        <KpiCard icone={PiggyBank} cor={tRes >= 0 ? '#3F7A5E' : '#C0392B'} num={fmtBRL(tRes)} lbl="Resultado do ano" sub={tRec > 0 ? `${((tRes / tRec) * 100).toFixed(1).replace('.', ',')}% da receita` : undefined} />
-        <KpiCard icone={CalendarCheck} cor="#B8862E" num={melhor.v > 0 ? MESES[melhor.i] : '—'} lbl="Melhor mês" sub={melhor.v > 0 ? fmtBRL(melhor.v) : undefined} />
+        <KpiCard icone={TrendingUp} cor="#1D5FA8" num={fmtBRL(tMargem)} lbl="Margem de contribuição" sub={pctMargem} />
+        <KpiCard icone={PiggyBank} cor={tRes >= 0 ? '#17704A' : '#B42318'} num={fmtBRL(tRes)} lbl="Resultado do ano" sub={tRec > 0 ? `${((tRes / tRec) * 100).toFixed(1).replace('.', ',')}% da receita` : undefined} />
+        <KpiCard icone={CalendarCheck} cor="#8A5A00" num={melhor.v > 0 ? MESES[melhor.i] : '—'} lbl="Melhor mês" sub={melhor.v > 0 ? fmtBRL(melhor.v) : undefined} />
       </div>
 
       <div className="grid lg:grid-cols-2 gap-4 mb-5">
         <div className="card rounded-xl p-5">
           <h3 className="font-semibold text-marinho mb-0.5">Receita x saídas, mês a mês</h3>
           <p className="text-xs text-marinho/75 mb-3">{regime === 'caixa' ? 'Dinheiro que entrou e saiu' : 'Tudo que está lançado'} em {ano}</p>
-          <BarrasMensais altura={230} dados={dadosMes} series={[{ chave: 'Receita', nome: 'Receita', cor: '#3F7A5E' }, { chave: 'Saídas', nome: 'Saídas', cor: '#B8862E' }]} />
+          <BarrasMensais altura={230} dados={dadosMes} series={[{ chave: 'Receita', nome: 'Receita', cor: '#17704A' }, { chave: 'Saídas', nome: 'Saídas', cor: '#8A5A00' }]} />
         </div>
         <div className="card rounded-xl p-5">
           <h3 className="font-semibold text-marinho mb-0.5">Para onde vai cada R$ 1 de receita</h3>

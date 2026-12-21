@@ -22,7 +22,7 @@ export default function OrcamentoCard({ o, basePath, mostrarCliente = false, veV
   const total = Number(o.total) || 0;
   const pago = Number(o.valor_pago) || 0;
   const pct = total > 0 ? Math.min(100, Math.round((pago / total) * 100)) : 0;
-  const corBarra = pct >= 100 ? '#3F7A5E' : emAtraso ? COR_ATRASO : '#B8862E';
+  const corBarra = pct >= 100 ? '#17704A' : emAtraso ? COR_ATRASO : '#8A5A00';
 
   // Em quais indicadores do painel este cartão entra (usado pelo clique nos indicadores, para destacá-lo)
   const contas = ['criado'];

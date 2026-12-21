@@ -9,7 +9,7 @@ import { rotuloPerfil } from '@/lib/permissoes';
 import { destravarSom, somLigado, definirSom, tocarSomAviso } from '@/lib/somAviso';
 
 // Cor da etiqueta de perfil (sobre o fundo azul-marinho da barra)
-const COR_PERFIL = { Dono: '#B8862E', 'Equipe FixIn': '#3B6B8C', Administrador: '#3F7A5E', Operacional: '#6B7280', Prestador: '#B8862E' };
+const COR_PERFIL = { Dono: '#8A5A00', 'Equipe FixIn': '#1D5FA8', Administrador: '#17704A', Operacional: '#475569', Prestador: '#8A5A00' };
 
 // Ícone de cada item do menu (pelo rótulo)
 const ICONE_MENU = {
@@ -141,7 +141,7 @@ export default function AppShell({ profile, tabs, children, homeHref, fullWidth 
             <span className="hidden sm:block leading-tight text-left">
               <span className="block font-semibold text-white">{profile.nome_completo}</span>
               <span className="flex items-center gap-1.5 mt-0.5">
-                <span className="text-[10px] font-bold uppercase tracking-wide rounded px-1.5 py-0.5 text-white" style={{ background: COR_PERFIL[perfilRotulo] || '#6B7280' }}>
+                <span className="text-[10px] font-bold uppercase tracking-wide rounded px-1.5 py-0.5 text-white" style={{ background: COR_PERFIL[perfilRotulo] || '#475569' }}>
                   {perfilRotulo}
                 </span>
                 {profile.empresa && <span className="hidden lg:inline text-[11px] text-white/70 truncate max-w-[220px]">{profile.empresa}</span>}
@@ -152,7 +152,7 @@ export default function AppShell({ profile, tabs, children, homeHref, fullWidth 
             href="https://wa.me/5515996540710?text=Ol%C3%A1%2C%20preciso%20de%20ajuda%20com%20o%20sistema%20de%20or%C3%A7amentos%20FixIn."
             target="_blank"
             rel="noreferrer"
-            className="bg-[#3F7A5E] hover:brightness-110 text-white font-semibold rounded-lg px-2.5 sm:px-4 py-2 flex items-center gap-2 whitespace-nowrap shadow-sm"
+            className="bg-[#17704A] hover:brightness-110 text-white font-semibold rounded-lg px-2.5 sm:px-4 py-2 flex items-center gap-2 whitespace-nowrap shadow-sm"
             title="Falar com o suporte pelo WhatsApp"
           >
             <MessageCircle size={18} /> <span className="hidden sm:inline">Suporte</span>
