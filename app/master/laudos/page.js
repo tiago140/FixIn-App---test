@@ -29,15 +29,15 @@ export default async function LaudosPage() {
       />
       {error && <div className="mb-5 bg-erro/10 border border-erro text-erro rounded-lg px-4 py-3 text-sm"><b>Não consegui carregar os laudos.</b> {error.message}</div>}
       {(laudos || []).length === 0 && !error ? (
-        <div className="border-2 border-dashed border-linha rounded-lg p-10 text-center text-marinho/50 bg-white">Nenhum laudo ainda. Clique em “+ Novo laudo”.</div>
+        <div className="border-2 border-dashed border-linha rounded-lg p-10 text-center text-marinho/75 bg-white">Nenhum laudo ainda. Clique em “+ Novo laudo”.</div>
       ) : (
         <div className="grid gap-3">
           {(laudos || []).map((l) => (
             <Link key={l.id} href={`/master/laudos/${l.id}`} className="card p-4 flex items-center gap-4 hover:bg-papel flex-wrap">
-              <span className="font-mono text-xs text-marinho/50">{l.numero}</span>
+              <span className="font-mono text-xs text-marinho/75">{l.numero}</span>
               <div className="min-w-0 flex-1">
                 <div className="font-semibold text-marinho">{l.endereco}</div>
-                <div className="text-xs text-marinho/60">{l.clientes?.nome_empresa} · inspeção em {fmtDate(l.data_inspecao)} · {(l.fotos || []).length} foto(s)</div>
+                <div className="text-xs text-marinho/75">{l.clientes?.nome_empresa} · inspeção em {fmtDate(l.data_inspecao)} · {(l.fotos || []).length} foto(s)</div>
               </div>
               <span className={`text-[11px] font-bold uppercase tracking-wide rounded px-2 py-1 text-white ${l.publicado ? 'bg-sucesso' : 'bg-[#6B7280]'}`}>{l.publicado ? 'Publicado' : 'Rascunho'}</span>
             </Link>

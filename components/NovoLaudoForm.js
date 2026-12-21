@@ -22,7 +22,7 @@ export default function NovoLaudoForm({ clientes, orcamentos }) {
     router.push(`/master/laudos/${d.id}`);
   }
 
-  const campo = 'mt-1 w-full border border-linha rounded px-3 py-2 bg-papel text-sm text-marinho';
+  const campo = 'mt-1 w-full border border-linha-forte rounded px-3 py-2 bg-white text-sm text-marinho';
   return (
     <form onSubmit={criar} className="card p-5 max-w-2xl space-y-4">
       {erro && <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded">{erro}</div>}

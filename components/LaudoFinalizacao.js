@@ -44,7 +44,7 @@ export default function LaudoFinalizacao({ osId, status, nomePadrao, docPadrao, 
 
   if (assinado) return (
     <div className="card p-5 rounded-xl flex flex-wrap items-center justify-between gap-3">
-      <div><h3 className="font-semibold">Laudo de finalização assinado</h3><p className="text-xs text-marinho/60">Fica registrado com data, hora e código de verificação.</p></div>
+      <div><h3 className="font-semibold">Laudo de finalização assinado</h3><p className="text-xs text-marinho/75">Fica registrado com data, hora e código de verificação.</p></div>
       <a href={`/api/ordens/${osId}/laudo-final`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-marinho text-white px-5 py-2.5 text-sm font-semibold"><FileText size={16} /> Abrir laudo (PDF)</a>
     </div>
   );
@@ -54,17 +54,17 @@ export default function LaudoFinalizacao({ osId, status, nomePadrao, docPadrao, 
     <div className="card p-5 rounded-xl space-y-3" id="laudo">
       <div>
         <h3 className="font-semibold">Laudo de finalização</h3>
-        <p className="text-xs text-marinho/60">{emExecucao ? 'Ao assinar, o serviço é concluído e enviado para a FixIn conferir.' : 'Assine para registrar a entrega do serviço.'} O laudo reúne os dados da ordem, o serviço executado, as fotos finais e a sua assinatura.</p>
+        <p className="text-xs text-marinho/75">{emExecucao ? 'Ao assinar, o serviço é concluído e enviado para a FixIn conferir.' : 'Assine para registrar a entrega do serviço.'} O laudo reúne os dados da ordem, o serviço executado, as fotos finais e a sua assinatura.</p>
       </div>
       {!temFotoFinal && <div className="text-sm bg-alerta/10 border border-alerta/40 rounded-lg px-3 py-2">Envie antes pelo menos uma foto do serviço pronto (etapa Final).</div>}
       {erro && <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded-lg">{erro}</div>}
       <div className="grid sm:grid-cols-2 gap-3">
-        <label className="block text-xs font-semibold text-marinho/70">Nome completo<input value={nome} onChange={(e) => setNome(e.target.value)} className="mt-1 w-full border border-linha rounded-lg px-3 py-2.5 text-sm font-normal text-marinho" /></label>
-        <label className="block text-xs font-semibold text-marinho/70">CPF ou CNPJ<input value={doc} onChange={(e) => setDoc(e.target.value)} className="mt-1 w-full border border-linha rounded-lg px-3 py-2.5 text-sm font-normal text-marinho" /></label>
+        <label className="block text-xs font-semibold text-marinho/75">Nome completo<input value={nome} onChange={(e) => setNome(e.target.value)} className="mt-1 w-full border border-linha rounded-lg px-3 py-2.5 text-sm font-normal text-marinho" /></label>
+        <label className="block text-xs font-semibold text-marinho/75">CPF ou CNPJ<input value={doc} onChange={(e) => setDoc(e.target.value)} className="mt-1 w-full border border-linha rounded-lg px-3 py-2.5 text-sm font-normal text-marinho" /></label>
       </div>
-      <label className="block text-xs font-semibold text-marinho/70">Observações finais (opcional)<textarea rows={2} value={obs} onChange={(e) => setObs(e.target.value)} className="mt-1 w-full border border-linha rounded-lg px-3 py-2.5 text-sm font-normal text-marinho" /></label>
+      <label className="block text-xs font-semibold text-marinho/75">Observações finais (opcional)<textarea rows={2} value={obs} onChange={(e) => setObs(e.target.value)} className="mt-1 w-full border border-linha rounded-lg px-3 py-2.5 text-sm font-normal text-marinho" /></label>
       <div>
-        <div className="flex items-center justify-between mb-1"><span className="text-xs font-semibold text-marinho/70">Assinatura (desenhe com o dedo)</span><button type="button" onClick={limpar} className="text-xs inline-flex items-center gap-1 underline"><Eraser size={13} /> Limpar</button></div>
+        <div className="flex items-center justify-between mb-1"><span className="text-xs font-semibold text-marinho/75">Assinatura (desenhe com o dedo)</span><button type="button" onClick={limpar} className="text-xs inline-flex items-center gap-1 underline"><Eraser size={13} /> Limpar</button></div>
         <canvas ref={cv} style={{ width: '100%', height: 180, touchAction: 'none' }} className="border-2 border-dashed border-linha rounded-xl bg-white" />
       </div>
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-1" /> Declaro que executei o serviço conforme o combinado, que o imóvel foi entregue limpo e em condições de uso, e que as informações e fotos enviadas são verdadeiras.</label>

@@ -39,7 +39,7 @@ export async function reduzirImagem(arquivo, maxLado = 1600, qualidade = 0.82) {
   return blob;
 }
 
-const campo = 'mt-1 w-full border border-linha rounded px-3 py-2 bg-papel text-sm text-marinho';
+const campo = 'mt-1 w-full border border-linha-forte rounded px-3 py-2 bg-white text-sm text-marinho';
 const botao = 'inline-flex items-center gap-1.5 text-sm font-semibold border border-linha bg-white rounded-lg px-3 py-1.5 hover:bg-papel disabled:opacity-50';
 
 export default function LaudoEditor({ laudo, clienteNome, orcamentos = [], emailsDestino = [] }) {
@@ -200,10 +200,10 @@ export default function LaudoEditor({ laudo, clienteNome, orcamentos = [], email
       {msg && <div role="status" className={`text-sm border rounded-lg px-4 py-3 ${cor[msg.tipo]}`}>{msg.texto}</div>}
 
       <div className="card p-5 grid sm:grid-cols-2 gap-4">
-        <div className="sm:col-span-2 text-sm text-marinho/60">Laudo <b className="text-marinho">{laudo.numero}</b> · {clienteNome}</div>
-        <label className="block text-xs text-marinho/60 sm:col-span-2">Endereço do imóvel<input value={form.endereco} onChange={alterar('endereco')} maxLength={200} className={campo} /></label>
-        <label className="block text-xs text-marinho/60">Data da inspeção<input type="date" value={form.data_inspecao} onChange={alterar('data_inspecao')} className={campo} /></label>
-        <label className="block text-xs text-marinho/60">Orçamento relacionado
+        <div className="sm:col-span-2 text-sm text-marinho/75">Laudo <b className="text-marinho">{laudo.numero}</b> · {clienteNome}</div>
+        <label className="block text-xs text-marinho/75 sm:col-span-2">Endereço do imóvel<input value={form.endereco} onChange={alterar('endereco')} maxLength={200} className={campo} /></label>
+        <label className="block text-xs text-marinho/75">Data da inspeção<input type="date" value={form.data_inspecao} onChange={alterar('data_inspecao')} className={campo} /></label>
+        <label className="block text-xs text-marinho/75">Orçamento relacionado
           <select value={form.orcamento_id} onChange={alterar('orcamento_id')} className={campo}>
             <option value="">Nenhum</option>
             {orcamentos.map((o) => <option key={o.id} value={o.id}>{o.numero} — {o.endereco}</option>)}
@@ -213,7 +213,7 @@ export default function LaudoEditor({ laudo, clienteNome, orcamentos = [], email
 
       <div className="card p-5">
         <h3 className="font-slab text-xl font-bold text-marinho">1. Descreva o que está acontecendo</h3>
-        <p className="text-sm text-marinho/60 mt-1">Escreva do seu jeito, como se estivesse contando. A IA organiza e deixa em linguagem técnica, <b>sem acrescentar nada que você não escreveu</b>.</p>
+        <p className="text-sm text-marinho/75 mt-1">Escreva do seu jeito, como se estivesse contando. A IA organiza e deixa em linguagem técnica, <b>sem acrescentar nada que você não escreveu</b>.</p>
         <textarea aria-label="Sua descrição" value={form.descricao_original} onChange={alterar('descricao_original')} rows={7} className={`${campo} mt-3`} placeholder="Ex.: no quarto da suíte tem mancha de umidade no teto, uns 80 por 60, a tinta tá descascando; na sala uma trinca na parede lateral de 1,20 m..." />
         <div className="mt-3 flex items-center gap-3 flex-wrap">
           <button type="button" onClick={melhorarComIA} disabled={ocup} className="inline-flex items-center gap-2 bg-marinho text-white rounded-lg px-5 py-2.5 text-sm font-bold shadow disabled:opacity-50">
@@ -225,20 +225,20 @@ export default function LaudoEditor({ laudo, clienteNome, orcamentos = [], email
       </div>
 
       <div className="card p-5">
-        <h3 className="font-slab text-xl font-bold text-marinho">2. Texto técnico do laudo <span className="text-xs font-normal text-marinho/50">(é este que vai para o PDF)</span></h3>
-        <p className="text-sm text-marinho/60 mt-1">Pode editar à mão. Use <code># Título</code> para criar uma seção e <code>- </code> no começo da linha para fazer uma lista. Se deixar em branco, vai a sua descrição.</p>
+        <h3 className="font-slab text-xl font-bold text-marinho">2. Texto técnico do laudo <span className="text-xs font-normal text-marinho/75">(é este que vai para o PDF)</span></h3>
+        <p className="text-sm text-marinho/75 mt-1">Pode editar à mão. Use <code># Título</code> para criar uma seção e <code>- </code> no começo da linha para fazer uma lista. Se deixar em branco, vai a sua descrição.</p>
         <div className="grid lg:grid-cols-2 gap-4 mt-3">
           <textarea aria-label="Texto técnico" value={form.texto_tecnico} onChange={alterar('texto_tecnico')} rows={14} className={`${campo} mt-0 font-mono text-[13px]`} placeholder="# Constatações&#10;Texto corrido...&#10;&#10;# Itens verificados&#10;- Item 1&#10;- Item 2" />
           <div className="border border-linha rounded-lg p-4 bg-white max-h-[22rem] overflow-auto" aria-label="Pré-visualização">
-            <div className="text-[11px] uppercase tracking-wide text-marinho/40 mb-2">Pré-visualização</div>
+            <div className="text-[11px] uppercase tracking-wide text-marinho/75 mb-2">Pré-visualização</div>
             <TextoLaudo texto={form.texto_tecnico || form.descricao_original} vazio="O texto aparece aqui." />
           </div>
         </div>
       </div>
 
       <div className="card p-5">
-        <h3 className="font-slab text-xl font-bold text-marinho">3. Fotos <span className="text-xs font-normal text-marinho/50">({fotos.length} de 24)</span></h3>
-        <p className="text-sm text-marinho/60 mt-1">Escolha as fotos (várias de uma vez). Elas são reduzidas automaticamente. A ordem e as legendas valem para o PDF.</p>
+        <h3 className="font-slab text-xl font-bold text-marinho">3. Fotos <span className="text-xs font-normal text-marinho/75">({fotos.length} de 24)</span></h3>
+        <p className="text-sm text-marinho/75 mt-1">Escolha as fotos (várias de uma vez). Elas são reduzidas automaticamente. A ordem e as legendas valem para o PDF.</p>
         <div className="mt-3">
           <input ref={inputFotos} type="file" accept="image/*" multiple className="hidden" onChange={(e) => adicionarFotos(e.target.files)} aria-label="Escolher fotos" />
           <button type="button" disabled={ocup || fotos.length >= 24} onClick={() => inputFotos.current?.click()} className="inline-flex items-center gap-2 border border-marinho text-marinho bg-white rounded-lg px-4 py-2 text-sm font-bold hover:bg-papel disabled:opacity-50">
@@ -246,7 +246,7 @@ export default function LaudoEditor({ laudo, clienteNome, orcamentos = [], email
           </button>
         </div>
         {envios.length > 0 && ocupado === 'fotos' && (
-          <ul className="mt-3 text-xs text-marinho/70 space-y-0.5">{envios.map((e, i) => <li key={i}>{e.situacao === 'ok' ? '✓' : e.situacao === 'erro' ? '✗' : '…'} {e.nome} {e.erro ? `— ${e.erro}` : ''}</li>)}</ul>
+          <ul className="mt-3 text-xs text-marinho/75 space-y-0.5">{envios.map((e, i) => <li key={i}>{e.situacao === 'ok' ? '✓' : e.situacao === 'erro' ? '✗' : '…'} {e.nome} {e.erro ? `— ${e.erro}` : ''}</li>)}</ul>
         )}
         {fotos.length > 0 && (
           <div className="mt-4 grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -264,7 +264,7 @@ export default function LaudoEditor({ laudo, clienteNome, orcamentos = [], email
                       <button type="button" aria-label="Remover foto" disabled={ocup} onClick={() => removerFoto(f.id)} className="p-1 rounded text-erro hover:bg-erro/10 disabled:opacity-30"><Trash2 size={15} /></button>
                     </span>
                   </div>
-                  <textarea aria-label={`Legenda da foto ${i + 1}`} value={f.legenda || ''} maxLength={300} rows={2} onChange={(e) => { setFotos((l) => l.map((x) => (x.id === f.id ? { ...x, legenda: e.target.value } : x))); setSujo(true); }} className="w-full border border-linha rounded px-2 py-1.5 bg-papel text-xs" placeholder="Legenda (o que a foto mostra)" />
+                  <textarea aria-label={`Legenda da foto ${i + 1}`} value={f.legenda || ''} maxLength={300} rows={2} onChange={(e) => { setFotos((l) => l.map((x) => (x.id === f.id ? { ...x, legenda: e.target.value } : x))); setSujo(true); }} className="w-full border border-linha-forte rounded px-2 py-1.5 bg-white text-xs" placeholder="Legenda (o que a foto mostra)" />
                 </div>
               </div>
             ))}
@@ -276,20 +276,20 @@ export default function LaudoEditor({ laudo, clienteNome, orcamentos = [], email
         <h3 className="font-slab text-xl font-bold text-marinho">4. Publicar para a imobiliária</h3>
         {!publicado ? (
           <>
-            <p className="text-sm text-marinho/60 mt-1">Enquanto estiver como rascunho, só você vê. Ao publicar, <b>{clienteNome}</b> poderá <b>ler o laudo e abrir o PDF</b> na aba Laudos (sem poder editar nada).</p>
+            <p className="text-sm text-marinho/75 mt-1">Enquanto estiver como rascunho, só você vê. Ao publicar, <b>{clienteNome}</b> poderá <b>ler o laudo e abrir o PDF</b> na aba Laudos (sem poder editar nada).</p>
             {painel !== 'publicar' ? (
               <button type="button" disabled={ocup} onClick={() => setPainel('publicar')} className="mt-3 inline-flex items-center gap-2 bg-verde text-white rounded-lg px-5 py-2.5 text-sm font-bold disabled:opacity-50"><Send size={16} /> Publicar…</button>
             ) : (
               <div className="mt-3 rounded-lg border border-marinho/30 bg-marinho/5 p-4 space-y-3 text-sm">
                 <div>O sistema <b>salva o que está na tela</b>, gera o PDF atualizado e libera para a imobiliária.</div>
-                <label className="flex items-start gap-2"><input type="checkbox" checked={avisarEmail} onChange={(e) => setAvisarEmail(e.target.checked)} className="mt-1" /><span>Avisar por e-mail (com o PDF anexo)<br /><span className="text-xs text-marinho/60">{emailsDestino.length ? `Para: ${emailsDestino.join(', ')}` : 'Esta imobiliária não tem e-mail de usuário ativo cadastrado.'}</span></span></label>
+                <label className="flex items-start gap-2"><input type="checkbox" checked={avisarEmail} onChange={(e) => setAvisarEmail(e.target.checked)} className="mt-1" /><span>Avisar por e-mail (com o PDF anexo)<br /><span className="text-xs text-marinho/75">{emailsDestino.length ? `Para: ${emailsDestino.join(', ')}` : 'Esta imobiliária não tem e-mail de usuário ativo cadastrado.'}</span></span></label>
                 <div className="flex gap-2 justify-end"><button type="button" className={botao} onClick={() => setPainel(null)}>Cancelar</button><button type="button" disabled={ocup} onClick={publicar} className="bg-verde text-white text-sm font-semibold rounded-lg px-4 py-1.5 disabled:opacity-50">{ocupado === 'publicar' ? 'Publicando…' : 'Sim, publicar'}</button></div>
               </div>
             )}
           </>
         ) : (
           <>
-            <p className="text-sm text-marinho/60 mt-1">A imobiliária está vendo este laudo. Se você editar e salvar, o PDF publicado é atualizado automaticamente.</p>
+            <p className="text-sm text-marinho/75 mt-1">A imobiliária está vendo este laudo. Se você editar e salvar, o PDF publicado é atualizado automaticamente.</p>
             {painel !== 'despublicar' ? (
               <button type="button" disabled={ocup} onClick={() => setPainel('despublicar')} className={`${botao} mt-3`}><EyeOff size={15} /> Despublicar…</button>
             ) : (
