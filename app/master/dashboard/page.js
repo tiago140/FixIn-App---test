@@ -19,9 +19,27 @@ export default async function MasterDashboard({ searchParams }) {
   if (!user) redirect('/login');
   if (profile.role !== 'master') redirect('/imobiliaria/dashboard');
 
+  // Consultas independentes saem todas de uma vez (antes eram uma atrás da outra)
+  const contar = async (q) => (await q).count || 0;
+  const apoioP = Promise.all([
+    supabase.from('auditoria').select('acao, detalhe, alvo_id, autor_nome, autor_role, criado_em').eq('alvo_tipo', 'orcamento').in('acao', ['Aprovou o orçamento', 'Recusou o orçamento', 'Mudou status', 'Enviou orçamento (PDF e e-mail)']).limit(5000),
+    supabase.from('ordens_servico').select('orcamento_id, criado_em, iniciada_em, concluido_em, prazo_em').not('orcamento_id', 'is', null).limit(5000),
+    supabase.from('acompanhamentos').select('id, orcamento_id, percentual, iniciado_em, concluido_em').limit(5000),
+    supabase.from('acompanhamento_eventos').select('acompanhamento_id, etapa, criado_em, autor_nome').eq('tipo', 'etapa').limit(5000),
+    supabase.from('lancamentos').select('orcamento_id, status, data_pagamento').eq('tipo', 'receber').eq('origem', 'orcamento').neq('status', 'cancelado').limit(5000),
+  ]);
+  const contagensP = Promise.all([
+    contar(supabase.from('ordens_servico').select('id', { count: 'exact', head: true }).eq('status', 'rascunho')),
+    contar(supabase.from('ordens_servico').select('id', { count: 'exact', head: true }).eq('status', 'conclusao_pendente')),
+    contar(supabase.from('ordens_servico').select('id', { count: 'exact', head: true }).eq('status', 'orcada')),
+    contar(supabase.from('ordens_servico').select('id', { count: 'exact', head: true }).eq('status', 'aprovada')),
+  ]);
+
   // Filtro por imobiliária (?cliente=<id>): só vale se for o id de uma imobiliária que existe.
-  const { data: clientes } = await supabase.from('clientes').select('id, nome_empresa, ativo');
-  const { data: contagem } = await supabase.from('orcamentos').select('cliente_id, criado_em').limit(5000);
+  const [{ data: clientes }, { data: contagem }] = await Promise.all([
+    supabase.from('clientes').select('id, nome_empresa, ativo'),
+    supabase.from('orcamentos').select('cliente_id, criado_em').limit(5000),
+  ]);
   const filtro = resolverFiltro(searchParams?.cliente, clientes);
   const opcoes = opcoesFiltro(clientes, contagem);
   const periodo = resolverPeriodo(searchParams?.de, searchParams?.ate);
@@ -37,13 +55,7 @@ export default async function MasterDashboard({ searchParams }) {
   const { data: orcamentos } = await consulta;
 
   // Quem decidiu, quanto tempo está em cada etapa e a previsão de entrega de cada orçamento (mesma conta da tela do orçamento)
-  const [{ data: aud }, { data: oss }, { data: acs }, { data: evs }, { data: lancs }] = await Promise.all([
-    supabase.from('auditoria').select('acao, detalhe, alvo_id, autor_nome, autor_role, criado_em').eq('alvo_tipo', 'orcamento').in('acao', ['Aprovou o orçamento', 'Recusou o orçamento', 'Mudou status', 'Enviou orçamento (PDF e e-mail)']).limit(5000),
-    supabase.from('ordens_servico').select('orcamento_id, criado_em, iniciada_em, concluido_em, prazo_em').not('orcamento_id', 'is', null).limit(5000),
-    supabase.from('acompanhamentos').select('id, orcamento_id, percentual, iniciado_em, concluido_em').limit(5000),
-    supabase.from('acompanhamento_eventos').select('acompanhamento_id, etapa, criado_em, autor_nome').eq('tipo', 'etapa').limit(5000),
-    supabase.from('lancamentos').select('orcamento_id, status, data_pagamento').eq('tipo', 'receber').eq('origem', 'orcamento').neq('status', 'cancelado').limit(5000),
-  ]);
+  const [{ data: aud }, { data: oss }, { data: acs }, { data: evs }, { data: lancs }] = await apoioP;
   const por = (arr, k) => { const m = new Map(); for (const x of arr || []) { if (!m.has(x[k])) m.set(x[k], []); m.get(x[k]).push(x); } return m; };
   const audPor = por(aud, 'alvo_id'), osPor = por(oss, 'orcamento_id'), evPor = por(evs, 'acompanhamento_id');
   const acPor = new Map((acs || []).map((a) => [a.orcamento_id, a])), lancPor = new Map((lancs || []).map((l) => [l.orcamento_id, l]));
@@ -58,13 +70,7 @@ export default async function MasterDashboard({ searchParams }) {
     return { ...o, total, em_atraso: estaAtrasado({ ...o, total }), prestador_nome: o.prestadores?.nome || null, tempo };
   });
   const n = contagensFunil(lista);
-  const contar = async (q) => (await q).count || 0;
-  const [nRascunho, nConclusao, nValores, nAPagar] = await Promise.all([
-    contar(supabase.from('ordens_servico').select('id', { count: 'exact', head: true }).eq('status', 'rascunho')),
-    contar(supabase.from('ordens_servico').select('id', { count: 'exact', head: true }).eq('status', 'conclusao_pendente')),
-    contar(supabase.from('ordens_servico').select('id', { count: 'exact', head: true }).eq('status', 'orcada')),
-    contar(supabase.from('ordens_servico').select('id', { count: 'exact', head: true }).eq('status', 'aprovada')),
-  ]);
+  const [nRascunho, nConclusao, nValores, nAPagar] = await contagensP;
   const hoje = [
     { n: nRascunho, rotulo: 'ordens prontas para enviar ao prestador', href: '/master/ordens?status=rascunho' },
     { n: nConclusao, rotulo: 'conclusões para aprovar', href: '/master/ordens?status=conclusao_pendente' },

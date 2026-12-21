@@ -15,18 +15,20 @@ export default async function OrcamentosPage() {
   if (!user) redirect('/login');
   if (profile.role !== 'master') redirect('/imobiliaria/dashboard');
 
-  const { data: orcamentos } = await supabase
-    .from('orcamentos')
-    .select('*, clientes(nome_empresa), orcamento_itens(servico, descricao, ambiente, mo, ma)')
-    .order('criado_em', { ascending: false });
-
+  // As três consultas não dependem uma da outra: saem juntas.
   // Quem fez e quem enviou cada orçamento (vem do histórico de ações): alimenta os filtros de data e de pessoa.
-  const { data: eventos } = await createAdminClient().from('auditoria').select('alvo_id, acao, autor_nome, criado_em')
-    .eq('alvo_tipo', 'orcamento').in('acao', ACOES_FEITO).order('criado_em').limit(5000);
+  const [{ data: orcamentos }, { data: eventos }, { data: eq }] = await Promise.all([
+    supabase
+      .from('orcamentos')
+      .select('*, clientes(nome_empresa), orcamento_itens(servico, descricao, ambiente, mo, ma)')
+      .order('criado_em', { ascending: false }),
+    createAdminClient().from('auditoria').select('alvo_id, acao, autor_nome, criado_em')
+      .eq('alvo_tipo', 'orcamento').in('acao', ACOES_FEITO).order('criado_em').limit(5000),
+    createAdminClient().from('profiles').select('nome_completo').eq('role', 'master').eq('ativo', true).order('nome_completo'),
+  ]);
   const porOrc = new Map();
   for (const e of eventos || []) { const l = porOrc.get(e.alvo_id) || []; l.push({ t: e.criado_em, e: e.acao === ACAO_ENVIADO, n: e.autor_nome }); porOrc.set(e.alvo_id, l); }
   const lista = (orcamentos || []).map((o) => ({ ...o, _ev: porOrc.get(o.id) || [] }));
-  const { data: eq } = await createAdminClient().from('profiles').select('nome_completo').eq('role', 'master').eq('ativo', true).order('nome_completo');
 
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
