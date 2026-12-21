@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import EnviarOrdemRapido from '@/components/EnviarOrdemRapido';
 import Link from 'next/link';
 import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
@@ -80,12 +81,12 @@ export default async function OrdensPage({ searchParams }) {
             <thead>
               <tr className="text-left text-xs font-semibold uppercase tracking-wide text-marinho/75 bg-papel border-b border-linha">
                 <th className="px-4 py-3">Ordem</th><th className="px-4 py-3">Prestador</th><th className="px-4 py-3">Endereço</th>
-                <th className="px-4 py-3">Origem</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Valor orçado</th><th className="px-4 py-3">Criada</th>
+                <th className="px-4 py-3">Origem</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Valor orçado</th><th className="px-4 py-3">Criada</th><th className="px-4 py-3 text-right">Ação</th>
               </tr>
             </thead>
             <tbody>
               {lista.map((o) => (
-                <tr key={o.id} className="border-b border-linha last:border-0 hover:bg-papel">
+                <tr key={o.id} className={`border-b border-linha last:border-0 hover:bg-papel ${o.status === 'rascunho' ? 'bg-alerta/5' : ''}`}>
                   <td className="px-4 py-3 font-mono font-semibold"><Link href={`/master/ordens/${o.id}`} className="hover:underline">{o.numero}</Link></td>
                   <td className="px-4 py-3">{o.prestadores?.nome}</td>
                   <td className="px-4 py-3 max-w-[280px] truncate">{o.endereco}</td>
@@ -93,6 +94,7 @@ export default async function OrdensPage({ searchParams }) {
                   <td className="px-4 py-3"><StatusOS status={o.status} /></td>
                   <td className="px-4 py-3 text-right tabular-nums">{o.os_itens?.length ? fmtBRL(totalItensOS(o.os_itens)) : '—'}</td>
                   <td className="px-4 py-3 text-marinho/75 whitespace-nowrap">{fmtDataHoraSP(o.criado_em)}</td>
+                  <td className="px-4 py-3 text-right">{o.status === 'rascunho' ? <EnviarOrdemRapido id={o.id} numero={o.numero} /> : <Link href={`/master/ordens/${o.id}`} className="text-xs font-semibold text-marinho/75 hover:text-marinho">Abrir</Link>}</td>
                 </tr>
               ))}
             </tbody>

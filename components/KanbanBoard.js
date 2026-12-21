@@ -166,7 +166,7 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
         return (
           <div
             key={status}
-            className="flex-shrink-0 w-[85vw] sm:w-72 snap-start bg-[#F4F5F0] border border-linha rounded-xl max-h-[70vh] flex flex-col overflow-hidden shadow-sm"
+            className="flex-shrink-0 w-[85vw] sm:w-72 snap-start bg-papel border border-linha rounded-xl max-h-[70vh] flex flex-col overflow-hidden shadow-sm"
             style={{ borderTop: `4px solid ${COR_ETAPA[status] || '#182F50'}` }}
             onDragOver={(e) => !readOnly && e.preventDefault()}
             onDrop={(e) => {
@@ -194,10 +194,10 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
                     style={{ borderLeft: `4px solid ${estaAtrasado(o) ? '#B42318' : (COR_ETAPA[status] || '#182F50')}` }}
                     onClick={() => router.push(`${basePath}/${o.id}`)}
                   >
-                    <span className="block font-mono text-[10px] text-marinho/75">
+                    <span className="block font-mono text-xs text-marinho/75">
                       {o.numero} {o.tipo === 'manutencao' ? '· MANUT.' : ''}
                     </span>
-                    {o.seguro_fianca && <span className="inline-block mt-0.5 text-[10px] font-bold uppercase tracking-wide bg-marinho text-white rounded px-1.5 py-0.5">Seguro fiança</span>}
+                    {o.seguro_fianca && <span className="inline-block mt-0.5 text-xs font-bold uppercase tracking-wide bg-marinho text-white rounded px-1.5 py-0.5">Seguro fiança</span>}
                     {o.clientes?.nome_empresa && (
                       basePath.startsWith('/master') && o.cliente_id ? (
                         <button
@@ -205,22 +205,22 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
                           title="Abrir a imobiliária"
                           onClick={(e) => { e.stopPropagation(); router.push(`/master/clientes/${o.cliente_id}`); }}
                           draggable={false}
-                          className="mt-1 mb-0.5 inline-block max-w-full truncate rounded bg-marinho/10 px-1.5 py-0.5 text-left text-[11px] font-bold text-marinho underline decoration-marinho/30 underline-offset-2 hover:bg-marinho hover:text-white"
+                          className="mt-1 mb-0.5 inline-block max-w-full truncate rounded bg-marinho/10 px-1.5 py-0.5 text-left text-xs font-bold text-marinho underline decoration-marinho/30 underline-offset-2 hover:bg-marinho hover:text-white"
                         >
                           {o.clientes.nome_empresa}
                         </button>
                       ) : (
-                        <span className="mt-1 mb-0.5 inline-block max-w-full truncate rounded bg-marinho/10 px-1.5 py-0.5 text-[11px] font-bold text-marinho">{o.clientes.nome_empresa}</span>
+                        <span className="mt-1 mb-0.5 inline-block max-w-full truncate rounded bg-marinho/10 px-1.5 py-0.5 text-xs font-bold text-marinho">{o.clientes.nome_empresa}</span>
                       )
                     )}
-                    <div className="font-semibold mt-0.5">{o.endereco}</div>
+                    <div className="font-semibold text-sm leading-snug mt-0.5">{o.endereco}</div>
                     {veValores && total != null && <div className="font-mono mt-0.5">{fmtBRL(total)}</div>}
                     {ehMaster && o._ev?.length > 0 && (() => {
                       const env = [...o._ev].reverse().find((e) => e.e);
-                      return <div className="mt-1 text-[11px] text-marinho/75">👤 Feito por {o._ev[0].n}{env ? ` · enviado por ${env.n} em ${fmtDataHoraSP(env.t)}` : ' · ainda não enviado'}</div>;
+                      return <div className="mt-1 text-xs text-marinho/75">👤 Feito por {o._ev[0].n}{env ? ` · enviado por ${env.n} em ${fmtDataHoraSP(env.t)}` : ' · ainda não enviado'}</div>;
                     })()}
                     {['aprovado', 'em_execucao', 'finalizado'].includes(status) && o.aprovado_em && (
-                      <div className="mt-1 flex items-start gap-1 text-[11px] text-sucesso">
+                      <div className="mt-1 flex items-start gap-1 text-xs text-sucesso">
                         <CheckCircle2 size={13} className="mt-px shrink-0" />
                         <span>
                           {status === 'aprovado' && ordem !== 'aprovacao_recente' && ordem !== 'menor_valor' && ordem !== 'facil' ? <b>{posicao + 1}º aprovado · </b> : null}
@@ -231,23 +231,23 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
                     {(() => {
                       const esp = o.orcamento_itens ? resumoEspeciais(o.orcamento_itens) : null;
                       return esp && esp.total > 0 ? (
-                        <div className="mt-1 flex items-start gap-1 text-[11px] font-semibold text-alerta" title={esp.categorias.map((c) => `${c.rotulo} (${c.qtd})`).join(' · ')}>
+                        <div className="mt-1 flex items-start gap-1 text-xs font-semibold text-alerta" title={esp.categorias.map((c) => `${c.rotulo} (${c.qtd})`).join(' · ')}>
                           <AlertTriangle size={13} className="mt-px shrink-0" />
                           <span>Atenção: {esp.categorias.map((c) => c.rotulo).join(', ')}</span>
                         </div>
                       ) : null;
                     })()}
-                    {qtdItensDe(o) > 0 && <div className="mt-0.5 text-[10px] text-marinho/75">{qtdItensDe(o)} {qtdItensDe(o) === 1 ? 'item' : 'itens'}</div>}
+                    {qtdItensDe(o) > 0 && <div className="mt-0.5 text-xs text-marinho/75">{qtdItensDe(o)} {qtdItensDe(o) === 1 ? 'item' : 'itens'}</div>}
                     {estaAtrasado(o) && (
                       <div className="mt-1">
-                        <span className="text-[10px] bg-erro/20 text-erro px-1.5 py-0.5 rounded font-semibold">EM ATRASO</span>
+                        <span className="text-xs bg-erro/10 text-erro px-2 py-0.5 rounded-full font-semibold">EM ATRASO</span>
                       </div>
                     )}
                     {!readOnly && (
                       <div className="flex justify-between mt-1.5" onClick={(e) => e.stopPropagation()}>
                         {idxAtual > 0 ? (
                           <button
-                            className="text-[10px] border border-linha rounded px-1.5 py-0.5"
+                            className="text-xs border border-linha-forte rounded-md px-2 py-1 hover:bg-papel"
                             onClick={() => moverPara(o.id, KANBAN_COLS[idxAtual - 1])}
                           >
                             ← {STATUS_LABEL[KANBAN_COLS[idxAtual - 1]]}
@@ -257,7 +257,7 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
                         )}
                         {idxAtual < KANBAN_COLS.length - 2 ? (
                           <button
-                            className="text-[10px] border border-linha rounded px-1.5 py-0.5"
+                            className="text-xs border border-linha-forte rounded-md px-2 py-1 hover:bg-papel"
                             onClick={() => moverPara(o.id, KANBAN_COLS[idxAtual + 1])}
                           >
                             {STATUS_LABEL[KANBAN_COLS[idxAtual + 1]]} →

@@ -10,6 +10,9 @@ const ORIGENS = [
 
 export default function NovaOrdemForm({ prestadores, visitas, chamados, orcamentos, clientes, inicial = {} }) {
   const router = useRouter();
+  const [area, setArea] = useState('');
+  const todasAreas = [...new Set(prestadores.flatMap((p) => p.areas || []))].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+  const visiveis = prestadores.map((p) => ({ ...p, areas: p.areas || [] })).filter((p) => !area || p.areas.includes(area));
   const [f, setF] = useState({
     prestador_id: inicial.prestador_id || '', origem: inicial.origem || 'visita',
     visita_id: inicial.visita_id || '', chamado_id: inicial.chamado_id || '', orcamento_id: inicial.orcamento_id || '',
@@ -33,13 +36,34 @@ export default function NovaOrdemForm({ prestadores, visitas, chamados, orcament
   return (
     <form onSubmit={enviar} className="card p-5 rounded-xl max-w-2xl space-y-4">
       {erro && <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded-lg">{erro}</div>}
-      <label className="block">
+      <div>
         <span className="block text-xs font-semibold text-marinho/75 mb-1">Prestador</span>
-        <select required value={f.prestador_id} onChange={set('prestador_id')} className={ent}>
-          <option value="">Escolha…</option>
-          {prestadores.map((p) => <option key={p.id} value={p.id}>{p.nome}{p.tem_acesso ? '' : ' (sem acesso ao portal)'}</option>)}
-        </select>
-      </label>
+        {todasAreas.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 mb-2" role="group" aria-label="Filtrar por área">
+            <button type="button" onClick={() => setArea('')} className={`text-xs rounded-full px-2.5 py-1 border ${!area ? 'bg-marinho text-white border-marinho' : 'border-linha-forte hover:bg-papel'}`}>Todas as áreas</button>
+            {todasAreas.map((a) => (
+              <button key={a} type="button" onClick={() => setArea(a === area ? '' : a)} className={`text-xs rounded-full px-2.5 py-1 border ${area === a ? 'bg-marinho text-white border-marinho' : 'border-linha-forte hover:bg-papel'}`}>{a}</button>
+            ))}
+          </div>
+        )}
+        <div className="grid sm:grid-cols-2 gap-2 max-h-72 overflow-y-auto" role="radiogroup" aria-label="Prestador">
+          {visiveis.map((p) => {
+            const sel = f.prestador_id === p.id;
+            return (
+              <button key={p.id} type="button" role="radio" aria-checked={sel} onClick={() => setF((x) => ({ ...x, prestador_id: p.id }))}
+                className={`text-left rounded-lg border p-3 ${sel ? 'border-marinho bg-marinho/5 ring-2 ring-marinho' : 'border-linha hover:bg-papel'}`}>
+                <span className="block text-sm font-semibold">{p.nome}</span>
+                <span className="block text-xs text-marinho/75 mt-0.5">
+                  {p.abertas > 0 ? `${p.abertas} serviço(s) em aberto` : 'Sem serviços em aberto'}{p.tem_acesso ? '' : ' · sem acesso ao portal'}
+                </span>
+                {p.areas.length > 0 && <span className="flex flex-wrap gap-1 mt-1.5">{p.areas.map((a) => <span key={a} className="text-xs bg-papel border border-linha rounded-full px-2 py-0.5">{a}</span>)}</span>}
+              </button>
+            );
+          })}
+          {visiveis.length === 0 && <p className="text-sm text-marinho/75">Nenhum prestador nessa área.</p>}
+        </div>
+        <input type="text" required value={f.prestador_id} onChange={() => {}} tabIndex={-1} aria-hidden="true" className="sr-only" />
+      </div>
 
       <div>
         <span className="block text-xs font-semibold text-marinho/75 mb-1">De onde vem a ordem</span>

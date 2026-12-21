@@ -12,7 +12,7 @@ const CLASSE_STATUS = {
   finalizado: 'bg-sucesso/15 text-sucesso',
 };
 
-const selFiltro = 'border border-linha rounded px-2 py-1.5 bg-white text-[12.5px] font-normal normal-case tracking-normal text-marinho max-w-[190px]';
+const selFiltro = 'border border-linha-forte rounded-md px-2 py-1.5 bg-white text-[12.5px] font-normal normal-case tracking-normal text-marinho max-w-[190px]';
 const numeroCsv = (n) => Number(n || 0).toFixed(2).replace('.', ',');
 
 // Comissão e valor da imobiliária são internos da FixIn — só o dono vê.
@@ -23,6 +23,7 @@ export default function ControleTabela({ linhas, role = 'master', podeEditar = t
   const [salvando, setSalvando] = useState(null);
   const [erro, setErro] = useState('');
   const [busca, setBusca] = useState('');
+  const [ordem, setOrdem] = useState({ col: '', dir: 1 });
   const CHAVE = `controle-filtros-${role}`;
 
   const VAZIO = { status: '', imob: '', orc: '', prestador: '', deposito: '', depDe: '', depAte: '', inicio: '', iniDe: '', iniAte: '' };
@@ -68,6 +69,32 @@ export default function ControleTabela({ linhas, role = 'master', podeEditar = t
       return true;
     });
   }, [linhas, busca, f]);
+
+  // Clique no título da coluna ordena; segundo clique inverte; terceiro volta à ordem original. Vazios ficam por último.
+  const ordenadas = useMemo(() => {
+    if (!ordem.col) return filtradas;
+    const val = (l) => (ordem.col === 'status' ? STATUS_LABEL[l.status] || l.status : l[ordem.col]);
+    return [...filtradas].sort((a, b) => {
+      const x = val(a); const y = val(b);
+      const vx = x == null || x === ''; const vy = y == null || y === '';
+      if (vx || vy) return vx === vy ? 0 : vx ? 1 : -1;
+      if (typeof x === 'number' && typeof y === 'number') return (x - y) * ordem.dir;
+      return String(x).localeCompare(String(y), 'pt-BR', { numeric: true }) * ordem.dir;
+    });
+  }, [filtradas, ordem]);
+  const ordenarPor = (col) => () => setOrdem((o) => (o.col !== col ? { col, dir: 1 } : o.dir === 1 ? { col, dir: -1 } : { col: '', dir: 1 }));
+  const seta = (col) => (ordem.col === col ? (ordem.dir === 1 ? ' ▲' : ' ▼') : '');
+  const sortProps = (col) => ({ onClick: ordenarPor(col), 'aria-sort': ordem.col === col ? (ordem.dir === 1 ? 'ascending' : 'descending') : 'none', title: 'Clique para ordenar' });
+
+  // Filtros rápidos: um clique liga e outro desliga, com a contagem de cada um.
+  const contar = (fn) => linhas.filter(fn).length;
+  const alternar = (campo, valor) => () => setF((a) => ({ ...a, [campo]: a[campo] === valor ? '' : valor }));
+  const chips = [
+    ...KANBAN_COLS.map((st) => ({ k: `s-${st}`, r: STATUS_LABEL[st], n: contar((l) => l.status === st), ativo: f.status === st, on: alternar('status', st) })),
+    { k: 'sp', r: 'Sem prestador', n: contar((l) => !l.prestador), ativo: f.prestador === '__sem', on: alternar('prestador', '__sem'), alerta: true },
+    { k: 'sd', r: 'Sem data de depósito', n: contar((l) => !l.data_deposito), ativo: f.deposito === 'sem', on: alternar('deposito', 'sem'), alerta: true },
+    { k: 'si', r: 'Sem data de início', n: contar((l) => !l.data_inicio), ativo: f.inicio === 'sem', on: alternar('inicio', 'sem'), alerta: true },
+  ];
 
   async function salvar(id, campo, valor) {
     setErro('');
@@ -136,9 +163,9 @@ export default function ControleTabela({ linhas, role = 'master', podeEditar = t
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
           placeholder="Buscar por imobiliária, endereço, contrato, prestador ou status…"
-          className="border border-linha rounded-xl px-4 py-2.5 bg-white text-sm w-full sm:w-96 shadow-sm focus:outline-none focus:border-marinho"
+          className="border border-linha-forte rounded-lg px-4 py-2.5 bg-white text-sm w-full sm:w-96 shadow-sm focus:outline-none focus:border-marinho"
         />
-        <button onClick={exportarCsv} className="border border-linha bg-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-sm hover:border-marinho">
+        <button onClick={exportarCsv} className="btn btn-secundario">
           Exportar CSV
         </button>
         <span className="text-xs text-marinho/75">
@@ -146,6 +173,16 @@ export default function ControleTabela({ linhas, role = 'master', podeEditar = t
         </span>
         {salvando && <span className="text-xs text-marinho/75">salvando…</span>}
         {erro && <span className="text-xs text-erro">{erro}</span>}
+      </div>
+
+      <div className="flex flex-wrap gap-2 mb-3" role="group" aria-label="Filtros rápidos">
+        {chips.map((c) => (
+          <button key={c.k} type="button" onClick={c.on} aria-pressed={c.ativo}
+            className={`px-3 py-1.5 rounded-full text-sm font-medium border transition-colors ${c.ativo ? 'bg-marinho text-white border-marinho' : c.alerta && c.n > 0 ? 'bg-white border-alerta text-alerta hover:bg-alerta/10' : 'bg-white border-linha-forte hover:bg-papel'}`}>
+            {c.r} <span className={`ml-1 tabular-nums ${c.ativo ? 'opacity-80' : 'opacity-75'}`}>{c.n}</span>
+          </button>
+        ))}
+        {(filtrosAtivos || busca) && <button type="button" onClick={() => { setF(VAZIO); setBusca(''); }} className="px-3 py-1.5 text-sm font-medium text-marinho underline">Limpar tudo</button>}
       </div>
 
       <div className="flex items-end gap-3 mb-4 flex-wrap bg-white border border-linha rounded-xl p-3 shadow-sm">
@@ -161,7 +198,7 @@ export default function ControleTabela({ linhas, role = 'master', podeEditar = t
           ['Início de', <input key="nd" type="date" value={f.iniDe} onChange={setCampo('iniDe')} className={selFiltro} />],
           ['até', <input key="na" type="date" value={f.iniAte} onChange={setCampo('iniAte')} className={selFiltro} />],
         ].map(([rot, el], i) => (
-          <label key={i} className="text-[10.5px] uppercase tracking-wide font-semibold text-marinho/75 flex flex-col gap-0.5">
+          <label key={i} className="text-xs uppercase tracking-wide font-semibold text-marinho/75 flex flex-col gap-0.5">
             {rot}
             {el}
           </label>
@@ -177,35 +214,35 @@ export default function ControleTabela({ linhas, role = 'master', podeEditar = t
         <table className="w-full text-[12.5px] whitespace-nowrap border-collapse">
           <thead>
             <tr>
-              <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 left-0 z-30">Imobiliária</th>
-              <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Nº Contrato</th>
-              <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Endereço</th>
-              <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Orçamento</th>
-              <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Aprovado</th>
-              {role === 'master' && <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Aprovado/Recusado por</th>}
-              <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Data Depósito</th>
-              {veValores && <th className="bg-marinho text-white text-right font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Valor Orçamento</th>}
+              <th {...sortProps('cliente')} className="bg-marinho text-white text-left font-semibold uppercase tracking-wide  px-3 py-2.5 sticky top-0 left-0 z-30 text-xs cursor-pointer select-none hover:bg-marinho-escuro">Imobiliária{seta('cliente')}</th>
+              <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-xs px-3 py-2.5 sticky top-0 z-20">Nº Contrato</th>
+              <th {...sortProps('endereco')} className="bg-marinho text-white text-left font-semibold uppercase tracking-wide  px-3 py-2.5 sticky top-0 z-20 text-xs cursor-pointer select-none hover:bg-marinho-escuro">Endereço{seta('endereco')}</th>
+              <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-xs px-3 py-2.5 sticky top-0 z-20">Orçamento</th>
+              <th {...sortProps('status')} className="bg-marinho text-white text-left font-semibold uppercase tracking-wide  px-3 py-2.5 sticky top-0 z-20 text-xs cursor-pointer select-none hover:bg-marinho-escuro">Aprovado{seta('status')}</th>
+              {role === 'master' && <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-xs px-3 py-2.5 sticky top-0 z-20">Aprovado/Recusado por</th>}
+              <th {...sortProps('data_deposito')} className="bg-marinho text-white text-left font-semibold uppercase tracking-wide  px-3 py-2.5 sticky top-0 z-20 text-xs cursor-pointer select-none hover:bg-marinho-escuro">Data Depósito{seta('data_deposito')}</th>
+              {veValores && <th {...sortProps('total')} className="bg-marinho text-white text-right font-semibold uppercase tracking-wide  px-3 py-2.5 sticky top-0 z-20 text-xs cursor-pointer select-none hover:bg-marinho-escuro">Valor Orçamento{seta('total')}</th>}
               {veMargem && (
                 <>
-                  <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Comissão %</th>
-                  <th className="bg-marinho text-white text-right font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Valor Imob.</th>
-                  <th className="bg-marinho text-white text-right font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Valor Prest.</th>
-                  <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Equipe %</th>
-                  <th className="bg-marinho text-white text-right font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Valor Equipe</th>
+                  <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-xs px-3 py-2.5 sticky top-0 z-20">Comissão %</th>
+                  <th className="bg-marinho text-white text-right font-semibold uppercase tracking-wide text-xs px-3 py-2.5 sticky top-0 z-20">Valor Imob.</th>
+                  <th className="bg-marinho text-white text-right font-semibold uppercase tracking-wide text-xs px-3 py-2.5 sticky top-0 z-20">Valor Prest.</th>
+                  <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-xs px-3 py-2.5 sticky top-0 z-20">Equipe %</th>
+                  <th className="bg-marinho text-white text-right font-semibold uppercase tracking-wide text-xs px-3 py-2.5 sticky top-0 z-20">Valor Equipe</th>
                 </>
               )}
-              <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Prestador</th>
-              <th className="bg-marinho text-white text-left font-semibold uppercase tracking-wide text-[10.5px] px-3 py-2.5 sticky top-0 z-20">Data Início</th>
+              <th {...sortProps('prestador')} className="bg-marinho text-white text-left font-semibold uppercase tracking-wide  px-3 py-2.5 sticky top-0 z-20 text-xs cursor-pointer select-none hover:bg-marinho-escuro">Prestador{seta('prestador')}</th>
+              <th {...sortProps('data_inicio')} className="bg-marinho text-white text-left font-semibold uppercase tracking-wide  px-3 py-2.5 sticky top-0 z-20 text-xs cursor-pointer select-none hover:bg-marinho-escuro">Data Início{seta('data_inicio')}</th>
             </tr>
           </thead>
           <tbody>
-            {filtradas.map((l) => (
+            {ordenadas.map((l) => (
               <tr
                 key={l.id}
                 onClick={() => router.push(`${basePath}/${l.id}?de=controle`)}
-                className="group odd:bg-white even:bg-[#F7F8F4] hover:bg-info/10 cursor-pointer transition-colors"
+                className="group odd:bg-white even:bg-papel hover:bg-info/10 cursor-pointer transition-colors"
               >
-                <td className="px-3 py-2 border-b border-r border-linha sticky left-0 z-10 group-odd:bg-white group-even:bg-[#F7F8F4] group-hover:bg-[#ECF1F5]">
+                <td className="px-3 py-2 border-b border-r border-linha sticky left-0 z-10 group-odd:bg-white group-even:bg-papel group-hover:bg-[#ECF1F5]">
                   <Link href={`${basePath}/${l.id}?de=controle`} onClick={pararPropagacao} className="font-medium text-marinho hover:underline">
                     {l.cliente}
                   </Link>
@@ -224,12 +261,12 @@ export default function ControleTabela({ linhas, role = 'master', podeEditar = t
                     <select
                       value={l.status}
                       onChange={(e) => salvar(l.id, 'status', e.target.value)}
-                      className={`text-[11px] font-bold rounded px-1.5 py-1 border border-transparent hover:border-linha ${CLASSE_STATUS[l.status] || 'bg-alerta/15 text-alerta'}`}
+                      className={`text-xs font-semibold rounded-full px-2.5 py-1 border border-transparent hover:border-linha ${CLASSE_STATUS[l.status] || 'bg-alerta/15 text-alerta'}`}
                     >
                       {KANBAN_COLS.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
                     </select>
                   ) : (
-                    <span className={`text-[11px] font-bold rounded px-1.5 py-1 ${CLASSE_STATUS[l.status] || 'bg-alerta/15 text-alerta'}`}>{STATUS_LABEL[l.status]}</span>
+                    <span className={`text-xs font-semibold rounded-full px-2.5 py-1 ${CLASSE_STATUS[l.status] || 'bg-alerta/15 text-alerta'}`}>{STATUS_LABEL[l.status]}</span>
                   )}
                 </td>
                 {role === 'master' && <td className="px-3 py-2 border-b border-linha">{l.decididoPor || '—'}{l.decididoEm ? <span className="text-marinho/75"> · {fmtDate(l.decididoEm)}</span> : null}</td>}
