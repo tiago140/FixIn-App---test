@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { fmtBRL, calcularTotalItens, calcularTotalComMargem } from '@/lib/format';
 import EditorItensOrcamento from '@/components/EditorItensOrcamento';
@@ -34,6 +34,8 @@ export default function NovoOrcamentoForm({ clientes, catalogo, tipoInicial, end
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
   const [avisoVistoria, setAvisoVistoria] = useState('');
+  const enderecoRef = useRef(null);
+  useEffect(() => { if (!enderecoInicial) enderecoRef.current?.focus(); }, [enderecoInicial]);
 
   const margemEfetiva = margem === 'custom' ? Number(margemCustom) || 0 : Number(margem);
   const totalBase = useMemo(() => calcularTotalItens(itens), [itens]);
@@ -127,135 +129,153 @@ export default function NovoOrcamentoForm({ clientes, catalogo, tipoInicial, end
     );
   }
 
+  const entrada = 'w-full border border-linha-forte rounded-lg px-3 py-2.5 bg-white text-sm focus:outline-none focus:border-marinho focus:ring-2 focus:ring-marinho/20';
+  const rotulo = 'block text-sm font-medium text-marinho mb-1';
+  const Secao = ({ n, titulo, dica, ok, children }) => (
+    <section className="card p-5">
+      <div className="flex items-start gap-3 mb-4">
+        <span className={`shrink-0 w-7 h-7 rounded-full text-sm font-bold flex items-center justify-center ${ok ? 'bg-sucesso text-white' : 'bg-marinho/10 text-marinho'}`} aria-hidden="true">{ok ? '✓' : n}</span>
+        <div>
+          <h2 className="font-semibold text-base text-marinho leading-tight">{titulo}</h2>
+          {dica && <p className="text-sm text-marinho/75 mt-0.5">{dica}</p>}
+        </div>
+      </div>
+      {children}
+    </section>
+  );
+  const enderecoOk = endereco.trim().length > 3;
+  const itensOk = itens.length > 0 || tipo === 'manutencao';
+  const faltam = [!enderecoOk && 'o endereço', !itensOk && 'pelo menos 1 item'].filter(Boolean);
+  const rotuloBotao = salvando ? 'Salvando e gerando o PDF…' : tipo === 'manutencao' ? 'Criar solicitação' + (itens.length > 0 ? ' e gerar PDF' : '') : 'Criar orçamento e gerar PDF';
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 pb-16">
-      {erro && <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded">{erro}</div>}
+    <form onSubmit={handleSubmit} className="space-y-4 pb-4">
+      {erro && <div role="alert" className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded-lg">{erro}</div>}
 
-      <div className="card p-5 space-y-4">
-        <div>
-          <label className="block text-xs text-marinho/75 mb-1">Tipo de solicitação</label>
-          <select value={tipo} onChange={(e) => setTipo(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white">
-            <option value="rescisao">Rescisão / desocupação</option>
-            <option value="manutencao">Manutenção (contrato ativo)</option>
-          </select>
-        </div>
-        <label className="flex items-center gap-2 text-sm font-semibold text-marinho cursor-pointer">
-          <input type="checkbox" checked={seguroFianca} onChange={(e) => setSeguroFianca(e.target.checked)} className="w-4 h-4" /> Seguro fiança (orçamento item a item: Pintura geral, Reparos, Faxina e limpeza)
-        </label>
-        <div className="grid sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs text-marinho/75 mb-1">Imobiliária</label>
-            <select value={clienteId} onChange={(e) => setClienteId(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white">
-              {clientes.map((c) => (
-                <option key={c.id} value={c.id}>{c.nome_empresa}</option>
-              ))}
-            </select>
+      <Secao n={1} titulo="Imóvel e imobiliária" dica="Quem pediu, qual é o tipo e onde fica o imóvel." ok={enderecoOk}>
+        <div className="space-y-4">
+          <div className="grid sm:grid-cols-2 gap-4">
+            <div>
+              <label className={rotulo}>Imobiliária</label>
+              <select value={clienteId} onChange={(e) => setClienteId(e.target.value)} className={entrada}>
+                {clientes.map((c) => (
+                  <option key={c.id} value={c.id}>{c.nome_empresa}</option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className={rotulo}>Tipo de solicitação</label>
+              <select value={tipo} onChange={(e) => setTipo(e.target.value)} className={entrada}>
+                <option value="rescisao">Rescisão / desocupação</option>
+                <option value="manutencao">Manutenção (contrato ativo)</option>
+              </select>
+            </div>
           </div>
           <div>
-            <label className="block text-xs text-marinho/75 mb-1">Endereço do imóvel</label>
-            <input value={endereco} onChange={(e) => setEndereco(e.target.value)} required className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
+            <label className={rotulo}>Endereço do imóvel</label>
+            <input ref={enderecoRef} value={endereco} onChange={(e) => setEndereco(e.target.value)} required placeholder="Rua, número, complemento, bairro" className={entrada} />
           </div>
+          <label className="flex items-start gap-2 text-sm font-medium text-marinho cursor-pointer">
+            <input type="checkbox" checked={seguroFianca} onChange={(e) => setSeguroFianca(e.target.checked)} className="w-4 h-4 mt-0.5" />
+            <span>Seguro fiança <span className="font-normal text-marinho/75">(orçamento item a item: Pintura geral, Reparos, Faxina e limpeza)</span></span>
+          </label>
         </div>
+      </Secao>
 
-        <div className="grid sm:grid-cols-3 gap-4">
+      <Secao n={2} titulo="Itens e valores" dica="Suba a vistoria para o sistema listar os itens, ou adicione à mão." ok={itens.length > 0}>
+        <div className="mb-4">
+          <label className="inline-flex items-center gap-2 border border-dashed border-linha-forte rounded-lg px-4 py-2.5 text-sm font-medium cursor-pointer text-marinho hover:bg-papel">
+            {enviandoVistoria ? 'Lendo PDF…' : 'Selecionar PDF da vistoria (opcional)'}
+            <input type="file" accept="application/pdf" onChange={handleUploadVistoria} disabled={enviandoVistoria} className="hidden" />
+          </label>
+          {avisoVistoria && <div className="text-sm text-marinho/75 mt-2 whitespace-pre-line">{avisoVistoria}</div>}
+        </div>
+        <EditorItensOrcamento veCusto={veMargem} itens={itens} setItens={setItens} endereco={endereco} catalogo={catalogo} seguroFianca={seguroFianca} margem={margemEfetiva} />
+      </Secao>
+
+      <Secao n={3} titulo="Condições e margem" dica="Validade, prazo, pagamento, garantia e a margem da FixIn.">
+        <div className="space-y-4">
+          <div className="grid sm:grid-cols-3 gap-4">
+            <div>
+              <label className={rotulo}>Validade (dias)</label>
+              <input type="number" value={validadeDias} onChange={(e) => setValidadeDias(e.target.value)} className={entrada} />
+            </div>
+            <div>
+              <label className={rotulo}>Prazo de execução (dias)</label>
+              <input type="number" value={prazoExecucao} onChange={(e) => setPrazoExecucao(e.target.value)} className={entrada} />
+            </div>
+            <div>
+              <label className={rotulo}>Forma de pagamento</label>
+              <input value={formaPagamento} onChange={(e) => setFormaPagamento(e.target.value)} className={entrada} />
+            </div>
+          </div>
           <div>
-            <label className="block text-xs text-marinho/75 mb-1">Validade (dias)</label>
-            <input type="number" value={validadeDias} onChange={(e) => setValidadeDias(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
+            <label className={rotulo}>Garantia <span className="font-normal text-marinho/75">(texto livre, avalie caso a caso)</span></label>
+            <textarea value={garantia} onChange={(e) => setGarantia(e.target.value)} rows={2} className={entrada} placeholder="Ex: 90 dias para serviços de pintura, 30 dias para reparos hidráulicos." />
           </div>
-          <div>
-            <label className="block text-xs text-marinho/75 mb-1">Prazo estimado de execução (dias)</label>
-            <input type="number" value={prazoExecucao} onChange={(e) => setPrazoExecucao(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
-          </div>
-          <div>
-            <label className="block text-xs text-marinho/75 mb-1">Forma de pagamento</label>
-            <input value={formaPagamento} onChange={(e) => setFormaPagamento(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
-          </div>
-        </div>
-
-        <div>
-          <label className="block text-xs text-marinho/75 mb-1">Garantia (texto livre, avalie caso a caso)</label>
-          <textarea value={garantia} onChange={(e) => setGarantia(e.target.value)} rows={2} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" placeholder="Ex: 90 dias para serviços de pintura, 30 dias para reparos hidráulicos." />
-        </div>
-      </div>
-
-      <div className="card p-5 space-y-4">
-        <h3 className="font-semibold text-sm">Dados do cliente final (para NF/boleto, quando necessário)</h3>
-        <div>
-          <label className="block text-xs text-marinho/75 mb-1">Nome completo</label>
-          <input value={nomeClienteFinal} onChange={(e) => setNomeClienteFinal(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
-        </div>
-        <div className="grid sm:grid-cols-2 gap-4">
-          <div>
-            <label className="block text-xs text-marinho/75 mb-1">CPF</label>
-            <input value={cpfClienteFinal} onChange={(e) => setCpfClienteFinal(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
-          </div>
-          <div>
-            <label className="block text-xs text-marinho/75 mb-1">CNPJ (se aplicável)</label>
-            <input value={cnpjClienteFinal} onChange={(e) => setCnpjClienteFinal(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
-          </div>
-        </div>
-      </div>
-
-      <div className="card p-5">
-        <div className="flex items-center justify-between mb-2">
-          <h3 className="font-semibold text-sm">Vistoria de saída (opcional)</h3>
-        </div>
-        <p className="text-xs text-marinho/75 mb-3">Envie o PDF da vistoria e o sistema tenta extrair os itens automaticamente.</p>
-        <label className="inline-block border border-dashed border-linha rounded px-4 py-2 text-sm cursor-pointer text-marinho/75">
-          {enviandoVistoria ? 'Lendo PDF…' : 'Selecionar PDF da vistoria'}
-          <input type="file" accept="application/pdf" onChange={handleUploadVistoria} disabled={enviandoVistoria} className="hidden" />
-        </label>
-        {avisoVistoria && <div className="text-xs text-marinho/75 mt-2 whitespace-pre-line">{avisoVistoria}</div>}
-      </div>
-
-      <EditorItensOrcamento veCusto={veMargem} itens={itens} setItens={setItens} endereco={endereco} catalogo={catalogo} seguroFianca={seguroFianca} margem={margemEfetiva} />
-
-      <div className="card p-5">
-        {veMargem && <h3 className="font-semibold text-sm mb-3">Margem da FixIn (embutida, invisível para a imobiliária)</h3>}
-        {veMargem && <div className="flex gap-2 flex-wrap">
-          {[20, 30, 40].map((m) => (
-            <button
-              type="button"
-              key={m}
-              onClick={() => setMargem(m)}
-              className={`px-4 py-1.5 rounded text-sm border ${margem === m ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/75'}`}
-            >
-              {m}%
-            </button>
-          ))}
-          <button
-            type="button"
-            onClick={() => setMargem('custom')}
-            className={`px-4 py-1.5 rounded text-sm border ${margem === 'custom' ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/75'}`}
-          >
-            Outro
-          </button>
-          {margem === 'custom' && (
-            <input
-              type="number"
-              value={margemCustom}
-              onChange={(e) => setMargemCustom(e.target.value)}
-              placeholder="%"
-              className="w-20 border border-linha rounded px-2 py-1.5 bg-papel text-sm"
-            />
+          {veMargem && (
+            <div>
+              <label className={rotulo}>Margem da FixIn <span className="font-normal text-marinho/75">(embutida, invisível para a imobiliária)</span></label>
+              <div className="flex gap-2 flex-wrap items-center">
+                {[20, 30, 40].map((m) => (
+                  <button type="button" key={m} onClick={() => setMargem(m)} aria-pressed={margem === m}
+                    className={`px-4 py-2 rounded-lg text-sm font-semibold border ${margem === m ? 'bg-marinho text-white border-marinho' : 'border-linha-forte bg-white text-marinho hover:bg-papel'}`}>
+                    {m}%
+                  </button>
+                ))}
+                <button type="button" onClick={() => setMargem('custom')} aria-pressed={margem === 'custom'}
+                  className={`px-4 py-2 rounded-lg text-sm font-semibold border ${margem === 'custom' ? 'bg-marinho text-white border-marinho' : 'border-linha-forte bg-white text-marinho hover:bg-papel'}`}>
+                  Outro
+                </button>
+                {margem === 'custom' && (
+                  <input type="number" value={margemCustom} onChange={(e) => setMargemCustom(e.target.value)} placeholder="%" aria-label="Margem em porcentagem"
+                    className="w-24 border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm focus:outline-none focus:border-marinho focus:ring-2 focus:ring-marinho/20" />
+                )}
+              </div>
+            </div>
           )}
-        </div>}
+          <details className="rounded-lg border border-linha p-3">
+            <summary className="cursor-pointer text-sm font-semibold text-marinho">Dados do cliente final <span className="font-normal text-marinho/75">(para NF/boleto, quando necessário)</span></summary>
+            <div className="mt-3 space-y-4">
+              <div>
+                <label className={rotulo}>Nome completo</label>
+                <input value={nomeClienteFinal} onChange={(e) => setNomeClienteFinal(e.target.value)} className={entrada} />
+              </div>
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label className={rotulo}>CPF</label>
+                  <input value={cpfClienteFinal} onChange={(e) => setCpfClienteFinal(e.target.value)} inputMode="numeric" className={entrada} />
+                </div>
+                <div>
+                  <label className={rotulo}>CNPJ <span className="font-normal text-marinho/75">(se aplicável)</span></label>
+                  <input value={cnpjClienteFinal} onChange={(e) => setCnpjClienteFinal(e.target.value)} inputMode="numeric" className={entrada} />
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
+      </Secao>
 
-        {veMargem && (
-          <div className="mt-4 flex justify-between text-sm text-marinho/75">
-            <span>Custo base (MO + MA)</span>
-            <span className="font-mono">{fmtBRL(totalBase)}</span>
+      <div className="sticky bottom-0 z-10 -mx-1 bg-white/95 backdrop-blur border border-linha rounded-xl shadow-lg">
+        <div className="px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2">
+          <div className="flex items-baseline gap-4 min-w-0 flex-1">
+            <div>
+              <div className="text-xs text-marinho/75">Total do orçamento</div>
+              <div className="text-xl font-bold tabular-nums text-marinho leading-tight">{fmtBRL(totalFinal)}</div>
+            </div>
+            {veMargem && (
+              <div className="hidden sm:block">
+                <div className="text-xs text-marinho/75">Custo base · margem {margemEfetiva}%</div>
+                <div className="text-sm font-semibold tabular-nums text-marinho/75">{fmtBRL(totalBase)}</div>
+              </div>
+            )}
+            <div className="hidden md:block text-sm text-marinho/75">
+              {itens.length} {itens.length === 1 ? 'item' : 'itens'}{faltam.length > 0 && <> · falta <b className="text-marinho">{faltam.join(' e ')}</b></>}
+            </div>
           </div>
-        )}
-        <div className="flex justify-between text-lg font-semibold mt-1">
-          <span>Total do orçamento</span>
-          <span className="font-mono">{fmtBRL(totalFinal)}</span>
+          <button disabled={salvando} className="btn btn-primario shrink-0">{rotuloBotao}</button>
         </div>
       </div>
-
-      <button disabled={salvando} className="w-full bg-verde text-white rounded py-3 font-semibold disabled:opacity-50">
-        {salvando ? 'Salvando e gerando o PDF…' : tipo === 'manutencao' ? 'Criar solicitação' + (itens.length > 0 ? ' e gerar PDF' : '') : 'Criar orçamento e gerar PDF'}
-      </button>
     </form>
   );
 }
