@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Sparkles, Wand2, Undo2, Plus, Trash2, Loader2, PackagePlus } from 'lucide-react';
+import { Sparkles, Wand2, Undo2, Plus, Trash2, Loader2, PackagePlus, Copy } from 'lucide-react';
 import { fmtBRL } from '@/lib/format';
 import { categoriaEspecial } from '@/lib/itensEspeciais';
 import { prepararSeguroFianca, unirAcoesSoltas, auditarSeguroFianca, GRUPOS_SEGURO_FIANCA } from '@/lib/seguroFianca';
@@ -44,8 +44,8 @@ async function chamarIA(rota, corpo, ms = 58000) {
   }
 }
 
-const COLUNAS = 'md:grid-cols-[minmax(0,1.3fr)_minmax(0,2.4fr)_8.5rem_8.5rem_7.5rem_2.25rem]';
-const campo = 'w-full border border-linha-forte rounded px-2 py-1.5 bg-white text-sm';
+const COLUNAS = 'md:grid-cols-[minmax(0,1.3fr)_minmax(0,2.4fr)_8.5rem_8.5rem_7.5rem_4.5rem]';
+const campo = 'w-full border border-linha-forte rounded-lg px-2.5 py-1.5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-marinho/30 focus:border-marinho';
 
 // Itens do orçamento (tabela agrupada por ambiente) + ferramentas de IA logo abaixo, para quem é o dono.
 export default function EditorItensOrcamento({ itens, setItens, endereco = '', catalogo = [], seguroFianca = false, margem = 0, veCusto = true }) {
@@ -88,6 +88,7 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
     setItens((l) => l.map((it) => (it.id === id ? { ...it, [c]: valor } : it)));
     if (c === 'mo' || c === 'ma') setMarcas((m) => { if (!m[id]) return m; const { [id]: _tirado, ...resto } = m; return resto; });
   };
+  const duplicar = (id) => setItens((l) => { const pos = l.findIndex((it) => it.id === id); if (pos < 0) return l; const c = [...l]; c.splice(pos + 1, 0, { ...l[pos], id: novoId() }); return c; });
   const remover = (id) => setItens((l) => l.filter((it) => it.id !== id));
   const renomearGrupo = (g, nome) => { const ids = new Set(g.itens.map((i) => i.id)); setItens((l) => l.map((it) => (ids.has(it.id) ? { ...it, ambiente: nome } : it))); };
   const adicionarNoGrupo = (g) => {
@@ -230,11 +231,16 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
 
         {itens.length === 0 ? (
           <div className="mx-5 mb-5 border-2 border-dashed border-linha rounded-lg p-8 text-center text-marinho/75 text-sm">
-            Nenhum item ainda. Envie uma vistoria, peça para a IA criar logo abaixo ou adicione um item manualmente.
+            <p className="font-semibold text-marinho mb-1">Nenhum item ainda</p>
+            <p className="mb-4">Envie a vistoria acima, peça para a IA criar os itens ou comece manualmente.</p>
+            <div className="flex gap-2 justify-center flex-wrap">
+              <button type="button" onClick={() => { setIaAberta(true); setTimeout(() => document.getElementById('ferramentas-ia')?.scrollIntoView({ behavior: 'smooth' }), 50); }} className="btn btn-secundario"><Sparkles size={15} /> Criar com IA</button>
+              <button type="button" onClick={adicionarAmbiente} className="btn btn-primario"><Plus size={15} /> Adicionar primeiro item</button>
+            </div>
           </div>
         ) : (
           <>
-            <div className={`hidden md:grid ${COLUNAS} gap-2 px-5 py-2 bg-marinho text-white text-[11px] font-semibold uppercase tracking-wide`}>
+            <div className={`hidden md:grid ${COLUNAS} gap-2 px-5 py-2 bg-marinho text-white text-xs font-semibold uppercase tracking-wide`}>
               <span>Serviço</span><span>Descrição</span><span className="text-right">Mão de obra (R$)</span><span className="text-right">Material (R$)</span><span className="text-right">Total (R$)</span><span />
             </div>
             {grupos.map((g) => {
@@ -259,33 +265,34 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
                     return (
                       <div key={it.id} data-item={it.id} className={`grid grid-cols-2 ${COLUNAS} gap-2 px-5 py-3 border-t border-linha/70 items-start border-l-4 ${sem || especial ? 'border-l-alerta bg-alerta/5' : 'border-l-transparent'}`}>
                         <div className="col-span-2 md:col-span-1">
-                          <label className="md:hidden block text-[11px] text-marinho/75 mb-0.5">Serviço</label>
+                          <label className="md:hidden block text-xs text-marinho/75 mb-0.5">Serviço</label>
                           <input aria-label="Serviço" className={campo} value={it.servico} onChange={(e) => atualizar(it.id, 'servico', e.target.value)} placeholder="Serviço" />
                           {(sem || origem || especial) && (
                             <div className="mt-1 flex gap-1.5 flex-wrap">
-                              {especial && <span title="Item que pede atenção ao orçar" className="text-[10px] font-bold uppercase rounded px-1.5 py-0.5 bg-alerta text-white">⚠ {especial.rotulo}</span>}
-                              {sem && <span className="text-[10px] font-bold uppercase text-alerta">sem preço</span>}
-                              {origem && <span title={ORIGEM[origem]} className="text-[10px] font-bold rounded px-1.5 py-0.5 bg-marinho text-white">IA · {origem === 'catalogo' ? 'catálogo' : origem === 'historico' ? 'seu histórico' : origem === 'estimativa' ? 'estimativa' : origem === 'editado' ? 'alterado' : 'novo'}</span>}
+                              {especial && <span title="Item que pede atenção ao orçar" className="text-xs font-bold uppercase rounded px-1.5 py-0.5 bg-alerta text-white">⚠ {especial.rotulo}</span>}
+                              {sem && <span className="text-xs font-bold uppercase text-alerta">sem preço</span>}
+                              {origem && <span title={ORIGEM[origem]} className="text-xs font-bold rounded px-1.5 py-0.5 bg-marinho text-white">IA · {origem === 'catalogo' ? 'catálogo' : origem === 'historico' ? 'seu histórico' : origem === 'estimativa' ? 'estimativa' : origem === 'editado' ? 'alterado' : 'novo'}</span>}
                             </div>
                           )}
                         </div>
                         <div className="col-span-2 md:col-span-1">
-                          <label className="md:hidden block text-[11px] text-marinho/75 mb-0.5">Descrição</label>
+                          <label className="md:hidden block text-xs text-marinho/75 mb-0.5">Descrição</label>
                           <textarea aria-label="Descrição" className={`${campo} resize-y`} rows={2} value={it.descricao || ''} onChange={(e) => atualizar(it.id, 'descricao', e.target.value)} placeholder="Descrição" />
                         </div>
                         <div>
-                          <label className="md:hidden block text-[11px] text-marinho/75 mb-0.5">Mão de obra (R$)</label>
+                          <label className="md:hidden block text-xs text-marinho/75 mb-0.5">Mão de obra (R$)</label>
                           <input aria-label="Mão de obra" type="number" step="0.01" min="0" inputMode="decimal" className={`${campo} text-right font-mono`} value={it.mo} onChange={(e) => atualizar(it.id, 'mo', e.target.value)} />
                         </div>
                         <div>
-                          <label className="md:hidden block text-[11px] text-marinho/75 mb-0.5">Material (R$)</label>
+                          <label className="md:hidden block text-xs text-marinho/75 mb-0.5">Material (R$)</label>
                           <input aria-label="Material" type="number" step="0.01" min="0" inputMode="decimal" className={`${campo} text-right font-mono`} value={it.ma} onChange={(e) => atualizar(it.id, 'ma', e.target.value)} />
                         </div>
                         <div className="text-right md:pt-1.5">
-                          <label className="md:hidden block text-[11px] text-marinho/75 mb-0.5">Total (R$)</label>
+                          <label className="md:hidden block text-xs text-marinho/75 mb-0.5">Total (R$)</label>
                           <span data-total className="font-mono font-semibold text-marinho">{fmtBRL(totalItem(it))}</span>
                         </div>
-                        <div className="text-right md:pt-1">
+                        <div className="text-right md:pt-1 flex md:block justify-end">
+                          <button type="button" onClick={() => duplicar(it.id)} aria-label="Duplicar item" title="Duplicar item" className="text-marinho/75 hover:bg-papel rounded p-1.5"><Copy size={16} /></button>
                           <button type="button" onClick={() => remover(it.id)} aria-label="Remover item" title="Remover item" className="text-erro hover:bg-erro/10 rounded p-1.5"><Trash2 size={16} /></button>
                         </div>
                       </div>
