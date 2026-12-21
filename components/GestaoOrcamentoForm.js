@@ -207,7 +207,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
       <div className="card p-5 grid sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-xs text-marinho/75 mb-1">Status</label>
-          <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white">
+          <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full border border-linha-forte rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-marinho/30 focus:border-marinho">
             {Object.entries(STATUS_LABEL).map(([v, l]) => (
               <option key={v} value={v}>{l}</option>
             ))}
@@ -215,7 +215,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
         </div>
         <div>
           <label className="block text-xs text-marinho/75 mb-1">Valor já pago (R$)</label>
-          <input type="number" step="0.01" value={valorPago} onChange={(e) => setValorPago(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
+          <input type="number" step="0.01" value={valorPago} onChange={(e) => setValorPago(e.target.value)} className="w-full border border-linha-forte rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-marinho/30 focus:border-marinho" />
         </div>
         <details className="sm:col-span-2 rounded-lg border border-linha bg-papel/60 px-4 py-3 group">
           <summary className="cursor-pointer text-sm font-semibold text-marinho/75 select-none">Mais opções <span className="font-normal text-marinho/75">(imobiliária, aprovação, garantia, atraso)</span></summary>
@@ -271,11 +271,11 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
         </div>
         <div className="sm:col-span-2">
           <label className="block text-xs text-marinho/75 mb-1">Garantia</label>
-          <textarea value={garantia} onChange={(e) => setGarantia(e.target.value)} rows={2} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
+          <textarea value={garantia} onChange={(e) => setGarantia(e.target.value)} rows={2} className="w-full border border-linha-forte rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-marinho/30 focus:border-marinho" />
         </div>
         <div className="sm:col-span-2">
           <label className="block text-xs text-marinho/75 mb-1">Observações no fim do orçamento <span className="text-marinho/75">(uma linha por item; comece com • para tópico; linha terminada em : vira título)</span></label>
-          <textarea value={observacoes} onChange={(e) => setObservacoes(e.target.value)} rows={6} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
+          <textarea value={observacoes} onChange={(e) => setObservacoes(e.target.value)} rows={6} className="w-full border border-linha-forte rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-marinho/30 focus:border-marinho" />
         </div>
 
         <div className="sm:col-span-2">
@@ -296,10 +296,10 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
           <div className="flex gap-2 flex-wrap items-center">
             {[20, 30, 40].map((m) => (
               <button type="button" key={m} onClick={() => { setMargem(m); setMargemOutro(false); }}
-                className={`px-4 py-1.5 rounded text-sm border ${!margemOutro && Number(margem) === m ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/75'}`}>{m}%</button>
+                className={`px-4 py-1.5 rounded-lg text-sm border ${!margemOutro && Number(margem) === m ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/75'}`}>{m}%</button>
             ))}
             <button type="button" onClick={() => setMargemOutro(true)}
-              className={`px-4 py-1.5 rounded text-sm border ${margemOutro || ![20, 30, 40].includes(Number(margem)) ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/75'}`}>Outro</button>
+              className={`px-4 py-1.5 rounded-lg text-sm border ${margemOutro || ![20, 30, 40].includes(Number(margem)) ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/75'}`}>Outro</button>
             {(margemOutro || ![20, 30, 40].includes(Number(margem))) && (
               <input type="number" value={margem} onChange={(e) => setMargem(e.target.value)} placeholder="%" className="w-20 border border-linha-forte rounded px-2 py-1.5 bg-white text-sm" />
             )}
@@ -316,13 +316,13 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
 
         <div className="sm:col-span-2"><AlertaItensEspeciais itens={itens} /></div>
         <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-          <button type="button" onClick={salvar} disabled={salvando} className="flex items-center justify-center gap-2 bg-marinho text-white rounded py-2.5 font-semibold disabled:opacity-50">
+          <button type="button" onClick={salvar} disabled={salvando} className="btn btn-secundario justify-center disabled:opacity-50">
             {salvando ? <Loader2 size={16} className="animate-spin" /> : <Save size={16} />} {salvando ? 'Salvando…' : 'Salvar alterações'}
           </button>
-          <button type="button" onClick={gerarSoPdf} disabled={gerandoPdf || enviandoEmail || salvando} className="flex items-center justify-center gap-2 bg-verde text-white rounded py-2.5 font-semibold disabled:opacity-50">
+          <button type="button" onClick={gerarSoPdf} disabled={gerandoPdf || enviandoEmail || salvando} className="btn btn-primario justify-center disabled:opacity-50">
             {gerandoPdf ? <Loader2 size={16} className="animate-spin" /> : <FileDown size={16} />} {gerandoPdf ? 'Gerando…' : 'Gerar PDF'}
           </button>
-          <button type="button" onClick={gerarPdf} disabled={gerandoPdf || enviandoEmail || salvando} className="flex items-center justify-center gap-2 border border-verde text-verde bg-white rounded py-2.5 font-semibold hover:bg-verde/5 disabled:opacity-50">
+          <button type="button" onClick={gerarPdf} disabled={gerandoPdf || enviandoEmail || salvando} className="btn btn-secundario justify-center disabled:opacity-50">
             {enviandoEmail ? <Loader2 size={16} className="animate-spin" /> : <Mail size={16} />} {enviandoEmail ? 'Enviando…' : 'Enviar por e-mail'}
           </button>
         </div>
@@ -354,19 +354,19 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
       <div className="card p-5 space-y-4">
         <div className="flex items-center gap-2">
           <h3 className="font-semibold text-sm">Prestador</h3>
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-alerta bg-alerta/10 rounded px-2 py-0.5"><Lock size={11} /> uso interno</span>
+          <span className="inline-flex items-center gap-1 text-xs font-semibold text-alerta bg-alerta/10 rounded px-2 py-0.5"><Lock size={11} /> uso interno</span>
         </div>
         <div className="grid sm:grid-cols-2 gap-3 items-end">
           <div>
             <label className="block text-xs text-marinho/75 mb-1">Prestador responsável</label>
-            <select value={prestadorId} onChange={(e) => setPrestadorId(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white">
+            <select value={prestadorId} onChange={(e) => setPrestadorId(e.target.value)} className="w-full border border-linha-forte rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-marinho/30 focus:border-marinho">
               <option value="">— nenhum —</option>
               {(prestadores || []).map((p) => (
                 <option key={p.id} value={p.id}>{p.nome}</option>
               ))}
             </select>
           </div>
-          <button type="button" onClick={gerarPdfPrestador} disabled={gerandoPdfPrestador} className="flex items-center justify-center gap-2 border border-linha text-marinho rounded py-2 font-semibold disabled:opacity-50 hover:bg-papel">
+          <button type="button" onClick={gerarPdfPrestador} disabled={gerandoPdfPrestador} className="btn btn-secundario justify-center disabled:opacity-50">
             {gerandoPdfPrestador ? <Loader2 size={16} className="animate-spin" /> : <FileText size={16} />} {gerandoPdfPrestador ? 'Gerando…' : 'Ordem de serviço (sem margem)'}
           </button>
         </div>
@@ -377,15 +377,15 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
             <div className="grid sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-xs text-marinho/75 mb-1">Valor combinado (R$)</label>
-                <input type="number" value={valorCombinado} onChange={(e) => setValorCombinado(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
+                <input type="number" value={valorCombinado} onChange={(e) => setValorCombinado(e.target.value)} className="w-full border border-linha-forte rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-marinho/30 focus:border-marinho" />
               </div>
               <div>
                 <label className="block text-xs text-marinho/75 mb-1">Valor de entrada (R$)</label>
-                <input type="number" value={valorEntrada} onChange={(e) => setValorEntrada(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white" />
+                <input type="number" value={valorEntrada} onChange={(e) => setValorEntrada(e.target.value)} className="w-full border border-linha-forte rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-marinho/30 focus:border-marinho" />
               </div>
               <div>
                 <label className="block text-xs text-marinho/75 mb-1">Status do pagamento</label>
-                <select value={statusPagamentoPrestador} onChange={(e) => setStatusPagamentoPrestador(e.target.value)} className="w-full border border-linha-forte rounded px-3 py-2 bg-white">
+                <select value={statusPagamentoPrestador} onChange={(e) => setStatusPagamentoPrestador(e.target.value)} className="w-full border border-linha-forte rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-marinho/30 focus:border-marinho">
                   <option value="aguardando">Aguardando pagamento</option>
                   <option value="entrada_paga">Entrada paga — falta parcela final</option>
                   <option value="pago_total">Pago integralmente (realizado)</option>
@@ -400,7 +400,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
           </div>
         )}
         <div className="flex justify-end">
-          <button type="button" onClick={salvar} disabled={salvando} className="border border-marinho text-marinho rounded px-4 py-1.5 text-sm font-semibold hover:bg-marinho/5 disabled:opacity-50">
+          <button type="button" onClick={salvar} disabled={salvando} className="btn btn-secundario disabled:opacity-50">
             Salvar dados do prestador
           </button>
         </div>

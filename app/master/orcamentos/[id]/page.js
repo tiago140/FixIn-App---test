@@ -128,7 +128,7 @@ export default async function OrcamentoDetalhePage({ params }) {
                 {qtd > 0 ? <>Chegaram <b>{qtd}</b> {qtd === 1 ? 'item' : 'itens'} da vistoria{sem > 0 ? <>, <b>{sem}</b> sem preço</> : ' (todos com preço)'}.</> : 'Veio só com a descrição, sem itens.'} Use as ferramentas de IA abaixo dos itens ou digite os preços à mão. Nada vai para a imobiliária até você gerar o PDF.
               </div>
             </div>
-            <a href="#ferramentas-ia" className="btn btn-primario whitespace-nowrap">Ir para as ferramentas de IA ↓</a>
+            <a href="#ferramentas-ia" className="btn btn-secundario whitespace-nowrap">Ir para as ferramentas de IA ↓</a>
           </div>
         );
       })()}
@@ -178,7 +178,7 @@ export default async function OrcamentoDetalhePage({ params }) {
                 <div className="font-semibold text-marinho">Nota fiscal</div>
                 <div className="text-sm text-gray-600">NFS-e (só mão de obra): <b>{f(v.mo)}</b> · Material, em NF-e de produto: <b>{f(v.ma)}</b></div>
               </div>
-              <Link href={`/master/financeiro/notas?orc=${orcamento.id}`} className="rounded-full px-5 py-2 text-sm font-semibold bg-marinho text-white">Emitir nota</Link>
+              <Link href={`/master/financeiro/notas?orc=${orcamento.id}`} className="btn btn-primario">Emitir nota</Link>
             </div>
           );
         })()}
