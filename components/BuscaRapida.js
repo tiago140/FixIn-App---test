@@ -108,7 +108,7 @@ export default function BuscaRapida({ role }) {
       <button ref={botaoRef} type="button" onClick={() => setAberto(true)} className="btn btn-secundario !px-2.5 sm:!px-3 !py-2" aria-label="Buscar (Ctrl+K)" title="Buscar (Ctrl+K)">
         <Search size={18} />
         <span className="hidden md:inline text-marinho/75 font-medium">Buscar</span>
-        <kbd className="hidden lg:inline text-[11px] font-semibold border border-linha rounded px-1.5 py-0.5 text-marinho/75 bg-papel">Ctrl K</kbd>
+        <kbd className="hidden lg:inline text-xs font-semibold border border-linha rounded px-1.5 py-0.5 text-marinho/75 bg-papel">Ctrl K</kbd>
       </button>
 
       {aberto && (
@@ -126,7 +126,7 @@ export default function BuscaRapida({ role }) {
                 aria-activedescendant={itens[ativo] ? `busca-${itens[ativo].id}` : undefined}
                 aria-autocomplete="list"
                 placeholder={role === 'master' ? 'Buscar orçamento, ordem, prestador, imobiliária…' : 'Buscar seus orçamentos por número ou endereço…'}
-                className="flex-1 py-3.5 text-sm bg-transparent outline-none border-0 focus:ring-0 text-marinho placeholder:text-marinho/60"
+                className="flex-1 py-3.5 text-sm bg-transparent outline-none border-0 focus:ring-0 text-marinho placeholder:text-marinho/75"
                 autoComplete="off"
               />
               <button type="button" onClick={fechar} aria-label="Fechar busca" className="p-1.5 rounded-md text-marinho/75 hover:bg-papel"><X size={16} /></button>
