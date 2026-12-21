@@ -94,7 +94,7 @@ export default function AvisosList({ solicitacoes = [], visitas, atrasos, mensag
         {avisos.map(({ x, k, t }) => (
           <div key={x.key} className={`card border-l-4 ${t.borda} p-4`}>
             <div className="flex flex-wrap items-center gap-2">
-              <span className={`rounded px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${t.cor}`}>{t.tag(x)}</span>
+              <span className={`rounded px-2 py-0.5 text-xs font-bold uppercase tracking-wide ${t.cor}`}>{t.tag(x)}</span>
               {x.subtitulo && <span className="text-xs font-mono text-marinho/75">{x.subtitulo}</span>}
               {x.criado_em && <span className="ml-auto text-xs text-marinho/75">{fmtDataHoraSP(x.criado_em)}</span>}
             </div>

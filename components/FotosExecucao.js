@@ -92,7 +92,7 @@ export default function FotosExecucao({ os, fotos, linkFotos = null }) {
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={urlArquivo('ordens-arquivos', f.path)} alt={f.tipo} loading="lazy" className="w-full aspect-square object-cover rounded-lg border border-linha" />
               </a>
-              <span className="absolute left-1 top-1 text-[10px] font-bold uppercase bg-marinho/80 text-white rounded px-1.5 py-0.5">{ROTULO_ETAPA[f.tipo]}</span>
+              <span className="absolute left-1 top-1 text-xs font-bold uppercase bg-marinho/80 text-white rounded px-1.5 py-0.5">{ROTULO_ETAPA[f.tipo]}</span>
               {aberta && <button type="button" onClick={() => remover(f.id)} className="absolute right-1 top-1 bg-white/90 text-erro rounded p-1" aria-label="Remover foto"><Trash2 size={14} /></button>}
             </div>
           ))}

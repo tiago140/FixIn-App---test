@@ -110,7 +110,7 @@ export default function FotoApp({ token }) {
             <div key={f.id} className="relative">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={f.url} alt={f.tipo} className="w-full aspect-square object-cover rounded-lg border border-[#D5DBE3]" />
-              <span className="absolute left-1 top-1 text-[10px] font-bold uppercase bg-[#182F50]/80 text-white rounded px-1.5 py-0.5">{{ antes: 'Início', durante: 'Execução', depois: 'Final' }[f.tipo]}</span>
+              <span className="absolute left-1 top-1 text-xs font-bold uppercase bg-[#182F50]/80 text-white rounded px-1.5 py-0.5">{{ antes: 'Início', durante: 'Execução', depois: 'Final' }[f.tipo]}</span>
             </div>
           ))}
         </div>

@@ -34,12 +34,16 @@ export default async function EnviadosPage({ searchParams }) {
     .eq('alvo_tipo', 'orcamento').in('acao', ACOES_FEITO).gte('criado_em', inicioSP(de)).lt('criado_em', fimSP(ate)).order('criado_em').limit(5000);
   const resumos = resumirEventos(eventos);
   const ids = [...resumos.keys()];
-  const { data: orcs } = ids.length
-    ? await supabase.from('orcamentos').select('id, numero, endereco, status, cliente_id, margem_percentual, criado_em, clientes(nome_empresa)').in('id', ids)
-    : { data: [] };
-  const { data: itens } = ids.length ? await supabase.from('orcamento_itens').select('orcamento_id, mo, ma').in('orcamento_id', ids) : { data: [] };
-  const { data: clientes } = await supabase.from('clientes').select('id, nome_empresa').order('nome_empresa');
-  const { data: equipe } = await admin.from('profiles').select('id, nome_completo').eq('role', 'master').eq('ativo', true).order('nome_completo');
+  const [{ data: orcs }, { data: itens }] = await Promise.all([
+    ids.length
+      ? supabase.from('orcamentos').select('id, numero, endereco, status, cliente_id, margem_percentual, criado_em, clientes(nome_empresa)').in('id', ids)
+      : { data: [] },
+    ids.length ? supabase.from('orcamento_itens').select('orcamento_id, mo, ma').in('orcamento_id', ids) : { data: [] },
+  ]);
+  const [{ data: clientes }, { data: equipe }] = await Promise.all([
+    supabase.from('clientes').select('id, nome_empresa').order('nome_empresa'),
+    admin.from('profiles').select('id, nome_completo').eq('role', 'master').eq('ativo', true).order('nome_completo'),
+  ]);
 
   const linhas = (orcs || []).map((o) => {
     const r = resumos.get(o.id);

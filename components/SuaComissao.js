@@ -13,16 +13,16 @@ export default function SuaComissao({ orcamentos }) {
   return (
     <section className="mb-6 bg-white border border-linha rounded-lg shadow-sm p-5 flex flex-wrap items-center gap-x-10 gap-y-3" style={{ borderLeft: '4px solid #17704A' }} data-sua-comissao>
       <div>
-        <div className="text-[11px] font-bold uppercase tracking-wide text-marinho/75">Sua comissão</div>
+        <div className="text-xs font-bold uppercase tracking-wide text-marinho/75">Sua comissão</div>
         <div className="font-slab text-4xl font-bold text-marinho leading-tight">{rot}</div>
         <div className="text-xs text-marinho/75">sobre o valor de cada orçamento aprovado</div>
       </div>
       <div>
-        <div className="text-[11px] font-bold uppercase tracking-wide text-marinho/75">Nos {fechados.length} orçamento(s) aprovados</div>
+        <div className="text-xs font-bold uppercase tracking-wide text-marinho/75">Nos {fechados.length} orçamento(s) aprovados</div>
         <div className="font-slab text-2xl font-bold text-marinho">{fmtBRL(total)}</div>
       </div>
       <div>
-        <div className="text-[11px] font-bold uppercase tracking-wide text-marinho/75">Sobre o que o cliente já pagou</div>
+        <div className="text-xs font-bold uppercase tracking-wide text-marinho/75">Sobre o que o cliente já pagou</div>
         <div className="font-slab text-2xl font-bold text-sucesso">{fmtBRL(jaPago)}</div>
       </div>
     </section>

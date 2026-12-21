@@ -43,7 +43,7 @@ export default async function PrestadorFinanceiro() {
       {!lista.length ? <div className="border border-dashed border-linha rounded-xl p-8 text-center text-marinho/75">Quando um serviço for liberado, os valores e pagamentos aparecem aqui.</div> : (
         <div className="card rounded-xl overflow-x-auto">
           <table className="w-full text-sm">
-            <thead><tr className="text-left text-[11px] uppercase tracking-wide text-marinho/75 border-b border-linha">
+            <thead><tr className="text-left text-xs uppercase tracking-wide text-marinho/75 border-b border-linha">
               <th className="px-4 py-3">Ordem</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Valor</th><th className="px-4 py-3 text-right">Pago</th><th className="px-4 py-3 text-right">Saldo</th><th className="px-4 py-3">NF</th><th className="px-4 py-3">Comprovantes</th>
             </tr></thead>
             <tbody>

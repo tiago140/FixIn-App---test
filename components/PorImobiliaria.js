@@ -20,7 +20,7 @@ export default function PorImobiliaria({ orcamentos, agora = new Date() }) {
       <h2 className="font-slab text-xl font-bold text-marinho mb-3">Por imobiliária <span className="text-sm font-normal text-marinho/75">(clique para filtrar)</span></h2>
       <div className="bg-white border border-linha rounded-lg overflow-x-auto">
         <div className="min-w-[44rem]">
-          <div className={`grid ${cab} gap-3 px-4 py-2 bg-marinho text-white text-[11px] font-semibold uppercase tracking-wide`}>
+          <div className={`grid ${cab} gap-3 px-4 py-2 bg-marinho text-white text-xs font-semibold uppercase tracking-wide`}>
             <span>Imobiliária</span><span className="text-right">Qtd</span><span className="text-right">Esperando resposta</span><span className="text-right">A orçar</span><span className="text-right">Fechado</span><span className="text-right">Recusado</span>
           </div>
           {linhas.map((l) => (

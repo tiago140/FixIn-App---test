@@ -79,7 +79,7 @@ export default function DividirOrdens({ orcamentoId, itens, prestadores, ordens 
                     <input type="checkbox" className="mt-1" checked={marcados.has(i.id)} onChange={(e) => marcar(i.id, e.target.checked)} />
                     <span className="flex-1 min-w-0">{i.servico}</span>
                     <span className="text-xs text-marinho/75 whitespace-nowrap">{fmtBRL(custo(i))}</span>
-                    <span className={`text-[11px] font-semibold rounded-full px-2 py-0.5 whitespace-nowrap ${atrib[i.id] ? 'bg-sucesso/15 text-sucesso' : 'bg-linha text-marinho/75'}`}>{atrib[i.id] ? nome(atrib[i.id]) : 'sem prestador'}</span>
+                    <span className={`text-xs font-semibold rounded-full px-2 py-0.5 whitespace-nowrap ${atrib[i.id] ? 'bg-sucesso/15 text-sucesso' : 'bg-linha text-marinho/75'}`}>{atrib[i.id] ? nome(atrib[i.id]) : 'sem prestador'}</span>
                   </label>
                 ))}
               </div>

@@ -58,7 +58,7 @@ export default function FunilOrcamentos({ orcamentos, papel = 'master', veValore
             <div data-situacao={l.chave} className={`grid ${veValores ? 'grid-cols-[1fr_auto_auto]' : 'grid-cols-[1fr_auto]'} gap-x-5 px-4 py-3 ${i ? 'border-t border-linha' : ''} items-center hover:bg-papel`}>
               <span className="flex items-center gap-2.5 text-sm font-semibold text-marinho"><span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: s.cor }} />{s.rotulo[master ? 'master' : 'imobiliaria']}</span>
               <span className="text-right font-mono font-bold text-marinho w-8">{l.qtd}</span>
-              {veValores && <span className="text-right font-mono text-sm text-marinho/80 min-w-[5.5rem] whitespace-nowrap">{fmtBRL(l.valor)}{l.semPreco > 0 ? <>{' '}<span className="hidden sm:inline text-[11px] text-alerta">({l.semPreco} sem preço)</span></> : null}</span>}
+              {veValores && <span className="text-right font-mono text-sm text-marinho/80 min-w-[5.5rem] whitespace-nowrap">{fmtBRL(l.valor)}{l.semPreco > 0 ? <>{' '}<span className="hidden sm:inline text-xs text-alerta">({l.semPreco} sem preço)</span></> : null}</span>}
             </div>
           );
           return (
@@ -89,7 +89,7 @@ export default function FunilOrcamentos({ orcamentos, papel = 'master', veValore
             {v.espera.map((f, i) => (
               <AlvoRolagem key={f.chave} alvo={`espera-${f.chave}`} n={f.qtd} dica={false} rotulo={`Ver ${f.qtd} orçamento(s) parados ${f.rotulo}`} className="block h-full">
                 <div data-faixa={f.chave} className={`rounded-lg border p-3 h-full ${f.qtd === 0 ? 'opacity-50 border-linha' : 'border-linha'}`} style={{ borderTop: `4px solid ${TONS_ESPERA[i]}` }}>
-                  <div className="text-[11px] font-semibold uppercase tracking-wide text-marinho/75">{f.rotulo}</div>
+                  <div className="text-xs font-semibold uppercase tracking-wide text-marinho/75">{f.rotulo}</div>
                   <div className="font-slab text-2xl font-bold text-marinho">{f.qtd}</div>
                   {veValores && <div className="text-xs font-mono text-marinho/75">{fmtBRL(f.valor)}</div>}
                 </div>
@@ -105,7 +105,7 @@ export default function FunilOrcamentos({ orcamentos, papel = 'master', veValore
 function Cartao({ alvo, n, cor, icone: Icone, titulo, valor, linhas = [], destaque = false }) {
   const corpo = (
     <div className={`bg-white border border-linha rounded-lg p-4 h-full shadow-sm ${destaque ? 'ring-1 ring-marinho/15' : ''}`} style={{ borderLeft: `4px solid ${cor}` }}>
-      <div className="flex items-center gap-2 text-[11px] font-bold text-marinho/75 uppercase tracking-wide"><Icone size={15} style={{ color: cor }} /> {titulo}</div>
+      <div className="flex items-center gap-2 text-xs font-bold text-marinho/75 uppercase tracking-wide"><Icone size={15} style={{ color: cor }} /> {titulo}</div>
       <div className="font-slab text-[28px] leading-tight font-bold text-marinho mt-1">{valor}</div>
       {linhas.filter(Boolean).map((l, i) => <div key={i} className="text-xs text-marinho/75 mt-0.5">{l}</div>)}
     </div>

@@ -89,7 +89,7 @@ export default async function OrdemPage({ params }) {
             <div className="px-5 py-3 border-b border-linha font-semibold">Valores do prestador (custo)</div>
             {!itens.length ? <p className="p-5 text-sm text-marinho/75">O prestador ainda não enviou valores.</p> : (
               <table className="w-full text-sm">
-                <thead><tr className="text-left text-[11px] uppercase tracking-wide text-marinho/75 border-b border-linha">
+                <thead><tr className="text-left text-xs uppercase tracking-wide text-marinho/75 border-b border-linha">
                   <th className="px-5 py-2">Ambiente</th><th className="px-3 py-2">Serviço</th><th className="px-3 py-2 text-right">Mão de obra</th><th className="px-3 py-2 text-right">Material</th><th className="px-5 py-2 text-right">Subtotal</th>
                 </tr></thead>
                 <tbody>

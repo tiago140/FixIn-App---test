@@ -474,7 +474,7 @@ function PorOrcamento({ lancamentos, pagarDoOrcamento }) {
               <li key={l.id} className="py-3 first:pt-0 last:pb-0">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    {num && <div className="text-[11px] font-semibold tracking-wide text-marinho/75">{num}</div>}
+                    {num && <div className="text-xs font-semibold tracking-wide text-marinho/75">{num}</div>}
                     <div className="truncate text-sm font-semibold text-marinho" title={endereco}>{endereco}</div>
                   </div>
                   <div className="whitespace-nowrap text-right">

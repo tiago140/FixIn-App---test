@@ -360,7 +360,7 @@ export default function VisitasPainel({ visitas, role = 'master' }) {
             <button type="button" aria-label="Próximo mês" className="rounded-lg border border-linha p-2" onClick={() => setOffset((o) => o + 1)}><ChevronRight size={18} /></button>
           </div>
           <div className="grid grid-cols-7 gap-1">
-            {DIAS_SEM.map((d) => <div key={d} className="py-1 text-center text-[11px] font-semibold uppercase text-marinho/75">{d}</div>)}
+            {DIAS_SEM.map((d) => <div key={d} className="py-1 text-center text-xs font-semibold uppercase text-marinho/75">{d}</div>)}
             {Array.from({ length: vazios }).map((_, i) => <div key={`v${i}`} />)}
             {Array.from({ length: diasNoMes }, (_, i) => i + 1).map((dia) => {
               const chave = chaveDoDia(dia);

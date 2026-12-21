@@ -90,9 +90,9 @@ export default async function PrestadorOrdem({ params }) {
 
         {itens.length > 0 && (
           <div className="grid grid-cols-3 gap-3">
-            <div className="card rounded-xl p-4"><div className="text-[11px] uppercase tracking-wide text-marinho/75">Mão de obra</div><div className="text-lg font-bold font-mono mt-1">{fmtBRL(totMO)}</div></div>
-            <div className="card rounded-xl p-4"><div className="text-[11px] uppercase tracking-wide text-marinho/75">Material</div><div className="text-lg font-bold font-mono mt-1">{fmtBRL(totMA)}</div></div>
-            <div className="card rounded-xl p-4 border-verde/40"><div className="text-[11px] uppercase tracking-wide text-marinho/75">Total</div><div className="text-lg font-bold font-mono mt-1 text-verde">{fmtBRL(total)}</div></div>
+            <div className="card rounded-xl p-4"><div className="text-xs uppercase tracking-wide text-marinho/75">Mão de obra</div><div className="text-lg font-bold font-mono mt-1">{fmtBRL(totMO)}</div></div>
+            <div className="card rounded-xl p-4"><div className="text-xs uppercase tracking-wide text-marinho/75">Material</div><div className="text-lg font-bold font-mono mt-1">{fmtBRL(totMA)}</div></div>
+            <div className="card rounded-xl p-4 border-verde/40"><div className="text-xs uppercase tracking-wide text-marinho/75">Total</div><div className="text-lg font-bold font-mono mt-1 text-verde">{fmtBRL(total)}</div></div>
           </div>
         )}
         {['aplicada', 'em_execucao'].includes(os.status) && <p className="text-xs text-marinho/75 -mt-2">Para alterar valores já aplicados ao orçamento, avise a FixIn pelas mensagens desta ordem.</p>}
@@ -110,7 +110,7 @@ export default async function PrestadorOrdem({ params }) {
           <div className="card rounded-xl overflow-x-auto">
             <div className="px-5 py-3 border-b border-linha font-semibold">Itens e valores</div>
             <table className="w-full text-sm">
-              <thead><tr className="text-left text-[11px] uppercase tracking-wide text-marinho/75 border-b border-linha">
+              <thead><tr className="text-left text-xs uppercase tracking-wide text-marinho/75 border-b border-linha">
                 <th className="px-5 py-2">Ambiente</th><th className="px-3 py-2">Serviço</th><th className="px-3 py-2 text-right">Mão de obra</th><th className="px-3 py-2 text-right">Material</th><th className="px-5 py-2 text-right">Subtotal</th>
               </tr></thead>
               <tbody>

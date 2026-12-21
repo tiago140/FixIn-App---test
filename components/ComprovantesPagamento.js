@@ -72,7 +72,7 @@ export default function ComprovantesPagamento({ orcamentoId, comprovantes, role,
     <div className="card p-5">
       <div className="flex items-center justify-between mb-3">
         <h3 className="font-semibold text-sm">Pagamento do cliente</h3>
-        <span className={`text-[11px] font-bold px-2 py-0.5 rounded ${CLASSE_STATUS[pagamentoClienteStatus] || CLASSE_STATUS.aguardando}`}>
+        <span className={`text-xs font-bold px-2 py-0.5 rounded ${CLASSE_STATUS[pagamentoClienteStatus] || CLASSE_STATUS.aguardando}`}>
           {PAGAMENTO_CLIENTE_LABEL[pagamentoClienteStatus] || PAGAMENTO_CLIENTE_LABEL.aguardando}
         </span>
       </div>
@@ -119,7 +119,7 @@ export default function ComprovantesPagamento({ orcamentoId, comprovantes, role,
           <div className="text-xs font-semibold">Anexar comprovante (PDF ou foto)</div>
           <div className="flex flex-wrap gap-2 items-end">
             <div>
-              <label className="block text-[11px] text-marinho/75 mb-1">Tipo</label>
+              <label className="block text-xs text-marinho/75 mb-1">Tipo</label>
               <select value={tipo} onChange={(e) => setTipo(e.target.value)} className="border border-linha-forte rounded px-2 py-1.5 bg-white text-sm">
                 <option value="entrada">Entrada 50%</option>
                 <option value="integral">Pago integral</option>
@@ -127,16 +127,16 @@ export default function ComprovantesPagamento({ orcamentoId, comprovantes, role,
             </div>
             {veValores && (
               <div>
-                <label className="block text-[11px] text-marinho/75 mb-1">Valor pago (R$)</label>
+                <label className="block text-xs text-marinho/75 mb-1">Valor pago (R$)</label>
                 <input type="number" step="0.01" value={valor} onChange={(e) => setValor(e.target.value)} className="border border-linha-forte rounded px-2 py-1.5 bg-white text-sm w-32" />
               </div>
             )}
             <div>
-              <label className="block text-[11px] text-marinho/75 mb-1">Data do pagamento</label>
+              <label className="block text-xs text-marinho/75 mb-1">Data do pagamento</label>
               <input type="date" value={dataPagamento} max={hojeLocal()} onChange={(e) => setDataPagamento(e.target.value)} required className="border border-linha-forte rounded px-2 py-1.5 bg-white text-sm" />
             </div>
             <div>
-              <label className="block text-[11px] text-marinho/75 mb-1">Arquivo (PDF, JPG ou PNG)</label>
+              <label className="block text-xs text-marinho/75 mb-1">Arquivo (PDF, JPG ou PNG)</label>
               <input type="file" name="arquivo" accept="application/pdf,image/*" className="text-sm" />
             </div>
             <button disabled={enviando} className="btn btn-primario !text-xs !px-3 !py-1.5 disabled:opacity-50">

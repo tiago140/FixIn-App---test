@@ -39,7 +39,7 @@ export default async function LaudosPage() {
                 <div className="font-semibold text-marinho">{l.endereco}</div>
                 <div className="text-xs text-marinho/75">{l.clientes?.nome_empresa} · inspeção em {fmtDate(l.data_inspecao)} · {(l.fotos || []).length} foto(s)</div>
               </div>
-              <span className={`text-[11px] font-bold uppercase tracking-wide rounded px-2 py-1 text-white ${l.publicado ? 'bg-sucesso' : 'bg-[#6B7280]'}`}>{l.publicado ? 'Publicado' : 'Rascunho'}</span>
+              <span className={`text-xs font-bold uppercase tracking-wide rounded px-2 py-1 text-white ${l.publicado ? 'bg-sucesso' : 'bg-[#6B7280]'}`}>{l.publicado ? 'Publicado' : 'Rascunho'}</span>
             </Link>
           ))}
         </div>

@@ -34,7 +34,7 @@ export default function BuscaOrcamento({ orcamentos, basePath, mostrarCliente = 
           {achados.slice(0, 8).map(({ o }, i) => (
             <Link key={o.id} href={`${basePath}/${o.id}`} className={`flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-papel ${i ? 'border-t border-linha' : ''}`}>
               <span className="min-w-0">
-                <span className="font-mono text-[11px] text-marinho/75 mr-2">{o.numero}</span>
+                <span className="font-mono text-xs text-marinho/75 mr-2">{o.numero}</span>
                 <b className="break-words">{o.endereco}</b>
                 {mostrarCliente && o.clientes?.nome_empresa && <span className="text-marinho/75"> · {o.clientes.nome_empresa}</span>}
               </span>

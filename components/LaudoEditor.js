@@ -230,7 +230,7 @@ export default function LaudoEditor({ laudo, clienteNome, orcamentos = [], email
         <div className="grid lg:grid-cols-2 gap-4 mt-3">
           <textarea aria-label="Texto técnico" value={form.texto_tecnico} onChange={alterar('texto_tecnico')} rows={14} className={`${campo} mt-0 font-mono text-[13px]`} placeholder="# Constatações&#10;Texto corrido...&#10;&#10;# Itens verificados&#10;- Item 1&#10;- Item 2" />
           <div className="border border-linha rounded-lg p-4 bg-white max-h-[22rem] overflow-auto" aria-label="Pré-visualização">
-            <div className="text-[11px] uppercase tracking-wide text-marinho/75 mb-2">Pré-visualização</div>
+            <div className="text-xs uppercase tracking-wide text-marinho/75 mb-2">Pré-visualização</div>
             <TextoLaudo texto={form.texto_tecnico || form.descricao_original} vazio="O texto aparece aqui." />
           </div>
         </div>

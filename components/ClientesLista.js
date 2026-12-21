@@ -44,7 +44,7 @@ function Linha({ c }) {
         <Link href={`/master/clientes/${c.id}`} className="min-w-0 flex-1 hover:underline">
           <div className="font-semibold text-marinho flex items-center gap-2 flex-wrap">
             {c.nome_empresa}
-            {desativada && <span className="text-[11px] font-bold uppercase tracking-wide rounded px-2 py-0.5 bg-erro text-white">Desativada</span>}
+            {desativada && <span className="text-xs font-bold uppercase tracking-wide rounded px-2 py-0.5 bg-erro text-white">Desativada</span>}
           </div>
           <div className="text-xs text-marinho/75">
             {c.nome} {c.email ? `· ${c.email}` : ''} {c.cnpj ? `· ${c.cnpj}` : ''}

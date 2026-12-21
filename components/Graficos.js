@@ -37,7 +37,7 @@ export function Rosca({ dados, centroTitulo, centroValor, formato = 'brl', altur
           </PieChart>
         </ResponsiveContainer>
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-[18%]">
-          <span className="text-[10px] text-marinho/75 leading-tight">{centroTitulo}{formato === 'brl' ? ' (R$)' : ''}</span>
+          <span className="text-xs text-marinho/75 leading-tight">{centroTitulo}{formato === 'brl' ? ' (R$)' : ''}</span>
           <span className="font-bold text-marinho leading-tight" style={{ fontSize: '1.1rem' }}>{centroValor ?? (formato === 'brl' ? numCentro(total) : fmt(total))}</span>
         </div>
       </div>
@@ -47,7 +47,7 @@ export function Rosca({ dados, centroTitulo, centroValor, formato = 'brl', altur
             <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: d.cor }} />
             <span className="flex-1 text-marinho/80 truncate">{d.nome}</span>
             <span className="font-semibold text-marinho whitespace-nowrap">{fmt(d.valor)}</span>
-            <span className="text-[11px] text-marinho/75 w-9 text-right">{Math.round((d.valor / total) * 100)}%</span>
+            <span className="text-xs text-marinho/75 w-9 text-right">{Math.round((d.valor / total) * 100)}%</span>
           </li>
         ))}
       </ul>

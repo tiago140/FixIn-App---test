@@ -9,7 +9,7 @@ import BotaoCopiar from '@/components/BotaoCopiar';
 export const dynamic = 'force-dynamic';
 
 const Selo = ({ ok, children }) => (
-  <span className={`text-[10px] font-bold uppercase tracking-wide rounded-full px-2 py-0.5 ${ok ? 'bg-sucesso/15 text-sucesso' : 'bg-marinho/10 text-marinho/75'}`}>{children}</span>
+  <span className={`text-xs font-bold uppercase tracking-wide rounded-full px-2 py-0.5 ${ok ? 'bg-sucesso/15 text-sucesso' : 'bg-marinho/10 text-marinho/75'}`}>{children}</span>
 );
 
 export default async function PrestadoresPage({ searchParams }) {

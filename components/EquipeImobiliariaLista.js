@@ -78,10 +78,10 @@ function Pessoa({ p, eu }) {
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-semibold text-lg text-marinho">{p.nome_completo}</span>
             {eu && <span className="text-xs font-bold rounded-full px-2 py-0.5 bg-marinho/10 text-marinho">Você</span>}
-            <span className="text-[11px] font-bold uppercase tracking-wide rounded px-2 py-0.5 text-white" style={{ background: admin ? '#17704A' : '#475569' }}>
+            <span className="text-xs font-bold uppercase tracking-wide rounded px-2 py-0.5 text-white" style={{ background: admin ? '#17704A' : '#475569' }}>
               {admin ? 'Administrador' : 'Operacional'}
             </span>
-            {desativado && <span className="text-[11px] font-bold uppercase tracking-wide rounded px-2 py-0.5 bg-erro text-white">Desativado</span>}
+            {desativado && <span className="text-xs font-bold uppercase tracking-wide rounded px-2 py-0.5 bg-erro text-white">Desativado</span>}
           </div>
           <div className="text-sm text-marinho/75 break-all">{p.email}</div>
           <div className="text-xs text-marinho/75 mt-0.5">

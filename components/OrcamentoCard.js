@@ -94,7 +94,7 @@ export default function OrcamentoCard({ o, basePath, mostrarCliente = false, veV
                     {feito && <Check size={14} strokeWidth={3} />}
                     {naEtapa && <span className="w-2 h-2 rounded-full bg-white" />}
                   </span>
-                  <span className={`mt-1.5 text-[11px] leading-tight text-center ${naEtapa ? 'font-semibold text-marinho' : 'text-marinho/75'}`}>
+                  <span className={`mt-1.5 text-xs leading-tight text-center ${naEtapa ? 'font-semibold text-marinho' : 'text-marinho/75'}`}>
                     {nome}
                   </span>
                 </div>

@@ -10,7 +10,7 @@ const rotPct = (arr) => (arr.length === 1 ? `${arr[0]}%` : 'variável');
 function Kpi({ rotulo, valor, sub, destaque = false, tom = null }) {
   return (
     <div className={`rounded-lg p-4 border ${destaque ? 'bg-marinho text-white border-marinho' : 'bg-white border-linha'} shadow-sm`}>
-      <div className={`text-[11px] font-semibold uppercase tracking-wide ${destaque ? 'text-white/70' : 'text-marinho/75'}`}>{rotulo}</div>
+      <div className={`text-xs font-semibold uppercase tracking-wide ${destaque ? 'text-white/70' : 'text-marinho/75'}`}>{rotulo}</div>
       <div className={`font-slab text-[26px] leading-tight font-bold mt-1 ${destaque ? 'text-white' : tom === 'erro' ? 'text-erro' : 'text-marinho'}`}>{valor}</div>
       {sub && <div className={`text-xs mt-1 ${destaque ? 'text-white/70' : 'text-marinho/75'}`}>{sub}</div>}
     </div>
@@ -31,11 +31,11 @@ function CascataLinhas({ dados, max }) {
         const ini = Math.min(d.de, d.ate), tam = Math.abs(d.ate - d.de);
         return (
           <div key={d.nome} className={`grid grid-cols-[minmax(7.5rem,11rem)_1fr_minmax(8rem,10.5rem)] gap-x-3 items-center py-2.5 ${d.destaque ? 'bg-papel -mx-2 px-2 rounded' : ''} ${i ? 'border-t border-linha/70' : ''}`}>
-            <span className={`text-sm leading-tight ${d.total ? 'font-semibold text-marinho' : 'text-marinho/80'}`}>{d.nome}{d.nota && <span className="block text-[11px] font-normal text-marinho/75">{d.nota}</span>}</span>
+            <span className={`text-sm leading-tight ${d.total ? 'font-semibold text-marinho' : 'text-marinho/80'}`}>{d.nome}{d.nota && <span className="block text-xs font-normal text-marinho/75">{d.nota}</span>}</span>
             <div className="relative h-6 rounded-sm" style={{ background: 'repeating-linear-gradient(90deg, transparent 0, transparent calc(25% - 1px), #ECEDE6 calc(25% - 1px), #ECEDE6 25%)' }}>
               <div className="absolute top-0.5 bottom-0.5 rounded-[3px]" style={{ left: pc(ini), width: `max(3px, ${pc(tam)})`, background: d.cor }} />
             </div>
-            <span className="text-right font-mono text-sm whitespace-nowrap"><b className={d.total ? 'text-marinho' : 'text-marinho/80'}>{d.rotulo}</b> <span className="text-[11px] text-marinho/75">· {d.sub}</span></span>
+            <span className="text-right font-mono text-sm whitespace-nowrap"><b className={d.total ? 'text-marinho' : 'text-marinho/80'}>{d.rotulo}</b> <span className="text-xs text-marinho/75">· {d.sub}</span></span>
           </div>
         );
       })}
@@ -93,18 +93,18 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
       <div className="grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-4" data-resultado>
         <div className="rounded-lg bg-marinho text-white p-6 shadow-sm flex flex-col justify-between">
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-widest text-white/75">Caixa livre · lucro líquido do fechado</div>
+            <div className="text-xs font-semibold uppercase tracking-widest text-white/75">Caixa livre · lucro líquido do fechado</div>
             <div className={`font-slab text-[44px] leading-none font-bold mt-3 ${f.sobra < 0 ? 'text-red-300' : ''}`}>{fmtBRL(f.sobra)}</div>
             <div className="mt-3 text-sm text-white/80">{pctTxt(f.sobraPct)} de margem líquida sobre {fmtBRL(f.receita)} faturados</div>
           </div>
           <div className="mt-6 grid grid-cols-2 gap-4 pt-4 border-t border-white/15">
-            <div><div className="text-[11px] uppercase tracking-wide text-white/75">Já realizado</div><div className="font-mono text-lg font-semibold">{fmtBRL(f.sobraRealizada)}</div><div className="text-[11px] text-white/75">proporcional ao já recebido</div></div>
-            <div><div className="text-[11px] uppercase tracking-wide text-white/75">A realizar</div><div className="font-mono text-lg font-semibold">{fmtBRL(f.sobraAReceber)}</div><div className="text-[11px] text-white/75">quando o cliente pagar o resto</div></div>
+            <div><div className="text-xs uppercase tracking-wide text-white/75">Já realizado</div><div className="font-mono text-lg font-semibold">{fmtBRL(f.sobraRealizada)}</div><div className="text-xs text-white/75">proporcional ao já recebido</div></div>
+            <div><div className="text-xs uppercase tracking-wide text-white/75">A realizar</div><div className="font-mono text-lg font-semibold">{fmtBRL(f.sobraAReceber)}</div><div className="text-xs text-white/75">quando o cliente pagar o resto</div></div>
           </div>
         </div>
         <Secao titulo="Demonstrativo de resultado" nota={`${f.qtd} orçamento(s) fechados`}>
           <table className="w-full text-sm">
-            <thead><tr className="text-[11px] uppercase tracking-wide text-marinho/75 border-b border-linha"><th className="text-left font-semibold pb-2"> </th><th className="text-right font-semibold pb-2">Valor</th><th className="text-right font-semibold pb-2 w-24">% do fat.</th></tr></thead>
+            <thead><tr className="text-xs uppercase tracking-wide text-marinho/75 border-b border-linha"><th className="text-left font-semibold pb-2"> </th><th className="text-right font-semibold pb-2">Valor</th><th className="text-right font-semibold pb-2 w-24">% do fat.</th></tr></thead>
             <tbody>
               {[
                 ['Faturamento (cliente paga)', f.receita, 'total'],
@@ -172,7 +172,7 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
           <div className="overflow-x-auto -mx-5">
             <table className="w-full min-w-[56rem] text-sm">
               <thead>
-                <tr className="text-[11px] uppercase tracking-wide text-marinho/75 border-b border-linha">
+                <tr className="text-xs uppercase tracking-wide text-marinho/75 border-b border-linha">
                   <th className="text-left font-semibold px-5 pb-2">Imobiliária</th>
                   <th className="text-right font-semibold px-2 pb-2">Fechados</th>
                   <th className="text-right font-semibold px-2 pb-2">Faturamento</th>
