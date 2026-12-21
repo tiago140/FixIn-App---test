@@ -190,7 +190,7 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
                     key={o.id}
                     draggable={!readOnly}
                     onDragStart={() => setDragId(o.id)}
-                    className="bg-white border border-linha rounded-lg p-2.5 mb-2 text-xs cursor-pointer shadow-sm hover:shadow-md hover:-translate-y-px transition"
+                    className="bg-white border border-linha rounded-lg p-2.5 mb-2 text-xs cursor-pointer shadow-sm hover:shadow-md transition"
                     style={{ borderLeft: `4px solid ${estaAtrasado(o) ? '#B42318' : (COR_ETAPA[status] || '#182F50')}` }}
                     onClick={() => router.push(`${basePath}/${o.id}`)}
                   >
