@@ -3,7 +3,7 @@ import { useState } from 'react';
 
 const ent = 'w-full border border-linha rounded-lg px-3 py-2.5 bg-white text-sm';
 const Campo = ({ rotulo, dica, children }) => (
-  <label className="block"><span className="block text-xs font-semibold text-marinho/70 mb-1">{rotulo}</span>{children}{dica && <span className="block text-[11px] text-marinho/50 mt-1">{dica}</span>}</label>
+  <label className="block"><span className="block text-xs font-semibold text-marinho/75 mb-1">{rotulo}</span>{children}{dica && <span className="block text-[11px] text-marinho/75 mt-1">{dica}</span>}</label>
 );
 
 export default function CadastroImobiliariaForm() {
@@ -26,7 +26,7 @@ export default function CadastroImobiliariaForm() {
   if (enviado) return (
     <div className="bg-white rounded-xl border border-linha p-6 text-center">
       <div className="text-lg font-semibold text-marinho">Cadastro enviado!</div>
-      <p className="text-sm text-marinho/70 mt-2">A equipe da FixIn vai conferir os dados e enviar o acesso para o e-mail informado.</p>
+      <p className="text-sm text-marinho/75 mt-2">A equipe da FixIn vai conferir os dados e enviar o acesso para o e-mail informado.</p>
     </div>
   );
 

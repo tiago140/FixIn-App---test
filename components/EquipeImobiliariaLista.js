@@ -17,7 +17,7 @@ export default function EquipeImobiliariaLista({ equipe, meuId }) {
   const ativos = equipe.filter((p) => p.ativo !== false).length;
   return (
     <div>
-      <div className="text-sm text-marinho/60 mb-3">
+      <div className="text-sm text-marinho/75 mb-3">
         <b className="text-marinho">{equipe.length}</b> pessoa(s) cadastrada(s) · <b className="text-marinho">{ativos}</b> com acesso ativo
       </div>
       <div className="grid gap-3">
@@ -83,8 +83,8 @@ function Pessoa({ p, eu }) {
             </span>
             {desativado && <span className="text-[11px] font-bold uppercase tracking-wide rounded px-2 py-0.5 bg-erro text-white">Desativado</span>}
           </div>
-          <div className="text-sm text-marinho/70 break-all">{p.email}</div>
-          <div className="text-xs text-marinho/50 mt-0.5">
+          <div className="text-sm text-marinho/75 break-all">{p.email}</div>
+          <div className="text-xs text-marinho/75 mt-0.5">
             {p.cpf ? `CPF ${p.cpf} · ` : ''}criado em {fmtDate(p.criado_em)} · {p.ultimo_acesso ? `último acesso ${fmtDataHora(p.ultimo_acesso)}` : 'ainda não entrou'}
           </div>
         </div>
@@ -109,16 +109,16 @@ function Pessoa({ p, eu }) {
               onSubmit={(e) => { e.preventDefault(); chamar('PATCH', { acao: 'editar', ...form }, () => { setModo(null); }); }}
               className="grid sm:grid-cols-2 gap-3"
             >
-              <label className="block text-xs text-marinho/60">Nome completo
+              <label className="block text-xs text-marinho/75">Nome completo
                 <input value={form.nome_completo} onChange={set('nome_completo')} required className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho" />
               </label>
-              <label className="block text-xs text-marinho/60">E-mail (é o login)
+              <label className="block text-xs text-marinho/75">E-mail (é o login)
                 <input type="email" value={form.email} onChange={set('email')} required className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho" />
               </label>
-              <label className="block text-xs text-marinho/60">CPF (opcional)
+              <label className="block text-xs text-marinho/75">CPF (opcional)
                 <input value={form.cpf} onChange={set('cpf')} className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho" />
               </label>
-              <label className="block text-xs text-marinho/60">Perfil
+              <label className="block text-xs text-marinho/75">Perfil
                 <select value={form.subrole} onChange={set('subrole')} disabled={eu} className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho disabled:opacity-60">
                   <option value="admin">Administrador — vê tudo, inclusive valores e a equipe</option>
                   <option value="operacional">Operacional — sem valores em R$</option>
@@ -134,7 +134,7 @@ function Pessoa({ p, eu }) {
 
           {modo === 'senha' && (
             <div className="space-y-3">
-              <div className="text-sm text-marinho/70">Defina uma nova senha para <b>{p.nome_completo}</b> (mínimo de {SENHA_MIN} caracteres). Depois avise a pessoa por fora (WhatsApp, telefone).</div>
+              <div className="text-sm text-marinho/75">Defina uma nova senha para <b>{p.nome_completo}</b> (mínimo de {SENHA_MIN} caracteres). Depois avise a pessoa por fora (WhatsApp, telefone).</div>
               <div className="flex gap-2 flex-wrap items-start">
                 <div className="w-full max-w-xs">
                   <SenhaInput value={senha} onChange={(e) => setSenha(e.target.value)} autoComplete="new-password" placeholder="Nova senha" className="w-full border border-linha rounded px-3 py-2 bg-white text-sm" />

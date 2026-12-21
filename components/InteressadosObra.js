@@ -47,7 +47,7 @@ function Obra({ o, podeEditar }) {
     <div className="card p-5 rounded-xl space-y-4">
       <div>
         <h3 className="font-semibold flex items-center gap-2"><HardHat size={18} /> Acompanhamento da obra {o.numero ? `· ${o.numero}` : ''}</h3>
-        <p className="text-sm mt-1">{o.iniciada_por ? <>Obra iniciada por: <b>{o.iniciada_por}</b>{quando && ` em ${quando}`}</> : <span className="text-marinho/60">A obra ainda não começou. O link liga sozinho quando o prestador enviar a primeira foto de início.</span>}</p>
+        <p className="text-sm mt-1">{o.iniciada_por ? <>Obra iniciada por: <b>{o.iniciada_por}</b>{quando && ` em ${quando}`}</> : <span className="text-marinho/75">A obra ainda não começou. O link liga sozinho quando o prestador enviar a primeira foto de início.</span>}</p>
       </div>
       {o.link && (
         <div className="flex gap-2"><input readOnly value={o.link} className={`${ent} font-mono text-xs`} /><button type="button" onClick={copiar} className="border border-linha bg-white rounded-lg px-3 text-sm flex items-center gap-1"><Copy size={14} /> {copiado ? 'Copiado' : 'Copiar'}</button></div>
@@ -55,11 +55,11 @@ function Obra({ o, podeEditar }) {
       {o.link && (
         <div>
           <div className="text-sm font-semibold mb-2">Quem acompanha</div>
-          {o.interessados.length === 0 && <p className="text-sm text-marinho/55">Ninguém incluído ainda.</p>}
+          {o.interessados.length === 0 && <p className="text-sm text-marinho/75">Ninguém incluído ainda.</p>}
           <ul className="space-y-2">
             {o.interessados.map((i) => (
               <li key={i.id} className="flex items-center justify-between gap-3 border border-linha rounded-lg px-3 py-2 text-sm">
-                <span><b>{i.nome}</b><br /><span className="text-marinho/60">{[i.whatsapp && `WhatsApp ${i.whatsapp}`, i.email].filter(Boolean).join(' · ')}</span></span>
+                <span><b>{i.nome}</b><br /><span className="text-marinho/75">{[i.whatsapp && `WhatsApp ${i.whatsapp}`, i.email].filter(Boolean).join(' · ')}</span></span>
                 <span className="flex items-center gap-3 shrink-0">
                   {i.whatsapp && <a href={`https://wa.me/${i.whatsapp}?text=${encodeURIComponent(`Olá, ${i.nome}! Acompanhe a obra por este link: ${o.link}`)}`} target="_blank" rel="noreferrer" className="text-sucesso" title="Enviar o link no WhatsApp"><MessageCircle size={18} /></a>}
                   {podeEditar && <button type="button" onClick={() => remover(i.id)} className="text-erro" title="Remover"><Trash2 size={16} /></button>}

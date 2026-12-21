@@ -31,7 +31,7 @@ export default function AcessoPrestadorForm({ prestador }) {
     return (
       <div className="card p-5 rounded-xl border-l-4 border-l-sucesso max-w-xl">
         <h3 className="font-semibold mb-1">Acesso criado</h3>
-        <p className="text-sm text-marinho/70">Passe estes dados ao prestador. A senha é provisória: ele troca no primeiro acesso.</p>
+        <p className="text-sm text-marinho/75">Passe estes dados ao prestador. A senha é provisória: ele troca no primeiro acesso.</p>
         <div className="mt-3 font-mono text-sm bg-papel border border-linha rounded-lg p-3">
           Login: {criado.email}<br />Senha provisória: {criado.senha}
         </div>
@@ -42,7 +42,7 @@ export default function AcessoPrestadorForm({ prestador }) {
   return (
     <form onSubmit={criar} className="card p-5 rounded-xl max-w-xl space-y-3">
       <h3 className="font-semibold">Criar acesso ao portal</h3>
-      <p className="text-xs text-marinho/50">O prestador entra com e-mail e senha para ver as ordens, aceitar e enviar valores.</p>
+      <p className="text-xs text-marinho/75">O prestador entra com e-mail e senha para ver as ordens, aceitar e enviar valores.</p>
       {erro && <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded-lg">{erro}</div>}
       <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="E-mail de login" className="w-full border border-linha rounded-lg px-3 py-2 bg-papel text-sm" />
       <div className="flex gap-2">

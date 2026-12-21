@@ -4,7 +4,7 @@ import { useRouter } from 'next/navigation';
 
 // Volta para a tela de onde a pessoa veio (ex.: Controle com os filtros que ela tinha).
 // Se abriu o link direto (sem histórico do app), vai para a tela padrão.
-export default function BotaoVoltar({ fallback, className = 'text-sm text-marinho/50' }) {
+export default function BotaoVoltar({ fallback, className = 'text-sm text-marinho/75' }) {
   const router = useRouter();
   function voltar(e) {
     e.preventDefault();

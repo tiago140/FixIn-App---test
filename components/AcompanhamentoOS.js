@@ -31,7 +31,7 @@ export default function AcompanhamentoOS({ osId, status, linkAtual = null, ativo
     <div className="card p-5 rounded-xl space-y-3">
       <div>
         <h3 className="font-semibold flex items-center gap-2"><Link2 size={17} /> Acompanhamento para o cliente</h3>
-        <p className="text-xs text-marinho/55">Um link com a linha do tempo da obra: Início, Execução e Final, com as fotos. Não mostra valores nem dados do prestador. As fotos finais só aparecem depois que você aprova a conclusão.</p>
+        <p className="text-xs text-marinho/75">Um link com a linha do tempo da obra: Início, Execução e Final, com as fotos. Não mostra valores nem dados do prestador. As fotos finais só aparecem depois que você aprova a conclusão.</p>
       </div>
       {erro && <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded-lg">{erro}</div>}
       {on && link && (

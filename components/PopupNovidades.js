@@ -58,7 +58,7 @@ export default function PopupNovidades({ endpoint = '/api/prestador/novidades', 
         <div className="p-5 space-y-4">
           <p className="text-sm text-marinho/80">{item.texto}</p>
           {msg && <p className="text-sm text-erro">{msg}</p>}
-          {fila.length > 1 && <p className="text-xs text-marinho/50">Mais {fila.length - 1} aviso{fila.length > 2 ? 's' : ''} na fila.</p>}
+          {fila.length > 1 && <p className="text-xs text-marinho/75">Mais {fila.length - 1} aviso{fila.length > 2 ? 's' : ''} na fila.</p>}
           <div className="flex gap-2">
             {item.aceitarId && <button type="button" disabled={enviando} onClick={() => aceitar(item)} className="flex-1 rounded-full bg-verde text-white py-3 text-sm font-semibold disabled:opacity-60">{enviando ? 'Aceitando…' : 'Aceitar'}</button>}
             <button type="button" onClick={() => dispensar(item, true)} className={`flex-1 rounded-full py-3 text-sm font-semibold ${item.aceitarId ? 'border border-marinho text-marinho' : 'bg-marinho text-white'}`}>{item.aceitarId ? 'Ver detalhes' : 'Abrir'}</button>

@@ -29,7 +29,7 @@ export default function PageHeader({ icone = 'painel', titulo, subtitulo, etique
                   {etiqueta}
                 </span>
               )}
-              {subtitulo && <span className="text-sm text-marinho/60">{subtitulo}</span>}
+              {subtitulo && <span className="text-sm text-marinho/75">{subtitulo}</span>}
             </div>
           )}
         </div>

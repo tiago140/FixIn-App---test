@@ -55,7 +55,7 @@ export default function MfaConta() {
       )}
       {!fator && !novo && (
         <>
-          <p className="text-sm text-marinho/70">Protege a sua conta mesmo que alguém descubra a senha. Você precisa de um aplicativo autenticador no celular.</p>
+          <p className="text-sm text-marinho/75">Protege a sua conta mesmo que alguém descubra a senha. Você precisa de um aplicativo autenticador no celular.</p>
           <button disabled={ocupado} onClick={ativar} className="bg-marinho text-white rounded px-4 py-2 text-sm font-semibold">Ativar</button>
         </>
       )}
@@ -63,7 +63,7 @@ export default function MfaConta() {
         <form onSubmit={confirmar} className="space-y-3">
           <p className="text-sm">1. No aplicativo autenticador, escaneie o QR Code:</p>
           <img src={novo.qr} alt="QR Code" className="w-40 h-40 border border-linha" />
-          <p className="text-xs text-marinho/60 break-all">Ou digite a chave: <span className="font-mono">{novo.secret}</span></p>
+          <p className="text-xs text-marinho/75 break-all">Ou digite a chave: <span className="font-mono">{novo.secret}</span></p>
           <p className="text-sm">2. Digite o código de 6 números que aparece:</p>
           <input inputMode="numeric" maxLength={7} value={codigo} onChange={(e) => setCodigo(e.target.value)} required className="w-full border border-linha rounded px-3 py-2 bg-papel font-mono tracking-widest" />
           <button disabled={ocupado} className="bg-marinho text-white rounded px-4 py-2 text-sm font-semibold">Confirmar e ativar</button>

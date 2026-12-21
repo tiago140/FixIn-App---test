@@ -37,7 +37,7 @@ function Moldura({ children }) {
             ))}
           </ul>
         </div>
-        <div className="text-xs text-white/50">app.fixinreformas.com</div>
+        <div className="text-xs text-white/75">app.fixinreformas.com</div>
       </aside>
 
       <main className="flex flex-col">
@@ -110,7 +110,7 @@ export default function LoginPage() {
         <form onSubmit={verificarCodigo} className="space-y-5">
           <div>
             <h2 className="font-slab text-2xl font-bold text-marinho">Verificação em duas etapas</h2>
-            <p className="text-sm text-marinho/70 mt-2">Digite o código de 6 números do seu aplicativo autenticador (Google Authenticator, Microsoft Authenticator, Authy…).</p>
+            <p className="text-sm text-marinho/75 mt-2">Digite o código de 6 números do seu aplicativo autenticador (Google Authenticator, Microsoft Authenticator, Authy…).</p>
           </div>
           {erro && <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded-lg">{erro}</div>}
           <input inputMode="numeric" autoComplete="one-time-code" maxLength={7} value={codigo} onChange={(e) => setCodigo(e.target.value)} required autoFocus className={`${CAMPO} text-center text-3xl tracking-[0.4em] font-mono`} />
@@ -125,7 +125,7 @@ export default function LoginPage() {
       <form onSubmit={handleSubmit} className="space-y-5">
         <div>
           <h2 className="font-slab text-3xl font-bold text-marinho">Bem-vindo de volta</h2>
-          <p className="text-sm text-marinho/60 mt-1.5">Entre com seu e-mail e senha para acessar o painel.</p>
+          <p className="text-sm text-marinho/75 mt-1.5">Entre com seu e-mail e senha para acessar o painel.</p>
         </div>
         {erro && (
           <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded-lg">
@@ -162,7 +162,7 @@ export default function LoginPage() {
         >
           {carregando ? 'Entrando…' : 'Entrar'}
         </button>
-        <p className="text-xs text-marinho/50 text-center">Problemas para entrar? Fale com o suporte da FixIn.</p>
+        <p className="text-xs text-marinho/75 text-center">Problemas para entrar? Fale com o suporte da FixIn.</p>
       </form>
     </Moldura>
   );

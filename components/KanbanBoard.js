@@ -102,7 +102,7 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
     <>
     <div className="mb-3 flex items-center gap-3 flex-wrap">
       <div className="relative flex-1 min-w-[220px] max-w-xl">
-        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-marinho/40" />
+        <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-marinho/75" />
         <input
           type="search"
           value={busca}
@@ -112,7 +112,7 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
           className="w-full border border-linha rounded-lg bg-white pl-9 pr-9 py-2 text-sm"
         />
         {busca && (
-          <button type="button" onClick={() => setBusca('')} aria-label="Limpar pesquisa" className="absolute right-2 top-1/2 -translate-y-1/2 text-marinho/50 p-1">
+          <button type="button" onClick={() => setBusca('')} aria-label="Limpar pesquisa" className="absolute right-2 top-1/2 -translate-y-1/2 text-marinho/75 p-1">
             <X size={15} />
           </button>
         )}
@@ -122,14 +122,14 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
           <button key={k} type="button" onClick={() => setFiltro(k)} className={`text-sm rounded-full px-4 py-1.5 border font-semibold ${filtro === k ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho bg-white'}`}>{rotulo}</button>
         ))}
         <details className="relative">
-          <summary className="cursor-pointer select-none text-xs font-semibold text-marinho/60 px-2 py-2 list-none">Mais filtros e ordem ▾</summary>
+          <summary className="cursor-pointer select-none text-xs font-semibold text-marinho/75 px-2 py-2 list-none">Mais filtros e ordem ▾</summary>
           <div className="absolute z-30 mt-1 w-[min(92vw,26rem)] rounded-lg border border-linha bg-white p-3 shadow-lg">
             <div className="flex gap-2 flex-wrap mb-3">
               {FILTROS.filter(([k]) => !['todos', 'acao', 'atrasados'].includes(k)).map(([k, rotulo]) => (
                 <button key={k} type="button" onClick={() => setFiltro(k)} className={`text-xs rounded-full px-3 py-1 border ${filtro === k ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho bg-white'}`}>{rotulo}</button>
               ))}
             </div>
-            <label className="flex items-center gap-2 text-xs text-marinho/70">
+            <label className="flex items-center gap-2 text-xs text-marinho/75">
         Ordenar cartões
         <select value={ordem} onChange={(e) => setOrdem(e.target.value)} className="border border-linha rounded-lg bg-white px-2 py-2 text-sm text-marinho">
           <option value="padrao">Padrão (aprovados: o mais antigo primeiro)</option>
@@ -144,18 +144,18 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
       </div>
       {ehMaster && (
         <div className="basis-full flex gap-2 flex-wrap items-center">
-          <span className="text-xs text-marinho/50">Feito/enviado em</span>
+          <span className="text-xs text-marinho/75">Feito/enviado em</span>
           {[['', 'Qualquer data'], ['hoje', 'Hoje'], ['ontem', 'Ontem'], ['semana', 'Esta semana'], ['mes', 'Este mês']].map(([k, r]) => (
-            <button key={k} type="button" onClick={() => setPeriodo(k)} className={`text-sm rounded-full px-3.5 py-1 border ${periodo === k ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/70 bg-white'}`}>{r}</button>
+            <button key={k} type="button" onClick={() => setPeriodo(k)} className={`text-sm rounded-full px-3.5 py-1 border ${periodo === k ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/75 bg-white'}`}>{r}</button>
           ))}
-          {equipe.length > 0 && <span className="text-xs text-marinho/50 ml-2">Quem fez</span>}
+          {equipe.length > 0 && <span className="text-xs text-marinho/75 ml-2">Quem fez</span>}
           {equipe.length > 0 && [['', 'Todos'], ...equipe.map((n) => [n, n.split(' ')[0]])].map(([k, r]) => (
-            <button key={k || 'todos'} type="button" onClick={() => setQuem(k)} className={`text-sm rounded-full px-3.5 py-1 border ${quem === k ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/70 bg-white'}`}>{r}</button>
+            <button key={k || 'todos'} type="button" onClick={() => setQuem(k)} className={`text-sm rounded-full px-3.5 py-1 border ${quem === k ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/75 bg-white'}`}>{r}</button>
           ))}
         </div>
       )}
       {(termos.length > 0 || filtro !== 'todos' || periodo || quem) && (
-        <span className="text-xs text-marinho/60">
+        <span className="text-xs text-marinho/75">
           {visiveis.length === 0 ? 'Nenhum orçamento encontrado' : `${visiveis.length} de ${itens.length} orçamento(s)`}
         </span>
       )}
@@ -180,7 +180,7 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
               <span className="text-xs font-semibold rounded-full px-2 py-0.5" style={{ background: `${COR_ETAPA[status] || '#182F50'}1F`, color: COR_ETAPA[status] || '#182F50' }}>{doStatus.length}</span>
             </div>
             <div className="p-2 overflow-y-auto flex-1">
-              {doStatus.length === 0 && <div className="text-xs text-marinho/40 p-2">{termos.length ? 'Nada nesta etapa' : 'Vazio'}</div>}
+              {doStatus.length === 0 && <div className="text-xs text-marinho/75 p-2">{termos.length ? 'Nada nesta etapa' : 'Vazio'}</div>}
               {doStatus.map((o, posicao) => {
                 const idxAtual = KANBAN_COLS.indexOf(status);
                 // Dono: calcula pelos itens. Imobiliária: o banco já entrega o total (ou nulo, para o operacional).
@@ -194,7 +194,7 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
                     style={{ borderLeft: `4px solid ${estaAtrasado(o) ? '#C0392B' : (COR_ETAPA[status] || '#182F50')}` }}
                     onClick={() => router.push(`${basePath}/${o.id}`)}
                   >
-                    <span className="block font-mono text-[10px] text-marinho/50">
+                    <span className="block font-mono text-[10px] text-marinho/75">
                       {o.numero} {o.tipo === 'manutencao' ? '· MANUT.' : ''}
                     </span>
                     {o.seguro_fianca && <span className="inline-block mt-0.5 text-[10px] font-bold uppercase tracking-wide bg-marinho text-white rounded px-1.5 py-0.5">Seguro fiança</span>}
@@ -217,7 +217,7 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
                     {veValores && total != null && <div className="font-mono mt-0.5">{fmtBRL(total)}</div>}
                     {ehMaster && o._ev?.length > 0 && (() => {
                       const env = [...o._ev].reverse().find((e) => e.e);
-                      return <div className="mt-1 text-[11px] text-marinho/60">👤 Feito por {o._ev[0].n}{env ? ` · enviado por ${env.n} em ${fmtDataHoraSP(env.t)}` : ' · ainda não enviado'}</div>;
+                      return <div className="mt-1 text-[11px] text-marinho/75">👤 Feito por {o._ev[0].n}{env ? ` · enviado por ${env.n} em ${fmtDataHoraSP(env.t)}` : ' · ainda não enviado'}</div>;
                     })()}
                     {['aprovado', 'em_execucao', 'finalizado'].includes(status) && o.aprovado_em && (
                       <div className="mt-1 flex items-start gap-1 text-[11px] text-sucesso">
@@ -237,7 +237,7 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
                         </div>
                       ) : null;
                     })()}
-                    {qtdItensDe(o) > 0 && <div className="mt-0.5 text-[10px] text-marinho/50">{qtdItensDe(o)} {qtdItensDe(o) === 1 ? 'item' : 'itens'}</div>}
+                    {qtdItensDe(o) > 0 && <div className="mt-0.5 text-[10px] text-marinho/75">{qtdItensDe(o)} {qtdItensDe(o) === 1 ? 'item' : 'itens'}</div>}
                     {estaAtrasado(o) && (
                       <div className="mt-1">
                         <span className="text-[10px] bg-erro/20 text-erro px-1.5 py-0.5 rounded font-semibold">EM ATRASO</span>
@@ -275,13 +275,13 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
         );
       })}
       {!mostrarEncerrados && (
-        <button type="button" onClick={() => setVerEncerrados(true)} className="flex-shrink-0 w-44 snap-start self-start rounded border border-dashed border-linha bg-white p-3 text-left text-sm text-marinho/60 hover:border-marinho/40">
+        <button type="button" onClick={() => setVerEncerrados(true)} className="flex-shrink-0 w-44 snap-start self-start rounded border border-dashed border-linha bg-white p-3 text-left text-sm text-marinho/75 hover:border-marinho/40">
           <b className="block text-marinho">Finalizados e recusados</b>
           {nEncerrados} orçamento(s) · mostrar
         </button>
       )}
       {mostrarEncerrados && verEncerrados && filtro === 'todos' && termos.length === 0 && (
-        <button type="button" onClick={() => setVerEncerrados(false)} className="flex-shrink-0 w-32 snap-start self-start rounded border border-linha bg-white p-3 text-left text-xs text-marinho/60 hover:border-marinho/40">Esconder finalizados e recusados</button>
+        <button type="button" onClick={() => setVerEncerrados(false)} className="flex-shrink-0 w-32 snap-start self-start rounded border border-linha bg-white p-3 text-left text-xs text-marinho/75 hover:border-marinho/40">Esconder finalizados e recusados</button>
       )}
     </div>
     </>

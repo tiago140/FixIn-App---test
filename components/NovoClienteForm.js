@@ -49,7 +49,7 @@ export default function NovoClienteForm() {
 function Field({ label, value, onChange, type = 'text', required }) {
   return (
     <div>
-      <label className="block text-xs text-marinho/60 mb-1">{label}</label>
+      <label className="block text-xs text-marinho/75 mb-1">{label}</label>
       <input
         type={type}
         required={required}

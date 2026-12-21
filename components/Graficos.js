@@ -24,7 +24,7 @@ export function Rosca({ dados, centroTitulo, centroValor, formato = 'brl', altur
   const lista = (dados || []).filter((d) => Number(d.valor) > 0);
   const fmt = formato === 'brl' ? brl : (v) => String(v);
   const total = lista.reduce((a, d) => a + Number(d.valor), 0);
-  if (!lista.length) return <div className="text-sm text-marinho/40 flex items-center justify-center" style={{ height: altura }}>Sem dados ainda</div>;
+  if (!lista.length) return <div className="text-sm text-marinho/75 flex items-center justify-center" style={{ height: altura }}>Sem dados ainda</div>;
   return (
     <div className={`flex items-center gap-4 ${vertical ? 'flex-col' : 'flex-wrap sm:flex-nowrap'}`}>
       <div className="relative flex-shrink-0 mx-auto" style={{ width: altura, height: altura }}>
@@ -37,7 +37,7 @@ export function Rosca({ dados, centroTitulo, centroValor, formato = 'brl', altur
           </PieChart>
         </ResponsiveContainer>
         <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-[18%]">
-          <span className="text-[10px] text-marinho/50 leading-tight">{centroTitulo}{formato === 'brl' ? ' (R$)' : ''}</span>
+          <span className="text-[10px] text-marinho/75 leading-tight">{centroTitulo}{formato === 'brl' ? ' (R$)' : ''}</span>
           <span className="font-bold text-marinho leading-tight" style={{ fontSize: '1.1rem' }}>{centroValor ?? (formato === 'brl' ? numCentro(total) : fmt(total))}</span>
         </div>
       </div>
@@ -47,7 +47,7 @@ export function Rosca({ dados, centroTitulo, centroValor, formato = 'brl', altur
             <span className="w-2.5 h-2.5 rounded-full flex-shrink-0" style={{ background: d.cor }} />
             <span className="flex-1 text-marinho/80 truncate">{d.nome}</span>
             <span className="font-semibold text-marinho whitespace-nowrap">{fmt(d.valor)}</span>
-            <span className="text-[11px] text-marinho/40 w-9 text-right">{Math.round((d.valor / total) * 100)}%</span>
+            <span className="text-[11px] text-marinho/75 w-9 text-right">{Math.round((d.valor / total) * 100)}%</span>
           </li>
         ))}
       </ul>
@@ -58,7 +58,7 @@ export function Rosca({ dados, centroTitulo, centroValor, formato = 'brl', altur
 // Barras agrupadas por mês: séries = [{ chave, nome, cor }], dados = [{ mes, [chave]: valor }]
 export function BarrasMensais({ dados, series, altura = 240 }) {
   if (!dados || !dados.some((d) => series.some((s) => Number(d[s.chave]) > 0))) {
-    return <div className="text-sm text-marinho/40 flex items-center justify-center" style={{ height: altura }}>Sem movimento nos últimos meses</div>;
+    return <div className="text-sm text-marinho/75 flex items-center justify-center" style={{ height: altura }}>Sem movimento nos últimos meses</div>;
   }
   return (
     <ResponsiveContainer width="100%" height={altura}>
@@ -76,7 +76,7 @@ export function BarrasMensais({ dados, series, altura = 240 }) {
 
 // Ranking em barras horizontais (nome comprido cabe, sem girar o texto)
 export function BarrasRanking({ dados, cor = '#182F50', formato = 'brl' }) {
-  if (!dados || !dados.length) return <div className="text-sm text-marinho/40 flex items-center justify-center h-40">Sem dados ainda</div>;
+  if (!dados || !dados.length) return <div className="text-sm text-marinho/75 flex items-center justify-center h-40">Sem dados ainda</div>;
   const altura = Math.max(150, dados.length * 38 + 20);
   return (
     <ResponsiveContainer width="100%" height={altura}>
@@ -94,7 +94,7 @@ export function BarrasRanking({ dados, cor = '#182F50', formato = 'brl' }) {
 // Cascata (waterfall): dados = [{ nome, de, ate, cor, rotulo, sub }] — cada barra vai de `de` até `ate` (o início fica invisível).
 // `rotulo` = valor em cima da barra; `sub` = linha pequena embaixo do valor (ex.: % do faturamento).
 export function Cascata({ dados, altura = 300 }) {
-  if (!dados || !dados.length) return <div className="text-sm text-marinho/40 flex items-center justify-center" style={{ height: altura }}>Sem dados ainda</div>;
+  if (!dados || !dados.length) return <div className="text-sm text-marinho/75 flex items-center justify-center" style={{ height: altura }}>Sem dados ainda</div>;
   const pontos = dados.map((d) => ({ nome: d.nome, cor: d.cor, base: Math.min(d.de, d.ate), altura: Math.abs(d.ate - d.de), valor: d.ate - d.de, rotulo: d.rotulo, sub: d.sub, total: !!d.total }));
   const topo = (props) => {
     const { x, y, width, index } = props; const p = pontos[index]; if (!p) return null;
@@ -124,7 +124,7 @@ export function Cascata({ dados, altura = 300 }) {
 
 // Evolução mensal: barras de faturamento e linhas de margem bruta e caixa livre (com pontos).
 export function EvolucaoMensal({ dados, altura = 280 }) {
-  if (!dados || !dados.some((d) => d.faturamento > 0)) return <div className="text-sm text-marinho/40 flex items-center justify-center" style={{ height: altura }}>Sem movimento nos últimos meses</div>;
+  if (!dados || !dados.some((d) => d.faturamento > 0)) return <div className="text-sm text-marinho/75 flex items-center justify-center" style={{ height: altura }}>Sem movimento nos últimos meses</div>;
   return (
     <ResponsiveContainer width="100%" height={altura}>
       <ComposedChart data={dados} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>

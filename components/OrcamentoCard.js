@@ -46,13 +46,13 @@ export default function OrcamentoCard({ o, basePath, mostrarCliente = false, veV
       <div className="p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <span className="block text-[11px] font-mono text-marinho/50 truncate">
+            <span className="block text-[11px] font-mono text-marinho/75 truncate">
               {o.numero}
               {mostrarCliente && o.clientes?.nome_empresa ? ` · ${o.clientes.nome_empresa}` : ''}
               {o.tipo === 'manutencao' ? ' · MANUTENÇÃO' : ''}
             </span>
             <h3 className="font-semibold text-base sm:text-lg text-marinho leading-snug mt-0.5">{o.endereco}</h3>
-            <div className="text-xs text-marinho/50 mt-0.5">{fmtDate(o.criado_em)}</div>
+            <div className="text-xs text-marinho/75 mt-0.5">{fmtDate(o.criado_em)}</div>
           </div>
           <span
             className="flex-shrink-0 inline-flex items-center gap-1.5 text-xs font-bold rounded-full px-2.5 py-1 text-white"
@@ -94,7 +94,7 @@ export default function OrcamentoCard({ o, basePath, mostrarCliente = false, veV
                     {feito && <Check size={14} strokeWidth={3} />}
                     {naEtapa && <span className="w-2 h-2 rounded-full bg-white" />}
                   </span>
-                  <span className={`mt-1.5 text-[10px] leading-tight text-center ${naEtapa ? 'font-bold text-marinho' : 'text-marinho/45'}`}>
+                  <span className={`mt-1.5 text-[10px] leading-tight text-center ${naEtapa ? 'font-bold text-marinho' : 'text-marinho/75'}`}>
                     {nome}
                   </span>
                 </div>
@@ -106,15 +106,15 @@ export default function OrcamentoCard({ o, basePath, mostrarCliente = false, veV
         {aprovadoOuAdiante && (
           <div className="mt-4">
             <div className="flex items-center justify-between text-xs mb-1">
-              <span className="font-semibold text-marinho/70">{PAGAMENTO_TEXTO[o.pagamento_cliente_status] || PAGAMENTO_TEXTO.aguardando}</span>
-              {veValores && <span className="text-marinho/60 font-mono">{pct}%</span>}
+              <span className="font-semibold text-marinho/75">{PAGAMENTO_TEXTO[o.pagamento_cliente_status] || PAGAMENTO_TEXTO.aguardando}</span>
+              {veValores && <span className="text-marinho/75 font-mono">{pct}%</span>}
             </div>
             {veValores && (
               <>
                 <div className="h-2 rounded-full bg-papel overflow-hidden border border-linha">
                   <div className="h-full rounded-full transition-all" style={{ width: `${pct}%`, background: corBarra }} />
                 </div>
-                <div className="text-[11px] text-marinho/50 mt-1">
+                <div className="text-[11px] text-marinho/75 mt-1">
                   Pago {fmtBRL(pago)} de {fmtBRL(total)}
                 </div>
               </>
@@ -124,7 +124,7 @@ export default function OrcamentoCard({ o, basePath, mostrarCliente = false, veV
 
         {(prestador || (veValores && o.total != null)) && (
           <div className="mt-4 pt-3 border-t border-linha flex items-center justify-between gap-2">
-            <span className="text-xs text-marinho/60 flex items-center gap-1.5 min-w-0">
+            <span className="text-xs text-marinho/75 flex items-center gap-1.5 min-w-0">
               {prestador && (
                 <>
                   <HardHat size={14} className="flex-shrink-0" /> <span className="truncate">{prestador}</span>

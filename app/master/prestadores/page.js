@@ -9,7 +9,7 @@ import BotaoCopiar from '@/components/BotaoCopiar';
 export const dynamic = 'force-dynamic';
 
 const Selo = ({ ok, children }) => (
-  <span className={`text-[10px] font-bold uppercase tracking-wide rounded-full px-2 py-0.5 ${ok ? 'bg-sucesso/15 text-sucesso' : 'bg-marinho/10 text-marinho/50'}`}>{children}</span>
+  <span className={`text-[10px] font-bold uppercase tracking-wide rounded-full px-2 py-0.5 ${ok ? 'bg-sucesso/15 text-sucesso' : 'bg-marinho/10 text-marinho/75'}`}>{children}</span>
 );
 
 export default async function PrestadoresPage({ searchParams }) {
@@ -46,7 +46,7 @@ export default async function PrestadoresPage({ searchParams }) {
       <div className="card rounded-xl p-4 mb-4 flex flex-wrap items-center gap-3">
         <div className="flex-1 min-w-0">
           <div className="font-semibold">Link de cadastro para prestadores</div>
-          <div className="text-xs text-marinho/60 truncate">{linkCadastro}</div>
+          <div className="text-xs text-marinho/75 truncate">{linkCadastro}</div>
         </div>
         <div className="w-40"><BotaoCopiar texto={linkCadastro} rotulo="Copiar link" /></div>
         <Link href="/master/cadastros" className="bg-marinho text-white text-sm font-semibold px-4 py-2 rounded-lg">Cadastros recebidos{pendentes > 0 ? ` (${pendentes})` : ''}</Link>
@@ -66,9 +66,9 @@ export default async function PrestadoresPage({ searchParams }) {
         </div>
       )}
       {!prestadores || prestadores.length === 0 ? (
-        <div className="border border-dashed border-linha p-8 text-center text-marinho/50 rounded-xl">Nenhum prestador cadastrado ainda.</div>
+        <div className="border border-dashed border-linha p-8 text-center text-marinho/75 rounded-xl">Nenhum prestador cadastrado ainda.</div>
       ) : lista.length === 0 ? (
-        <div className="border border-dashed border-linha p-8 text-center text-marinho/50 rounded-xl">Nenhum prestador encontrado com esse filtro.</div>
+        <div className="border border-dashed border-linha p-8 text-center text-marinho/75 rounded-xl">Nenhum prestador encontrado com esse filtro.</div>
       ) : (
         <div className="grid gap-3 lg:grid-cols-2">
           {lista.map((p) => (
@@ -76,7 +76,7 @@ export default async function PrestadoresPage({ searchParams }) {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   <div className="font-semibold truncate">{p.nome}</div>
-                  <div className="text-xs text-marinho/55 mt-0.5 truncate">
+                  <div className="text-xs text-marinho/75 mt-0.5 truncate">
                     {[p.telefone, p.email, p.tipo_pessoa === 'pj' ? (p.cnpj && `CNPJ ${p.cnpj}`) : (p.cpf && `CPF ${p.cpf}`)].filter(Boolean).join(' · ') || 'Sem contato cadastrado'}
                   </div>
                 </div>

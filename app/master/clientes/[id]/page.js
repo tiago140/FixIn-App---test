@@ -26,7 +26,7 @@ export default async function ClienteDetalhePage({ params }) {
 
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
-      <Link href="/master/clientes" className="text-sm text-marinho/50">← voltar</Link>
+      <Link href="/master/clientes" className="text-sm text-marinho/75">← voltar</Link>
 
       <PageHeader
         icone="clientes"
@@ -37,14 +37,14 @@ export default async function ClienteDetalhePage({ params }) {
 
       <h2 className="font-semibold text-xl mb-2">Orçamentos ({orcamentos.length})</h2>
       {orcamentos.length === 0 ? (
-        <div className="border border-dashed border-linha p-8 text-center text-marinho/50">Nenhum orçamento ainda.</div>
+        <div className="border border-dashed border-linha p-8 text-center text-marinho/75">Nenhum orçamento ainda.</div>
       ) : (
         orcamentos.map((o) => (
           <Link key={o.id} href={`/master/orcamentos/${o.id}`} className="flex items-center justify-between py-3 border-b border-linha hover:bg-papel">
             <div>
-              <span className="block text-[11px] font-mono text-marinho/50">{o.numero}</span>
+              <span className="block text-[11px] font-mono text-marinho/75">{o.numero}</span>
               <span className="font-semibold">{o.endereco}</span>
-              <div className="text-xs text-marinho/50">{fmtDate(o.criado_em)}</div>
+              <div className="text-xs text-marinho/75">{fmtDate(o.criado_em)}</div>
             </div>
             <div className="text-right">
               <StatusTag status={o.status} />

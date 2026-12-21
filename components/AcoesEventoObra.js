@@ -16,7 +16,7 @@ export default function AcoesEventoObra({ item, acompId }) {
     router.refresh();
   }
   return (
-    <span className="inline-flex gap-2 text-marinho/50">
+    <span className="inline-flex gap-2 text-marinho/75">
       <button type="button" onClick={alternar} title={item.publico ? 'Ocultar do locador' : 'Mostrar ao locador'} className="hover:text-marinho">{item.publico ? <Eye size={15} /> : <EyeOff size={15} />}</button>
       <button type="button" onClick={apagar} title="Apagar" className="hover:text-erro"><Trash2 size={15} /></button>
     </span>

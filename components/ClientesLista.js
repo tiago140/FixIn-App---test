@@ -46,10 +46,10 @@ function Linha({ c }) {
             {c.nome_empresa}
             {desativada && <span className="text-[11px] font-bold uppercase tracking-wide rounded px-2 py-0.5 bg-erro text-white">Desativada</span>}
           </div>
-          <div className="text-xs text-marinho/50">
+          <div className="text-xs text-marinho/75">
             {c.nome} {c.email ? `· ${c.email}` : ''} {c.cnpj ? `· ${c.cnpj}` : ''}
           </div>
-          <div className="text-xs text-marinho/50 mt-0.5">{c.qtd_usuarios} usuário(s) ativo(s) · {c.qtd_orcamentos} orçamento(s)</div>
+          <div className="text-xs text-marinho/75 mt-0.5">{c.qtd_usuarios} usuário(s) ativo(s) · {c.qtd_orcamentos} orçamento(s)</div>
         </Link>
         {modo === null && (
           <div className="flex gap-2 flex-wrap">
@@ -65,16 +65,16 @@ function Linha({ c }) {
 
       {modo === 'editar' && (
         <form onSubmit={(e) => { e.preventDefault(); enviar({ acao: 'editar', ...form }, () => 'Cadastro atualizado.'); }} className="mt-3 grid sm:grid-cols-2 gap-3 bg-papel/60 border border-linha rounded-lg p-3">
-          <label className="block text-xs text-marinho/60">Nome da imobiliária
+          <label className="block text-xs text-marinho/75">Nome da imobiliária
             <input value={form.nome_empresa} onChange={set('nome_empresa')} required className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho" />
           </label>
-          <label className="block text-xs text-marinho/60">Responsável / contato
+          <label className="block text-xs text-marinho/75">Responsável / contato
             <input value={form.nome} onChange={set('nome')} className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho" />
           </label>
-          <label className="block text-xs text-marinho/60">E-mail do cadastro
+          <label className="block text-xs text-marinho/75">E-mail do cadastro
             <input type="email" value={form.email} onChange={set('email')} className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho" />
           </label>
-          <label className="block text-xs text-marinho/60">CNPJ
+          <label className="block text-xs text-marinho/75">CNPJ
             <input value={form.cnpj} onChange={set('cnpj')} className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho" placeholder="00.000.000/0000-00" />
           </label>
           <div className="sm:col-span-2 flex gap-2 justify-end">
@@ -88,7 +88,7 @@ function Linha({ c }) {
         <div className="mt-3 bg-erro/5 border border-erro/30 rounded-lg p-3 text-sm space-y-3">
           <div>
             Desativar <b>{c.nome_empresa}</b>?
-            <ul className="list-disc ml-5 mt-1 text-marinho/70 space-y-0.5">
+            <ul className="list-disc ml-5 mt-1 text-marinho/75 space-y-0.5">
               <li>Os <b>{c.qtd_usuarios}</b> usuário(s) ativo(s) dela <b>perdem o acesso na hora</b>.</li>
               <li>Orçamentos, financeiro e histórico <b>continuam todos</b> no sistema.</li>
               <li>Ela deixa de aparecer ao criar orçamento, visita ou usuário, e não recebe mais lembretes automáticos.</li>

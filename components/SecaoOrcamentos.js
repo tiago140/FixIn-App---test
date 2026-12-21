@@ -18,7 +18,7 @@ export default function SecaoOrcamentos({ titulo, cor, lista, basePath, verTodos
         <h2 className="text-base font-semibold text-marinho">{titulo}</h2>
         <span className="rounded-full px-2.5 py-0.5 text-xs font-bold text-white" style={{ background: cor }}>{lista.length}</span>
         {resto > 0 && (
-          <Link href={verTodosHref} className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-marinho/60 hover:text-marinho">
+          <Link href={verTodosHref} className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-marinho/75 hover:text-marinho">
             ver todos <ArrowRight size={13} />
           </Link>
         )}

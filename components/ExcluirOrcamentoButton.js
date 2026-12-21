@@ -41,7 +41,7 @@ export default function ExcluirOrcamentoButton({ orcamentoId, numero, endereco, 
 
       {!aberto ? (
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="text-xs text-marinho/60">Excluir este orçamento de forma definitiva.</div>
+          <div className="text-xs text-marinho/75">Excluir este orçamento de forma definitiva.</div>
           <button type="button" onClick={() => setAberto(true)} className="border border-erro text-erro text-sm font-semibold rounded px-3 py-1.5 hover:bg-erro/10">
             Excluir orçamento
           </button>
@@ -50,7 +50,7 @@ export default function ExcluirOrcamentoButton({ orcamentoId, numero, endereco, 
         <div className="space-y-3">
           <div className="text-sm">
             Excluir <b>{numero}</b> — {endereco}?
-            <div className="text-xs text-marinho/60 mt-1">
+            <div className="text-xs text-marinho/75 mt-1">
               Também apaga os itens, o PDF, as notas fiscais, os comprovantes e o chat deste orçamento. <b>Não dá para desfazer.</b> Fica um registro na Auditoria.
             </div>
           </div>

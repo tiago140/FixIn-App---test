@@ -65,7 +65,7 @@ export default function OrdemMasterExecucao({ os, linkAtual = null, telefone = '
       {aceitou && (
         <div className="card p-4 rounded-xl space-y-2">
           <div className="flex items-center gap-2 font-semibold text-sm"><Link2 size={16} /> Link de fotos (app da rua)</div>
-          <p className="text-xs text-marinho/55">O prestador abre no celular, sem login, e envia as fotos e a conclusão. Vale 90 dias.</p>
+          <p className="text-xs text-marinho/75">O prestador abre no celular, sem login, e envia as fotos e a conclusão. Vale 90 dias.</p>
           {link && (
             <div className="space-y-2">
               <input readOnly value={link} className={`${ent} font-mono text-xs`} />
@@ -75,7 +75,7 @@ export default function OrdemMasterExecucao({ os, linkAtual = null, telefone = '
               </div>
             </div>
           )}
-          <button type="button" disabled={ocupado} onClick={gerarLink} className="text-sm underline text-marinho/70 disabled:opacity-50">{link ? 'Gerar link novo' : 'Gerar link de fotos'}</button>
+          <button type="button" disabled={ocupado} onClick={gerarLink} className="text-sm underline text-marinho/75 disabled:opacity-50">{link ? 'Gerar link novo' : 'Gerar link de fotos'}</button>
         </div>
       )}
 

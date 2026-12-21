@@ -34,7 +34,7 @@ export default function NovaOrdemForm({ prestadores, visitas, chamados, orcament
     <form onSubmit={enviar} className="card p-5 rounded-xl max-w-2xl space-y-4">
       {erro && <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded-lg">{erro}</div>}
       <label className="block">
-        <span className="block text-xs font-semibold text-marinho/70 mb-1">Prestador</span>
+        <span className="block text-xs font-semibold text-marinho/75 mb-1">Prestador</span>
         <select required value={f.prestador_id} onChange={set('prestador_id')} className={ent}>
           <option value="">Escolha…</option>
           {prestadores.map((p) => <option key={p.id} value={p.id}>{p.nome}{p.tem_acesso ? '' : ' (sem acesso ao portal)'}</option>)}
@@ -42,7 +42,7 @@ export default function NovaOrdemForm({ prestadores, visitas, chamados, orcament
       </label>
 
       <div>
-        <span className="block text-xs font-semibold text-marinho/70 mb-1">De onde vem a ordem</span>
+        <span className="block text-xs font-semibold text-marinho/75 mb-1">De onde vem a ordem</span>
         <div className="flex flex-wrap gap-2">
           {ORIGENS.map(([v, r]) => (
             <button key={v} type="button" onClick={() => setF((x) => ({ ...x, origem: v }))}
@@ -69,7 +69,7 @@ export default function NovaOrdemForm({ prestadores, visitas, chamados, orcament
             <option value="">Escolha o orçamento…</option>
             {orcamentos.map((o) => <option key={o.id} value={o.id}>{o.rotulo}</option>)}
           </select>
-          <p className="text-xs text-marinho/50">Os itens e valores do orçamento (custo do prestador) vão junto na ordem. Se o orçamento já está aprovado, a ordem sai liberada para execução.</p>
+          <p className="text-xs text-marinho/75">Os itens e valores do orçamento (custo do prestador) vão junto na ordem. Se o orçamento já está aprovado, a ordem sai liberada para execução.</p>
         </>
       )}
       {f.origem === 'avulsa' && (
@@ -83,12 +83,12 @@ export default function NovaOrdemForm({ prestadores, visitas, chamados, orcament
       )}
 
       <label className="block">
-        <span className="block text-xs font-semibold text-marinho/70 mb-1">Instruções para o prestador (opcional)</span>
+        <span className="block text-xs font-semibold text-marinho/75 mb-1">Instruções para o prestador (opcional)</span>
         <textarea rows={4} value={f.descricao} onChange={set('descricao')} className={ent} placeholder="O que precisa ser visto ou feito, contato no local, horários…" />
       </label>
 
       <label className="block">
-        <span className="block text-xs font-semibold text-marinho/70 mb-1">Onde pegar as chaves (opcional)</span>
+        <span className="block text-xs font-semibold text-marinho/75 mb-1">Onde pegar as chaves (opcional)</span>
         <input value={f.chaves} onChange={set('chaves')} className={ent} placeholder="Ex.: portaria do condomínio com o João, imobiliária AE (Rua X, 100), caixinha com senha 1234…" />
       </label>
 

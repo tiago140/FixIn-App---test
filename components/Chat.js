@@ -86,7 +86,7 @@ export default function Chat({ orcamentoId, profile, mensagensIniciais }) {
     <div className="card p-4" id="chat">
       <h3 className="font-semibold text-sm mb-3">Chat deste orçamento</h3>
       <div ref={boxRef} className="max-h-72 overflow-y-auto space-y-2 mb-3 pr-1">
-        {mensagens.length === 0 && <div className="text-xs text-marinho/40">Nenhuma mensagem ainda.</div>}
+        {mensagens.length === 0 && <div className="text-xs text-marinho/75">Nenhuma mensagem ainda.</div>}
         {mensagens.map((m) => (
           <div key={m.id} className={`text-sm ${m.autor_id === profile.id ? 'text-right' : ''}`}>
             <div

@@ -28,20 +28,20 @@ export default async function PrestadorOrdens({ searchParams }) {
         ))}
       </div>
       {!lista.length ? (
-        <div className="border border-dashed border-linha rounded-xl p-8 text-center text-marinho/50">Nenhuma ordem {filtro ? 'neste status' : 'ainda'}.</div>
+        <div className="border border-dashed border-linha rounded-xl p-8 text-center text-marinho/75">Nenhuma ordem {filtro ? 'neste status' : 'ainda'}.</div>
       ) : (
         <div className="space-y-2">
           {lista.map((o) => (
             <Link key={o.id} href={`/prestador/ordens/${o.id}`} className="card rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 hover:shadow-md transition-shadow">
               <span className="min-w-0">
                 <span className="block font-semibold">{o.endereco}</span>
-                <span className="block text-xs text-marinho/55">{o.numero} · {ORIGEM_OS[o.origem]} · {fmtDataHoraSP(o.criado_em)}</span>
+                <span className="block text-xs text-marinho/75">{o.numero} · {ORIGEM_OS[o.origem]} · {fmtDataHoraSP(o.criado_em)}</span>
               </span>
               <span className="flex items-center gap-3">
                 {o.os_itens?.length > 0 && (
                   <span className="text-right leading-tight">
                     <span className="block font-mono text-sm font-semibold">{fmtBRL(totalItensOS(o.os_itens))}</span>
-                    <span className="block text-[11px] text-marinho/55">MO {fmtBRL(o.os_itens.reduce((s, i) => s + (Number(i.mo) || 0), 0))} · MA {fmtBRL(o.os_itens.reduce((s, i) => s + (Number(i.ma) || 0), 0))}</span>
+                    <span className="block text-[11px] text-marinho/75">MO {fmtBRL(o.os_itens.reduce((s, i) => s + (Number(i.mo) || 0), 0))} · MA {fmtBRL(o.os_itens.reduce((s, i) => s + (Number(i.ma) || 0), 0))}</span>
                   </span>
                 )}
                 <StatusOS status={o.status} />

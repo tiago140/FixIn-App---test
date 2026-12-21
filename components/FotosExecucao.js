@@ -59,7 +59,7 @@ export default function FotosExecucao({ os, fotos, linkFotos = null }) {
     <div id="fotos" className="card p-5 rounded-xl space-y-4 scroll-mt-20">
       <div>
         <h3 className="font-semibold">Fotos do serviço</h3>
-        <p className="text-xs text-marinho/50">Registre a obra em três momentos: Início, Execução (quantas quiser, durante o serviço) e Final. Para concluir é preciso ao menos uma foto do serviço pronto.</p>
+        <p className="text-xs text-marinho/75">Registre a obra em três momentos: Início, Execução (quantas quiser, durante o serviço) e Final. Para concluir é preciso ao menos uma foto do serviço pronto.</p>
       </div>
       {erro && <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded-lg">{erro}</div>}
 
@@ -68,7 +68,7 @@ export default function FotosExecucao({ os, fotos, linkFotos = null }) {
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex rounded-lg border border-linha overflow-hidden text-sm">
               {ETAPAS_FOTO.map(([v, r]) => (
-                <button key={v} type="button" onClick={() => setTipo(v)} className={`px-4 py-2 ${tipo === v ? 'bg-marinho text-white font-semibold' : 'bg-white'}`}>{r} <span className={`ml-1 text-xs ${tipo === v ? 'text-white/70' : 'text-marinho/50'}`}>({qtd(v)})</span></button>
+                <button key={v} type="button" onClick={() => setTipo(v)} className={`px-4 py-2 ${tipo === v ? 'bg-marinho text-white font-semibold' : 'bg-white'}`}>{r} <span className={`ml-1 text-xs ${tipo === v ? 'text-white/70' : 'text-marinho/75'}`}>({qtd(v)})</span></button>
               ))}
             </div>
             <button type="button" disabled={!!prog} onClick={() => input.current?.click()} className="bg-verde text-white rounded-lg px-4 py-2 text-sm font-semibold flex items-center gap-2 disabled:opacity-50"><Camera size={17} /> {prog || 'Tirar ou escolher fotos'}</button>
@@ -77,14 +77,14 @@ export default function FotosExecucao({ os, fotos, linkFotos = null }) {
           {linkFotos && (
             <div className="rounded-xl bg-papel border border-linha p-3 text-sm space-y-2">
               <div className="flex items-center gap-2 font-semibold"><Smartphone size={16} /> App da rua (sem login)</div>
-              <p className="text-xs text-marinho/60">Abra este link no celular, no local do serviço. Dá para instalar na tela inicial e tirar as fotos direto.</p>
+              <p className="text-xs text-marinho/75">Abra este link no celular, no local do serviço. Dá para instalar na tela inicial e tirar as fotos direto.</p>
               <div className="flex gap-2"><input readOnly value={linkFotos} className={`${ent} font-mono text-xs`} /><button type="button" onClick={copiar} className="border border-linha bg-white rounded-lg px-3 text-sm flex items-center gap-1"><Copy size={14} /> {copiado ? 'Copiado' : 'Copiar'}</button></div>
             </div>
           )}
         </>
       )}
 
-      {fotos.length === 0 ? <p className="text-sm text-marinho/50">Nenhuma foto enviada nesta rodada.</p> : (
+      {fotos.length === 0 ? <p className="text-sm text-marinho/75">Nenhuma foto enviada nesta rodada.</p> : (
         <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-5 gap-2">
           {fotos.map((f) => (
             <div key={f.id} className="relative">
@@ -105,7 +105,7 @@ export default function FotosExecucao({ os, fotos, linkFotos = null }) {
           <button disabled={ocupado || qtdDepois === 0} onClick={concluir} className="bg-marinho text-white rounded-lg px-5 py-2.5 text-sm font-semibold flex items-center gap-2 disabled:opacity-40">
             <CheckCircle2 size={17} /> {ocupado ? 'Enviando…' : os.status === 'reprovada' ? 'Reenviar conclusão' : 'Concluir serviço'}
           </button>
-          {qtdDepois === 0 && <p className="text-xs text-marinho/50">Envie ao menos uma foto &quot;Final&quot; para liberar o botão.</p>}
+          {qtdDepois === 0 && <p className="text-xs text-marinho/75">Envie ao menos uma foto &quot;Final&quot; para liberar o botão.</p>}
         </div>
       )}
     </div>

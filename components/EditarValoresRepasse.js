@@ -33,9 +33,9 @@ export default function EditarValoresRepasse({ osId, itens, recebido, varias }) 
   const ent = 'w-28 border border-linha rounded-lg px-2 py-1.5 text-right font-mono text-sm';
   return (
     <div className="card rounded-xl overflow-x-auto">
-      <div className="px-5 py-3 border-b border-linha font-semibold">Valores a repassar ao prestador <span className="text-xs font-normal text-marinho/50">· você pode editar</span></div>
+      <div className="px-5 py-3 border-b border-linha font-semibold">Valores a repassar ao prestador <span className="text-xs font-normal text-marinho/75">· você pode editar</span></div>
       <table className="w-full text-sm">
-        <thead><tr className="text-left text-[11px] uppercase tracking-wide text-marinho/50 border-b border-linha">
+        <thead><tr className="text-left text-[11px] uppercase tracking-wide text-marinho/75 border-b border-linha">
           <th className="px-5 py-2">Ambiente</th><th className="px-3 py-2">Serviço</th><th className="px-3 py-2 text-right">Mão de obra (MO)</th><th className="px-3 py-2 text-right">Material (MA)</th><th className="px-5 py-2 text-right">Subtotal</th>
         </tr></thead>
         <tbody>
@@ -51,16 +51,16 @@ export default function EditarValoresRepasse({ osId, itens, recebido, varias }) 
         </tbody>
       </table>
       <div className="p-5 border-t border-linha space-y-1.5 text-sm bg-papel">
-        <div className="flex justify-between"><span className="text-marinho/60">Total de mão de obra</span><span className="font-mono font-semibold">{fmtBRL(totMO)}</span></div>
-        <div className="flex justify-between"><span className="text-marinho/60">Total de material</span><span className="font-mono font-semibold">{fmtBRL(totMA)}</span></div>
+        <div className="flex justify-between"><span className="text-marinho/75">Total de mão de obra</span><span className="font-mono font-semibold">{fmtBRL(totMO)}</span></div>
+        <div className="flex justify-between"><span className="text-marinho/75">Total de material</span><span className="font-mono font-semibold">{fmtBRL(totMA)}</span></div>
         <div className="flex justify-between text-base"><span className="font-semibold">Você repassa ao prestador</span><span className="font-mono font-bold">{fmtBRL(repasse)}</span></div>
         {recebido != null && (<>
-          <div className="flex justify-between border-t border-linha pt-2"><span className="text-marinho/60">Você recebe do cliente{varias ? ' (orçamento inteiro, com todas as ordens)' : ''}</span><span className="font-mono font-semibold">{fmtBRL(recebido)}</span></div>
+          <div className="flex justify-between border-t border-linha pt-2"><span className="text-marinho/75">Você recebe do cliente{varias ? ' (orçamento inteiro, com todas as ordens)' : ''}</span><span className="font-mono font-semibold">{fmtBRL(recebido)}</span></div>
           <div className={`flex justify-between text-base ${fica < 0 ? 'text-erro' : 'text-sucesso'}`}><span className="font-semibold">{fica < 0 ? 'Prejuízo' : 'Fica com a FixIn'}</span><span className="font-mono font-bold">{fmtBRL(fica)}{pct != null && !varias ? ` (${pct.toFixed(1).replace('.', ',')}%)` : ''}</span></div>
         </>)}
         <div className="flex items-center gap-3 pt-2">
           <button disabled={ocupado || !mudou} onClick={salvar} className="bg-verde text-white rounded-lg px-5 py-2.5 text-sm font-semibold disabled:opacity-50">{ocupado ? 'Salvando…' : 'Salvar valores'}</button>
-          {msg && <span className="text-sm text-marinho/70">{msg}</span>}
+          {msg && <span className="text-sm text-marinho/75">{msg}</span>}
         </div>
       </div>
     </div>

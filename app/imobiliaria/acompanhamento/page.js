@@ -31,11 +31,11 @@ export default async function AcompanhamentoImobiliaria({ searchParams }) {
       <PageHeader icone="acompanhamento" titulo="Acompanhamento de obras" etiqueta={profile.empresa} subtitulo="Veja em que pé está cada obra, com fotos e o que foi feito" />
       <div className="flex flex-wrap gap-2 mb-4">
         {FILTROS.map(([v, l]) => (
-          <Link key={v} href={v ? `/imobiliaria/acompanhamento?f=${v}` : '/imobiliaria/acompanhamento'} className={`text-sm rounded-full px-3.5 py-1.5 border ${f === v ? 'bg-marinho text-white border-marinho' : 'bg-white border-linha text-marinho/70'}`}>{l}{v === '' ? ` (${todas.filter((a) => a.etapa !== 'concluida').length})` : ''}</Link>
+          <Link key={v} href={v ? `/imobiliaria/acompanhamento?f=${v}` : '/imobiliaria/acompanhamento'} className={`text-sm rounded-full px-3.5 py-1.5 border ${f === v ? 'bg-marinho text-white border-marinho' : 'bg-white border-linha text-marinho/75'}`}>{l}{v === '' ? ` (${todas.filter((a) => a.etapa !== 'concluida').length})` : ''}</Link>
         ))}
       </div>
       {lista.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-linha bg-white p-8 text-center text-marinho/60">Nenhuma obra em acompanhamento. Quando uma obra sua começar, ela aparece aqui.</div>
+        <div className="rounded-xl border border-dashed border-linha bg-white p-8 text-center text-marinho/75">Nenhuma obra em acompanhamento. Quando uma obra sua começar, ela aparece aqui.</div>
       ) : (
         <div className="grid md:grid-cols-2 gap-3">
           {lista.map((a) => { const o = mapa[a.orcamento_id]; return <CartaoObra key={a.id} href={`/imobiliaria/acompanhamento/${a.id}`} a={a} numero={o.numero} endereco={o.endereco} />; })}

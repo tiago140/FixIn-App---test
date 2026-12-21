@@ -69,7 +69,7 @@ export default function NovoAcessoForm({ clientes, podeCriarMaster = false, tipo
       {erro && <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded">{erro}</div>}
 
       <div>
-        <label className="block text-xs text-marinho/60 mb-1">Tipo de usuário</label>
+        <label className="block text-xs text-marinho/75 mb-1">Tipo de usuário</label>
         <select value={form.role} onChange={set('role')} className="w-full border border-linha rounded px-3 py-2 bg-papel">
           {podeCriarMaster && <option value="master">Funcionário FixIn — acesso total (master)</option>}
           <option value="imobiliaria">Imobiliária (cliente)</option>
@@ -84,7 +84,7 @@ export default function NovoAcessoForm({ clientes, podeCriarMaster = false, tipo
       {!ehMaster && (
         <>
           <div>
-            <label className="block text-xs text-marinho/60 mb-1">Imobiliária vinculada</label>
+            <label className="block text-xs text-marinho/75 mb-1">Imobiliária vinculada</label>
             <select value={form.cliente_id} onChange={set('cliente_id')} className="w-full border border-linha rounded px-3 py-2 bg-papel">
               {(clientes || []).map((c) => (
                 <option key={c.id} value={c.id}>{c.nome_empresa}</option>
@@ -95,7 +95,7 @@ export default function NovoAcessoForm({ clientes, podeCriarMaster = false, tipo
             )}
           </div>
           <div>
-            <label className="block text-xs text-marinho/60 mb-1">Setor / nível de acesso</label>
+            <label className="block text-xs text-marinho/75 mb-1">Setor / nível de acesso</label>
             <select value={form.subrole} onChange={set('subrole')} className="w-full border border-linha rounded px-3 py-2 bg-papel">
               <option value="admin">Administrador (acessa tudo, cria outros usuários)</option>
               <option value="operacional">Operacional (só solicita e acompanha orçamentos)</option>
@@ -105,19 +105,19 @@ export default function NovoAcessoForm({ clientes, podeCriarMaster = false, tipo
       )}
 
       <div>
-        <label className="block text-xs text-marinho/60 mb-1">Nome completo</label>
+        <label className="block text-xs text-marinho/75 mb-1">Nome completo</label>
         <input value={form.nome_completo} onChange={set('nome_completo')} required className="w-full border border-linha rounded px-3 py-2 bg-papel" />
       </div>
       <div>
-        <label className="block text-xs text-marinho/60 mb-1">CPF (opcional)</label>
+        <label className="block text-xs text-marinho/75 mb-1">CPF (opcional)</label>
         <input value={form.cpf} onChange={set('cpf')} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
       </div>
       <div>
-        <label className="block text-xs text-marinho/60 mb-1">E-mail de login</label>
+        <label className="block text-xs text-marinho/75 mb-1">E-mail de login</label>
         <input type="email" value={form.email} onChange={set('email')} required className="w-full border border-linha rounded px-3 py-2 bg-papel" />
       </div>
       <div>
-        <label className="block text-xs text-marinho/60 mb-1">Senha inicial (mín. {SENHA_MIN} caracteres)</label>
+        <label className="block text-xs text-marinho/75 mb-1">Senha inicial (mín. {SENHA_MIN} caracteres)</label>
         <div className="flex gap-2">
           <input value={form.senha} onChange={set('senha')} required minLength={SENHA_MIN} className="flex-1 border border-linha rounded px-3 py-2 bg-papel" />
           <button type="button" onClick={() => setForm((f) => ({ ...f, senha: gerarSenha() }))} className="text-xs border border-linha rounded px-3 bg-white hover:bg-papel whitespace-nowrap">Gerar senha</button>

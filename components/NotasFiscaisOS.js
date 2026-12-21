@@ -63,7 +63,7 @@ export default function NotasFiscaisOS({ os, notas }) {
           <button type="button" disabled={ocupado} onClick={() => input.current?.click()} className="border border-linha bg-white rounded-lg px-4 py-2 text-sm font-semibold flex items-center gap-2 disabled:opacity-50"><Upload size={16} /> {ocupado ? 'Enviando…' : 'Anexar nota fiscal'}</button>
           <input ref={input} type="file" accept="application/pdf,image/jpeg,image/png" onChange={subir} className="hidden" />
         </div>
-      ) : <p className="text-sm text-marinho/50">Você poderá anexar a nota depois de concluir o serviço.</p>}
+      ) : <p className="text-sm text-marinho/75">Você poderá anexar a nota depois de concluir o serviço.</p>}
     </div>
   );
 }

@@ -37,7 +37,7 @@ export default async function ContasSecao({ supabase }) {
   return (
     <section id="contas" className="mb-10 scroll-mt-20">
       <h2 className="font-semibold text-xl mb-1">Contas a receber e a pagar</h2>
-      <p className="text-xs text-marinho/50 mb-3">Controle interno, visível somente para você</p>
+      <p className="text-xs text-marinho/75 mb-3">Controle interno, visível somente para você</p>
       <PainelLancamentos
         lancamentos={lancamentos || []}
         clientes={clientes || []}

@@ -48,7 +48,7 @@ export default async function DrePage({ searchParams }) {
 
   const link = (a, r) => `/master/financeiro/dre?ano=${a}&regime=${r}${filtroOrc ? `&orc=${filtroOrc}` : filtroCliente ? `&cliente=${filtroCliente}` : ''}`;
   const pct = (v) => (tRec > 0 ? `${((v / tRec) * 100).toFixed(1).replace('.', ',')}%` : '—');
-  const cel = (v, neg) => (v === 0 ? <span className="text-marinho/30">–</span> : <span className={v < 0 || neg ? 'text-red-700' : ''}>{neg ? '(' : ''}{fmtBRL(Math.abs(v))}{neg ? ')' : ''}</span>);
+  const cel = (v, neg) => (v === 0 ? <span className="text-marinho/75">–</span> : <span className={v < 0 || neg ? 'text-red-700' : ''}>{neg ? '(' : ''}{fmtBRL(Math.abs(v))}{neg ? ')' : ''}</span>);
 
   const tRes = totalAno(d.resultado);
   const tMargem = totalAno(d.margem);
@@ -88,34 +88,34 @@ export default async function DrePage({ searchParams }) {
         <span className="rounded-full px-4 py-1.5 bg-marinho text-white font-medium mr-2">DRE gerencial</span>
         <Link href={link(ano, 'caixa')} className={`rounded-lg px-3 py-1.5 border ${regime === 'caixa' ? 'bg-marinho text-white border-marinho' : 'border-linha'}`}>Caixa (o que foi pago)</Link>
         <Link href={link(ano, 'previsto')} className={`rounded-lg px-3 py-1.5 border ${regime === 'previsto' ? 'bg-marinho text-white border-marinho' : 'border-linha'}`}>Previsto (tudo lançado)</Link>
-        <span className="mx-2 text-marinho/30">|</span>
+        <span className="mx-2 text-marinho/75">|</span>
         <Link href={link(ano - 1, regime)} className="rounded-lg px-3 py-1.5 border border-linha">‹ {ano - 1}</Link>
         <span className="font-semibold">{ano}</span>
         {ano < anoAtual + 1 && <Link href={link(ano + 1, regime)} className="rounded-lg px-3 py-1.5 border border-linha">{ano + 1} ›</Link>}
       </div>
       <div className="mb-3"><ExportarCsv nome={`dre-${ano}-${regime}`} cabecalho={['Linha', ...MESES, 'Ano']} linhas={linhas.map((l) => [l.n.replace(/^\([+–=]\)\s*/, ''), ...l.a.map((v) => (l.neg ? -v : v)), l.neg ? -totalAno(l.a) : totalAno(l.a)])} /></div>
-      <p className="text-xs text-marinho/60 mb-3">
+      <p className="text-xs text-marinho/75 mb-3">
         {regime === 'caixa'
           ? 'Caixa: conta só o dinheiro que realmente entrou e saiu, no mês em que foi pago.'
           : 'Previsto: conta todo valor lançado (pago ou não), no mês do vencimento. Mostra o que ainda vai entrar e sair.'}
       </p>
       <form method="get" className="card rounded-xl p-3 mb-5 flex flex-wrap items-end gap-3 text-sm">
         <input type="hidden" name="ano" value={ano} /><input type="hidden" name="regime" value={regime} />
-        <label className="flex flex-col gap-0.5 text-[10.5px] uppercase tracking-wide font-semibold text-marinho/60">Imobiliária
+        <label className="flex flex-col gap-0.5 text-[10.5px] uppercase tracking-wide font-semibold text-marinho/75">Imobiliária
           <select name="cliente" defaultValue={filtroCliente} className="border border-linha rounded-lg bg-white px-2 py-2 text-sm normal-case font-normal text-marinho min-w-[14rem]">
             <option value="">Todas (empresa toda)</option>
             {(clientes || []).map((c) => <option key={c.id} value={c.id}>{c.nome_empresa}</option>)}
           </select>
         </label>
-        <label className="flex flex-col gap-0.5 text-[10.5px] uppercase tracking-wide font-semibold text-marinho/60">Obra (orçamento)
+        <label className="flex flex-col gap-0.5 text-[10.5px] uppercase tracking-wide font-semibold text-marinho/75">Obra (orçamento)
           <select name="orc" defaultValue={filtroOrc} className="border border-linha rounded-lg bg-white px-2 py-2 text-sm normal-case font-normal text-marinho min-w-[16rem]">
             <option value="">Todas</option>
             {obras.map((o) => <option key={o.id} value={o.id}>{o.numero} · {o.endereco}</option>)}
           </select>
         </label>
         <button className="rounded-lg bg-marinho text-white font-medium px-4 py-2">Ver DRE</button>
-        {(filtroCliente || filtroOrc) && <Link href={`/master/financeiro/dre?ano=${ano}&regime=${regime}`} className="underline text-marinho/70 pb-2">Limpar</Link>}
-        {escopoNome && <span className="ml-auto text-xs text-marinho/60 pb-2">Mostrando só: <b className="text-marinho">{escopoNome}</b> (despesas gerais da empresa ficam de fora)</span>}
+        {(filtroCliente || filtroOrc) && <Link href={`/master/financeiro/dre?ano=${ano}&regime=${regime}`} className="underline text-marinho/75 pb-2">Limpar</Link>}
+        {escopoNome && <span className="ml-auto text-xs text-marinho/75 pb-2">Mostrando só: <b className="text-marinho">{escopoNome}</b> (despesas gerais da empresa ficam de fora)</span>}
       </form>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
@@ -128,12 +128,12 @@ export default async function DrePage({ searchParams }) {
       <div className="grid lg:grid-cols-2 gap-4 mb-5">
         <div className="card rounded-xl p-5">
           <h3 className="font-semibold text-marinho mb-0.5">Receita x saídas, mês a mês</h3>
-          <p className="text-xs text-marinho/50 mb-3">{regime === 'caixa' ? 'Dinheiro que entrou e saiu' : 'Tudo que está lançado'} em {ano}</p>
+          <p className="text-xs text-marinho/75 mb-3">{regime === 'caixa' ? 'Dinheiro que entrou e saiu' : 'Tudo que está lançado'} em {ano}</p>
           <BarrasMensais altura={230} dados={dadosMes} series={[{ chave: 'Receita', nome: 'Receita', cor: '#3F7A5E' }, { chave: 'Saídas', nome: 'Saídas', cor: '#B8862E' }]} />
         </div>
         <div className="card rounded-xl p-5">
           <h3 className="font-semibold text-marinho mb-0.5">Para onde vai cada R$ 1 de receita</h3>
-          <p className="text-xs text-marinho/50 mb-3">Como a receita do ano se divide entre custos, impostos e o que sobra</p>
+          <p className="text-xs text-marinho/75 mb-3">Como a receita do ano se divide entre custos, impostos e o que sobra</p>
           <Rosca altura={190} centroTitulo="receita" dados={composicao} />
         </div>
       </div>
@@ -141,7 +141,7 @@ export default async function DrePage({ searchParams }) {
       <div className="card overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
-            <tr className="text-left text-marinho/60 border-b border-linha">
+            <tr className="text-left text-marinho/75 border-b border-linha">
               <th className="p-2 min-w-[210px] sticky left-0 bg-white">Linha</th>
               {MESES.map((m) => <th key={m} className="p-2 text-right">{m}</th>)}
               <th className="p-2 text-right">Ano</th>
@@ -157,7 +157,7 @@ export default async function DrePage({ searchParams }) {
                   <td className={`p-2 sticky left-0 ${forte ? 'bg-papel' : 'bg-white'}`}>{l.n}</td>
                   {l.a.map((v, i) => <td key={i} className="p-2 text-right whitespace-nowrap">{cel(v, l.neg)}</td>)}
                   <td className="p-2 text-right whitespace-nowrap">{cel(tot, l.neg)}</td>
-                  <td className="p-2 text-right text-marinho/60">{pct(tot)}</td>
+                  <td className="p-2 text-right text-marinho/75">{pct(tot)}</td>
                 </tr>
               );
             })}
@@ -166,17 +166,17 @@ export default async function DrePage({ searchParams }) {
       </div>
       {!escopoNome && porCliente.length > 0 && (
         <div className="card rounded-xl overflow-x-auto mt-6">
-          <div className="px-4 py-3 border-b border-linha"><h3 className="font-semibold text-marinho">Resultado por imobiliária em {ano}</h3><p className="text-xs text-marinho/50">Receita menos prestadores, material e impostos de cada uma. Clique para abrir a DRE dela.</p></div>
+          <div className="px-4 py-3 border-b border-linha"><h3 className="font-semibold text-marinho">Resultado por imobiliária em {ano}</h3><p className="text-xs text-marinho/75">Receita menos prestadores, material e impostos de cada uma. Clique para abrir a DRE dela.</p></div>
           <table className="w-full text-sm">
-            <thead><tr className="text-left text-xs text-marinho/60 border-b border-linha"><th className="p-3">Imobiliária</th><th className="p-3 text-right">Receita</th><th className="p-3 text-right">Custos</th><th className="p-3 text-right">Resultado</th><th className="p-3 text-right">Margem</th></tr></thead>
+            <thead><tr className="text-left text-xs text-marinho/75 border-b border-linha"><th className="p-3">Imobiliária</th><th className="p-3 text-right">Receita</th><th className="p-3 text-right">Custos</th><th className="p-3 text-right">Resultado</th><th className="p-3 text-right">Margem</th></tr></thead>
             <tbody>
               {porCliente.map((r) => (
                 <tr key={r.id} className="border-b border-linha/60 hover:bg-papel">
                   <td className="p-3"><Link href={`/master/financeiro/dre?ano=${ano}&regime=${regime}&cliente=${r.id}`} className="font-semibold text-marinho underline">{r.nome}</Link></td>
                   <td className="p-3 text-right whitespace-nowrap">{fmtBRL(r.rec)}</td>
-                  <td className="p-3 text-right whitespace-nowrap text-marinho/70">{fmtBRL(r.custos)}</td>
+                  <td className="p-3 text-right whitespace-nowrap text-marinho/75">{fmtBRL(r.custos)}</td>
                   <td className={`p-3 text-right whitespace-nowrap font-semibold ${r.res < 0 ? 'text-red-700' : 'text-sucesso'}`}>{fmtBRL(r.res)}</td>
-                  <td className="p-3 text-right whitespace-nowrap text-marinho/70">{r.pct == null ? '—' : `${r.pct.toFixed(1).replace('.', ',')}%`}</td>
+                  <td className="p-3 text-right whitespace-nowrap text-marinho/75">{r.pct == null ? '—' : `${r.pct.toFixed(1).replace('.', ',')}%`}</td>
                 </tr>
               ))}
             </tbody>
@@ -184,7 +184,7 @@ export default async function DrePage({ searchParams }) {
         </div>
       )}
 
-      <p className="text-xs text-marinho/50 mt-3">Cancelados ficam de fora. Para cada lançamento escolha a categoria certa em Financeiro: é ela que decide em qual linha da DRE o valor aparece.</p>
+      <p className="text-xs text-marinho/75 mt-3">Cancelados ficam de fora. Para cada lançamento escolha a categoria certa em Financeiro: é ela que decide em qual linha da DRE o valor aparece.</p>
     </AppShell>
   );
 }

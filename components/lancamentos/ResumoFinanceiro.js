@@ -35,7 +35,7 @@ export default function ResumoFinanceiro({ lancamentos, hoje }) {
     <div className="grid xl:grid-cols-3 gap-4 mb-6">
       <div className="card rounded-xl p-5">
         <h3 className="font-semibold text-marinho mb-0.5">A receber: distribuição</h3>
-        <p className="text-xs text-marinho/50 mb-3">Quanto já caiu, o que está em dia e o que está atrasado</p>
+        <p className="text-xs text-marinho/75 mb-3">Quanto já caiu, o que está em dia e o que está atrasado</p>
         <Rosca vertical altura={170} centroTitulo="total" dados={[
           { nome: 'Já caiu', valor: recebido, cor: '#3F7A5E' },
           { nome: 'A receber em dia', valor: recEmDia, cor: '#3B6B8C' },
@@ -44,7 +44,7 @@ export default function ResumoFinanceiro({ lancamentos, hoje }) {
       </div>
       <div className="card rounded-xl p-5">
         <h3 className="font-semibold text-marinho mb-0.5">A pagar: distribuição</h3>
-        <p className="text-xs text-marinho/50 mb-3">Prestadores e despesas: pago, a pagar e atrasado</p>
+        <p className="text-xs text-marinho/75 mb-3">Prestadores e despesas: pago, a pagar e atrasado</p>
         <Rosca vertical altura={170} centroTitulo="total" dados={[
           { nome: 'Já pago', valor: pago, cor: '#3F7A5E' },
           { nome: 'A pagar em dia', valor: pagEmDia, cor: '#B8862E' },
@@ -53,7 +53,7 @@ export default function ResumoFinanceiro({ lancamentos, hoje }) {
       </div>
       <div className="card rounded-xl p-5">
         <h3 className="font-semibold text-marinho mb-0.5">Entrou x saiu</h3>
-        <p className="text-xs text-marinho/50 mb-3">Últimos 6 meses, pelo dia do pagamento · saldo {fmtBRL(meses.reduce((a, m) => a + m.Entrou - m.Saiu, 0))}</p>
+        <p className="text-xs text-marinho/75 mb-3">Últimos 6 meses, pelo dia do pagamento · saldo {fmtBRL(meses.reduce((a, m) => a + m.Entrou - m.Saiu, 0))}</p>
         <BarrasMensais altura={190} dados={meses} series={[{ chave: 'Entrou', nome: 'Entrou', cor: '#3F7A5E' }, { chave: 'Saiu', nome: 'Saiu', cor: '#B8862E' }]} />
       </div>
     </div>

@@ -61,7 +61,7 @@ export default function AlvoRolagem({ alvo, n = 1, rotulo, children, dica = true
       className={`relative cursor-pointer group transition hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-marinho rounded-lg ${className}`}
     >
       {children}
-      {dica && <ChevronDown size={16} className="absolute right-3 bottom-2 text-marinho/35 group-hover:text-marinho/70" />}
+      {dica && <ChevronDown size={16} className="absolute right-3 bottom-2 text-marinho/75 group-hover:text-marinho/75" />}
     </div>
   );
 }

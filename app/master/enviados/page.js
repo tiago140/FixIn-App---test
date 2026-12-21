@@ -60,7 +60,7 @@ export default async function EnviadosPage({ searchParams }) {
     if (u) q.set('u', u); if (c) q.set('c', c); if (s) q.set('so', s);
     return `/master/enviados?${q}`;
   };
-  const chip = (ativo) => `text-sm rounded-full px-3.5 py-1.5 border ${ativo ? 'bg-marinho text-white border-marinho' : 'bg-white border-linha text-marinho/70'}`;
+  const chip = (ativo) => `text-sm rounded-full px-3.5 py-1.5 border ${ativo ? 'bg-marinho text-white border-marinho' : 'bg-white border-linha text-marinho/75'}`;
 
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
@@ -70,19 +70,19 @@ export default async function EnviadosPage({ searchParams }) {
         <div className="flex flex-wrap gap-2">
           {PERIODOS.map(([v, l]) => <Link key={v} href={url({ p: v })} className={chip(!personalizado && p === v)}>{l}</Link>)}
         </div>
-        <form className="flex flex-wrap items-end gap-3 text-xs text-marinho/60" action="/master/enviados">
+        <form className="flex flex-wrap items-end gap-3 text-xs text-marinho/75" action="/master/enviados">
           <label>De <input type="date" name="de" defaultValue={de} className="block border border-linha rounded-lg px-2 py-1.5 bg-papel text-sm text-marinho" /></label>
           <label>Até <input type="date" name="ate" defaultValue={ate} className="block border border-linha rounded-lg px-2 py-1.5 bg-papel text-sm text-marinho" /></label>
           {quem && <input type="hidden" name="u" value={quem} />}{cli && <input type="hidden" name="c" value={cli} />}{so && <input type="hidden" name="so" value={so} />}
           <button className="border border-linha rounded-lg px-3 py-1.5 text-sm text-marinho bg-white">Ver período</button>
         </form>
         <div className="flex flex-wrap gap-2 items-center">
-          <span className="text-xs text-marinho/50">Quem fez</span>
+          <span className="text-xs text-marinho/75">Quem fez</span>
           <Link href={url({ u: '' })} className={chip(!quem)}>Todos</Link>
           {(equipe || []).map((e) => <Link key={e.id} href={url({ u: e.id })} className={chip(quem === e.id)}>{(e.nome_completo || '').split(' ')[0]}</Link>)}
         </div>
         <div className="flex flex-wrap gap-2 items-center">
-          <span className="text-xs text-marinho/50">Mostrar</span>
+          <span className="text-xs text-marinho/75">Mostrar</span>
           <Link href={url({ so: '' })} className={chip(!so)}>Feitos e enviados</Link>
           <Link href={url({ so: 'enviados' })} className={chip(so === 'enviados')}>Só enviados</Link>
           <form action="/master/enviados" className="ml-auto flex gap-2 items-center">
@@ -96,7 +96,7 @@ export default async function EnviadosPage({ searchParams }) {
 
       <div className="grid grid-cols-3 gap-3 mb-5">
         {[['Feitos', nFeitos], ['Enviados', nEnviados], ['Soma dos totais', fmtBRL(soma)]].map(([r, v]) => (
-          <div key={r} className="card rounded-xl p-4"><span className="block text-xs text-marinho/55">{r}</span><span className="block text-2xl font-bold mt-1">{v}</span></div>
+          <div key={r} className="card rounded-xl p-4"><span className="block text-xs text-marinho/75">{r}</span><span className="block text-2xl font-bold mt-1">{v}</span></div>
         ))}
       </div>
 
@@ -104,25 +104,25 @@ export default async function EnviadosPage({ searchParams }) {
         <div className="card rounded-xl p-4 mb-5">
           <h2 className="font-semibold text-sm mb-2">Por pessoa</h2>
           <ul className="divide-y divide-linha text-sm">
-            {pessoas.map((x) => <li key={x.id} className="py-1.5 flex justify-between gap-3"><span>{x.nome || '—'}</span><span className="text-marinho/60">{x.feitos} feito(s) · <b className="text-marinho">{x.enviados}</b> enviado(s)</span></li>)}
+            {pessoas.map((x) => <li key={x.id} className="py-1.5 flex justify-between gap-3"><span>{x.nome || '—'}</span><span className="text-marinho/75">{x.feitos} feito(s) · <b className="text-marinho">{x.enviados}</b> enviado(s)</span></li>)}
           </ul>
         </div>
       )}
 
       {linhas.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-linha bg-white p-8 text-center text-marinho/60">Nenhum orçamento feito ou enviado neste período com esses filtros.</div>
+        <div className="rounded-xl border border-dashed border-linha bg-white p-8 text-center text-marinho/75">Nenhum orçamento feito ou enviado neste período com esses filtros.</div>
       ) : (
         <div className="card rounded-xl overflow-x-auto">
           <table className="w-full text-sm">
-            <thead><tr className="text-left text-xs text-marinho/50 border-b border-linha"><th className="p-3">Orçamento</th><th className="p-3">Imobiliária / endereço</th><th className="p-3 text-right">Total</th><th className="p-3">Feito por</th><th className="p-3">Enviado</th><th className="p-3">Situação</th></tr></thead>
+            <thead><tr className="text-left text-xs text-marinho/75 border-b border-linha"><th className="p-3">Orçamento</th><th className="p-3">Imobiliária / endereço</th><th className="p-3 text-right">Total</th><th className="p-3">Feito por</th><th className="p-3">Enviado</th><th className="p-3">Situação</th></tr></thead>
             <tbody>
               {linhas.map(({ o, r, total }) => (
                 <tr key={o.id} className="border-b border-linha last:border-0 align-top">
                   <td className="p-3 font-semibold whitespace-nowrap"><Link href={`/master/orcamentos/${o.id}`} className="underline">{o.numero}</Link></td>
-                  <td className="p-3"><div>{o.clientes?.nome_empresa}</div><div className="text-xs text-marinho/55">{o.endereco}</div></td>
+                  <td className="p-3"><div>{o.clientes?.nome_empresa}</div><div className="text-xs text-marinho/75">{o.endereco}</div></td>
                   <td className="p-3 text-right whitespace-nowrap">{fmtBRL(total)}</td>
-                  <td className="p-3"><div>{r.feitoPor || '—'}</div><div className="text-xs text-marinho/55">{fmtDataHoraSP(r.feitoEm)}</div></td>
-                  <td className="p-3">{r.enviadoEm ? <><div>{r.enviadoPor || '—'}</div><div className="text-xs text-marinho/55">{fmtDataHoraSP(r.enviadoEm)}</div></> : <span className="text-xs text-alerta">Ainda não enviado</span>}</td>
+                  <td className="p-3"><div>{r.feitoPor || '—'}</div><div className="text-xs text-marinho/75">{fmtDataHoraSP(r.feitoEm)}</div></td>
+                  <td className="p-3">{r.enviadoEm ? <><div>{r.enviadoPor || '—'}</div><div className="text-xs text-marinho/75">{fmtDataHoraSP(r.enviadoEm)}</div></> : <span className="text-xs text-alerta">Ainda não enviado</span>}</td>
                   <td className="p-3"><StatusTag status={o.status} /></td>
                 </tr>
               ))}
@@ -130,7 +130,7 @@ export default async function EnviadosPage({ searchParams }) {
           </table>
         </div>
       )}
-      <p className="text-xs text-marinho/45 mt-3">“Feito” = alguém gerou o PDF do orçamento; “Enviado” = enviou por e-mail. Horários de Brasília. A semana vai de segunda a domingo.</p>
+      <p className="text-xs text-marinho/75 mt-3">“Feito” = alguém gerou o PDF do orçamento; “Enviado” = enviou por e-mail. Horários de Brasília. A semana vai de segunda a domingo.</p>
     </AppShell>
   );
 }

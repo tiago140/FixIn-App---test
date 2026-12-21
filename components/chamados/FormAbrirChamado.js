@@ -30,13 +30,13 @@ export default function FormAbrirChamado({ slug, imobiliaria }) {
       <div className="bg-white border border-linha rounded-lg p-6 text-center">
         <div className="text-4xl mb-2">✅</div>
         <h2 className="font-slab text-2xl font-bold text-marinho">Chamado {ok.numero || ''} aberto!</h2>
-        <p className="text-marinho/70 mt-2">A {imobiliaria} já foi avisada. Guarde o link abaixo: é por ele que você acompanha, conversa e aprova o orçamento.</p>
+        <p className="text-marinho/75 mt-2">A {imobiliaria} já foi avisada. Guarde o link abaixo: é por ele que você acompanha, conversa e aprova o orçamento.</p>
         {ok.codigo && (
           <div className="mt-4 border-2 border-dashed border-marinho/40 rounded-lg p-4 bg-fundo">
-            <div className="text-xs uppercase tracking-wide text-marinho/60">Seu protocolo — salve ou tire um print</div>
+            <div className="text-xs uppercase tracking-wide text-marinho/75">Seu protocolo — salve ou tire um print</div>
             <div className="font-mono text-lg font-bold text-marinho mt-1">{ok.numero}</div>
             <div className="font-mono text-3xl font-bold tracking-[0.25em] text-marinho">{ok.codigo.slice(0, 3)}-{ok.codigo.slice(3)}</div>
-            <p className="text-xs text-marinho/70 mt-2">Se perder o link, entre em “Já abri um chamado e perdi o link” e informe seu e-mail ou telefone e este código. Ele não será mostrado de novo.</p>
+            <p className="text-xs text-marinho/75 mt-2">Se perder o link, entre em “Já abri um chamado e perdi o link” e informe seu e-mail ou telefone e este código. Ele não será mostrado de novo.</p>
           </div>
         )}
         {link && (
@@ -44,7 +44,7 @@ export default function FormAbrirChamado({ slug, imobiliaria }) {
             <a href={link} className="block mt-4 bg-marinho text-white font-semibold rounded-md px-4 py-3">Acompanhar meu chamado</a>
             <div className="mt-3 text-xs break-all bg-fundo border border-linha rounded p-2">{link}</div>
             <button type="button" onClick={() => { navigator.clipboard?.writeText(link); setCopiado(true); }} className="mt-2 text-sm underline text-marinho">{copiado ? 'Link copiado!' : 'Copiar link'}</button>
-            <p className="text-xs text-marinho/70 mt-3">{ok.email_enviado ? 'Também enviamos este link para o seu e-mail.' : 'Se informou e-mail, enviaremos o link também por lá.'} Perdeu? Use “Recuperar link” na página de chamados.</p>
+            <p className="text-xs text-marinho/75 mt-3">{ok.email_enviado ? 'Também enviamos este link para o seu e-mail.' : 'Se informou e-mail, enviaremos o link também por lá.'} Perdeu? Use “Recuperar link” na página de chamados.</p>
             <p className="text-xs text-erro mt-2">Este link é pessoal: quem tiver acesso a ele vê o chamado. Não compartilhe.</p>
           </>
         )}
@@ -66,7 +66,7 @@ export default function FormAbrirChamado({ slug, imobiliaria }) {
         <div><label className="text-sm font-semibold text-marinho">E-mail</label><input name="email" type="email" maxLength={200} className={campo} /></div>
         <div><label className="text-sm font-semibold text-marinho">Telefone / WhatsApp</label><input name="telefone" maxLength={30} className={campo} /></div>
       </div>
-      <p className="text-xs text-marinho/50 -mt-2">Informe pelo menos um dos dois.</p>
+      <p className="text-xs text-marinho/75 -mt-2">Informe pelo menos um dos dois.</p>
       <div><label className="text-sm font-semibold text-marinho">Endereço do imóvel *</label><input name="endereco" required maxLength={250} className={campo} /></div>
       <div><label className="text-sm font-semibold text-marinho">Assunto *</label><input name="titulo" required maxLength={120} placeholder="Ex.: Vazamento no banheiro" className={campo} /></div>
       <div><label className="text-sm font-semibold text-marinho">Descreva o problema *</label><textarea name="descricao" required rows={5} maxLength={3000} className={campo} /></div>
@@ -76,7 +76,7 @@ export default function FormAbrirChamado({ slug, imobiliaria }) {
       </div>
       {erro && <p className="text-sm text-erro">{erro}</p>}
       <button disabled={enviando} className="w-full bg-marinho text-white font-semibold rounded-md px-4 py-3 disabled:opacity-50">{enviando ? 'Enviando…' : 'Abrir chamado'}</button>
-      <p className="text-xs text-marinho/50">Seus dados são usados somente para atender este chamado.</p>
+      <p className="text-xs text-marinho/75">Seus dados são usados somente para atender este chamado.</p>
     </form>
   );
 }

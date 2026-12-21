@@ -42,19 +42,19 @@ export default async function PrestadorPage({ params }) {
           {acesso ? (
             <div className="card p-5 rounded-xl border-l-4 border-l-sucesso">
               <h3 className="font-semibold">Acesso ao portal</h3>
-              <p className="text-sm text-marinho/70 mt-1">Login: <span className="font-mono">{acesso.email}</span></p>
-              <p className="text-xs text-marinho/50 mt-1">{acesso.ativo === false ? 'Acesso desativado.' : 'Acesso ativo.'} Para trocar a senha ou desativar, use a tela Acessos.</p>
+              <p className="text-sm text-marinho/75 mt-1">Login: <span className="font-mono">{acesso.email}</span></p>
+              <p className="text-xs text-marinho/75 mt-1">{acesso.ativo === false ? 'Acesso desativado.' : 'Acesso ativo.'} Para trocar a senha ou desativar, use a tela Acessos.</p>
             </div>
           ) : (
             <AcessoPrestadorForm prestador={p} />
           )}
           <div className="card p-5 rounded-xl">
             <h3 className="font-semibold mb-3">Ordens recentes</h3>
-            {!ordens?.length ? <p className="text-sm text-marinho/50">Nenhuma ordem ainda.</p> : (
+            {!ordens?.length ? <p className="text-sm text-marinho/75">Nenhuma ordem ainda.</p> : (
               <ul className="space-y-2">
                 {ordens.map((o) => (
                   <li key={o.id} className="flex items-center justify-between gap-2 text-sm">
-                    <Link href={`/master/ordens/${o.id}`} className="min-w-0 hover:underline"><b>{o.numero}</b> <span className="text-marinho/60 truncate">· {o.endereco}</span></Link>
+                    <Link href={`/master/ordens/${o.id}`} className="min-w-0 hover:underline"><b>{o.numero}</b> <span className="text-marinho/75 truncate">· {o.endereco}</span></Link>
                     <StatusOS status={o.status} />
                   </li>
                 ))}

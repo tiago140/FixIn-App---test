@@ -16,9 +16,9 @@ export default async function RenovaPage() {
     <div key={r.id} className="rounded-lg border bg-white p-4 text-sm space-y-2">
       <div className="flex flex-wrap justify-between gap-2">
         <div><b>{r.codigo}</b> · {r.tipo === 'rescisao' ? 'Rescisão' : r.tipo}{r.orcamentos?.numero ? ` · virou ${r.orcamentos.numero}` : ''}</div>
-        <div className="text-marinho/70">{ROTULO[r.status] || r.status}{r.status !== 'aprovado' ? ` · some em ${dias(r.expira_em)} dia(s)` : ''}</div>
+        <div className="text-marinho/75">{ROTULO[r.status] || r.status}{r.status !== 'aprovado' ? ` · some em ${dias(r.expira_em)} dia(s)` : ''}</div>
       </div>
-      <div className="text-marinho/70">{r.endereco}</div>
+      <div className="text-marinho/75">{r.endereco}</div>
       {r.status !== 'aprovado' && <div>Total: <b>{fmtBRL(totalRv(r))}</b> · {(r.itens || []).length} item(ns)</div>}
       {(r.motivo_conferir || []).length > 0 && <ul className="list-disc pl-5 text-amber-700">{r.motivo_conferir.map((m, i) => <li key={i}>{m}</li>)}</ul>}
       {r.status !== 'aprovado' && (r.itens || []).length > 0 && (
@@ -32,9 +32,9 @@ export default async function RenovaPage() {
     <div className="max-w-3xl space-y-6">
       <div>
         <h1 className="text-xl font-semibold">Renova → pré-orçamentos (RV-ORC)</h1>
-        <p className="text-sm text-marinho/70">Os pedidos do painel Renova ficam aqui, fora da lista de orçamentos e do caixa. Duram 15 dias; só o que a Renova aprovar vira orçamento FixIn. A Renova sempre recebe os dois orçamentos juntos (oficial + Orçamento 2).</p>
+        <p className="text-sm text-marinho/75">Os pedidos do painel Renova ficam aqui, fora da lista de orçamentos e do caixa. Duram 15 dias; só o que a Renova aprovar vira orçamento FixIn. A Renova sempre recebe os dois orçamentos juntos (oficial + Orçamento 2).</p>
       </div>
-      <section className="space-y-3"><h2 className="font-medium">Em aberto ({abertos.length})</h2>{abertos.length ? abertos.map(card) : <div className="text-sm text-marinho/60">Nada em aberto.</div>}</section>
+      <section className="space-y-3"><h2 className="font-medium">Em aberto ({abertos.length})</h2>{abertos.length ? abertos.map(card) : <div className="text-sm text-marinho/75">Nada em aberto.</div>}</section>
       <section className="space-y-3"><h2 className="font-medium">Aprovados ({aprovados.length})</h2>{aprovados.map(card)}</section>
     </div>
   );

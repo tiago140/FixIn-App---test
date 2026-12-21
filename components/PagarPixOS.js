@@ -31,11 +31,11 @@ export default function PagarPixOS({ osId, saldo, chaveMasc, ativo, motivo, temP
   return (
     <div className="border border-linha rounded-lg p-3 space-y-2 bg-papel/50">
       <div className="text-sm font-semibold">Pagar por Pix (Asaas)</div>
-      {!chaveMasc ? <p className="text-xs text-marinho/60">O prestador ainda não cadastrou a chave Pix.</p>
-        : !ativo ? <p className="text-xs text-marinho/60">{motivo}</p>
+      {!chaveMasc ? <p className="text-xs text-marinho/75">O prestador ainda não cadastrou a chave Pix.</p>
+        : !ativo ? <p className="text-xs text-marinho/75">{motivo}</p>
         : (
           <form onSubmit={pagar} className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-marinho/60">Chave: <b className="font-mono">{chaveMasc}</b></span>
+            <span className="text-xs text-marinho/75">Chave: <b className="font-mono">{chaveMasc}</b></span>
             <input inputMode="decimal" value={valor} onChange={(e) => setValor(e.target.value)} className={`${ent} w-32`} />
             <button disabled={ocupado || saldo <= 0} className="bg-marinho text-white rounded-lg px-3 py-2 text-sm font-semibold disabled:opacity-50">{ocupado ? 'Enviando…' : 'Enviar Pix'}</button>
           </form>

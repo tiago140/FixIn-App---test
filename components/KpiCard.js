@@ -9,7 +9,7 @@ export default function KpiCard({ icone: Icone, cor = '#182F50', num, lbl, sub }
       </span>
       <div className="min-w-0 max-w-full">
         <span className="block font-bold text-marinho leading-tight whitespace-nowrap" style={{ fontSize: 'clamp(1rem, 1.35vw + 0.2rem, 1.875rem)' }}>{num}</span>
-        <span className="block text-sm text-marinho/60">{lbl}</span>
+        <span className="block text-sm text-marinho/75">{lbl}</span>
         {sub && <span className="block text-xs font-mono font-semibold mt-0.5 break-words" style={{ color: cor }}>{sub}</span>}
       </div>
     </div>

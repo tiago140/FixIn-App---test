@@ -101,24 +101,24 @@ export default async function ImobiliariaOrcamentoDetalhe({ params }) {
       <div className="space-y-6">
         {['aprovado', 'em_execucao', 'finalizado'].includes(orcamento.status) && (
           <div className="card p-5">
-            <div className="text-xs text-marinho/50">Aprovação</div>
+            <div className="text-xs text-marinho/75">Aprovação</div>
             <div className="text-sm mt-1"><b className="text-sucesso">Aprovado</b>{orcamento.aprovado_em ? ` em ${fmtDataHora(orcamento.aprovado_em)}` : ''} por <b className="text-marinho">{orcamento.aprovado_por_nome || 'nome não registrado'}</b></div>
           </div>
         )}
         {['enviado', 'aprovado', 'em_execucao', 'finalizado', 'rejeitado'].includes(orcamento.status) && (
           <div className="card p-5">
-            <div className="text-xs text-marinho/50">Orçamento em PDF</div>
+            <div className="text-xs text-marinho/75">Orçamento em PDF</div>
             <BotoesPdfOrcamento pdfUrl={pdfUrlImpressao} nomeArquivo={`${orcamento.numero}.pdf`} orcamentoId={orcamento.id} />
           </div>
         )}
         {pdf2Url && ['enviado', 'aprovado', 'em_execucao', 'finalizado', 'rejeitado'].includes(orcamento.status) && (
           <div className="card p-5">
-            <div className="text-xs text-marinho/50">Segundo orçamento em PDF (seguro fiança)</div>
+            <div className="text-xs text-marinho/75">Segundo orçamento em PDF (seguro fiança)</div>
             <BotoesPdfOrcamento pdfUrl={pdf2Url} nomeArquivo={`${orcamento.numero} - Orcamento 2.pdf`} />
           </div>
         )}
         <div className="card p-5">
-          <div className="text-xs text-marinho/50 mb-1">Ambientes e serviços</div>
+          <div className="text-xs text-marinho/75 mb-1">Ambientes e serviços</div>
           {(() => {
             // Agrupa por ambiente/serviço (Pintura geral, Reparos, Faxina e limpeza…) e mostra o subtotal de cada grupo.
             const grupos = [];
@@ -136,9 +136,9 @@ export default async function ImobiliariaOrcamentoDetalhe({ params }) {
                     <div key={it.id} className="py-1.5 border-b border-linha text-sm flex justify-between gap-3">
                       <div>
                         <span className="font-medium">{it.servico}</span>
-                        {it.descricao ? <span className="text-marinho/60"> — {it.descricao}</span> : null}
+                        {it.descricao ? <span className="text-marinho/75"> — {it.descricao}</span> : null}
                       </div>
-                      {verEste && it.preco != null && <span className="font-mono text-marinho/70 whitespace-nowrap">{fmtBRL(it.preco)}</span>}
+                      {verEste && it.preco != null && <span className="font-mono text-marinho/75 whitespace-nowrap">{fmtBRL(it.preco)}</span>}
                     </div>
                   ))}
                   {verEste && g.itens.some((it) => it.preco != null) && (

@@ -39,17 +39,17 @@ export default function DocumentosFiscais({ orcamentoId, documentos, role }) {
       {role === 'master' && (
         <div className="flex flex-wrap gap-2 mb-4 items-end">
           <div>
-            <label className="block text-xs text-marinho/60 mb-1">Tipo</label>
+            <label className="block text-xs text-marinho/75 mb-1">Tipo</label>
             <select value={tipo} onChange={(e) => setTipo(e.target.value)} className="border border-linha rounded px-2 py-1.5 bg-papel text-sm">
               <option value="nf">Nota Fiscal</option>
               <option value="boleto">Boleto</option>
             </select>
           </div>
           <div>
-            <label className="block text-xs text-marinho/60 mb-1">Número/referência</label>
+            <label className="block text-xs text-marinho/75 mb-1">Número/referência</label>
             <input value={numero} onChange={(e) => setNumero(e.target.value)} placeholder="Ex: NF 1234" className="border border-linha rounded px-2 py-1.5 bg-papel text-sm" />
           </div>
-          <label className="border border-dashed border-linha rounded px-3 py-1.5 text-sm cursor-pointer text-marinho/70">
+          <label className="border border-dashed border-linha rounded px-3 py-1.5 text-sm cursor-pointer text-marinho/75">
             {enviando ? 'Enviando…' : 'Selecionar arquivo'}
             <input type="file" accept="application/pdf,image/*" onChange={enviarArquivo} disabled={enviando} className="hidden" />
           </label>
@@ -57,12 +57,12 @@ export default function DocumentosFiscais({ orcamentoId, documentos, role }) {
       )}
 
       {(!documentos || documentos.length === 0) ? (
-        <div className="text-xs text-marinho/50">Nenhum documento adicionado ainda.</div>
+        <div className="text-xs text-marinho/75">Nenhum documento adicionado ainda.</div>
       ) : (
         documentos.map((d) => (
           <div key={d.id} className="flex justify-between items-center py-2 border-b border-linha text-sm">
             <div>
-              <span className="font-mono text-[10px] text-marinho/50">{d.tipo === 'nf' ? 'NOTA FISCAL' : 'BOLETO'}</span>
+              <span className="font-mono text-[10px] text-marinho/75">{d.tipo === 'nf' ? 'NOTA FISCAL' : 'BOLETO'}</span>
               <div className="font-medium">{d.numero || '—'}</div>
             </div>
             <div className="flex gap-2">
@@ -75,7 +75,7 @@ export default function DocumentosFiscais({ orcamentoId, documentos, role }) {
         ))
       )}
       {role === 'imobiliaria' && documentos?.length > 0 && (
-        <div className="text-xs text-marinho/50 mt-2">Use &quot;Copiar link&quot; para enviar ao seu cliente por WhatsApp, e-mail, etc.</div>
+        <div className="text-xs text-marinho/75 mt-2">Use &quot;Copiar link&quot; para enviar ao seu cliente por WhatsApp, e-mail, etc.</div>
       )}
     </div>
   );

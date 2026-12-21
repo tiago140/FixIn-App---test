@@ -38,7 +38,7 @@ export default function AvisosList({ solicitacoes = [], visitas, atrasos, mensag
   const mensagensVisiveis = (mensagens || []).filter((m) => !vistos[m.key]);
 
   if (solicitacoesVisiveis.length === 0 && visitasVisiveis.length === 0 && atrasosVisiveis.length === 0 && mensagensVisiveis.length === 0 && chamadosVisiveis.length === 0 && estornosVisiveis.length === 0) {
-    return <div className="border border-dashed border-linha p-8 text-center text-marinho/50">Nenhum aviso no momento. Tudo em dia.</div>;
+    return <div className="border border-dashed border-linha p-8 text-center text-marinho/75">Nenhum aviso no momento. Tudo em dia.</div>;
   }
 
   function escolherAba(a) {
@@ -85,25 +85,25 @@ export default function AvisosList({ solicitacoes = [], visitas, atrasos, mensag
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex gap-2 flex-wrap">
           {ABAS.map(([k, rotulo, n]) => (
-            <button key={k} type="button" onClick={() => escolherAba(k)} className={`text-sm rounded-full px-4 py-1.5 border font-semibold ${aba === k ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho bg-white'}`}>{rotulo} <span className={aba === k ? 'text-white/70' : 'text-marinho/40'}>{n}</span></button>
+            <button key={k} type="button" onClick={() => escolherAba(k)} className={`text-sm rounded-full px-4 py-1.5 border font-semibold ${aba === k ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho bg-white'}`}>{rotulo} <span className={aba === k ? 'text-white/70' : 'text-marinho/75'}>{n}</span></button>
           ))}
         </div>
-        {avisos.length > 3 && <button type="button" onClick={dispensarTodos} className="text-sm font-semibold text-marinho/60 underline">Já vi todos</button>}
+        {avisos.length > 3 && <button type="button" onClick={dispensarTodos} className="text-sm font-semibold text-marinho/75 underline">Já vi todos</button>}
       </div>
       <div className="space-y-3">
         {avisos.map(({ x, k, t }) => (
           <div key={x.key} className={`card border-l-4 ${t.borda} p-4`}>
             <div className="flex flex-wrap items-center gap-2">
               <span className={`rounded px-2 py-0.5 text-[11px] font-bold uppercase tracking-wide ${t.cor}`}>{t.tag(x)}</span>
-              {x.subtitulo && <span className="text-xs font-mono text-marinho/50">{x.subtitulo}</span>}
-              {x.criado_em && <span className="ml-auto text-xs text-marinho/50">{fmtDataHoraSP(x.criado_em)}</span>}
+              {x.subtitulo && <span className="text-xs font-mono text-marinho/75">{x.subtitulo}</span>}
+              {x.criado_em && <span className="ml-auto text-xs text-marinho/75">{fmtDataHoraSP(x.criado_em)}</span>}
             </div>
             <div className="mt-1.5 text-base font-semibold text-marinho">{x.titulo}</div>
-            {x.detalhe && <div className="mt-0.5 text-sm text-marinho/60">{x.detalhe}</div>}
+            {x.detalhe && <div className="mt-0.5 text-sm text-marinho/75">{x.detalhe}</div>}
             {k === 'atrasos' && x.valor != null && <div className="mt-1 font-mono text-sm font-semibold text-erro">{fmtBRL(x.valor)} pendente</div>}
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <Link href={x.link} className="inline-flex min-h-[40px] items-center rounded-lg bg-marinho px-4 py-2 text-sm font-semibold text-white">{t.abrir}</Link>
-              <button type="button" onClick={() => dispensar(x.key)} className="inline-flex min-h-[40px] items-center rounded-lg border border-linha bg-white px-4 py-2 text-sm font-semibold text-marinho/70 hover:border-marinho/40">Já vi</button>
+              <button type="button" onClick={() => dispensar(x.key)} className="inline-flex min-h-[40px] items-center rounded-lg border border-linha bg-white px-4 py-2 text-sm font-semibold text-marinho/75 hover:border-marinho/40">Já vi</button>
             </div>
           </div>
         ))}

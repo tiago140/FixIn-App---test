@@ -23,20 +23,20 @@ export default function AuditoriaLista({ registros }) {
         Exportar CSV
       </button>
       {registros.length === 0 ? (
-        <div className="border border-dashed border-linha p-8 text-center text-marinho/50">Nenhum registro ainda.</div>
+        <div className="border border-dashed border-linha p-8 text-center text-marinho/75">Nenhum registro ainda.</div>
       ) : (
         registros.map((r) => (
           <div key={r.id} className="py-3 border-b border-linha">
-            <span className="block text-[11px] font-mono text-marinho/50">
+            <span className="block text-[11px] font-mono text-marinho/75">
               {fmtDataHora(r.criado_em)} · {r.autor_nome} ({r.autor_role === 'master' ? 'master' : r.autor_role})
             </span>
             <span className="font-semibold">
               {r.acao}
               {r.alvo_tipo === 'orcamento' && r.alvo_id && r.alvo_id !== 'x' && (
-                <Link href={`/master/orcamentos/${r.alvo_id}`} className="ml-1 text-xs text-marinho/50 underline hover:text-marinho">abrir</Link>
+                <Link href={`/master/orcamentos/${r.alvo_id}`} className="ml-1 text-xs text-marinho/75 underline hover:text-marinho">abrir</Link>
               )}
             </span>
-            {r.detalhe && <div className="text-xs text-marinho/60">{r.detalhe}</div>}
+            {r.detalhe && <div className="text-xs text-marinho/75">{r.detalhe}</div>}
           </div>
         ))
       )}

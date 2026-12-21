@@ -55,14 +55,14 @@ export default function DetalheChamado({ chamado: c, mensagens, meuTipo, orcamen
         <div className="bg-white border border-linha rounded-lg p-5">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div>
-              <div className="text-xs text-marinho/50">{c.numero}{empresa ? ` · ${empresa}` : ''}</div>
+              <div className="text-xs text-marinho/75">{c.numero}{empresa ? ` · ${empresa}` : ''}</div>
               <h2 className="font-slab text-2xl font-bold text-marinho">{c.titulo}</h2>
             </div>
             <span className={`text-sm font-semibold rounded-full px-3 py-1 ${COR_STATUS_CHAMADO[c.status] || ''}`}>{STATUS_CHAMADO[c.status]}</span>
           </div>
-          <p className="text-sm text-marinho/70 mt-2">📍 {c.endereco}</p>
+          <p className="text-sm text-marinho/75 mt-2">📍 {c.endereco}</p>
           <p className="text-sm text-marinho mt-2 whitespace-pre-wrap">{c.descricao}</p>
-          <p className="text-xs text-marinho/50 mt-2">Aberto em {fmtDataHoraSP(c.criado_em)}</p>
+          <p className="text-xs text-marinho/75 mt-2">Aberto em {fmtDataHoraSP(c.criado_em)}</p>
         </div>
         <div className="bg-white border border-linha rounded-lg p-5">
           <h3 className="font-slab text-lg font-bold text-marinho mb-2">Conversa com o solicitante</h3>
@@ -74,19 +74,19 @@ export default function DetalheChamado({ chamado: c, mensagens, meuTipo, orcamen
       <div className="space-y-4">
         <div className="bg-white border border-linha rounded-lg p-5 space-y-3">
           <div>
-            <div className="text-xs font-semibold text-marinho/60">Solicitante</div>
+            <div className="text-xs font-semibold text-marinho/75">Solicitante</div>
             <div className="text-sm text-marinho">{c.solicitante_nome} ({c.solicitante_tipo === 'locador' ? 'locador' : 'locatário'})</div>
-            {c.solicitante_telefone && <div className="text-sm text-marinho/70">📞 {c.solicitante_telefone}</div>}
-            {c.solicitante_email && <div className="text-sm text-marinho/70 break-all">✉ {c.solicitante_email}</div>}
+            {c.solicitante_telefone && <div className="text-sm text-marinho/75">📞 {c.solicitante_telefone}</div>}
+            {c.solicitante_email && <div className="text-sm text-marinho/75 break-all">✉ {c.solicitante_email}</div>}
           </div>
           <div>
-            <label className="text-xs font-semibold text-marinho/60">Status</label>
+            <label className="text-xs font-semibold text-marinho/75">Status</label>
             <select disabled={ocupado} value={c.status} onChange={(e) => patch({ status: e.target.value })} className="w-full border border-linha rounded-md px-2 py-1.5 text-sm">
               {Object.entries(STATUS_CHAMADO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </div>
           <div>
-            <label className="text-xs font-semibold text-marinho/60">Prioridade</label>
+            <label className="text-xs font-semibold text-marinho/75">Prioridade</label>
             <select disabled={ocupado} value={c.prioridade || 'normal'} onChange={(e) => patch({ prioridade: e.target.value })} className="w-full border border-linha rounded-md px-2 py-1.5 text-sm">
               {Object.entries(PRIORIDADES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>

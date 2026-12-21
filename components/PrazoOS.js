@@ -25,7 +25,7 @@ export default function PrazoOS({ osId, prazo }) {
         <button type="button" disabled={ocupado} onClick={salvar} className="bg-marinho text-white rounded-lg px-4 py-2 text-sm font-semibold disabled:opacity-50">{ocupado ? 'Salvando…' : 'Salvar'}</button>
       </div>
       {erro && <div className="text-sm text-erro">{erro}</div>}
-      <p className="text-xs text-marinho/50">O prestador vê o prazo no painel e na ordem, com aviso quando faltar 2 dias ou menos.</p>
+      <p className="text-xs text-marinho/75">O prestador vê o prazo no painel e na ordem, com aviso quando faltar 2 dias ou menos.</p>
     </div>
   );
 }

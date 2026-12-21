@@ -17,8 +17,8 @@ function Kpi({ rotulo, valor, sub, cor }) {
   return (
     <div className="card p-4">
       <div className="text-xl font-bold" style={{ color: cor }}>{fmtBRL(valor)}</div>
-      <div className="text-xs text-marinho/70">{rotulo}</div>
-      {sub && <div className="text-[11px] text-marinho/50 mt-0.5">{sub}</div>}
+      <div className="text-xs text-marinho/75">{rotulo}</div>
+      {sub && <div className="text-[11px] text-marinho/75 mt-0.5">{sub}</div>}
     </div>
   );
 }
@@ -99,7 +99,7 @@ export default async function VisaoPage({ searchParams }) {
       <div className="card overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
-            <tr className="text-left text-xs text-marinho/60 border-b border-linha">
+            <tr className="text-left text-xs text-marinho/75 border-b border-linha">
               <th className="p-3">Orçamento</th>
               <th className="p-3 text-right">Valor</th>
               <th className="p-3 text-right">Já caiu</th>
@@ -110,20 +110,20 @@ export default async function VisaoPage({ searchParams }) {
             </tr>
           </thead>
           <tbody>
-            {visiveis.length === 0 && <tr><td colSpan={7} className="p-6 text-center text-marinho/50">Nenhum orçamento neste filtro.</td></tr>}
+            {visiveis.length === 0 && <tr><td colSpan={7} className="p-6 text-center text-marinho/75">Nenhum orçamento neste filtro.</td></tr>}
             {visiveis.map((r) => (
               <tr key={r.id} className="border-b border-linha/60 align-top">
                 <td className="p-3">
                   <Link href={`/master/orcamentos/${r.id}`} className="font-semibold text-marinho underline">{r.o.numero || 'Orçamento'}</Link>
-                  <div className="text-xs text-marinho/60">{r.o.endereco}</div>
-                  <div className="text-xs text-marinho/50">{r.o.clientes?.nome_empresa}{r.o.parcelado_negociado ? ' · negociado 50% + 50%' : ''}</div>
+                  <div className="text-xs text-marinho/75">{r.o.endereco}</div>
+                  <div className="text-xs text-marinho/75">{r.o.clientes?.nome_empresa}{r.o.parcelado_negociado ? ' · negociado 50% + 50%' : ''}</div>
                 </td>
                 <td className="p-3 text-right whitespace-nowrap">{fmtBRL(r.total)}</td>
                 <td className="p-3 text-right whitespace-nowrap text-verde font-semibold">
                   {fmtBRL(r.recebido)}
-                  {r.recebido > 0 && r.rec.data_pagamento && <div className="text-[11px] font-normal text-marinho/50">em {fmtDate(r.rec.data_pagamento)}</div>}
+                  {r.recebido > 0 && r.rec.data_pagamento && <div className="text-[11px] font-normal text-marinho/75">em {fmtDate(r.rec.data_pagamento)}</div>}
                 </td>
-                <td className="p-3 text-right whitespace-nowrap">{r.falta > 0 ? fmtBRL(r.falta) : <span className="text-marinho/30">–</span>}</td>
+                <td className="p-3 text-right whitespace-nowrap">{r.falta > 0 ? fmtBRL(r.falta) : <span className="text-marinho/75">–</span>}</td>
                 <td className="p-3">
                   {r.falta === 0 && <span className="rounded-full px-2 py-0.5 text-xs font-semibold bg-verde/15 text-verde">Pago</span>}
                   {r.falta > 0 && r.atrasado && <span className="rounded-full px-2 py-0.5 text-xs font-semibold bg-red-100 text-red-700">Atrasado {dias(r.rec.vencimento, hoje)} dia(s)</span>}
@@ -132,13 +132,13 @@ export default async function VisaoPage({ searchParams }) {
                 <td className="p-3">
                   {r.pag ? (<>
                     <div>{r.pag.prestadores?.nome || 'Prestador'}</div>
-                    <div className="text-xs text-marinho/60">combinado {fmtBRL(r.pagarV)}{r.pagoPrest > 0 ? ` · pago ${fmtBRL(r.pagoPrest)}` : ''}</div>
-                  </>) : <span className="text-xs text-marinho/40">Sem prestador</span>}
+                    <div className="text-xs text-marinho/75">combinado {fmtBRL(r.pagarV)}{r.pagoPrest > 0 ? ` · pago ${fmtBRL(r.pagoPrest)}` : ''}</div>
+                  </>) : <span className="text-xs text-marinho/75">Sem prestador</span>}
                 </td>
                 <td className="p-3 text-right whitespace-nowrap">
                   {r.pag && r.faltaPrest > 0 && (<>
                     <span className={r.prestAtrasado ? 'text-red-700 font-semibold' : 'font-semibold'}>{fmtBRL(r.faltaPrest)}</span>
-                    <div className="text-[11px] text-marinho/50">{r.pag.status === 'previsto' ? 'aguardando aprovação' : 'aprovado para pagar'}{r.prestAtrasado ? ' · atrasado' : ''}</div>
+                    <div className="text-[11px] text-marinho/75">{r.pag.status === 'previsto' ? 'aguardando aprovação' : 'aprovado para pagar'}{r.prestAtrasado ? ' · atrasado' : ''}</div>
                   </>)}
                   {r.pag && r.faltaPrest === 0 && <span className="text-xs text-verde font-semibold">Pago</span>}
                 </td>
@@ -147,7 +147,7 @@ export default async function VisaoPage({ searchParams }) {
           </tbody>
         </table>
       </div>
-      <p className="text-xs text-marinho/50 mt-3">Só aparecem orçamentos aprovados (que já geram valor a receber). Cancelados ficam de fora.</p>
+      <p className="text-xs text-marinho/75 mt-3">Só aparecem orçamentos aprovados (que já geram valor a receber). Cancelados ficam de fora.</p>
     </AppShell>
   );
 }

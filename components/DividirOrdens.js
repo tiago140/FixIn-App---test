@@ -67,19 +67,19 @@ export default function DividirOrdens({ orcamentoId, itens, prestadores, ordens 
             <select value={alvo} onChange={(e) => setAlvo(e.target.value)} className={ent}>{escolhidos.map((id) => <option key={id} value={id}>{nome(id)}</option>)}</select>
             <button type="button" onClick={atribuirMarcados} disabled={!marcados.size || !alvo} className="bg-verde text-white font-semibold rounded-lg px-3 py-1.5 disabled:opacity-40">Atribuir</button>
             <button type="button" onClick={limparMarcados} disabled={!marcados.size} className="border border-linha rounded-lg px-3 py-1.5 disabled:opacity-40">Tirar atribuição</button>
-            <button type="button" onClick={() => setMarcados(new Set(semDono.map((i) => i.id)))} className="ml-auto text-xs underline text-marinho/60">Marcar os sem prestador</button>
+            <button type="button" onClick={() => setMarcados(new Set(semDono.map((i) => i.id)))} className="ml-auto text-xs underline text-marinho/75">Marcar os sem prestador</button>
           </div>
 
           <div className="rounded-lg border border-linha divide-y divide-linha">
             {ambientes.map(([amb, its]) => (
               <div key={amb}>
-                <label className="flex items-center gap-2 bg-papel px-3 py-1.5 text-xs font-semibold text-marinho/70"><input type="checkbox" checked={its.every((i) => marcados.has(i.id))} onChange={(e) => marcarAmb(its, e.target.checked)} /> {amb} <span className="font-normal text-marinho/45">({its.length})</span></label>
+                <label className="flex items-center gap-2 bg-papel px-3 py-1.5 text-xs font-semibold text-marinho/75"><input type="checkbox" checked={its.every((i) => marcados.has(i.id))} onChange={(e) => marcarAmb(its, e.target.checked)} /> {amb} <span className="font-normal text-marinho/75">({its.length})</span></label>
                 {its.map((i) => (
                   <label key={i.id} className="flex items-start gap-2 px-3 py-2 text-sm cursor-pointer">
                     <input type="checkbox" className="mt-1" checked={marcados.has(i.id)} onChange={(e) => marcar(i.id, e.target.checked)} />
                     <span className="flex-1 min-w-0">{i.servico}</span>
-                    <span className="text-xs text-marinho/50 whitespace-nowrap">{fmtBRL(custo(i))}</span>
-                    <span className={`text-[11px] font-semibold rounded-full px-2 py-0.5 whitespace-nowrap ${atrib[i.id] ? 'bg-sucesso/15 text-sucesso' : 'bg-linha text-marinho/50'}`}>{atrib[i.id] ? nome(atrib[i.id]) : 'sem prestador'}</span>
+                    <span className="text-xs text-marinho/75 whitespace-nowrap">{fmtBRL(custo(i))}</span>
+                    <span className={`text-[11px] font-semibold rounded-full px-2 py-0.5 whitespace-nowrap ${atrib[i.id] ? 'bg-sucesso/15 text-sucesso' : 'bg-linha text-marinho/75'}`}>{atrib[i.id] ? nome(atrib[i.id]) : 'sem prestador'}</span>
                   </label>
                 ))}
               </div>
@@ -89,12 +89,12 @@ export default function DividirOrdens({ orcamentoId, itens, prestadores, ordens 
           <div className="grid sm:grid-cols-2 gap-3">
             {porPrestador.map((g) => (
               <div key={g.id} className="card rounded-xl p-3 text-sm">
-                <div className="flex justify-between gap-2"><b>{nome(g.id)}</b><span className="text-marinho/60">{g.its.length} item(ns) · {fmtBRL(g.total)}</span></div>
+                <div className="flex justify-between gap-2"><b>{nome(g.id)}</b><span className="text-marinho/75">{g.its.length} item(ns) · {fmtBRL(g.total)}</span></div>
                 <textarea value={instr[g.id] || ''} onChange={(e) => setInstr({ ...instr, [g.id]: e.target.value })} rows={2} placeholder="Instruções para este prestador (opcional)" className={`${ent} w-full mt-2`} />
               </div>
             ))}
           </div>
-          {semDono.length > 0 && <p className="text-xs text-marinho/60">{semDono.length} item(ns) ficam de fora (sem prestador) e não entram em nenhuma ordem.</p>}
+          {semDono.length > 0 && <p className="text-xs text-marinho/75">{semDono.length} item(ns) ficam de fora (sem prestador) e não entram em nenhuma ordem.</p>}
           <button type="button" onClick={criar} disabled={ocupado || !porPrestador.some((g) => g.its.length)} className="bg-verde text-white font-semibold rounded-lg px-4 py-2 text-sm disabled:opacity-40 inline-flex items-center gap-2"><Split size={15} />{ocupado ? 'Criando…' : `Criar ${porPrestador.filter((g) => g.its.length).length} ordem(ns) de serviço`}</button>
         </>
       )}

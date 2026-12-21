@@ -69,10 +69,10 @@ export default function AcompanhamentoEquipe({ acomp, link, mensagem, interessad
       <form onSubmit={salvarEtapa} className="card rounded-xl p-4 space-y-3">
         <h3 className="font-semibold text-sm">Etapa e andamento</h3>
         <div className="grid sm:grid-cols-[1fr_120px] gap-3">
-          <label className="text-xs text-marinho/60">Etapa
+          <label className="text-xs text-marinho/75">Etapa
             <select value={etapa} onChange={(e) => setEtapa(e.target.value)} className={`${ent} mt-1`}>{ETAPAS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
           </label>
-          <label className="text-xs text-marinho/60">% concluído
+          <label className="text-xs text-marinho/75">% concluído
             <input type="number" min="0" max="100" value={etapa === 'concluida' ? 100 : pct} onChange={(e) => setPct(e.target.value)} className={`${ent} mt-1`} />
           </label>
         </div>
@@ -88,13 +88,13 @@ export default function AcompanhamentoEquipe({ acomp, link, mensagem, interessad
           <Camera size={15} /> Adicionar fotos
           <input type="file" accept="image/*" multiple onChange={subirFotos} disabled={ocupado} className="hidden" />
         </label>
-        <p className="text-xs text-marinho/50">A legenda vale para as fotos escolhidas agora. As fotos que o prestador manda pelo app já entram na linha do tempo sozinhas.</p>
+        <p className="text-xs text-marinho/75">A legenda vale para as fotos escolhidas agora. As fotos que o prestador manda pelo app já entram na linha do tempo sozinhas.</p>
       </div>
 
       <form onSubmit={salvarNota} className="card rounded-xl p-4 space-y-3">
         <h3 className="font-semibold text-sm">Anotação do que foi feito</h3>
         <textarea value={nota} onChange={(e) => setNota(e.target.value)} rows={3} placeholder="Ex.: Finalizamos a pintura da sala e iniciamos o piso do quarto." className={ent} />
-        <label className="flex items-center gap-2 text-xs text-marinho/70"><input type="checkbox" checked={notaPublica} onChange={(e) => setNotaPublica(e.target.checked)} /> Mostrar ao locador (desmarque para nota só da equipe e da imobiliária)</label>
+        <label className="flex items-center gap-2 text-xs text-marinho/75"><input type="checkbox" checked={notaPublica} onChange={(e) => setNotaPublica(e.target.checked)} /> Mostrar ao locador (desmarque para nota só da equipe e da imobiliária)</label>
         <button disabled={ocupado} className="bg-marinho text-white text-sm font-semibold rounded-lg px-4 py-2 disabled:opacity-50 inline-flex items-center gap-2"><Send size={14} /> Registrar anotação</button>
       </form>
 
@@ -108,15 +108,15 @@ export default function AcompanhamentoEquipe({ acomp, link, mensagem, interessad
               <a href={digitos.length >= 10 ? wa : undefined} target="_blank" rel="noreferrer" aria-disabled={digitos.length < 10} className={`inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold text-white ${digitos.length >= 10 ? 'bg-verde' : 'bg-marinho/30 pointer-events-none'}`}><MessageCircle size={15} /> Enviar pelo WhatsApp</a>
             </div>
             <datalist id="fones-obra">{interessados.filter((i) => i.whatsapp).map((i) => <option key={i.whatsapp} value={i.whatsapp}>{i.nome}</option>)}</datalist>
-            <details className="text-xs text-marinho/60"><summary className="cursor-pointer">Ver mensagem pronta</summary><p className="mt-2 whitespace-pre-wrap rounded-lg bg-papel border border-linha p-2">{mensagem}</p></details>
+            <details className="text-xs text-marinho/75"><summary className="cursor-pointer">Ver mensagem pronta</summary><p className="mt-2 whitespace-pre-wrap rounded-lg bg-papel border border-linha p-2">{mensagem}</p></details>
             <div className="flex gap-4 text-xs">
               <button type="button" onClick={() => linkLigado(false)} className="text-erro underline">Desativar link</button>
-              <button type="button" onClick={() => { if (window.confirm('O link antigo deixa de funcionar. Gerar um novo?')) linkLigado(true, true); }} className="text-marinho/60 underline">Gerar novo link</button>
+              <button type="button" onClick={() => { if (window.confirm('O link antigo deixa de funcionar. Gerar um novo?')) linkLigado(true, true); }} className="text-marinho/75 underline">Gerar novo link</button>
             </div>
           </>
         ) : (
           <>
-            <p className="text-xs text-marinho/60">Ative para o locador acompanhar fotos e andamento por um link privado. Ele não vê valores nem dados do prestador.</p>
+            <p className="text-xs text-marinho/75">Ative para o locador acompanhar fotos e andamento por um link privado. Ele não vê valores nem dados do prestador.</p>
             <button type="button" disabled={ocupado} onClick={() => linkLigado(true)} className="bg-verde text-white text-sm font-semibold rounded-lg px-4 py-2 disabled:opacity-50">Ativar link do locador</button>
           </>
         )}

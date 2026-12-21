@@ -209,7 +209,7 @@ export default function AppShell({ profile, tabs, children, homeHref, fullWidth 
           </div>
           <button
             onClick={alternarColapso}
-            className="hidden md:flex items-center justify-center gap-1 text-xs text-white/60 hover:text-white border-t border-white/15 pt-3 mt-2 px-3"
+            className="hidden md:flex items-center justify-center gap-1 text-xs text-white/75 hover:text-white border-t border-white/15 pt-3 mt-2 px-3"
           >
             {collapsed ? <ChevronsRight size={16} /> : <><ChevronsLeft size={16} /> Minimizar</>}
           </button>

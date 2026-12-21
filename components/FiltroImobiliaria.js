@@ -101,7 +101,7 @@ export default function FiltroImobiliaria({ opcoes, selecionado = null, totalGer
       )}
 
       {(atual || de || ate) && (
-        <span className="ml-auto flex items-center gap-3 flex-wrap text-sm text-marinho/60">
+        <span className="ml-auto flex items-center gap-3 flex-wrap text-sm text-marinho/75">
           <span>
             Mostrando {atual ? <b className="text-marinho">{atual.nome}</b> : 'todas'}
             {(de || ate) && <> · <b className="text-marinho">{de ? fmt(de) : 'início'} a {ate ? fmt(ate) : 'hoje'}</b></>}

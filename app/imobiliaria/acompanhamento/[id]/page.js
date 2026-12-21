@@ -28,21 +28,21 @@ export default async function AcompanhamentoDetalheImobiliaria({ params }) {
 
   return (
     <AppShell profile={profile} tabs={imobiliariaTabs(profile)} homeHref="/imobiliaria/dashboard">
-      <Link href="/imobiliaria/acompanhamento" className="text-sm text-marinho/50">← voltar</Link>
+      <Link href="/imobiliaria/acompanhamento" className="text-sm text-marinho/75">← voltar</Link>
       <div className="mt-3">
         <PageHeader icone="acompanhamento" titulo={`Obra · ${o.numero}`} etiqueta={profile.empresa} subtitulo={o.endereco}
-          direita={<><span className={`text-xs font-semibold rounded-full px-3 py-1 ${ETAPA_COR[a.etapa]}`}>{ETAPA_LABEL[a.etapa]} · {a.percentual}%</span><Link href={`/imobiliaria/orcamentos/${o.id}`} className="text-sm underline text-marinho/60">Ver orçamento</Link></>} />
+          direita={<><span className={`text-xs font-semibold rounded-full px-3 py-1 ${ETAPA_COR[a.etapa]}`}>{ETAPA_LABEL[a.etapa]} · {a.percentual}%</span><Link href={`/imobiliaria/orcamentos/${o.id}`} className="text-sm underline text-marinho/75">Ver orçamento</Link></>} />
       </div>
       <div className="card rounded-xl p-4 mb-6">
         <div className="h-2.5 rounded-full bg-linha overflow-hidden"><div className="h-full bg-verde" style={{ width: `${a.percentual}%` }} /></div>
         <ol className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">
-          {ETAPAS.map((e, i) => <li key={e.id} className={i <= idx && e.id !== 'aguardando_material' ? 'text-sucesso font-semibold' : e.id === a.etapa ? 'text-erro font-semibold' : 'text-marinho/40'}>{i <= idx && e.id !== 'aguardando_material' ? '✓ ' : ''}{e.label}</li>)}
+          {ETAPAS.map((e, i) => <li key={e.id} className={i <= idx && e.id !== 'aguardando_material' ? 'text-sucesso font-semibold' : e.id === a.etapa ? 'text-erro font-semibold' : 'text-marinho/75'}>{i <= idx && e.id !== 'aguardando_material' ? '✓ ' : ''}{e.label}</li>)}
         </ol>
       </div>
       {link && (
         <div className="card rounded-xl p-4 mb-6 text-sm">
           <div className="font-semibold">Link para o locador acompanhar</div>
-          <p className="text-xs text-marinho/60 mt-1">Sem login. Mostra fotos e o que foi feito, sem valores.</p>
+          <p className="text-xs text-marinho/75 mt-1">Sem login. Mostra fotos e o que foi feito, sem valores.</p>
           <CopiarLink link={link} mensagem={mensagem} />
         </div>
       )}

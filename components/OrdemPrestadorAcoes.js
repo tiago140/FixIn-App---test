@@ -38,7 +38,7 @@ export default function OrdemPrestadorAcoes({ os, itensIniciais = [] }) {
       {os.status === 'enviada' && !recusando && (
         <div className="card p-5 rounded-xl border-l-4 border-l-alerta">
           <h3 className="font-semibold mb-1">Você aceita esta ordem?</h3>
-          <p className="text-sm text-marinho/60 mb-3">Ao aceitar, você vai ao local, tira as fotos e envia os valores por item.</p>
+          <p className="text-sm text-marinho/75 mb-3">Ao aceitar, você vai ao local, tira as fotos e envia os valores por item.</p>
           <div className="flex gap-2">
             <button disabled={ocupado} onClick={() => enviar({ acao: 'aceitar' })} className="bg-verde text-white rounded-lg px-5 py-2.5 text-sm font-semibold flex items-center gap-2 disabled:opacity-50"><CheckCircle2 size={17} /> Aceitar</button>
             <button disabled={ocupado} onClick={() => setRecusando(true)} className="border border-linha rounded-lg px-5 py-2.5 text-sm flex items-center gap-2"><XCircle size={17} /> Recusar</button>
@@ -61,7 +61,7 @@ export default function OrdemPrestadorAcoes({ os, itensIniciais = [] }) {
         <div className="card p-5 rounded-xl space-y-4">
           <div>
             <h3 className="font-semibold">Valores por item</h3>
-            <p className="text-xs text-marinho/50">Informe quanto você cobra de mão de obra e de material em cada serviço. {os.status === 'orcada' ? 'Você pode ajustar enquanto a FixIn não aplicou ao orçamento.' : ''}</p>
+            <p className="text-xs text-marinho/75">Informe quanto você cobra de mão de obra e de material em cada serviço. {os.status === 'orcada' ? 'Você pode ajustar enquanto a FixIn não aplicou ao orçamento.' : ''}</p>
           </div>
           {itens.map((it, i) => (
             <div key={i} className="border border-linha rounded-xl p-3 space-y-2 bg-papel/50">
@@ -71,20 +71,20 @@ export default function OrdemPrestadorAcoes({ os, itensIniciais = [] }) {
               </div>
               <input value={it.descricao} onChange={set(i, 'descricao')} placeholder="Detalhes (opcional)" className={ent} />
               <div className="grid grid-cols-2 gap-2 items-end">
-                <label className="text-xs text-marinho/60">Mão de obra (R$)<input inputMode="decimal" value={it.mo} onChange={set(i, 'mo')} className={`${ent} mt-1`} placeholder="0,00" /></label>
-                <label className="text-xs text-marinho/60">Material (R$)<input inputMode="decimal" value={it.ma} onChange={set(i, 'ma')} className={`${ent} mt-1`} placeholder="0,00" /></label>
+                <label className="text-xs text-marinho/75">Mão de obra (R$)<input inputMode="decimal" value={it.mo} onChange={set(i, 'mo')} className={`${ent} mt-1`} placeholder="0,00" /></label>
+                <label className="text-xs text-marinho/75">Material (R$)<input inputMode="decimal" value={it.ma} onChange={set(i, 'ma')} className={`${ent} mt-1`} placeholder="0,00" /></label>
               </div>
               <div className="flex justify-between text-sm">
-                <span className="text-marinho/60">Subtotal <b className="text-marinho font-mono">{fmtBRL(n(it.mo) + n(it.ma))}</b></span>
+                <span className="text-marinho/75">Subtotal <b className="text-marinho font-mono">{fmtBRL(n(it.mo) + n(it.ma))}</b></span>
                 {itens.length > 1 && <button type="button" onClick={() => setItens((l) => l.filter((_, k) => k !== i))} className="text-erro flex items-center gap-1 text-xs"><Trash2 size={14} /> Remover</button>}
               </div>
             </div>
           ))}
           <button type="button" onClick={() => setItens((l) => [...l, vazio()])} className="text-sm flex items-center gap-1 text-marinho font-semibold"><Plus size={16} /> Adicionar item</button>
           <div className="border-t border-linha pt-3 space-y-1.5">
-            <div className="flex items-center justify-between text-sm"><span className="text-marinho/60">Total de mão de obra</span><span className="font-mono font-semibold">{fmtBRL(itens.reduce((s, i) => s + n(i.mo), 0))}</span></div>
-            <div className="flex items-center justify-between text-sm"><span className="text-marinho/60">Total de material</span><span className="font-mono font-semibold">{fmtBRL(itens.reduce((s, i) => s + n(i.ma), 0))}</span></div>
-            <div className="flex items-center justify-between"><span className="text-sm text-marinho/60">Total que você está orçando</span><span className="text-xl font-bold font-mono">{fmtBRL(total)}</span></div>
+            <div className="flex items-center justify-between text-sm"><span className="text-marinho/75">Total de mão de obra</span><span className="font-mono font-semibold">{fmtBRL(itens.reduce((s, i) => s + n(i.mo), 0))}</span></div>
+            <div className="flex items-center justify-between text-sm"><span className="text-marinho/75">Total de material</span><span className="font-mono font-semibold">{fmtBRL(itens.reduce((s, i) => s + n(i.ma), 0))}</span></div>
+            <div className="flex items-center justify-between"><span className="text-sm text-marinho/75">Total que você está orçando</span><span className="text-xl font-bold font-mono">{fmtBRL(total)}</span></div>
           </div>
           <div className="flex flex-wrap gap-2">
             <button disabled={ocupado} onClick={() => enviar({ acao: 'enviar_valores', itens })} className="bg-verde text-white rounded-lg px-5 py-2.5 text-sm font-semibold disabled:opacity-50">{ocupado ? 'Enviando…' : os.status === 'orcada' ? 'Reenviar valores' : 'Enviar valores'}</button>

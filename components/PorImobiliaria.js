@@ -17,7 +17,7 @@ export default function PorImobiliaria({ orcamentos, agora = new Date() }) {
   const cab = 'grid-cols-[minmax(0,2.2fr)_4rem_minmax(0,1.6fr)_minmax(0,1.2fr)_minmax(0,1.2fr)_minmax(0,1.2fr)]';
   return (
     <section className="mb-6" data-por-imobiliaria aria-label="Por imobiliária">
-      <h2 className="font-slab text-xl font-bold text-marinho mb-3">Por imobiliária <span className="text-sm font-normal text-marinho/50">(clique para filtrar)</span></h2>
+      <h2 className="font-slab text-xl font-bold text-marinho mb-3">Por imobiliária <span className="text-sm font-normal text-marinho/75">(clique para filtrar)</span></h2>
       <div className="bg-white border border-linha rounded-lg overflow-x-auto">
         <div className="min-w-[44rem]">
           <div className={`grid ${cab} gap-3 px-4 py-2 bg-marinho text-white text-[11px] font-semibold uppercase tracking-wide`}>

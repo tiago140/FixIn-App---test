@@ -57,9 +57,9 @@ export default async function OrdensPage({ searchParams }) {
           ['Pagas', ['paga'], 'paga'],
         ].map(([r, st, f]) => (
           <Link key={r} href={`/master/ordens?status=${f}`} className="card rounded-xl p-4 hover:shadow-md transition-shadow">
-            <span className="block text-xs text-marinho/55">{r}</span>
+            <span className="block text-xs text-marinho/75">{r}</span>
             <span className="block text-2xl font-bold mt-1">{todas.filter((o) => st.includes(o.status)).length}</span>
-            <span className="block text-xs text-marinho/50 font-mono">{fmtBRL(soma(...st))}</span>
+            <span className="block text-xs text-marinho/75 font-mono">{fmtBRL(soma(...st))}</span>
           </Link>
         ))}
       </div>
@@ -73,12 +73,12 @@ export default async function OrdensPage({ searchParams }) {
       </div>
 
       {!lista.length ? (
-        <div className="border border-dashed border-linha p-8 text-center text-marinho/50 rounded-xl">Nenhuma ordem {filtro ? 'neste status' : 'ainda'}.</div>
+        <div className="border border-dashed border-linha p-8 text-center text-marinho/75 rounded-xl">Nenhuma ordem {filtro ? 'neste status' : 'ainda'}.</div>
       ) : (
         <div className="card rounded-xl overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="text-left text-[11px] uppercase tracking-wide text-marinho/50 border-b border-linha">
+              <tr className="text-left text-[11px] uppercase tracking-wide text-marinho/75 border-b border-linha">
                 <th className="px-4 py-3">Ordem</th><th className="px-4 py-3">Prestador</th><th className="px-4 py-3">Endereço</th>
                 <th className="px-4 py-3">Origem</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Valor orçado</th><th className="px-4 py-3">Criada</th>
               </tr>
@@ -89,10 +89,10 @@ export default async function OrdensPage({ searchParams }) {
                   <td className="px-4 py-3 font-mono font-semibold"><Link href={`/master/ordens/${o.id}`} className="hover:underline">{o.numero}</Link></td>
                   <td className="px-4 py-3">{o.prestadores?.nome}</td>
                   <td className="px-4 py-3 max-w-[280px] truncate">{o.endereco}</td>
-                  <td className="px-4 py-3 text-marinho/60">{ORIGEM_OS[o.origem]}</td>
+                  <td className="px-4 py-3 text-marinho/75">{ORIGEM_OS[o.origem]}</td>
                   <td className="px-4 py-3"><StatusOS status={o.status} /></td>
                   <td className="px-4 py-3 text-right font-mono">{o.os_itens?.length ? fmtBRL(totalItensOS(o.os_itens)) : '—'}</td>
-                  <td className="px-4 py-3 text-marinho/60 whitespace-nowrap">{fmtDataHoraSP(o.criado_em)}</td>
+                  <td className="px-4 py-3 text-marinho/75 whitespace-nowrap">{fmtDataHoraSP(o.criado_em)}</td>
                 </tr>
               ))}
             </tbody>

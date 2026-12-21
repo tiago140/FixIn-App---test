@@ -52,18 +52,18 @@ export default async function PrestadorOrdem({ params }) {
 
   return (
     <AppShell profile={profile} tabs={PRESTADOR_TABS} homeHref="/prestador/dashboard">
-      <Link href="/prestador/ordens" className="inline-flex items-center gap-1 text-sm text-marinho/60 hover:text-marinho mb-2"><ArrowLeft size={15} /> Voltar às ordens</Link>
+      <Link href="/prestador/ordens" className="inline-flex items-center gap-1 text-sm text-marinho/75 hover:text-marinho mb-2"><ArrowLeft size={15} /> Voltar às ordens</Link>
       <PageHeader icone="ordens" titulo={os.endereco} subtitulo={`${os.numero} · ${ORIGEM_OS[os.origem]} · recebida em ${fmtDataHoraSP(os.criado_em)}`} direita={<StatusOS status={os.status} />} />
 
       <div className={`max-w-3xl space-y-5 ${emAndamento ? 'pb-24 md:pb-0' : ''}`}>
         <PassosOS status={os.status} prazo={os.prazo_em} />
         <div className="card p-5 rounded-xl space-y-3">
-          <div className="flex items-start gap-3"><MapPin size={20} className="mt-0.5 text-marinho shrink-0" /><div className="min-w-0"><div className="text-xs text-marinho/50">Endereço</div><div className="font-semibold">{os.endereco}</div></div></div>
+          <div className="flex items-start gap-3"><MapPin size={20} className="mt-0.5 text-marinho shrink-0" /><div className="min-w-0"><div className="text-xs text-marinho/75">Endereço</div><div className="font-semibold">{os.endereco}</div></div></div>
           <div className="flex flex-wrap gap-2">
             <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(os.endereco)}&travelmode=driving`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-marinho text-white px-5 py-2.5 text-sm font-semibold"><MapPin size={16} /> Como chegar</a>
             <a href={`https://waze.com/ul?q=${encodeURIComponent(os.endereco)}&navigate=yes`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-linha px-5 py-2.5 text-sm font-medium">Abrir no Waze</a>
           </div>
-          <div className="flex items-start gap-3 pt-1 border-t border-linha"><KeyRound size={20} className="mt-2.5 text-marinho shrink-0" /><div className="pt-2"><div className="text-xs text-marinho/50">Onde pegar as chaves</div><div className="text-sm">{os.chaves || 'Não informado. Fale com a FixIn pelo chat da ordem.'}</div></div></div>
+          <div className="flex items-start gap-3 pt-1 border-t border-linha"><KeyRound size={20} className="mt-2.5 text-marinho shrink-0" /><div className="pt-2"><div className="text-xs text-marinho/75">Onde pegar as chaves</div><div className="text-sm">{os.chaves || 'Não informado. Fale com a FixIn pelo chat da ordem.'}</div></div></div>
         </div>
         {os.descricao && (
           <div className="card p-5 rounded-xl">
@@ -84,18 +84,18 @@ export default async function PrestadorOrdem({ params }) {
             <h3 className="font-semibold text-erro">A FixIn pediu ajustes</h3>
             <p className="text-sm whitespace-pre-wrap">{os.reprovacao_motivo}</p>
             {fotosReprovacao.length > 0 && <GaleriaFotosOS fotos={fotosReprovacao} />}
-            <p className="text-xs text-marinho/60">Refaça o que foi apontado, envie as novas fotos e conclua de novo.</p>
+            <p className="text-xs text-marinho/75">Refaça o que foi apontado, envie as novas fotos e conclua de novo.</p>
           </div>
         )}
 
         {itens.length > 0 && (
           <div className="grid grid-cols-3 gap-3">
-            <div className="card rounded-xl p-4"><div className="text-[11px] uppercase tracking-wide text-marinho/50">Mão de obra</div><div className="text-lg font-bold font-mono mt-1">{fmtBRL(totMO)}</div></div>
-            <div className="card rounded-xl p-4"><div className="text-[11px] uppercase tracking-wide text-marinho/50">Material</div><div className="text-lg font-bold font-mono mt-1">{fmtBRL(totMA)}</div></div>
-            <div className="card rounded-xl p-4 border-verde/40"><div className="text-[11px] uppercase tracking-wide text-marinho/50">Total</div><div className="text-lg font-bold font-mono mt-1 text-verde">{fmtBRL(total)}</div></div>
+            <div className="card rounded-xl p-4"><div className="text-[11px] uppercase tracking-wide text-marinho/75">Mão de obra</div><div className="text-lg font-bold font-mono mt-1">{fmtBRL(totMO)}</div></div>
+            <div className="card rounded-xl p-4"><div className="text-[11px] uppercase tracking-wide text-marinho/75">Material</div><div className="text-lg font-bold font-mono mt-1">{fmtBRL(totMA)}</div></div>
+            <div className="card rounded-xl p-4 border-verde/40"><div className="text-[11px] uppercase tracking-wide text-marinho/75">Total</div><div className="text-lg font-bold font-mono mt-1 text-verde">{fmtBRL(total)}</div></div>
           </div>
         )}
-        {['aplicada', 'em_execucao'].includes(os.status) && <p className="text-xs text-marinho/60 -mt-2">Para alterar valores já aplicados ao orçamento, avise a FixIn pelas mensagens desta ordem.</p>}
+        {['aplicada', 'em_execucao'].includes(os.status) && <p className="text-xs text-marinho/75 -mt-2">Para alterar valores já aplicados ao orçamento, avise a FixIn pelas mensagens desta ordem.</p>}
         <OrdemPrestadorAcoes os={{ id: os.id, status: os.status }} itensIniciais={editavel ? itens : []} />
 
         {fase && (
@@ -110,14 +110,14 @@ export default async function PrestadorOrdem({ params }) {
           <div className="card rounded-xl overflow-x-auto">
             <div className="px-5 py-3 border-b border-linha font-semibold">Itens e valores</div>
             <table className="w-full text-sm">
-              <thead><tr className="text-left text-[11px] uppercase tracking-wide text-marinho/50 border-b border-linha">
+              <thead><tr className="text-left text-[11px] uppercase tracking-wide text-marinho/75 border-b border-linha">
                 <th className="px-5 py-2">Ambiente</th><th className="px-3 py-2">Serviço</th><th className="px-3 py-2 text-right">Mão de obra</th><th className="px-3 py-2 text-right">Material</th><th className="px-5 py-2 text-right">Subtotal</th>
               </tr></thead>
               <tbody>
                 {itens.map((i) => (
                   <tr key={i.id} className="border-b border-linha last:border-0">
                     <td className="px-5 py-2.5">{i.ambiente || '—'}</td>
-                    <td className="px-3 py-2.5"><b>{i.servico}</b>{i.descricao && <span className="block text-xs text-marinho/55">{i.descricao}</span>}</td>
+                    <td className="px-3 py-2.5"><b>{i.servico}</b>{i.descricao && <span className="block text-xs text-marinho/75">{i.descricao}</span>}</td>
                     <td className="px-3 py-2.5 text-right font-mono">{fmtBRL(i.mo)}</td>
                     <td className="px-3 py-2.5 text-right font-mono">{fmtBRL(i.ma)}</td>
                     <td className="px-5 py-2.5 text-right font-mono font-semibold">{fmtBRL((Number(i.mo) || 0) + (Number(i.ma) || 0))}</td>
@@ -133,12 +133,12 @@ export default async function PrestadorOrdem({ params }) {
 
         {fase && (
           <div className="card p-5 rounded-xl space-y-3">
-            <div className="flex items-baseline justify-between"><h3 className="font-semibold">Pagamentos</h3><span className="text-sm text-marinho/60">Pago <b className="font-mono text-marinho">{fmtBRL(pago)}</b> de <b className="font-mono text-marinho">{fmtBRL(total)}</b></span></div>
-            {!pagamentos?.length ? <p className="text-sm text-marinho/50">Nenhum pagamento registrado ainda.</p> : (
+            <div className="flex items-baseline justify-between"><h3 className="font-semibold">Pagamentos</h3><span className="text-sm text-marinho/75">Pago <b className="font-mono text-marinho">{fmtBRL(pago)}</b> de <b className="font-mono text-marinho">{fmtBRL(total)}</b></span></div>
+            {!pagamentos?.length ? <p className="text-sm text-marinho/75">Nenhum pagamento registrado ainda.</p> : (
               <ul className="space-y-2">
                 {pagamentos.map((p) => (
                   <li key={p.id} className="flex items-center justify-between gap-2 text-sm border border-linha rounded-lg px-3 py-2">
-                    <span><b className="font-mono">{fmtBRL(p.valor)}</b> <span className="text-marinho/60">· {new Date(p.data_pagamento + 'T12:00:00').toLocaleDateString('pt-BR')}{p.forma ? ` · ${p.forma}` : ''}</span>{p.status === 'processando' && <span className="ml-2 text-xs font-semibold">Processando</span>}</span>
+                    <span><b className="font-mono">{fmtBRL(p.valor)}</b> <span className="text-marinho/75">· {new Date(p.data_pagamento + 'T12:00:00').toLocaleDateString('pt-BR')}{p.forma ? ` · ${p.forma}` : ''}</span>{p.status === 'processando' && <span className="ml-2 text-xs font-semibold">Processando</span>}</span>
                     {p.comprovante_url && <a href={p.comprovante_url} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-marinho underline"><FileText size={14} /> Comprovante</a>}
                     {p.comprovante_path && <a href={urlArquivo('ordens-arquivos', p.comprovante_path)} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-marinho underline"><FileText size={14} /> Comprovante</a>}
                   </li>

@@ -67,23 +67,23 @@ export async function ListaChamadosPainel({ supabase, base, master, profile, fil
       </div>
       {master && (
         <div className="flex gap-2 flex-wrap items-center mb-4">
-          <span className="text-xs text-marinho/50">Aberto em</span>
-          {PER.map(([v, r]) => { const q2 = new URLSearchParams(); if (filtro) q2.set('s', filtro); if (v) q2.set('p', v); if (filtroQuem) q2.set('u', filtroQuem); const h = q2.toString(); return <Link key={v} href={h ? `${base}?${h}` : base} className={`text-sm rounded-full px-3.5 py-1 border ${per === v ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/70 bg-white'}`}>{r}</Link>; })}
-          {equipe.length > 0 && <span className="text-xs text-marinho/50 ml-2">Quem atendeu</span>}
-          {equipe.length > 0 && [['', 'Todos'], ...equipe.map((n) => [n, n.split(' ')[0]])].map(([v, r]) => { const q2 = new URLSearchParams(); if (filtro) q2.set('s', filtro); if (per) q2.set('p', per); if (v) q2.set('u', v); const h = q2.toString(); return <Link key={v || 'todos'} href={h ? `${base}?${h}` : base} className={`text-sm rounded-full px-3.5 py-1 border ${filtroQuem === v ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/70 bg-white'}`}>{r}</Link>; })}
+          <span className="text-xs text-marinho/75">Aberto em</span>
+          {PER.map(([v, r]) => { const q2 = new URLSearchParams(); if (filtro) q2.set('s', filtro); if (v) q2.set('p', v); if (filtroQuem) q2.set('u', filtroQuem); const h = q2.toString(); return <Link key={v} href={h ? `${base}?${h}` : base} className={`text-sm rounded-full px-3.5 py-1 border ${per === v ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/75 bg-white'}`}>{r}</Link>; })}
+          {equipe.length > 0 && <span className="text-xs text-marinho/75 ml-2">Quem atendeu</span>}
+          {equipe.length > 0 && [['', 'Todos'], ...equipe.map((n) => [n, n.split(' ')[0]])].map(([v, r]) => { const q2 = new URLSearchParams(); if (filtro) q2.set('s', filtro); if (per) q2.set('p', per); if (v) q2.set('u', v); const h = q2.toString(); return <Link key={v || 'todos'} href={h ? `${base}?${h}` : base} className={`text-sm rounded-full px-3.5 py-1 border ${filtroQuem === v ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/75 bg-white'}`}>{r}</Link>; })}
         </div>
       )}
       {lista.length === 0 ? (
-        <div className="border border-dashed border-linha p-8 text-center text-marinho/50">{ativo === 'andamento' && !per && !filtroQuem ? 'Nenhum chamado em andamento. Tudo resolvido!' : 'Nenhum chamado por aqui.'}</div>
+        <div className="border border-dashed border-linha p-8 text-center text-marinho/75">{ativo === 'andamento' && !per && !filtroQuem ? 'Nenhum chamado em andamento. Tudo resolvido!' : 'Nenhum chamado por aqui.'}</div>
       ) : (
         <div className="bg-white border border-linha rounded-lg divide-y divide-linha">
           {lista.map((c) => (
             <Link key={c.id} href={`${base}/${c.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-fundo flex-wrap">
               <div className="min-w-0 flex-1">
-                <div className="text-xs text-marinho/50">{c.numero}{master ? ` · ${c.clientes?.nome_empresa || ''}` : ''} · {c.solicitante_tipo === 'locador' ? 'Locador' : 'Locatário'}: {c.solicitante_nome}</div>
+                <div className="text-xs text-marinho/75">{c.numero}{master ? ` · ${c.clientes?.nome_empresa || ''}` : ''} · {c.solicitante_tipo === 'locador' ? 'Locador' : 'Locatário'}: {c.solicitante_nome}</div>
                 <div className="font-semibold text-marinho truncate">{c.titulo}</div>
-                <div className="text-xs text-marinho/60 truncate">📍 {c.endereco} · atualizado {fmtDataHoraSP(c.atualizado_em)}</div>
-                {master && (() => { const a = atendimento.get(c.id) || {}; const t = [a.abertoPor ? `aberto por ${a.abertoPor}` : null, a.respondidoPor ? `último atendimento: ${a.respondidoPor}` : null].filter(Boolean).join(' · '); return t ? <div className="text-xs text-marinho/50 truncate">👤 {t}</div> : null; })()}
+                <div className="text-xs text-marinho/75 truncate">📍 {c.endereco} · atualizado {fmtDataHoraSP(c.atualizado_em)}</div>
+                {master && (() => { const a = atendimento.get(c.id) || {}; const t = [a.abertoPor ? `aberto por ${a.abertoPor}` : null, a.respondidoPor ? `último atendimento: ${a.respondidoPor}` : null].filter(Boolean).join(' · '); return t ? <div className="text-xs text-marinho/75 truncate">👤 {t}</div> : null; })()}
               </div>
               {(c.prioridade === 'alta' || c.prioridade === 'urgente') && <span className="text-xs font-semibold rounded-full px-2 py-0.5 bg-erro/10 text-erro">{PRIORIDADES[c.prioridade]}</span>}
               <span className={`text-xs font-semibold rounded-full px-3 py-1 ${COR_STATUS_CHAMADO[c.status] || ''}`}>{STATUS_CHAMADO[c.status]}</span>

@@ -31,7 +31,7 @@ export default function AcompanharChamado({ token }) {
   }
 
   if (erro) return <div className="bg-white border border-linha rounded-lg p-8 text-center text-marinho">{erro}<p className="mt-3 text-sm"><a href="/chamados/recuperar" className="underline">Recuperar o link do meu chamado</a></p></div>;
-  if (!dados) return <div className="text-center text-marinho/60 py-10">Carregando…</div>;
+  if (!dados) return <div className="text-center text-marinho/75 py-10">Carregando…</div>;
   const { chamado: c, mensagens, orcamento: o } = dados;
 
   return (
@@ -39,14 +39,14 @@ export default function AcompanharChamado({ token }) {
       <div className="bg-white border border-linha rounded-lg p-5">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
-            <div className="text-xs text-marinho/50">{c.numero} · {c.imobiliaria}</div>
+            <div className="text-xs text-marinho/75">{c.numero} · {c.imobiliaria}</div>
             <h1 className="font-slab text-2xl font-bold text-marinho">{c.titulo}</h1>
           </div>
           <span className={`text-sm font-semibold rounded-full px-3 py-1 ${COR_STATUS_CHAMADO[c.status] || ''}`}>{c.status_rotulo}</span>
         </div>
-        <p className="text-sm text-marinho/70 mt-2">📍 {c.endereco}</p>
+        <p className="text-sm text-marinho/75 mt-2">📍 {c.endereco}</p>
         <p className="text-sm text-marinho mt-2 whitespace-pre-wrap">{c.descricao}</p>
-        <p className="text-xs text-marinho/50 mt-2">Aberto em {fmtDataHoraSP(c.criado_em)}</p>
+        <p className="text-xs text-marinho/75 mt-2">Aberto em {fmtDataHoraSP(c.criado_em)}</p>
       </div>
 
       {o && (
@@ -56,7 +56,7 @@ export default function AcompanharChamado({ token }) {
             {o.itens.map((it, i) => <li key={i}><strong>{it.ambiente}</strong> — {it.servico}</li>)}
           </ul>
           <div className="mt-3 text-2xl font-bold text-marinho">{fmtBRL(o.total)}</div>
-          <p className="text-xs text-marinho/60">{o.forma_pagamento} · válido por {o.validade_dias} dias</p>
+          <p className="text-xs text-marinho/75">{o.forma_pagamento} · válido por {o.validade_dias} dias</p>
           {o.pode_responder ? (
             <div className="flex gap-2 mt-4 flex-wrap">
               <button disabled={decidindo} onClick={() => decidir('aprovado')} className="bg-sucesso text-white font-semibold rounded-md px-5 py-2 disabled:opacity-50">Aprovar orçamento</button>

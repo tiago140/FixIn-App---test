@@ -12,7 +12,7 @@ export default async function TrocarSenhaPage() {
       <div className="w-full max-w-md">
         <div className="text-center mb-6">
           <div className="font-slab text-2xl font-bold text-marinho">FixIn</div>
-          <p className="text-sm text-marinho/70 mt-2">Primeiro acesso: a senha que você recebeu é provisória. Escolha uma senha só sua.</p>
+          <p className="text-sm text-marinho/75 mt-2">Primeiro acesso: a senha que você recebeu é provisória. Escolha uma senha só sua.</p>
         </div>
         <TrocarSenhaForm obrigatoria />
       </div>

@@ -38,7 +38,7 @@ export default async function ClientesPage() {
       />
 
       {!clientes || clientes.length === 0 ? (
-        <div className="border border-dashed border-linha p-8 text-center text-marinho/50">Nenhuma imobiliária cadastrada.</div>
+        <div className="border border-dashed border-linha p-8 text-center text-marinho/75">Nenhuma imobiliária cadastrada.</div>
       ) : (
         <ClientesLista clientes={clientes} />
       )}

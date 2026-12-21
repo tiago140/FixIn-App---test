@@ -43,7 +43,7 @@ export default async function ImobiliariaFinanceiro() {
 
       <div className="card rounded-xl p-5 mb-8">
         <h3 className="font-semibold text-marinho mb-0.5">Para onde vai o seu dinheiro</h3>
-        <p className="text-xs text-marinho/50 mb-3">Do que já foi aprovado e do que ainda espera a sua resposta</p>
+        <p className="text-xs text-marinho/75 mb-3">Do que já foi aprovado e do que ainda espera a sua resposta</p>
         <Rosca altura={180} centroTitulo="total" dados={[
           { nome: 'Já pago', valor: totalPago, cor: '#3F7A5E' },
           { nome: 'Falta pagar', valor: totalFalta, cor: '#B8862E' },
@@ -53,7 +53,7 @@ export default async function ImobiliariaFinanceiro() {
 
       <h2 className="font-slab text-2xl font-bold text-marinho mb-3">Orçamentos aprovados</h2>
       {aprovados.length === 0 ? (
-        <div className="border-2 border-dashed border-linha rounded-lg p-10 text-center text-marinho/50 bg-white">Nenhum orçamento aprovado ainda.</div>
+        <div className="border-2 border-dashed border-linha rounded-lg p-10 text-center text-marinho/75 bg-white">Nenhum orçamento aprovado ainda.</div>
       ) : (
         <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {aprovados.map((o) => (

@@ -179,7 +179,7 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
           <div className="flex gap-3 items-center flex-wrap">
             <div className="flex-1 min-w-[240px]">
               <div className="font-semibold text-marinho">Seguro fiança: orçamento item a item</div>
-              <div className="text-marinho/70">Ordem: {GRUPOS_SEGURO_FIANCA.join(' → ')}. Problemas diferentes na mesma linha (ex.: "pintura, gabinete danificado") viram itens separados, e os novos entram sem preço. Uma ação como "fazer repintura" fica junto do problema dela, no mesmo item, e não é cobrada de novo.</div>
+              <div className="text-marinho/75">Ordem: {GRUPOS_SEGURO_FIANCA.join(' → ')}. Problemas diferentes na mesma linha (ex.: "pintura, gabinete danificado") viram itens separados, e os novos entram sem preço. Uma ação como "fazer repintura" fica junto do problema dela, no mesmo item, e não é cobrada de novo.</div>
             </div>
             <button type="button" onClick={() => {
               const antes = itens.length;
@@ -229,7 +229,7 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
         </div>
 
         {itens.length === 0 ? (
-          <div className="mx-5 mb-5 border-2 border-dashed border-linha rounded-lg p-8 text-center text-marinho/50 text-sm">
+          <div className="mx-5 mb-5 border-2 border-dashed border-linha rounded-lg p-8 text-center text-marinho/75 text-sm">
             Nenhum item ainda. Envie uma vistoria, peça para a IA criar logo abaixo ou adicione um item manualmente.
           </div>
         ) : (
@@ -249,8 +249,8 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
                       aria-label="Nome do ambiente"
                       className="font-semibold text-marinho bg-transparent border-b border-dashed border-marinho/30 focus:border-marinho outline-none px-1 py-0.5 min-w-[200px]"
                     />
-                    <span className="text-xs text-marinho/50">{g.itens.length} {g.itens.length === 1 ? 'item' : 'itens'} · subtotal <b className="font-mono text-marinho/70">{fmtBRL(subtotal)}</b></span>
-                    <button type="button" onClick={() => adicionarNoGrupo(g)} className="ml-auto text-xs font-semibold text-marinho/70 hover:text-marinho inline-flex items-center gap-1"><Plus size={13} /> item neste ambiente</button>
+                    <span className="text-xs text-marinho/75">{g.itens.length} {g.itens.length === 1 ? 'item' : 'itens'} · subtotal <b className="font-mono text-marinho/75">{fmtBRL(subtotal)}</b></span>
+                    <button type="button" onClick={() => adicionarNoGrupo(g)} className="ml-auto text-xs font-semibold text-marinho/75 hover:text-marinho inline-flex items-center gap-1"><Plus size={13} /> item neste ambiente</button>
                   </div>
                   {g.itens.map((it) => {
                     const origem = marcas[it.id];
@@ -259,7 +259,7 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
                     return (
                       <div key={it.id} data-item={it.id} className={`grid grid-cols-2 ${COLUNAS} gap-2 px-5 py-3 border-t border-linha/70 items-start border-l-4 ${sem || especial ? 'border-l-alerta bg-alerta/5' : 'border-l-transparent'}`}>
                         <div className="col-span-2 md:col-span-1">
-                          <label className="md:hidden block text-[11px] text-marinho/50 mb-0.5">Serviço</label>
+                          <label className="md:hidden block text-[11px] text-marinho/75 mb-0.5">Serviço</label>
                           <input aria-label="Serviço" className={campo} value={it.servico} onChange={(e) => atualizar(it.id, 'servico', e.target.value)} placeholder="Serviço" />
                           {(sem || origem || especial) && (
                             <div className="mt-1 flex gap-1.5 flex-wrap">
@@ -270,19 +270,19 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
                           )}
                         </div>
                         <div className="col-span-2 md:col-span-1">
-                          <label className="md:hidden block text-[11px] text-marinho/50 mb-0.5">Descrição</label>
+                          <label className="md:hidden block text-[11px] text-marinho/75 mb-0.5">Descrição</label>
                           <textarea aria-label="Descrição" className={`${campo} resize-y`} rows={2} value={it.descricao || ''} onChange={(e) => atualizar(it.id, 'descricao', e.target.value)} placeholder="Descrição" />
                         </div>
                         <div>
-                          <label className="md:hidden block text-[11px] text-marinho/50 mb-0.5">Mão de obra (R$)</label>
+                          <label className="md:hidden block text-[11px] text-marinho/75 mb-0.5">Mão de obra (R$)</label>
                           <input aria-label="Mão de obra" type="number" step="0.01" min="0" inputMode="decimal" className={`${campo} text-right font-mono`} value={it.mo} onChange={(e) => atualizar(it.id, 'mo', e.target.value)} />
                         </div>
                         <div>
-                          <label className="md:hidden block text-[11px] text-marinho/50 mb-0.5">Material (R$)</label>
+                          <label className="md:hidden block text-[11px] text-marinho/75 mb-0.5">Material (R$)</label>
                           <input aria-label="Material" type="number" step="0.01" min="0" inputMode="decimal" className={`${campo} text-right font-mono`} value={it.ma} onChange={(e) => atualizar(it.id, 'ma', e.target.value)} />
                         </div>
                         <div className="text-right md:pt-1.5">
-                          <label className="md:hidden block text-[11px] text-marinho/50 mb-0.5">Total (R$)</label>
+                          <label className="md:hidden block text-[11px] text-marinho/75 mb-0.5">Total (R$)</label>
                           <span data-total className="font-mono font-semibold text-marinho">{fmtBRL(totalItem(it))}</span>
                         </div>
                         <div className="text-right md:pt-1">
@@ -295,7 +295,7 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
               );
             })}
             <div className={`${veCusto ? 'flex' : 'hidden'} justify-between items-center px-5 py-3 border-t-2 border-marinho/20 bg-papel text-sm`}>
-              <span className="text-marinho/60">Soma dos itens (custo base)</span>
+              <span className="text-marinho/75">Soma dos itens (custo base)</span>
               <span className="font-mono font-bold text-marinho text-base" data-soma>{fmtBRL(somaItens)}</span>
             </div>
           </>
@@ -303,8 +303,8 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
       </div>
 
       <details id="ferramentas-ia" open={iaAberta} onToggle={(e) => setIaAberta(e.currentTarget.open)} className="card p-5 border-l-4 border-l-marinho scroll-mt-20">
-        <summary className="cursor-pointer select-none font-slab text-xl font-bold text-marinho flex items-center gap-2 flex-wrap"><Sparkles size={20} /> Ferramentas de IA <span className="font-sans text-sm font-normal text-marinho/50">preencher preços, editar ou criar itens</span></summary>
-        <p className="text-sm text-marinho/60 mt-1">
+        <summary className="cursor-pointer select-none font-slab text-xl font-bold text-marinho flex items-center gap-2 flex-wrap"><Sparkles size={20} /> Ferramentas de IA <span className="font-sans text-sm font-normal text-marinho/75">preencher preços, editar ou criar itens</span></summary>
+        <p className="text-sm text-marinho/75 mt-1">
           Usam o seu catálogo e os orçamentos que você já fez. O que a IA mexer aparece marcado com <b>IA</b> e só vale depois que você salvar. Dá para desfazer.
         </p>
 
@@ -319,7 +319,7 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
 
         <div className="mt-4 rounded-lg border border-marinho/30 bg-marinho/5 p-4">
           <h4 className="font-semibold text-marinho">1. Gerar valores com IA</h4>
-          <p className="text-sm text-marinho/60 mt-0.5 mb-3">A IA lê cada item acima e preenche mão de obra e material com valores de mercado, reaproveitando os preços que você já usa.</p>
+          <p className="text-sm text-marinho/75 mt-0.5 mb-3">A IA lê cada item acima e preenche mão de obra e material com valores de mercado, reaproveitando os preços que você já usa.</p>
           <textarea
             value={obs}
             onChange={(e) => setObs(e.target.value)}
@@ -337,7 +337,7 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
             >
               {rodando('valores', <><Sparkles size={16} /> Gerar valores com IA {alvos > 0 ? `(${alvos} ${alvos === 1 ? 'item' : 'itens'})` : ''}</>)}
             </button>
-            <label className="inline-flex items-center gap-2 text-sm text-marinho/70">
+            <label className="inline-flex items-center gap-2 text-sm text-marinho/75">
               <input type="checkbox" checked={soSemPreco} onChange={(e) => setSoSemPreco(e.target.checked)} />
               Preencher só os itens sem preço
             </label>
@@ -347,7 +347,7 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
         <div className="grid lg:grid-cols-2 gap-4 mt-4">
           <div className="rounded-lg border border-linha p-4">
             <h4 className="font-semibold text-marinho flex items-center gap-2"><Wand2 size={16} /> 2. Editar com IA</h4>
-            <p className="text-sm text-marinho/60 mt-0.5 mb-3">Escreva o que mudar e a IA ajusta a lista. Ex.: “tire os itens da fachada” ou “troque o piso do banheiro por porcelanato”.</p>
+            <p className="text-sm text-marinho/75 mt-0.5 mb-3">Escreva o que mudar e a IA ajusta a lista. Ex.: “tire os itens da fachada” ou “troque o piso do banheiro por porcelanato”.</p>
             <textarea value={comando} onChange={(e) => setComando(e.target.value)} rows={2} aria-label="O que mudar nos itens" placeholder="O que você quer mudar nos itens?" className="w-full border border-linha rounded px-3 py-2 bg-papel text-sm mb-3" />
             <button type="button" onClick={editarComIA} disabled={!!ocupado || itens.length === 0} className="inline-flex items-center gap-2 bg-white border border-marinho text-marinho rounded-lg px-4 py-2 text-sm font-bold hover:bg-papel disabled:opacity-50">
               {rodando('editar', <><Wand2 size={16} /> Aplicar edição</>)}
@@ -355,14 +355,14 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
           </div>
           <div className="rounded-lg border border-linha p-4">
             <h4 className="font-semibold text-marinho flex items-center gap-2"><Plus size={16} /> 3. Criar itens com IA</h4>
-            <p className="text-sm text-marinho/60 mt-0.5 mb-3">Descreva o imóvel ou o serviço e a IA acrescenta os itens (com valores) à lista.</p>
+            <p className="text-sm text-marinho/75 mt-0.5 mb-3">Descreva o imóvel ou o serviço e a IA acrescenta os itens (com valores) à lista.</p>
             <textarea value={descCriar} onChange={(e) => setDescCriar(e.target.value)} rows={2} aria-label="Descrição para criar itens" placeholder="Ex.: pintura de 2 quartos e sala, troca de piso do banheiro e reparo elétrico na cozinha." className="w-full border border-linha rounded px-3 py-2 bg-papel text-sm mb-3" />
             <button type="button" onClick={criarComIA} disabled={!!ocupado} className="inline-flex items-center gap-2 bg-white border border-marinho text-marinho rounded-lg px-4 py-2 text-sm font-bold hover:bg-papel disabled:opacity-50">
               {rodando('criar', <><Plus size={16} /> Criar itens</>)}
             </button>
           </div>
         </div>
-        <p className="text-xs text-marinho/50 mt-4">Quer digitar os preços você mesmo? É só preencher “Mão de obra” e “Material” de cada item acima: o total e a soma se atualizam na hora.</p>
+        <p className="text-xs text-marinho/75 mt-4">Quer digitar os preços você mesmo? É só preencher “Mão de obra” e “Material” de cada item acima: o total e a soma se atualizam na hora.</p>
       </details>
     </div>
   );

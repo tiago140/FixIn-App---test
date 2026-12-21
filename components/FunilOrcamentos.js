@@ -30,7 +30,7 @@ export default function FunilOrcamentos({ orcamentos, papel = 'master', veValore
     <section className="mb-6" aria-label={titulo} data-funil>
       <div className="flex items-baseline justify-between gap-3 flex-wrap mb-3">
         <h2 className="font-slab text-xl font-bold text-marinho">{titulo}</h2>
-        <span className="text-sm text-marinho/60">
+        <span className="text-sm text-marinho/75">
           {v.total.qtd} orçamento(s){veValores ? <> · valor total <b className="text-marinho">{fmtBRL(totalValor)}</b></> : null}
         </span>
       </div>
@@ -68,7 +68,7 @@ export default function FunilOrcamentos({ orcamentos, papel = 'master', veValore
         {v.atraso.qtd > 0 && (
           <AlvoRolagem alvo="atraso" n={v.atraso.qtd} dica={false} rotulo={`Ver ${v.atraso.qtd} orçamento(s) com pagamento em atraso`} className="rounded-none block">
             <div data-situacao="atraso" className="flex items-center justify-between gap-3 px-4 py-2.5 border-t-2 border-erro/30 bg-erro/5 text-sm hover:bg-erro/10">
-              <span className="flex items-center gap-2 font-semibold text-marinho"><AlertTriangle size={15} className="text-erro" /> Pagamento em atraso <span className="font-normal text-marinho/60">(já contados nos aprovados acima)</span></span>
+              <span className="flex items-center gap-2 font-semibold text-marinho"><AlertTriangle size={15} className="text-erro" /> Pagamento em atraso <span className="font-normal text-marinho/75">(já contados nos aprovados acima)</span></span>
               <span className="font-mono"><b>{v.atraso.qtd}</b>{veValores ? <> · falta receber <b>{fmtBRL(v.atraso.valor)}</b></> : null}</span>
             </div>
           </AlvoRolagem>
@@ -84,14 +84,14 @@ export default function FunilOrcamentos({ orcamentos, papel = 'master', veValore
       {v.aguardando.qtd > 0 && (
         <div className="bg-white border border-linha rounded-lg p-4" data-espera>
           <div className="flex items-center gap-2 text-sm font-semibold text-marinho mb-0.5"><Clock size={16} /> {master ? 'Parados esperando resposta da imobiliária' : 'Esperando a sua resposta'}: há quanto tempo?</div>
-          <div className="text-xs text-marinho/50 mb-3">Desde a última atualização de cada orçamento.</div>
+          <div className="text-xs text-marinho/75 mb-3">Desde a última atualização de cada orçamento.</div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {v.espera.map((f, i) => (
               <AlvoRolagem key={f.chave} alvo={`espera-${f.chave}`} n={f.qtd} dica={false} rotulo={`Ver ${f.qtd} orçamento(s) parados ${f.rotulo}`} className="block h-full">
                 <div data-faixa={f.chave} className={`rounded-lg border p-3 h-full ${f.qtd === 0 ? 'opacity-50 border-linha' : 'border-linha'}`} style={{ borderTop: `4px solid ${TONS_ESPERA[i]}` }}>
-                  <div className="text-[11px] font-semibold uppercase tracking-wide text-marinho/60">{f.rotulo}</div>
+                  <div className="text-[11px] font-semibold uppercase tracking-wide text-marinho/75">{f.rotulo}</div>
                   <div className="font-slab text-2xl font-bold text-marinho">{f.qtd}</div>
-                  {veValores && <div className="text-xs font-mono text-marinho/70">{fmtBRL(f.valor)}</div>}
+                  {veValores && <div className="text-xs font-mono text-marinho/75">{fmtBRL(f.valor)}</div>}
                 </div>
               </AlvoRolagem>
             ))}
@@ -105,9 +105,9 @@ export default function FunilOrcamentos({ orcamentos, papel = 'master', veValore
 function Cartao({ alvo, n, cor, icone: Icone, titulo, valor, linhas = [], destaque = false }) {
   const corpo = (
     <div className={`bg-white border border-linha rounded-lg p-4 h-full shadow-sm ${destaque ? 'ring-1 ring-marinho/15' : ''}`} style={{ borderLeft: `4px solid ${cor}` }}>
-      <div className="flex items-center gap-2 text-[11px] font-bold text-marinho/60 uppercase tracking-wide"><Icone size={15} style={{ color: cor }} /> {titulo}</div>
+      <div className="flex items-center gap-2 text-[11px] font-bold text-marinho/75 uppercase tracking-wide"><Icone size={15} style={{ color: cor }} /> {titulo}</div>
       <div className="font-slab text-[28px] leading-tight font-bold text-marinho mt-1">{valor}</div>
-      {linhas.filter(Boolean).map((l, i) => <div key={i} className="text-xs text-marinho/60 mt-0.5">{l}</div>)}
+      {linhas.filter(Boolean).map((l, i) => <div key={i} className="text-xs text-marinho/75 mt-0.5">{l}</div>)}
     </div>
   );
   return <AlvoRolagem alvo={alvo} n={n} dica={false} rotulo={`Ver na lista abaixo: ${titulo}`} className="block h-full">{corpo}</AlvoRolagem>;

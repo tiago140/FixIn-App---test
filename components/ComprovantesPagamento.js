@@ -77,7 +77,7 @@ export default function ComprovantesPagamento({ orcamentoId, comprovantes, role,
         </span>
       </div>
       {veValores && (
-        <div className="text-xs text-marinho/60 mb-3">
+        <div className="text-xs text-marinho/75 mb-3">
           Total {fmtBRL(total)} · Pago {fmtBRL(valorPago || 0)} · <span className={pendente > 0 ? 'text-erro font-semibold' : ''}>Faltando {fmtBRL(pendente)}</span>
         </div>
       )}
@@ -85,7 +85,7 @@ export default function ComprovantesPagamento({ orcamentoId, comprovantes, role,
       {erro && <div className="text-xs bg-erro/10 border border-erro text-erro px-3 py-2 rounded mb-3">{erro}</div>}
 
       {comprovantes.length === 0 ? (
-        <div className="text-xs text-marinho/50 mb-3">Nenhum comprovante enviado ainda.</div>
+        <div className="text-xs text-marinho/75 mb-3">Nenhum comprovante enviado ainda.</div>
       ) : (
         <div className="mb-3 space-y-2">
           {comprovantes.map((c) => (
@@ -94,7 +94,7 @@ export default function ComprovantesPagamento({ orcamentoId, comprovantes, role,
                 <a href={c.url} target="_blank" rel="noreferrer" className="text-sm font-medium text-marinho underline">
                   Comprovante — {c.tipo_pagamento === 'integral' ? 'Pago integral' : 'Entrada 50%'}
                 </a>
-                <div className="text-xs text-marinho/50">{veValores && c.valor != null ? `${fmtBRL(c.valor)} · ` : ''}pago em {fmtDate(c.data_pagamento)} · enviado em {fmtDataHora(c.criado_em)}</div>
+                <div className="text-xs text-marinho/75">{veValores && c.valor != null ? `${fmtBRL(c.valor)} · ` : ''}pago em {fmtDate(c.data_pagamento)} · enviado em {fmtDataHora(c.criado_em)}</div>
               </div>
               {c.verificado ? (
                 <span className="text-xs text-sucesso font-semibold">✓ Verificado</span>
@@ -119,7 +119,7 @@ export default function ComprovantesPagamento({ orcamentoId, comprovantes, role,
           <div className="text-xs font-semibold">Anexar comprovante (PDF ou foto)</div>
           <div className="flex flex-wrap gap-2 items-end">
             <div>
-              <label className="block text-[11px] text-marinho/60 mb-1">Tipo</label>
+              <label className="block text-[11px] text-marinho/75 mb-1">Tipo</label>
               <select value={tipo} onChange={(e) => setTipo(e.target.value)} className="border border-linha rounded px-2 py-1.5 bg-papel text-sm">
                 <option value="entrada">Entrada 50%</option>
                 <option value="integral">Pago integral</option>
@@ -127,16 +127,16 @@ export default function ComprovantesPagamento({ orcamentoId, comprovantes, role,
             </div>
             {veValores && (
               <div>
-                <label className="block text-[11px] text-marinho/60 mb-1">Valor pago (R$)</label>
+                <label className="block text-[11px] text-marinho/75 mb-1">Valor pago (R$)</label>
                 <input type="number" step="0.01" value={valor} onChange={(e) => setValor(e.target.value)} className="border border-linha rounded px-2 py-1.5 bg-papel text-sm w-32" />
               </div>
             )}
             <div>
-              <label className="block text-[11px] text-marinho/60 mb-1">Data do pagamento</label>
+              <label className="block text-[11px] text-marinho/75 mb-1">Data do pagamento</label>
               <input type="date" value={dataPagamento} max={hojeLocal()} onChange={(e) => setDataPagamento(e.target.value)} required className="border border-linha rounded px-2 py-1.5 bg-papel text-sm" />
             </div>
             <div>
-              <label className="block text-[11px] text-marinho/60 mb-1">Arquivo (PDF, JPG ou PNG)</label>
+              <label className="block text-[11px] text-marinho/75 mb-1">Arquivo (PDF, JPG ou PNG)</label>
               <input type="file" name="arquivo" accept="application/pdf,image/*" className="text-sm" />
             </div>
             <button disabled={enviando} className="bg-marinho text-white text-xs font-semibold rounded px-3 py-1.5 disabled:opacity-50">

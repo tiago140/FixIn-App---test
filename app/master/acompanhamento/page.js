@@ -31,11 +31,11 @@ export default async function AcompanhamentoMaster({ searchParams }) {
       <PageHeader icone="acompanhamento" titulo="Acompanhamento de obras" subtitulo="Todas as obras iniciadas: etapa, fotos e o que foi feito, com link para o locador" />
       <div className="flex flex-wrap gap-2 mb-4">
         {FILTROS.map(([v, l]) => (
-          <Link key={v} href={v ? `/master/acompanhamento?f=${v}` : '/master/acompanhamento'} className={`text-sm rounded-full px-3.5 py-1.5 border ${f === v ? 'bg-marinho text-white border-marinho' : 'bg-white border-linha text-marinho/70'}`}>{l}{v === '' ? ` (${todas.filter((a) => a.etapa !== 'concluida').length})` : ''}</Link>
+          <Link key={v} href={v ? `/master/acompanhamento?f=${v}` : '/master/acompanhamento'} className={`text-sm rounded-full px-3.5 py-1.5 border ${f === v ? 'bg-marinho text-white border-marinho' : 'bg-white border-linha text-marinho/75'}`}>{l}{v === '' ? ` (${todas.filter((a) => a.etapa !== 'concluida').length})` : ''}</Link>
         ))}
       </div>
       {lista.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-linha bg-white p-8 text-center text-marinho/60">Nenhuma obra por aqui. O acompanhamento abre sozinho quando a obra começa, ou pelo botão dentro do orçamento aprovado.</div>
+        <div className="rounded-xl border border-dashed border-linha bg-white p-8 text-center text-marinho/75">Nenhuma obra por aqui. O acompanhamento abre sozinho quando a obra começa, ou pelo botão dentro do orçamento aprovado.</div>
       ) : (
         <div className="grid md:grid-cols-2 gap-3">
           {lista.map((a) => { const o = mapa[a.orcamento_id]; if (!o) return null; return <CartaoObra key={a.id} href={`/master/acompanhamento/${a.id}`} a={a} numero={o.numero} endereco={o.endereco} empresa={o.clientes?.nome_empresa} />; })}

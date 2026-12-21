@@ -10,9 +10,9 @@ const rotPct = (arr) => (arr.length === 1 ? `${arr[0]}%` : 'variável');
 function Kpi({ rotulo, valor, sub, destaque = false, tom = null }) {
   return (
     <div className={`rounded-lg p-4 border ${destaque ? 'bg-marinho text-white border-marinho' : 'bg-white border-linha'} shadow-sm`}>
-      <div className={`text-[11px] font-semibold uppercase tracking-wide ${destaque ? 'text-white/70' : 'text-marinho/55'}`}>{rotulo}</div>
+      <div className={`text-[11px] font-semibold uppercase tracking-wide ${destaque ? 'text-white/70' : 'text-marinho/75'}`}>{rotulo}</div>
       <div className={`font-slab text-[26px] leading-tight font-bold mt-1 ${destaque ? 'text-white' : tom === 'erro' ? 'text-erro' : 'text-marinho'}`}>{valor}</div>
-      {sub && <div className={`text-xs mt-1 ${destaque ? 'text-white/70' : 'text-marinho/55'}`}>{sub}</div>}
+      {sub && <div className={`text-xs mt-1 ${destaque ? 'text-white/70' : 'text-marinho/75'}`}>{sub}</div>}
     </div>
   );
 }
@@ -22,7 +22,7 @@ function CascataLinhas({ dados, max }) {
   const pc = (x) => `${Math.max(0, Math.min(100, (x / max) * 100))}%`;
   return (
     <div>
-      <div className="grid grid-cols-[minmax(7.5rem,11rem)_1fr_minmax(8rem,10.5rem)] gap-x-3 text-[10.5px] uppercase tracking-wide text-marinho/45 pb-1.5 border-b border-linha">
+      <div className="grid grid-cols-[minmax(7.5rem,11rem)_1fr_minmax(8rem,10.5rem)] gap-x-3 text-[10.5px] uppercase tracking-wide text-marinho/75 pb-1.5 border-b border-linha">
         <span>Etapa</span>
         <span className="flex justify-between"><span>R$ 0</span><span>{fmtBRL(max)}</span></span>
         <span className="text-right">Valor · % do faturamento</span>
@@ -31,11 +31,11 @@ function CascataLinhas({ dados, max }) {
         const ini = Math.min(d.de, d.ate), tam = Math.abs(d.ate - d.de);
         return (
           <div key={d.nome} className={`grid grid-cols-[minmax(7.5rem,11rem)_1fr_minmax(8rem,10.5rem)] gap-x-3 items-center py-2.5 ${d.destaque ? 'bg-papel -mx-2 px-2 rounded' : ''} ${i ? 'border-t border-linha/70' : ''}`}>
-            <span className={`text-sm leading-tight ${d.total ? 'font-semibold text-marinho' : 'text-marinho/80'}`}>{d.nome}{d.nota && <span className="block text-[11px] font-normal text-marinho/50">{d.nota}</span>}</span>
+            <span className={`text-sm leading-tight ${d.total ? 'font-semibold text-marinho' : 'text-marinho/80'}`}>{d.nome}{d.nota && <span className="block text-[11px] font-normal text-marinho/75">{d.nota}</span>}</span>
             <div className="relative h-6 rounded-sm" style={{ background: 'repeating-linear-gradient(90deg, transparent 0, transparent calc(25% - 1px), #ECEDE6 calc(25% - 1px), #ECEDE6 25%)' }}>
               <div className="absolute top-0.5 bottom-0.5 rounded-[3px]" style={{ left: pc(ini), width: `max(3px, ${pc(tam)})`, background: d.cor }} />
             </div>
-            <span className="text-right font-mono text-sm whitespace-nowrap"><b className={d.total ? 'text-marinho' : 'text-marinho/80'}>{d.rotulo}</b> <span className="text-[11px] text-marinho/50">· {d.sub}</span></span>
+            <span className="text-right font-mono text-sm whitespace-nowrap"><b className={d.total ? 'text-marinho' : 'text-marinho/80'}>{d.rotulo}</b> <span className="text-[11px] text-marinho/75">· {d.sub}</span></span>
           </div>
         );
       })}
@@ -48,7 +48,7 @@ function Secao({ titulo, nota, children, className = '' }) {
     <section className={`bg-white border border-linha rounded-lg shadow-sm ${className}`}>
       <header className="px-5 py-3 border-b border-linha flex items-baseline justify-between gap-3 flex-wrap">
         <h3 className="font-slab text-[15px] font-bold text-marinho">{titulo}</h3>
-        {nota && <span className="text-xs text-marinho/50">{nota}</span>}
+        {nota && <span className="text-xs text-marinho/75">{nota}</span>}
       </header>
       <div className="p-5">{children}</div>
     </section>
@@ -87,7 +87,7 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
     <div className="mb-6 space-y-4" data-analitico>
       <div className="flex items-baseline justify-between gap-3 flex-wrap">
         <h2 className="font-slab text-xl font-bold text-marinho">Resultado{escopo ? ` — ${escopo}` : ''}</h2>
-        <span className="text-xs text-marinho/55">Base: {f.qtd} orçamento(s) fechados (aprovados, em execução e finalizados)</span>
+        <span className="text-xs text-marinho/75">Base: {f.qtd} orçamento(s) fechados (aprovados, em execução e finalizados)</span>
       </div>
 
       <div className="grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-4" data-resultado>
@@ -98,13 +98,13 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
             <div className="mt-3 text-sm text-white/80">{pctTxt(f.sobraPct)} de margem líquida sobre {fmtBRL(f.receita)} faturados</div>
           </div>
           <div className="mt-6 grid grid-cols-2 gap-4 pt-4 border-t border-white/15">
-            <div><div className="text-[11px] uppercase tracking-wide text-white/60">Já realizado</div><div className="font-mono text-lg font-semibold">{fmtBRL(f.sobraRealizada)}</div><div className="text-[11px] text-white/60">proporcional ao já recebido</div></div>
-            <div><div className="text-[11px] uppercase tracking-wide text-white/60">A realizar</div><div className="font-mono text-lg font-semibold">{fmtBRL(f.sobraAReceber)}</div><div className="text-[11px] text-white/60">quando o cliente pagar o resto</div></div>
+            <div><div className="text-[11px] uppercase tracking-wide text-white/75">Já realizado</div><div className="font-mono text-lg font-semibold">{fmtBRL(f.sobraRealizada)}</div><div className="text-[11px] text-white/75">proporcional ao já recebido</div></div>
+            <div><div className="text-[11px] uppercase tracking-wide text-white/75">A realizar</div><div className="font-mono text-lg font-semibold">{fmtBRL(f.sobraAReceber)}</div><div className="text-[11px] text-white/75">quando o cliente pagar o resto</div></div>
           </div>
         </div>
         <Secao titulo="Demonstrativo de resultado" nota={`${f.qtd} orçamento(s) fechados`}>
           <table className="w-full text-sm">
-            <thead><tr className="text-[11px] uppercase tracking-wide text-marinho/50 border-b border-linha"><th className="text-left font-semibold pb-2"> </th><th className="text-right font-semibold pb-2">Valor</th><th className="text-right font-semibold pb-2 w-24">% do fat.</th></tr></thead>
+            <thead><tr className="text-[11px] uppercase tracking-wide text-marinho/75 border-b border-linha"><th className="text-left font-semibold pb-2"> </th><th className="text-right font-semibold pb-2">Valor</th><th className="text-right font-semibold pb-2 w-24">% do fat.</th></tr></thead>
             <tbody>
               {[
                 ['Faturamento (cliente paga)', f.receita, 'total'],
@@ -118,7 +118,7 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
                 <tr key={n} className={`${t === 'sub' ? 'bg-papel font-semibold' : ''} ${t === 'fim' ? 'border-t-2 border-marinho/40 font-bold text-base' : 'border-b border-linha/70'}`}>
                   <td className={`py-2.5 pl-1 ${t === 'ded' ? 'text-marinho/75' : 'text-marinho'}`}>{n}</td>
                   <td className={`py-2.5 text-right font-mono ${t === 'fim' ? (f.sobra >= 0 ? 'text-sucesso' : 'text-erro') : val < 0 ? 'text-marinho/75' : 'text-marinho'}`}>{val < 0 ? `− ${fmtBRL(-val)}` : fmtBRL(val)}</td>
-                  <td className="py-2.5 text-right font-mono text-marinho/60">{f.receita > 0 ? `${((Math.abs(val) / f.receita) * 100).toFixed(1).replace('.', ',')}%` : '—'}</td>
+                  <td className="py-2.5 text-right font-mono text-marinho/75">{f.receita > 0 ? `${((Math.abs(val) / f.receita) * 100).toFixed(1).replace('.', ',')}%` : '—'}</td>
                 </tr>
               ))}
             </tbody>
@@ -142,7 +142,7 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
 
       <div className="grid xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-4">
         <Secao titulo="Do que o cliente paga até o seu caixa livre" nota="cascata dos fechados">
-          {f.qtd ? <CascataLinhas dados={cascata} max={f.receita || 1} /> : <p className="text-sm text-marinho/50">Ainda não há orçamentos fechados neste filtro.</p>}
+          {f.qtd ? <CascataLinhas dados={cascata} max={f.receita || 1} /> : <p className="text-sm text-marinho/75">Ainda não há orçamentos fechados neste filtro.</p>}
         </Secao>
         <Secao titulo="Para cada R$ 100 que o cliente paga" nota="composição">
           {centavos.length ? (
@@ -157,9 +157,9 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
                   </li>
                 ))}
               </ul>
-              <p className="text-xs text-marinho/50 mt-4">Margem bruta = o que não vai para o prestador. A comissão da imobiliária é sobre o total do orçamento. A da equipe é sobre o lucro que sobra depois do prestador e da imobiliária. Caixa livre = lucro menos a comissão da equipe.</p>
+              <p className="text-xs text-marinho/75 mt-4">Margem bruta = o que não vai para o prestador. A comissão da imobiliária é sobre o total do orçamento. A da equipe é sobre o lucro que sobra depois do prestador e da imobiliária. Caixa livre = lucro menos a comissão da equipe.</p>
             </div>
-          ) : <p className="text-sm text-marinho/50">Sem dados ainda.</p>}
+          ) : <p className="text-sm text-marinho/75">Sem dados ainda.</p>}
         </Secao>
       </div>
 
@@ -172,7 +172,7 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
           <div className="overflow-x-auto -mx-5">
             <table className="w-full min-w-[56rem] text-sm">
               <thead>
-                <tr className="text-[11px] uppercase tracking-wide text-marinho/55 border-b border-linha">
+                <tr className="text-[11px] uppercase tracking-wide text-marinho/75 border-b border-linha">
                   <th className="text-left font-semibold px-5 pb-2">Imobiliária</th>
                   <th className="text-right font-semibold px-2 pb-2">Fechados</th>
                   <th className="text-right font-semibold px-2 pb-2">Faturamento</th>
@@ -190,10 +190,10 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
                     <td className="px-5 py-2.5"><Link href={`?cliente=${x.id}`} className="font-semibold text-marinho hover:underline">{x.nome}</Link></td>
                     <td className="px-2 py-2.5 text-right font-mono">{x.qtd}</td>
                     <td className="px-2 py-2.5 text-right font-mono">{fmtBRL(x.receita)}</td>
-                    <td className="px-2 py-2.5 text-right font-mono text-marinho/70">{fmtBRL(x.prestador)}</td>
+                    <td className="px-2 py-2.5 text-right font-mono text-marinho/75">{fmtBRL(x.prestador)}</td>
                     <td className="px-2 py-2.5 text-right font-mono">{fmtBRL(x.margem)}</td>
                     <td className="px-2 py-2.5 text-right font-mono">{pctTxt(x.margemPct)}</td>
-                    <td className="px-2 py-2.5 text-right font-mono text-marinho/70">{fmtBRL(x.imob + x.equipe)}</td>
+                    <td className="px-2 py-2.5 text-right font-mono text-marinho/75">{fmtBRL(x.imob + x.equipe)}</td>
                     <td className={`px-2 py-2.5 text-right font-mono font-bold ${x.sobra >= 0 ? 'text-sucesso' : 'text-erro'}`}>{fmtBRL(x.sobra)}</td>
                     <td className="px-5 py-2.5 text-right font-mono">{x.taxa != null ? `${x.taxa}%` : '—'}</td>
                   </tr>

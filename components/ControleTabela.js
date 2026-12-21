@@ -141,10 +141,10 @@ export default function ControleTabela({ linhas, role = 'master', podeEditar = t
         <button onClick={exportarCsv} className="border border-linha bg-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-sm hover:border-marinho">
           Exportar CSV
         </button>
-        <span className="text-xs text-marinho/50">
+        <span className="text-xs text-marinho/75">
           <b className="text-marinho">{filtradas.length}</b> de {linhas.length} orçamento(s)
         </span>
-        {salvando && <span className="text-xs text-marinho/50">salvando…</span>}
+        {salvando && <span className="text-xs text-marinho/75">salvando…</span>}
         {erro && <span className="text-xs text-erro">{erro}</span>}
       </div>
 
@@ -161,7 +161,7 @@ export default function ControleTabela({ linhas, role = 'master', podeEditar = t
           ['Início de', <input key="nd" type="date" value={f.iniDe} onChange={setCampo('iniDe')} className={selFiltro} />],
           ['até', <input key="na" type="date" value={f.iniAte} onChange={setCampo('iniAte')} className={selFiltro} />],
         ].map(([rot, el], i) => (
-          <label key={i} className="text-[10.5px] uppercase tracking-wide font-semibold text-marinho/60 flex flex-col gap-0.5">
+          <label key={i} className="text-[10.5px] uppercase tracking-wide font-semibold text-marinho/75 flex flex-col gap-0.5">
             {rot}
             {el}
           </label>
@@ -232,7 +232,7 @@ export default function ControleTabela({ linhas, role = 'master', podeEditar = t
                     <span className={`text-[11px] font-bold rounded px-1.5 py-1 ${CLASSE_STATUS[l.status] || 'bg-alerta/15 text-alerta'}`}>{STATUS_LABEL[l.status]}</span>
                   )}
                 </td>
-                {role === 'master' && <td className="px-3 py-2 border-b border-linha">{l.decididoPor || '—'}{l.decididoEm ? <span className="text-marinho/50"> · {fmtDate(l.decididoEm)}</span> : null}</td>}
+                {role === 'master' && <td className="px-3 py-2 border-b border-linha">{l.decididoPor || '—'}{l.decididoEm ? <span className="text-marinho/75"> · {fmtDate(l.decididoEm)}</span> : null}</td>}
                 <td className="px-3 py-2 border-b border-linha" onClick={pararPropagacao}>
                   {podeEditar ? (
                     <input key={`d-${l.id}-${l.data_deposito}`} type="date" defaultValue={l.data_deposito || ''} onBlur={aoSair(l, 'data_deposito', 'texto')} className={`${campo} min-w-[122px]`} />
@@ -279,7 +279,7 @@ export default function ControleTabela({ linhas, role = 'master', podeEditar = t
           </tbody>
         </table>
         {filtradas.length === 0 && (
-          <div className="p-8 text-center text-marinho/50">
+          <div className="p-8 text-center text-marinho/75">
             {linhas.length === 0 ? 'Nenhum orçamento ainda.' : 'Nenhum resultado para esses filtros.'}
           </div>
         )}

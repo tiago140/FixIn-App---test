@@ -57,17 +57,17 @@ export default function AtivarNotificacoes({ chavePublica }) {
           <div className="flex-1 text-sm">
             {estado === 'oferecer' && (<>
               <p className="font-semibold">Receber aviso de nova ordem no celular?</p>
-              <p className="text-xs text-marinho/60 mt-0.5">Quando a FixIn enviar uma ordem, o celular avisa e abre o PDF dela.</p>
+              <p className="text-xs text-marinho/75 mt-0.5">Quando a FixIn enviar uma ordem, o celular avisa e abre o PDF dela.</p>
               {erro && <p className="text-xs text-erro mt-1">{erro}</p>}
               <div className="flex gap-2 mt-2"><button onClick={ativar} className="bg-verde text-white rounded-lg px-3 py-1.5 text-xs font-semibold">Ativar</button><button onClick={() => dispensar('fixin_push_dispensado')} className="border border-linha rounded-lg px-3 py-1.5 text-xs">Agora não</button></div>
             </>)}
             {estado === 'ios' && (<>
               <p className="font-semibold">Para receber avisos no iPhone</p>
-              <p className="text-xs text-marinho/60 mt-0.5">Toque em Compartilhar e em &quot;Adicionar à Tela de Início&quot;. Abra o portal pelo ícone novo e ative as notificações.</p>
+              <p className="text-xs text-marinho/75 mt-0.5">Toque em Compartilhar e em &quot;Adicionar à Tela de Início&quot;. Abra o portal pelo ícone novo e ative as notificações.</p>
               <button onClick={() => dispensar('fixin_push_ios_visto')} className="border border-linha rounded-lg px-3 py-1.5 text-xs mt-2">Entendi</button>
             </>)}
           </div>
-          <button onClick={() => dispensar(estado === 'ios' ? 'fixin_push_ios_visto' : 'fixin_push_dispensado')} className="text-marinho/40 self-start" aria-label="Fechar"><X size={16} /></button>
+          <button onClick={() => dispensar(estado === 'ios' ? 'fixin_push_ios_visto' : 'fixin_push_dispensado')} className="text-marinho/75 self-start" aria-label="Fechar"><X size={16} /></button>
         </div>
       )}
     </div>

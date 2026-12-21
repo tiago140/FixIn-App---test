@@ -15,7 +15,7 @@ export default function ListaOrcamentos({ children, limite = 5 }) {
       {resto > 0 && (
         <div className="mt-2">
           <button type="button" data-mostrar-todos aria-expanded={aberto} onClick={() => setAberto((a) => !a)}
-            className="text-xs font-semibold text-marinho/60 hover:text-marinho">
+            className="text-xs font-semibold text-marinho/75 hover:text-marinho">
             {aberto ? 'Mostrar menos' : `Mostrar os outros ${resto}`}
           </button>
         </div>

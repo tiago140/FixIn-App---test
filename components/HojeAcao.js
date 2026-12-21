@@ -14,7 +14,7 @@ export default function HojeAcao({ itens }) {
           {ativos.map((i) => (
             <Link key={i.rotulo} href={i.href} className={`rounded-lg border px-3 py-2.5 hover:shadow-sm transition-shadow ${i.tom === 'erro' ? 'border-erro/40 bg-erro/5' : 'border-alerta/40 bg-alerta/10'}`}>
               <span className="block text-2xl font-bold leading-none">{i.n}</span>
-              <span className="block text-xs mt-1 text-marinho/70">{i.rotulo}</span>
+              <span className="block text-xs mt-1 text-marinho/75">{i.rotulo}</span>
             </Link>
           ))}
         </div>

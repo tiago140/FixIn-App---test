@@ -51,14 +51,14 @@ export default function PainelConteudo({ orcamentos, papel = 'master', veValores
           {novasSolicitacoes.slice(0, 4).map((o) => (
             <Link key={o.id} href={`/master/orcamentos/${o.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 border-t border-marinho/15 hover:bg-white text-sm">
               <span className="min-w-0">
-                <span className="font-mono text-[11px] text-marinho/50 mr-2">{o.numero}</span>
+                <span className="font-mono text-[11px] text-marinho/75 mr-2">{o.numero}</span>
                 <b>{o.endereco}</b>
-                {o.clientes?.nome_empresa && <span className="text-marinho/60"> · {o.clientes.nome_empresa}</span>}
+                {o.clientes?.nome_empresa && <span className="text-marinho/75"> · {o.clientes.nome_empresa}</span>}
               </span>
               <span className="font-semibold text-marinho whitespace-nowrap inline-flex items-center gap-1">Abrir e orçar <ArrowRight size={14} /></span>
             </Link>
           ))}
-          {novasSolicitacoes.length > 4 && <div className="px-4 py-2 border-t border-marinho/15 text-xs text-marinho/60">+ {novasSolicitacoes.length - 4} outra(s) — veja em Avisos</div>}
+          {novasSolicitacoes.length > 4 && <div className="px-4 py-2 border-t border-marinho/15 text-xs text-marinho/75">+ {novasSolicitacoes.length - 4} outra(s) — veja em Avisos</div>}
         </div>
       )}
 
@@ -93,7 +93,7 @@ export default function PainelConteudo({ orcamentos, papel = 'master', veValores
       ))}
 
       {lista.length === 0 && (
-        <div className="border-2 border-dashed border-linha rounded-lg p-10 text-center text-marinho/50 bg-white">
+        <div className="border-2 border-dashed border-linha rounded-lg p-10 text-center text-marinho/75 bg-white">
           {master ? 'Nenhum orçamento ainda. Crie um na aba Orçamentos.' : 'Nenhum orçamento ainda.'}
         </div>
       )}

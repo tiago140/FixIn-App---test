@@ -25,10 +25,10 @@ function Secao({ titulo, lista, vazio, meuId, souDono }) {
   return (
     <section className="mb-8">
       <h2 className="font-semibold text-xl mb-1">
-        {titulo} <span className="font-normal text-marinho/50">({lista.length})</span>
+        {titulo} <span className="font-normal text-marinho/75">({lista.length})</span>
       </h2>
       {lista.length === 0 ? (
-        <div className="border border-dashed border-linha p-6 text-center text-sm text-marinho/50">{vazio}</div>
+        <div className="border border-dashed border-linha p-6 text-center text-sm text-marinho/75">{vazio}</div>
       ) : (
         lista.map((a) => <Linha key={a.id} a={a} meuId={meuId} souDono={souDono} />)
       )}
@@ -81,11 +81,11 @@ function Linha({ a, meuId, souDono }) {
         <div>
           <div className="font-semibold flex items-center gap-2 flex-wrap">
             {a.nome_completo}
-            {eu && <span className="text-[10px] font-normal text-marinho/50">(você)</span>}
+            {eu && <span className="text-[10px] font-normal text-marinho/75">(você)</span>}
             {a.dono && <span className="tag bg-marinho text-white">Dono</span>}
             {a.ativo === false && <span className="tag bg-erro/15 text-erro">Desativado</span>}
           </div>
-          <div className="text-xs text-marinho/50">
+          <div className="text-xs text-marinho/75">
             {detalhe} · {a.email}
           </div>
         </div>
@@ -124,17 +124,17 @@ function Linha({ a, meuId, souDono }) {
 
       {modo === 'editar' && (
         <form onSubmit={(e) => { e.preventDefault(); enviar({ acao: 'editar', ...form }, 'Cadastro atualizado.'); }} className="mt-3 grid sm:grid-cols-2 gap-3 bg-papel/60 border border-linha rounded-lg p-3">
-          <label className="block text-xs text-marinho/60">Nome completo
+          <label className="block text-xs text-marinho/75">Nome completo
             <input value={form.nome_completo} onChange={set('nome_completo')} required className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho" />
           </label>
-          <label className="block text-xs text-marinho/60">E-mail (é o login)
+          <label className="block text-xs text-marinho/75">E-mail (é o login)
             <input type="email" value={form.email} onChange={set('email')} required className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho" />
           </label>
-          <label className="block text-xs text-marinho/60">CPF (opcional)
+          <label className="block text-xs text-marinho/75">CPF (opcional)
             <input value={form.cpf} onChange={set('cpf')} className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho" />
           </label>
           {!ehMaster && (
-            <label className="block text-xs text-marinho/60">Perfil na imobiliária
+            <label className="block text-xs text-marinho/75">Perfil na imobiliária
               <select value={form.subrole} onChange={set('subrole')} className="mt-1 w-full border border-linha rounded px-3 py-2 bg-white text-sm text-marinho">
                 <option value="admin">Administrador — vê tudo, inclusive valores e a equipe</option>
                 <option value="operacional">Operacional — só vê valor do que ela pediu</option>
@@ -152,13 +152,13 @@ function Linha({ a, meuId, souDono }) {
         <div className="mt-2 flex gap-2 items-center flex-wrap text-sm">
           <span><b>{a.nome_completo}</b> já tem histórico no sistema (orçamentos, mensagens, Auditoria…). Excluir apagaria o registro de quem fez o quê, por isso só dá para <b>desativar</b> o acesso.</span>
           {a.ativo !== false && <button onClick={() => setModo('desativar')} className="text-xs bg-erro text-white rounded px-3 py-1">Desativar acesso</button>}
-          <button onClick={() => setModo(null)} className="text-xs text-marinho/60 underline">Fechar</button>
+          <button onClick={() => setModo(null)} className="text-xs text-marinho/75 underline">Fechar</button>
         </div>
       ) : (
         <div className="mt-2 flex gap-2 items-center flex-wrap text-sm">
           <span>Excluir <b>{a.nome_completo}</b> ({a.email}) de forma definitiva? Essa pessoa nunca usou o sistema. <b>Não dá para desfazer.</b></span>
           <button disabled={carregando} onClick={() => enviar({}, 'Usuário excluído.', 'DELETE')} className="text-xs bg-erro text-white rounded px-3 py-1">Sim, excluir definitivamente</button>
-          <button onClick={() => setModo(null)} className="text-xs text-marinho/60 underline">Cancelar</button>
+          <button onClick={() => setModo(null)} className="text-xs text-marinho/75 underline">Cancelar</button>
         </div>
       ))}
 
@@ -170,11 +170,11 @@ function Linha({ a, meuId, souDono }) {
             placeholder={`Nova senha (mín. ${SENHA_MIN})`}
             className="border border-linha rounded px-2.5 py-1 text-sm bg-white w-56"
           />
-          <button type="button" onClick={() => setSenha(gerarSenha())} className="text-xs underline text-marinho/70">Gerar senha</button>
+          <button type="button" onClick={() => setSenha(gerarSenha())} className="text-xs underline text-marinho/75">Gerar senha</button>
           <button disabled={carregando || senha.length < SENHA_MIN} onClick={() => enviar({ acao: 'redefinir_senha', senha }, 'Senha alterada. Avise a pessoa por fora (WhatsApp, telefone).')} className="text-xs bg-marinho text-white rounded px-3 py-1 disabled:opacity-40">
             Salvar senha
           </button>
-          <button onClick={() => { setModo(null); setSenha(''); }} className="text-xs text-marinho/60 underline">Cancelar</button>
+          <button onClick={() => { setModo(null); setSenha(''); }} className="text-xs text-marinho/75 underline">Cancelar</button>
         </div>
       )}
 
@@ -182,7 +182,7 @@ function Linha({ a, meuId, souDono }) {
         <div className="mt-2 flex gap-2 items-center flex-wrap text-sm">
           <span>Desativar <b>{a.nome_completo}</b>? A pessoa perde o acesso na hora. O histórico dela continua.</span>
           <button disabled={carregando} onClick={() => enviar({ acao: 'desativar' }, 'Acesso desativado.')} className="text-xs bg-erro text-white rounded px-3 py-1">Sim, desativar</button>
-          <button onClick={() => setModo(null)} className="text-xs text-marinho/60 underline">Cancelar</button>
+          <button onClick={() => setModo(null)} className="text-xs text-marinho/75 underline">Cancelar</button>
         </div>
       )}
 

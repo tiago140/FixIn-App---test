@@ -19,7 +19,7 @@ export default async function NovoAcessoImobiliariaPage() {
         etiqueta={profile.empresa}
       />
       <NovoAcessoImobiliariaForm />
-      <p className="text-xs text-marinho/50 mt-4 max-w-md">
+      <p className="text-xs text-marinho/75 mt-4 max-w-md">
         Depois de criar, avise a pessoa por fora (WhatsApp, telefone) qual é o e-mail e a senha de acesso dela.
       </p>
     </AppShell>

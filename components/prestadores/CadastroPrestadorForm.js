@@ -4,7 +4,7 @@ import { AREAS_SERVICO } from '@/lib/areasServico';
 
 const ent = 'w-full border border-linha rounded-lg px-3 py-2.5 bg-white text-sm';
 const Campo = ({ rotulo, dica, children, className = '' }) => (
-  <label className={`block ${className}`}><span className="block text-xs font-semibold text-marinho/70 mb-1">{rotulo}</span>{children}{dica && <span className="block text-[11px] text-marinho/50 mt-1">{dica}</span>}</label>
+  <label className={`block ${className}`}><span className="block text-xs font-semibold text-marinho/75 mb-1">{rotulo}</span>{children}{dica && <span className="block text-[11px] text-marinho/75 mt-1">{dica}</span>}</label>
 );
 
 export default function CadastroPrestadorForm() {
@@ -28,7 +28,7 @@ export default function CadastroPrestadorForm() {
   if (enviado) return (
     <div className="bg-white rounded-xl border border-linha p-6 text-center">
       <div className="text-lg font-semibold text-marinho">Cadastro enviado!</div>
-      <p className="text-sm text-marinho/70 mt-2">A equipe da FixIn vai conferir seus dados e entrar em contato pelo telefone ou e-mail informado.</p>
+      <p className="text-sm text-marinho/75 mt-2">A equipe da FixIn vai conferir seus dados e entrar em contato pelo telefone ou e-mail informado.</p>
     </div>
   );
 
@@ -59,7 +59,7 @@ export default function CadastroPrestadorForm() {
         <h2 className="font-semibold text-marinho">Onde e em que você atua</h2>
         <Campo rotulo="Cidade ou região em que atende *"><input value={f.cidade} onChange={set('cidade')} placeholder="Ex.: Sorocaba e região" className={ent} /></Campo>
         <div>
-          <span className="block text-xs font-semibold text-marinho/70 mb-2">Áreas de atuação * (escolha quantas quiser)</span>
+          <span className="block text-xs font-semibold text-marinho/75 mb-2">Áreas de atuação * (escolha quantas quiser)</span>
           <div className="flex flex-wrap gap-2">
             {AREAS_SERVICO.map((a) => {
               const on = f.areas.includes(a);
@@ -76,7 +76,7 @@ export default function CadastroPrestadorForm() {
           <Campo rotulo="Tipo da chave Pix *"><select value={f.pix_tipo} onChange={set('pix_tipo')} className={ent}><option value="cpf">CPF</option><option value="cnpj">CNPJ</option><option value="email">E-mail</option><option value="telefone">Telefone</option><option value="aleatoria">Chave aleatória</option></select></Campo>
           <Campo rotulo="Chave Pix *"><input value={f.pix_chave} onChange={set('pix_chave')} className={ent} /></Campo>
         </div>
-        <p className="text-[11px] text-marinho/50">Dados bancários são opcionais.</p>
+        <p className="text-[11px] text-marinho/75">Dados bancários são opcionais.</p>
         <div className="grid sm:grid-cols-3 gap-3">
           <Campo rotulo="Banco"><input value={f.banco} onChange={set('banco')} className={ent} /></Campo>
           <Campo rotulo="Agência"><input value={f.agencia} onChange={set('agencia')} className={ent} /></Campo>

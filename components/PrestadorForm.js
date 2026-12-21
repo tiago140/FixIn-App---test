@@ -10,9 +10,9 @@ const ent = 'w-full border border-linha rounded-lg px-3 py-2 bg-papel text-sm';
 function Campo({ rotulo, dica, children, className = '' }) {
   return (
     <label className={`block ${className}`}>
-      <span className="block text-xs font-semibold text-marinho/70 mb-1">{rotulo}</span>
+      <span className="block text-xs font-semibold text-marinho/75 mb-1">{rotulo}</span>
       {children}
-      {dica && <span className="block text-[11px] text-marinho/45 mt-1">{dica}</span>}
+      {dica && <span className="block text-[11px] text-marinho/75 mt-1">{dica}</span>}
     </label>
   );
 }
@@ -83,7 +83,7 @@ export default function PrestadorForm({ inicial = {}, modo = 'novo' }) {
 
       <section className="card p-5 rounded-xl">
         <h3 className="font-semibold mb-1">Dados para pagamento</h3>
-        <p className="text-xs text-marinho/50 mb-3">Usados para pagar o prestador e vincular à conta Asaas. Confira antes de qualquer pagamento.</p>
+        <p className="text-xs text-marinho/75 mb-3">Usados para pagar o prestador e vincular à conta Asaas. Confira antes de qualquer pagamento.</p>
         <div className="grid sm:grid-cols-2 gap-3">
           <Campo rotulo="Banco">
             <input list="bancos" value={f.banco} onChange={set('banco')} className={ent} />

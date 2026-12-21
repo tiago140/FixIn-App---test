@@ -113,28 +113,28 @@ function CartaoVisita({ v, role, hoje, mostrarData = false, destaque = false }) 
       <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
         <div className="min-w-[4.5rem]">
           <div className="text-2xl font-bold leading-none text-marinho">{hora}</div>
-          {mostrarData && v.data_hora && <div className="mt-1 text-xs font-semibold text-marinho/60">{rotuloDia(chaveDia(v.data_hora), hoje, true)}</div>}
+          {mostrarData && v.data_hora && <div className="mt-1 text-xs font-semibold text-marinho/75">{rotuloDia(chaveDia(v.data_hora), hoje, true)}</div>}
         </div>
         <div className="min-w-0 flex-1 basis-60">
           <div className="text-base font-semibold leading-snug text-marinho break-words">{v.endereco}</div>
-          {quem && <div className="mt-0.5 text-sm text-marinho/60">{quem}</div>}
-          {v.prestadores?.nome && <div className="mt-1 text-sm text-marinho/70">Prestador: <b>{v.prestadores.nome}</b>{v.prestadores.telefone ? ` · ${v.prestadores.telefone}` : ''}</div>}
-          {v.observacoes && <div className="mt-1 text-sm text-marinho/60">“{v.observacoes}”</div>}
+          {quem && <div className="mt-0.5 text-sm text-marinho/75">{quem}</div>}
+          {v.prestadores?.nome && <div className="mt-1 text-sm text-marinho/75">Prestador: <b>{v.prestadores.nome}</b>{v.prestadores.telefone ? ` · ${v.prestadores.telefone}` : ''}</div>}
+          {v.observacoes && <div className="mt-1 text-sm text-marinho/75">“{v.observacoes}”</div>}
         </div>
         <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${cor.chip}`}>{sit.rotulo}</span>
       </div>
 
       {v.status === 'sugerida' && v.data_hora_sugerida && (
         <div className="mt-3 rounded-lg bg-info/10 px-3 py-2 text-sm text-marinho">
-          Nova data proposta: <b>{quandoCurto(v.data_hora_sugerida, hoje)}</b> <span className="text-marinho/50">(antes: {quandoCurto(v.data_hora, hoje)})</span>
+          Nova data proposta: <b>{quandoCurto(v.data_hora_sugerida, hoje)}</b> <span className="text-marinho/75">(antes: {quandoCurto(v.data_hora, hoje)})</span>
         </div>
       )}
-      <div className="mt-2 text-sm text-marinho/60">{sit.dica}</div>
+      <div className="mt-2 text-sm text-marinho/75">{sit.dica}</div>
 
       {sugerindo && (
         <div className="mt-3 flex flex-wrap items-end gap-3 rounded-lg bg-papel p-3">
-          <label className="text-sm text-marinho/70">
-            Qual dia e horário você pode? <span className="text-marinho/40">(horário de Brasília)</span>
+          <label className="text-sm text-marinho/75">
+            Qual dia e horário você pode? <span className="text-marinho/75">(horário de Brasília)</span>
             <input type="datetime-local" value={novaData} onChange={(e) => setNovaData(e.target.value)} className="mt-1 block rounded-lg border border-linha bg-white px-3 py-2 text-base" />
           </label>
           <Botao tipo="escuro" disabled={carregando || !novaData} onClick={() => enviar({ status: 'sugerida', data_hora_sugerida: novaData })}>Enviar proposta</Botao>
@@ -233,7 +233,7 @@ export default function VisitasPainel({ visitas, role = 'master' }) {
 
   const Dia = ({ dia, passado = false }) => (
     <div className={`mb-5 ${passado ? 'opacity-80' : ''}`}>
-      <div className={`mb-2 text-sm font-bold ${dia === chaveHoje ? 'text-verde' : 'text-marinho/70'}`}>{rotuloDia(dia, hoje)}</div>
+      <div className={`mb-2 text-sm font-bold ${dia === chaveHoje ? 'text-verde' : 'text-marinho/75'}`}>{rotuloDia(dia, hoje)}</div>
       <div className="space-y-2.5">{porDia[dia].map((v) => <CartaoVisita key={v.id} v={v} role={role} hoje={hoje} />)}</div>
     </div>
   );
@@ -251,13 +251,13 @@ export default function VisitasPainel({ visitas, role = 'master' }) {
 
       {/* Filtros */}
       <div className="mb-5 flex flex-wrap items-end gap-3 rounded-xl border border-linha bg-white p-3">
-        <label className="min-w-[200px] flex-1 text-xs font-semibold text-marinho/60">
+        <label className="min-w-[200px] flex-1 text-xs font-semibold text-marinho/75">
           Buscar
           <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Endereço, imobiliária ou responsável…"
             className="mt-1 block w-full rounded-lg border border-linha bg-white px-3 py-2 text-sm font-normal text-marinho" />
         </label>
         {master && (
-          <label className="text-xs font-semibold text-marinho/60">
+          <label className="text-xs font-semibold text-marinho/75">
             Imobiliária
             <select value={imob} onChange={(e) => setImob(e.target.value)} className="mt-1 block rounded-lg border border-linha bg-white px-3 py-2 text-sm font-normal text-marinho">
               <option value="">Todas ({imobs.length})</option>
@@ -266,31 +266,31 @@ export default function VisitasPainel({ visitas, role = 'master' }) {
           </label>
         )}
         <div className="w-full">
-          <div className="mb-1 text-xs font-semibold text-marinho/60">Filtrar por data e situação</div>
+          <div className="mb-1 text-xs font-semibold text-marinho/75">Filtrar por data e situação</div>
           <div className="flex flex-wrap gap-2">
             {CHIPS.map(([id, nome, fn]) => {
               const n = base.filter(fn).length;
               return (
                 <button key={id || 'todas'} type="button" onClick={() => setPeriodo(id)}
                   title={id === 'orcar' ? 'Visitas confirmadas que já aconteceram: falta criar o orçamento' : id === 'prioridade' ? 'Visitas sem resposta com data para hoje, amanhã ou já passada' : id === 'atrasadas' ? 'Pedidos que ninguém respondeu e a data já passou' : undefined}
-                  className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${periodo === id ? 'border-marinho bg-marinho text-white' : 'border-linha bg-white text-marinho/70 hover:border-marinho/40'} ${id && n === 0 && periodo !== id ? 'opacity-50' : ''}`}>
-                  {nome} <span className={periodo === id ? 'text-white/70' : 'text-marinho/40'}>{n}</span>
+                  className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${periodo === id ? 'border-marinho bg-marinho text-white' : 'border-linha bg-white text-marinho/75 hover:border-marinho/40'} ${id && n === 0 && periodo !== id ? 'opacity-50' : ''}`}>
+                  {nome} <span className={periodo === id ? 'text-white/70' : 'text-marinho/75'}>{n}</span>
                 </button>
               );
             })}
           </div>
         </div>
         {filtrosAtivos && (
-          <button type="button" onClick={() => { setBusca(''); setImob(''); setPeriodo(''); }} className="rounded-lg border border-linha px-3 py-2 text-sm font-semibold text-marinho/70 hover:border-marinho/40">Limpar filtros</button>
+          <button type="button" onClick={() => { setBusca(''); setImob(''); setPeriodo(''); }} className="rounded-lg border border-linha px-3 py-2 text-sm font-semibold text-marinho/75 hover:border-marinho/40">Limpar filtros</button>
         )}
-        {filtrosAtivos && <div className="w-full text-xs text-marinho/60">Mostrando <b>{todas.length}</b> de {bruto.length} visita{bruto.length === 1 ? '' : 's'}.</div>}
+        {filtrosAtivos && <div className="w-full text-xs text-marinho/75">Mostrando <b>{todas.length}</b> de {bruto.length} visita{bruto.length === 1 ? '' : 's'}.</div>}
       </div>
 
       {/* Resumo + o que precisa de você */}
-      <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-marinho/70">
+      <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-1 text-sm text-marinho/75">
         <span><b className="text-marinho">{nHoje}</b> visita{nHoje === 1 ? '' : 's'} hoje</span>
         <span><b className="text-marinho">{nAmanha}</b> amanhã</span>
-        <span className="ml-auto text-xs text-marinho/50">Todos os horários são de Brasília</span>
+        <span className="ml-auto text-xs text-marinho/75">Todos os horários são de Brasília</span>
       </div>
 
       {precisaDeVoce.length > 0 ? (
@@ -298,7 +298,7 @@ export default function VisitasPainel({ visitas, role = 'master' }) {
           <h2 className="mb-1 text-lg font-bold text-marinho">
             {master ? `${precisaDeVoce.length} visita${precisaDeVoce.length === 1 ? '' : 's'} esperando sua resposta` : `${precisaDeVoce.length} visita${precisaDeVoce.length === 1 ? '' : 's'} com nova data para você responder`}
           </h2>
-          <p className="mb-3 text-sm text-marinho/60">Resolva por aqui mesmo: use os botões de cada visita.</p>
+          <p className="mb-3 text-sm text-marinho/75">Resolva por aqui mesmo: use os botões de cada visita.</p>
           <div className="space-y-2.5">{precisaDeVoce.map((v) => <CartaoVisita key={v.id} v={v} role={role} hoje={hoje} mostrarData destaque />)}</div>
         </section>
       ) : bruto.length > 0 && !filtrosAtivos ? (
@@ -310,14 +310,14 @@ export default function VisitasPainel({ visitas, role = 'master' }) {
         <div className="flex flex-wrap gap-2">
           {abas.map((a) => (
             <button key={a.id} type="button" onClick={() => setAba(a.id)}
-              className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${aba === a.id ? 'border-marinho bg-marinho text-white' : 'border-linha bg-white text-marinho/70 hover:border-marinho/40'}`}>
-              {a.rotulo} <span className={aba === a.id ? 'text-white/70' : 'text-marinho/40'}>{a.n}</span>
+              className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${aba === a.id ? 'border-marinho bg-marinho text-white' : 'border-linha bg-white text-marinho/75 hover:border-marinho/40'}`}>
+              {a.rotulo} <span className={aba === a.id ? 'text-white/70' : 'text-marinho/75'}>{a.n}</span>
             </button>
           ))}
         </div>
         <div className="inline-flex overflow-hidden rounded-lg border border-linha text-sm font-semibold">
           {[['lista', 'Lista'], ['mes', 'Calendário']].map(([id, nome]) => (
-            <button key={id} type="button" onClick={() => setVista(id)} className={`px-4 py-2 ${vista === id ? 'bg-marinho text-white' : 'bg-white text-marinho/70'}`}>{nome}</button>
+            <button key={id} type="button" onClick={() => setVista(id)} className={`px-4 py-2 ${vista === id ? 'bg-marinho text-white' : 'bg-white text-marinho/75'}`}>{nome}</button>
           ))}
         </div>
       </div>
@@ -325,22 +325,22 @@ export default function VisitasPainel({ visitas, role = 'master' }) {
       {vista === 'lista' && (
         <div>
           {aba === 'proximas' && precisaDeVoce.length > 0 && (
-            <div className="mb-4 text-sm text-marinho/60">As visitas que esperam sua resposta estão no quadro acima. Aqui estão as demais.</div>
+            <div className="mb-4 text-sm text-marinho/75">As visitas que esperam sua resposta estão no quadro acima. Aqui estão as demais.</div>
           )}
           {diasFuturos.length === 0 && semData.length === 0 && (
-            <div className="rounded-xl border border-dashed border-linha bg-white p-8 text-center text-marinho/60">
-              <CalendarDays className="mx-auto mb-2 text-marinho/30" size={32} />
+            <div className="rounded-xl border border-dashed border-linha bg-white p-8 text-center text-marinho/75">
+              <CalendarDays className="mx-auto mb-2 text-marinho/75" size={32} />
               {bruto.length === 0 ? (master ? 'Nenhuma visita ainda. Use “+ Agendar visita” para criar a primeira.' : 'Nenhuma visita ainda. Use “+ Solicitar visita” para pedir a primeira.') : 'Nenhuma visita nesta aba.'}
             </div>
           )}
           {diasFuturos.map((d) => <Dia key={d} dia={d} />)}
           {semData.length > 0 && (
-            <div className="mb-5"><div className="mb-2 text-sm font-bold text-marinho/70">Sem data definida</div>
+            <div className="mb-5"><div className="mb-2 text-sm font-bold text-marinho/75">Sem data definida</div>
               <div className="space-y-2.5">{semData.map((v) => <CartaoVisita key={v.id} v={v} role={role} hoje={hoje} />)}</div></div>
           )}
           {diasPassados.length > 0 && (
             <div className="border-t border-linha pt-3">
-              <button type="button" onClick={() => setVerPassadas((x) => !x)} className="text-sm font-semibold text-marinho/60 hover:text-marinho">
+              <button type="button" onClick={() => setVerPassadas((x) => !x)} className="text-sm font-semibold text-marinho/75 hover:text-marinho">
                 {verPassadas || filtrosAtivos ? 'Esconder visitas que já passaram' : `Ver visitas que já passaram (${diasPassados.reduce((s, d) => s + porDia[d].length, 0)})`}
               </button>
               {(verPassadas || filtrosAtivos) && <div className="mt-3">{diasPassados.map((d) => <Dia key={d} dia={d} passado />)}</div>}
@@ -355,12 +355,12 @@ export default function VisitasPainel({ visitas, role = 'master' }) {
             <button type="button" aria-label="Mês anterior" className="rounded-lg border border-linha p-2" onClick={() => setOffset((o) => o - 1)}><ChevronLeft size={18} /></button>
             <div className="flex items-center gap-3">
               <b className="text-base">{NOMES_MES[mesIdx]} de {ano}</b>
-              {offset !== 0 && <button type="button" onClick={() => { setOffset(0); setDiaSel(chaveHoje); }} className="rounded-full border border-linha px-3 py-1 text-xs font-semibold text-marinho/70">Voltar para hoje</button>}
+              {offset !== 0 && <button type="button" onClick={() => { setOffset(0); setDiaSel(chaveHoje); }} className="rounded-full border border-linha px-3 py-1 text-xs font-semibold text-marinho/75">Voltar para hoje</button>}
             </div>
             <button type="button" aria-label="Próximo mês" className="rounded-lg border border-linha p-2" onClick={() => setOffset((o) => o + 1)}><ChevronRight size={18} /></button>
           </div>
           <div className="grid grid-cols-7 gap-1">
-            {DIAS_SEM.map((d) => <div key={d} className="py-1 text-center text-[11px] font-semibold uppercase text-marinho/40">{d}</div>)}
+            {DIAS_SEM.map((d) => <div key={d} className="py-1 text-center text-[11px] font-semibold uppercase text-marinho/75">{d}</div>)}
             {Array.from({ length: vazios }).map((_, i) => <div key={`v${i}`} />)}
             {Array.from({ length: diasNoMes }, (_, i) => i + 1).map((dia) => {
               const chave = chaveDoDia(dia);
@@ -369,24 +369,24 @@ export default function VisitasPainel({ visitas, role = 'master' }) {
               return (
                 <button key={chave} type="button" onClick={() => setDiaSel(chave)}
                   className={`min-h-[56px] rounded-lg border p-1.5 text-left transition sm:min-h-[84px] ${sel ? 'border-marinho bg-marinho/5' : 'border-linha hover:border-marinho/40'}`}>
-                  <div className={`mb-1 inline-flex h-6 min-w-[24px] items-center justify-center rounded-full px-1 text-xs font-semibold ${chave === chaveHoje ? 'bg-verde text-white' : 'text-marinho/60'}`}>{dia}</div>
+                  <div className={`mb-1 inline-flex h-6 min-w-[24px] items-center justify-center rounded-full px-1 text-xs font-semibold ${chave === chaveHoje ? 'bg-verde text-white' : 'text-marinho/75'}`}>{dia}</div>
                   <div className="flex flex-wrap gap-1">
                     {doDia.slice(0, 6).map((v) => <span key={v.id} className={`h-2.5 w-2.5 rounded-full ${COR[situacao(v, role).cor].ponto}`} />)}
                   </div>
-                  {doDia.length > 0 && <div className="mt-1 hidden text-[11px] font-semibold text-marinho/60 sm:block">{doDia.length} visita{doDia.length === 1 ? '' : 's'}</div>}
+                  {doDia.length > 0 && <div className="mt-1 hidden text-[11px] font-semibold text-marinho/75 sm:block">{doDia.length} visita{doDia.length === 1 ? '' : 's'}</div>}
                 </button>
               );
             })}
           </div>
-          <div className="mt-3 flex flex-wrap gap-4 text-xs text-marinho/60">
+          <div className="mt-3 flex flex-wrap gap-4 text-xs text-marinho/75">
             {[['alerta', 'Esperando resposta'], ['info', 'Outra data proposta'], ['sucesso', 'Confirmada'], ['erro', 'Cancelada']].map(([c, t]) => (
               <span key={c} className="inline-flex items-center gap-1.5"><span className={`h-2.5 w-2.5 rounded-full ${COR[c].ponto}`} />{t}</span>
             ))}
           </div>
           <div className="mt-4 border-t border-linha pt-4">
-            <div className="mb-2 text-sm font-bold text-marinho/70">{rotuloDia(diaSel, hoje)}</div>
+            <div className="mb-2 text-sm font-bold text-marinho/75">{rotuloDia(diaSel, hoje)}</div>
             {doDiaSel.length === 0
-              ? <div className="rounded-lg border border-dashed border-linha p-5 text-center text-sm text-marinho/50">Nenhuma visita neste dia.</div>
+              ? <div className="rounded-lg border border-dashed border-linha p-5 text-center text-sm text-marinho/75">Nenhuma visita neste dia.</div>
               : <div className="space-y-2.5">{doDiaSel.map((v) => <CartaoVisita key={v.id} v={v} role={role} hoje={hoje} />)}</div>}
           </div>
         </div>

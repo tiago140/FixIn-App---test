@@ -80,43 +80,43 @@ export default function SolicitarOrcamentoForm() {
 
       <div className="card p-5 space-y-4">
         <div>
-          <label className="block text-xs text-marinho/60 mb-1">Tipo de solicitação</label>
+          <label className="block text-xs text-marinho/75 mb-1">Tipo de solicitação</label>
           <select value={form.tipo} onChange={set('tipo')} className="w-full border border-linha rounded px-3 py-2 bg-papel">
             <option value="rescisao">Rescisão / desocupação</option>
             <option value="manutencao">Manutenção (contrato ativo)</option>
           </select>
         </div>
         <div>
-          <label className="block text-xs text-marinho/60 mb-1">Seguro fiança?</label>
+          <label className="block text-xs text-marinho/75 mb-1">Seguro fiança?</label>
           <div className="flex gap-3">
             {[['nao', 'Não'], ['sim', 'Sim']].map(([v, l]) => (
-              <label key={v} className={`flex-1 text-center cursor-pointer rounded border px-3 py-2 text-sm font-semibold ${form.seguro_fianca === v ? 'border-marinho bg-marinho text-white' : 'border-linha bg-papel text-marinho/70'}`}>
+              <label key={v} className={`flex-1 text-center cursor-pointer rounded border px-3 py-2 text-sm font-semibold ${form.seguro_fianca === v ? 'border-marinho bg-marinho text-white' : 'border-linha bg-papel text-marinho/75'}`}>
                 <input type="radio" name="seguro_fianca" value={v} checked={form.seguro_fianca === v} onChange={set('seguro_fianca')} className="sr-only" /> {l}
               </label>
             ))}
           </div>
-          {form.seguro_fianca === 'sim' && <p className="text-xs text-marinho/60 mt-1">O orçamento será montado item a item, em Pintura geral, Reparos e Faxina e limpeza.</p>}
+          {form.seguro_fianca === 'sim' && <p className="text-xs text-marinho/75 mt-1">O orçamento será montado item a item, em Pintura geral, Reparos e Faxina e limpeza.</p>}
         </div>
         <div>
-          <label className="block text-xs text-marinho/60 mb-1">Endereço do imóvel</label>
+          <label className="block text-xs text-marinho/75 mb-1">Endereço do imóvel</label>
           <input value={form.endereco} onChange={set('endereco')} required className="w-full border border-linha rounded px-3 py-2 bg-papel" />
         </div>
         <div>
-          <label className="block text-xs text-marinho/60 mb-1">Descreva o que precisa</label>
+          <label className="block text-xs text-marinho/75 mb-1">Descreva o que precisa</label>
           <textarea value={form.descricao} onChange={set('descricao')} rows={4} placeholder="Conte o que está acontecendo ou o que precisa ser orçado" className="w-full border border-linha rounded px-3 py-2 bg-papel" />
         </div>
       </div>
 
       <div className="card p-5">
         <h3 className="font-semibold text-sm mb-2">Vistoria de saída (opcional)</h3>
-        <p className="text-xs text-marinho/50 mb-3">Suba o PDF da vistoria — a gente já lista os ambientes e serviços pra FixIn. Ela só precisa preencher os valores.</p>
-        <label className="inline-block border border-dashed border-linha rounded px-4 py-2 text-sm cursor-pointer text-marinho/70">
+        <p className="text-xs text-marinho/75 mb-3">Suba o PDF da vistoria — a gente já lista os ambientes e serviços pra FixIn. Ela só precisa preencher os valores.</p>
+        <label className="inline-block border border-dashed border-linha rounded px-4 py-2 text-sm cursor-pointer text-marinho/75">
           {lendoVistoria ? 'Lendo…' : 'Selecionar PDF da vistoria'}
           <input type="file" accept="application/pdf" onChange={handleVistoria} disabled={lendoVistoria} className="hidden" />
         </label>
-        {avisoVistoria && <div className="text-xs text-marinho/60 mt-2 whitespace-pre-line">{avisoVistoria}</div>}
+        {avisoVistoria && <div className="text-xs text-marinho/75 mt-2 whitespace-pre-line">{avisoVistoria}</div>}
         {itens.length > 0 && (
-          <div className="text-xs text-marinho/50 mt-2">
+          <div className="text-xs text-marinho/75 mt-2">
             {itens.length} item(ns) já identificado(s): {itens.map((it) => `${it.ambiente} — ${it.servico}`).join(', ')}
           </div>
         )}
@@ -125,22 +125,22 @@ export default function SolicitarOrcamentoForm() {
       <div className="card p-5 space-y-4">
         <h3 className="font-semibold text-sm">Dados do cliente final (para NF/boleto, quando necessário)</h3>
         <div>
-          <label className="block text-xs text-marinho/60 mb-1">Nome completo</label>
+          <label className="block text-xs text-marinho/75 mb-1">Nome completo</label>
           <input value={form.nome_cliente_final} onChange={set('nome_cliente_final')} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
         </div>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs text-marinho/60 mb-1">CPF</label>
+            <label className="block text-xs text-marinho/75 mb-1">CPF</label>
             <input value={form.cpf_cliente_final} onChange={set('cpf_cliente_final')} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
           </div>
           <div>
-            <label className="block text-xs text-marinho/60 mb-1">CNPJ (se aplicável)</label>
+            <label className="block text-xs text-marinho/75 mb-1">CNPJ (se aplicável)</label>
             <input value={form.cnpj_cliente_final} onChange={set('cnpj_cliente_final')} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
           </div>
         </div>
       </div>
 
-      <div className="text-xs text-marinho/50">Os valores do orçamento são definidos pela FixIn depois da análise — você não precisa preencher preços.</div>
+      <div className="text-xs text-marinho/75">Os valores do orçamento são definidos pela FixIn depois da análise — você não precisa preencher preços.</div>
 
       <button disabled={salvando} className="w-full bg-verde text-white rounded py-3 font-semibold disabled:opacity-50">
         {salvando ? 'Enviando…' : 'Enviar solicitação'}

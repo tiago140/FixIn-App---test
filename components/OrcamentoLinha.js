@@ -39,7 +39,7 @@ export default function OrcamentoLinha({ o, basePath, mostrarCliente = false, ve
       <span className="h-10 w-1.5 shrink-0 rounded-r-full" style={{ background: cor }} />
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-semibold text-marinho" title={o.endereco}>{o.endereco}</div>
-        <div className="mt-0.5 truncate text-[11px] text-marinho/55"><span className="font-mono">{o.numero}</span>{subtitulo ? ` · ${subtitulo}` : ''}</div>
+        <div className="mt-0.5 truncate text-[11px] text-marinho/75"><span className="font-mono">{o.numero}</span>{subtitulo ? ` · ${subtitulo}` : ''}</div>
         {papel === 'master' && o.tempo && (() => {
           const t = o.tempo;
           const partes = [];
@@ -49,7 +49,7 @@ export default function OrcamentoLinha({ o, basePath, mostrarCliente = false, ve
           if (o.status === 'finalizado') partes.push(`ciclo de ${t.totalDias} dia(s)`);
           if (t.percentual != null && ['aprovado', 'em_execucao'].includes(o.status)) partes.push(`${t.percentual}% da obra`);
           if (t.previsao && !t.encerrado) partes.push(t.atrasoDias > 0 ? `entrega prevista ${fmtDate(t.previsao)} (atrasada ${t.atrasoDias} dia(s))` : `entrega prevista ${fmtDate(t.previsao)}`);
-          return partes.length ? <div className="mt-0.5 truncate text-[11px] text-marinho/70" title={partes.join(' · ')}>{partes.join(' · ')}</div> : null;
+          return partes.length ? <div className="mt-0.5 truncate text-[11px] text-marinho/75" title={partes.join(' · ')}>{partes.join(' · ')}</div> : null;
         })()}
       </div>
 
@@ -67,7 +67,7 @@ export default function OrcamentoLinha({ o, basePath, mostrarCliente = false, ve
       {veValores && aprovadoOuAdiante && total > 0 && (
         <div className="hidden w-24 shrink-0 lg:block" title={`Pago ${fmtBRL(pago)} de ${fmtBRL(total)}`}>
           <div className="h-1.5 overflow-hidden rounded-full bg-marinho/10"><div className="h-full rounded-full" style={{ width: `${pct}%`, background: pct >= 100 ? '#3F7A5E' : emAtraso ? COR_ATRASO : '#B8862E' }} /></div>
-          <div className="mt-0.5 text-[10px] text-marinho/50">{pct}% pago</div>
+          <div className="mt-0.5 text-[10px] text-marinho/75">{pct}% pago</div>
         </div>
       )}
 

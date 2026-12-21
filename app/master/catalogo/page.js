@@ -27,15 +27,15 @@ export default async function CatalogoPage() {
       <NovoCatalogoItemForm />
 
       {!itens || itens.length === 0 ? (
-        <div className="border border-dashed border-linha p-8 text-center text-marinho/50">Nenhum item cadastrado ainda.</div>
+        <div className="border border-dashed border-linha p-8 text-center text-marinho/75">Nenhum item cadastrado ainda.</div>
       ) : (
         itens.map((it) => (
           <div key={it.id} className="py-2.5 border-b border-linha flex justify-between text-sm">
             <div>
-              <span className="text-marinho/50">{it.ambiente} · </span>
+              <span className="text-marinho/75">{it.ambiente} · </span>
               <span className="font-medium">{it.servico}</span>
             </div>
-            <div className="font-mono text-marinho/70">
+            <div className="font-mono text-marinho/75">
               MO {fmtBRL(it.mo_padrao)} · MA {fmtBRL(it.ma_padrao)}
             </div>
           </div>

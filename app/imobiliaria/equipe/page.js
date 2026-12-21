@@ -64,7 +64,7 @@ export default async function EquipePage() {
       )}
 
       {equipe.length === 0 && !erroEquipe ? (
-        <div className="border-2 border-dashed border-linha rounded-lg p-10 text-center text-marinho/50 bg-white">Nenhum usuário cadastrado ainda.</div>
+        <div className="border-2 border-dashed border-linha rounded-lg p-10 text-center text-marinho/75 bg-white">Nenhum usuário cadastrado ainda.</div>
       ) : (
         <EquipeImobiliariaLista equipe={equipe} meuId={user.id} />
       )}

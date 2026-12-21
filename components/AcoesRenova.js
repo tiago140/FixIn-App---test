@@ -24,7 +24,7 @@ export default function AcoesRenova({ id, status }) {
       <button disabled={!!ocupado} onClick={() => acao('refazer')} className={b}>{ocupado === 'refazer' ? 'Refazendo…' : 'Refazer valores'}</button>
       <button disabled={!!ocupado} onClick={() => acao('aprovar')} className={b}>{ocupado === 'aprovar' ? 'Aprovando…' : 'Aprovar (virar orçamento FixIn)'}</button>
       <button disabled={!!ocupado} onClick={() => acao('excluir')} className={b}>Excluir</button>
-      {msg && <span className="text-marinho/70">{msg}</span>}
+      {msg && <span className="text-marinho/75">{msg}</span>}
     </div>
   );
 }

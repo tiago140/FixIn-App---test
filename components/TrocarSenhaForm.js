@@ -33,15 +33,15 @@ export default function TrocarSenhaForm({ obrigatoria = false }) {
   return (
     <form onSubmit={enviar} className="card p-5 space-y-4 max-w-md">
       <h2 className="font-semibold text-sm">{obrigatoria ? 'Crie a sua senha pessoal para continuar' : 'Trocar minha senha'}</h2>
-      <p className="text-xs text-marinho/60">Mínimo de {SENHA_MIN} caracteres, com letras e números.</p>
+      <p className="text-xs text-marinho/75">Mínimo de {SENHA_MIN} caracteres, com letras e números.</p>
       {erro && <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded">{erro}</div>}
       {ok && <div className="text-sm bg-sucesso/10 border border-sucesso text-sucesso px-3 py-2 rounded">Senha alterada. Use a nova senha no próximo login.</div>}
       <div>
-        <label className="block text-xs text-marinho/60 mb-1">Nova senha</label>
+        <label className="block text-xs text-marinho/75 mb-1">Nova senha</label>
         <SenhaInput autoComplete="new-password" value={nova} onChange={(e) => setNova(e.target.value)} required className="w-full border border-linha rounded px-3 py-2 bg-papel" />
       </div>
       <div>
-        <label className="block text-xs text-marinho/60 mb-1">Repita a nova senha</label>
+        <label className="block text-xs text-marinho/75 mb-1">Repita a nova senha</label>
         <SenhaInput autoComplete="new-password" value={confirma} onChange={(e) => setConfirma(e.target.value)} required className="w-full border border-linha rounded px-3 py-2 bg-papel" />
       </div>
       <button disabled={salvando} className="bg-marinho text-white rounded px-4 py-2 text-sm font-semibold disabled:opacity-50">

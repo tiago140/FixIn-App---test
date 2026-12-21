@@ -98,19 +98,19 @@ export default async function OrcamentoDetalhePage({ params }) {
 
       {['aprovado', 'em_execucao', 'finalizado'].includes(orcamento.status) && (
         <div className="mb-6 card rounded-xl p-4">
-          <div className="text-xs uppercase tracking-wide text-marinho/50 mb-2">Ordem de serviço</div>
+          <div className="text-xs uppercase tracking-wide text-marinho/75 mb-2">Ordem de serviço</div>
           {(ordensDoOrc || []).length > 0 ? (
             <div className="space-y-2">
               {ordensDoOrc.map((o) => (
                 <Link key={o.id} href={`/master/ordens/${o.id}`} className="flex items-center justify-between gap-3 rounded-lg border border-linha px-4 py-3 hover:bg-papel">
-                  <span><b>{o.numero}</b> <span className="text-sm text-marinho/60">· {o.prestadores?.nome || 'sem prestador'}</span></span>
+                  <span><b>{o.numero}</b> <span className="text-sm text-marinho/75">· {o.prestadores?.nome || 'sem prestador'}</span></span>
                   <span className="flex items-center gap-3"><span className="font-mono text-sm font-semibold">{fmtBRL(totalItensOS(o.os_itens))}</span><StatusOS status={o.status} /></span>
                 </Link>
               ))}
             </div>
           ) : (
             <div className="flex items-center justify-between gap-3 flex-wrap">
-              <span className="text-sm text-marinho/70">Este serviço ainda não tem ordem de serviço para o prestador.</span>
+              <span className="text-sm text-marinho/75">Este serviço ainda não tem ordem de serviço para o prestador.</span>
               <Link href={`/master/ordens/nova?orcamento=${orcamento.id}${orcamento.prestador_id ? `&prestador=${orcamento.prestador_id}` : ''}`} className="bg-verde text-white text-sm font-semibold px-4 py-2 rounded-lg">Criar ordem de serviço</Link>
             </div>
           )}
@@ -124,7 +124,7 @@ export default async function OrcamentoDetalhePage({ params }) {
           <div className="mb-6 rounded-lg border border-marinho/30 bg-marinho/5 p-4 flex items-center justify-between gap-4 flex-wrap">
             <div className="text-sm">
               <div className="font-semibold text-marinho">Solicitação nova de {orcamento.clientes?.nome_empresa} — {orcamento.solicitado_por}</div>
-              <div className="text-marinho/70 mt-0.5">
+              <div className="text-marinho/75 mt-0.5">
                 {qtd > 0 ? <>Chegaram <b>{qtd}</b> {qtd === 1 ? 'item' : 'itens'} da vistoria{sem > 0 ? <>, <b>{sem}</b> sem preço</> : ' (todos com preço)'}.</> : 'Veio só com a descrição, sem itens.'} Use as ferramentas de IA abaixo dos itens ou digite os preços à mão. Nada vai para a imobiliária até você gerar o PDF.
               </div>
             </div>
@@ -135,14 +135,14 @@ export default async function OrcamentoDetalhePage({ params }) {
 
       {orcamento.descricao_solicitacao && (
         <div className="card p-4 mb-6 text-sm">
-          <div className="text-xs text-marinho/50 mb-1">Solicitação{orcamento.solicitado_por ? ` de ${orcamento.solicitado_por}` : ''}</div>
+          <div className="text-xs text-marinho/75 mb-1">Solicitação{orcamento.solicitado_por ? ` de ${orcamento.solicitado_por}` : ''}</div>
           {orcamento.descricao_solicitacao}
         </div>
       )}
 
       {(orcamento.nome_cliente_final || orcamento.cpf_cliente_final || orcamento.cnpj_cliente_final) && (
         <div className="card p-4 mb-6 text-sm">
-          <div className="text-xs text-marinho/50 mb-1">Cliente final (para NF/boleto)</div>
+          <div className="text-xs text-marinho/75 mb-1">Cliente final (para NF/boleto)</div>
           {orcamento.nome_cliente_final && <div><b>Nome:</b> {orcamento.nome_cliente_final}</div>}
           {orcamento.cpf_cliente_final && <div><b>CPF:</b> {orcamento.cpf_cliente_final}</div>}
           {orcamento.cnpj_cliente_final && <div><b>CNPJ:</b> {orcamento.cnpj_cliente_final}</div>}

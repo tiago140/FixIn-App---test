@@ -11,7 +11,7 @@ export default function AlertaItensEspeciais({ itens, className = '' }) {
       <AlertTriangle size={20} className="text-alerta shrink-0 mt-0.5" />
       <div>
         <div className="font-semibold text-marinho">Atenção: {r.total} {r.total === 1 ? 'item pede' : 'itens pedem'} cuidado ao orçar</div>
-        <div className="text-marinho/70 mt-0.5">{r.categorias.map((c) => `${c.rotulo} (${c.qtd})`).join(' · ')}. Confira o escopo e o valor antes de gerar ou enviar.</div>
+        <div className="text-marinho/75 mt-0.5">{r.categorias.map((c) => `${c.rotulo} (${c.qtd})`).join(' · ')}. Confira o escopo e o valor antes de gerar ou enviar.</div>
       </div>
     </div>
   );

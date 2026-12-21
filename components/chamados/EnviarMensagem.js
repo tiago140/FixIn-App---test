@@ -34,7 +34,7 @@ export default function EnviarMensagem({ url, onEnviado }) {
           📷 Anexar foto/PDF
           <input ref={inp} type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden" onChange={(e) => setArquivos(Array.from(e.target.files || []))} />
         </label>
-        {arquivos.length > 0 && <span className="text-xs text-marinho/60">{arquivos.length} arquivo(s)</span>}
+        {arquivos.length > 0 && <span className="text-xs text-marinho/75">{arquivos.length} arquivo(s)</span>}
         <button disabled={enviando} className="ml-auto bg-marinho text-white text-sm font-semibold rounded-md px-4 py-1.5 disabled:opacity-50">{enviando ? 'Enviando…' : 'Enviar'}</button>
       </div>
       {erro && <p className="text-sm text-erro">{erro}</p>}

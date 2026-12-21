@@ -21,7 +21,7 @@ export default function FormRecuperar() {
       <input value={contato} onChange={(e) => setContato(e.target.value)} required maxLength={200} className="w-full border border-linha rounded-md px-3 py-2 text-sm" />
       <label className="text-sm font-semibold text-marinho">Código de acesso (6 caracteres)</label>
       <input value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} maxLength={7} placeholder="Ex.: K7M-3QX" className="w-full border border-linha rounded-md px-3 py-2 text-sm font-mono tracking-widest" />
-      <p className="text-xs text-marinho/60">Com o código, o chamado abre na hora. Sem o código, enviamos o link para o e-mail cadastrado.</p>
+      <p className="text-xs text-marinho/75">Com o código, o chamado abre na hora. Sem o código, enviamos o link para o e-mail cadastrado.</p>
       {erro && <p className="text-sm text-erro">{erro}</p>}
       {msg && <p className="text-sm text-sucesso font-semibold">{msg}</p>}
       <button disabled={enviando} className="w-full bg-marinho text-white font-semibold rounded-md px-4 py-2.5 disabled:opacity-50">{enviando ? 'Aguarde…' : codigo ? 'Abrir meu chamado' : 'Enviar meu link por e-mail'}</button>

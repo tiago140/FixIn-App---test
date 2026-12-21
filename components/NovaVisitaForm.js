@@ -40,14 +40,14 @@ export default function NovaVisitaForm({ clientes, prestadores }) {
   }
 
   if (!clientes || clientes.length === 0) {
-    return <div className="border border-dashed border-linha p-8 text-center text-marinho/50">Cadastre uma imobiliária antes.</div>;
+    return <div className="border border-dashed border-linha p-8 text-center text-marinho/75">Cadastre uma imobiliária antes.</div>;
   }
 
   return (
     <form onSubmit={handleSubmit} className="card p-5 space-y-4 max-w-md">
       {erro && <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded">{erro}</div>}
       <div>
-        <label className="block text-xs text-marinho/60 mb-1">Imobiliária</label>
+        <label className="block text-xs text-marinho/75 mb-1">Imobiliária</label>
         <select value={form.cliente_id} onChange={set('cliente_id')} className="w-full border border-linha rounded px-3 py-2 bg-papel">
           {clientes.map((c) => (
             <option key={c.id} value={c.id}>{c.nome_empresa}</option>
@@ -55,19 +55,19 @@ export default function NovaVisitaForm({ clientes, prestadores }) {
         </select>
       </div>
       <div>
-        <label className="block text-xs text-marinho/60 mb-1">Endereço do imóvel</label>
+        <label className="block text-xs text-marinho/75 mb-1">Endereço do imóvel</label>
         <input value={form.endereco} onChange={set('endereco')} required className="w-full border border-linha rounded px-3 py-2 bg-papel" />
       </div>
       <div>
-        <label className="block text-xs text-marinho/60 mb-1">Data e hora (horário de Brasília)</label>
+        <label className="block text-xs text-marinho/75 mb-1">Data e hora (horário de Brasília)</label>
         <input type="datetime-local" value={form.data_hora} onChange={set('data_hora')} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
       </div>
       <div>
-        <label className="block text-xs text-marinho/60 mb-1">Responsável (texto livre)</label>
+        <label className="block text-xs text-marinho/75 mb-1">Responsável (texto livre)</label>
         <input value={form.responsavel} onChange={set('responsavel')} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
       </div>
       <div>
-        <label className="block text-xs text-marinho/60 mb-1">Prestador (cadastrado)</label>
+        <label className="block text-xs text-marinho/75 mb-1">Prestador (cadastrado)</label>
         <select value={form.prestador_id} onChange={set('prestador_id')} className="w-full border border-linha rounded px-3 py-2 bg-papel">
           <option value="">— nenhum —</option>
           {(prestadores || []).map((p) => (
@@ -76,7 +76,7 @@ export default function NovaVisitaForm({ clientes, prestadores }) {
         </select>
       </div>
       <div>
-        <label className="block text-xs text-marinho/60 mb-1">Observações</label>
+        <label className="block text-xs text-marinho/75 mb-1">Observações</label>
         <textarea value={form.observacoes} onChange={set('observacoes')} rows={3} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
       </div>
       <button disabled={salvando} className="bg-verde text-white rounded px-4 py-2 text-sm font-semibold disabled:opacity-50 w-full">

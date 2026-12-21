@@ -69,7 +69,7 @@ export default async function ResultadosPage() {
 
       <div className="card rounded-xl p-5 mb-6">
         <h3 className="font-semibold text-marinho mb-0.5">Dos orçamentos aprovados: quanto já caiu</h3>
-        <p className="text-xs text-marinho/50 mb-3">Recebido e o que ainda falta receber</p>
+        <p className="text-xs text-marinho/75 mb-3">Recebido e o que ainda falta receber</p>
         <Rosca altura={170} centroTitulo="aprovado" dados={[
           { nome: 'Já recebido', valor: totalPagoGeral, cor: '#3F7A5E' },
           { nome: 'Falta receber', valor: Math.max(0, totalAprovadoGeral - totalPagoGeral), cor: '#B8862E' },
@@ -100,7 +100,7 @@ export default async function ResultadosPage() {
         return (
           <div key={c.id} className="card rounded-xl p-4">
             <Link href={`/master/clientes/${c.id}`} className="font-semibold text-marinho hover:underline">{c.nome_empresa}</Link>
-            <div className="text-xs text-marinho/50 mb-3">
+            <div className="text-xs text-marinho/75 mb-3">
               {os.length} aprovado(s) · {reprovadosCliente.length} reprovado(s)
               {atrasadosCliente.length ? <span className="text-erro font-semibold"> · {atrasadosCliente.length} em atraso</span> : ''}
             </div>
@@ -108,7 +108,7 @@ export default async function ResultadosPage() {
             <div className="h-2 rounded-full bg-marinho/10 overflow-hidden my-2"><div className="h-2 bg-sucesso rounded-full" style={{ width: `${pct}%` }} /></div>
             <div className="flex justify-between text-xs">
               <span className="text-sucesso font-semibold">Pago {fmtBRL(totalPago)}</span>
-              <span className={pendente > 0 ? 'text-erro font-semibold' : 'text-marinho/50'}>Pendente {fmtBRL(pendente)}</span>
+              <span className={pendente > 0 ? 'text-erro font-semibold' : 'text-marinho/75'}>Pendente {fmtBRL(pendente)}</span>
             </div>
           </div>
         );
@@ -116,18 +116,18 @@ export default async function ResultadosPage() {
       </div>
 
       <h2 className="font-semibold text-xl mb-3 mt-8">Aprovados: marcar atraso</h2>
-      {aprovados.length === 0 && <div className="border border-dashed border-linha p-8 text-center text-marinho/50">Nenhum orçamento aprovado ainda.</div>}
+      {aprovados.length === 0 && <div className="border border-dashed border-linha p-8 text-center text-marinho/75">Nenhum orçamento aprovado ainda.</div>}
       {aprovados.map((o) => {
         const pend = Math.max(0, o.total - (o.valor_pago || 0));
         return (
           <div key={o.id} className="flex justify-between items-center py-3 border-b border-linha gap-2 flex-wrap">
             <div>
-              <div className="text-[11px] font-mono text-marinho/50">
+              <div className="text-[11px] font-mono text-marinho/75">
                 <Link href={`/master/orcamentos/${o.id}`} className="hover:underline">{o.numero}</Link> ·{' '}
                 <Link href={`/master/clientes/${o.cliente_id}`} className="hover:underline">{o.clientes?.nome_empresa}</Link>
               </div>
               <Link href={`/master/orcamentos/${o.id}`} className="font-semibold hover:underline">{o.endereco}</Link>
-              <div className="text-xs text-marinho/50">
+              <div className="text-xs text-marinho/75">
                 Total {fmtBRL(o.total)} · Pago {fmtBRL(o.valor_pago || 0)} · Pendente {fmtBRL(pend)}
                 {' · '}
                 <span className={o.pagamento_cliente_status === 'pago_total' ? 'text-sucesso font-semibold' : o.pagamento_cliente_status === 'entrada_paga' ? 'text-info font-semibold' : ''}>
@@ -146,7 +146,7 @@ export default async function ResultadosPage() {
           {reprovados.map((o) => (
             <div key={o.id} className="flex justify-between items-center py-3 border-b border-linha">
               <div>
-                <div className="text-[11px] font-mono text-marinho/50">
+                <div className="text-[11px] font-mono text-marinho/75">
                   <Link href={`/master/orcamentos/${o.id}`} className="hover:underline">{o.numero}</Link> ·{' '}
                   <Link href={`/master/clientes/${o.cliente_id}`} className="hover:underline">{o.clientes?.nome_empresa}</Link>
                 </div>
@@ -164,7 +164,7 @@ export default async function ResultadosPage() {
 function Kpi({ num, lbl, tom = '', destaque = false }) {
   return (
     <div className={`card rounded-xl p-4 ${destaque ? 'border-l-4 border-l-accent' : ''}`}>
-      <span className="block text-xs text-marinho/55">{lbl}</span>
+      <span className="block text-xs text-marinho/75">{lbl}</span>
       <span className={`block font-mono text-xl font-semibold mt-1 ${tom === 'erro' ? 'text-erro' : ''}`}>{num}</span>
     </div>
   );

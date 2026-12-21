@@ -190,7 +190,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
       <div className="card p-4 flex flex-wrap items-center gap-3">
         <div className="flex-1 min-w-[220px]">
           <div className="font-semibold text-sm">Vistoria de saída</div>
-          <div className="text-xs text-marinho/60">Suba o PDF da vistoria: o sistema extrai os ambientes e serviços e adiciona aos itens deste orçamento.</div>
+          <div className="text-xs text-marinho/75">Suba o PDF da vistoria: o sistema extrai os ambientes e serviços e adiciona aos itens deste orçamento.</div>
           {avisoVistoria && <div className="text-xs text-sucesso mt-1">{avisoVistoria}</div>}
         </div>
         <label className="inline-flex items-center gap-2 cursor-pointer border border-marinho text-marinho rounded-lg px-4 py-2 text-sm font-semibold hover:bg-marinho/5">
@@ -206,7 +206,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
 
       <div className="card p-5 grid sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs text-marinho/60 mb-1">Status</label>
+          <label className="block text-xs text-marinho/75 mb-1">Status</label>
           <select value={status} onChange={(e) => setStatus(e.target.value)} className="w-full border border-linha rounded px-3 py-2 bg-papel">
             {Object.entries(STATUS_LABEL).map(([v, l]) => (
               <option key={v} value={v}>{l}</option>
@@ -214,15 +214,15 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
           </select>
         </div>
         <div>
-          <label className="block text-xs text-marinho/60 mb-1">Valor já pago (R$)</label>
+          <label className="block text-xs text-marinho/75 mb-1">Valor já pago (R$)</label>
           <input type="number" step="0.01" value={valorPago} onChange={(e) => setValorPago(e.target.value)} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
         </div>
         <details className="sm:col-span-2 rounded-lg border border-linha bg-papel/60 px-4 py-3 group">
-          <summary className="cursor-pointer text-sm font-semibold text-marinho/70 select-none">Mais opções <span className="font-normal text-marinho/50">(imobiliária, aprovação, garantia, atraso)</span></summary>
+          <summary className="cursor-pointer text-sm font-semibold text-marinho/75 select-none">Mais opções <span className="font-normal text-marinho/75">(imobiliária, aprovação, garantia, atraso)</span></summary>
           <div className="grid sm:grid-cols-2 gap-4 mt-4">
         {clientes && (
           <div className="sm:col-span-2">
-            <label className="block text-xs text-marinho/60 mb-1">Imobiliária</label>
+            <label className="block text-xs text-marinho/75 mb-1">Imobiliária</label>
             <select
               value={clienteId}
               onChange={(e) => setConfirmandoCliente(e.target.value)}
@@ -260,21 +260,21 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
           </div>
         )}
         <div className="sm:col-span-2 rounded-lg border border-linha bg-papel px-4 py-3 text-sm">
-          <div className="text-xs text-marinho/60 mb-0.5">Aprovação do orçamento</div>
+          <div className="text-xs text-marinho/75 mb-0.5">Aprovação do orçamento</div>
           {['aprovado', 'em_execucao', 'finalizado'].includes(orcamento.status) ? (
             <div><b className="text-sucesso">Aprovado</b>{orcamento.aprovado_em ? ` em ${fmtDataHora(orcamento.aprovado_em)}` : ''} por <b className="text-marinho">{orcamento.aprovado_por_nome || 'nome não registrado (aprovado antes deste campo existir)'}</b></div>
           ) : orcamento.status === 'rejeitado' ? (
             <div><b className="text-erro">Recusado</b> pela imobiliária</div>
           ) : (
-            <div className="text-marinho/70">Ainda não aprovado.</div>
+            <div className="text-marinho/75">Ainda não aprovado.</div>
           )}
         </div>
         <div className="sm:col-span-2">
-          <label className="block text-xs text-marinho/60 mb-1">Garantia</label>
+          <label className="block text-xs text-marinho/75 mb-1">Garantia</label>
           <textarea value={garantia} onChange={(e) => setGarantia(e.target.value)} rows={2} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
         </div>
         <div className="sm:col-span-2">
-          <label className="block text-xs text-marinho/60 mb-1">Observações no fim do orçamento <span className="text-marinho/40">(uma linha por item; comece com • para tópico; linha terminada em : vira título)</span></label>
+          <label className="block text-xs text-marinho/75 mb-1">Observações no fim do orçamento <span className="text-marinho/75">(uma linha por item; comece com • para tópico; linha terminada em : vira título)</span></label>
           <textarea value={observacoes} onChange={(e) => setObservacoes(e.target.value)} rows={6} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
         </div>
 
@@ -296,15 +296,15 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
           <div className="flex gap-2 flex-wrap items-center">
             {[20, 30, 40].map((m) => (
               <button type="button" key={m} onClick={() => { setMargem(m); setMargemOutro(false); }}
-                className={`px-4 py-1.5 rounded text-sm border ${!margemOutro && Number(margem) === m ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/70'}`}>{m}%</button>
+                className={`px-4 py-1.5 rounded text-sm border ${!margemOutro && Number(margem) === m ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/75'}`}>{m}%</button>
             ))}
             <button type="button" onClick={() => setMargemOutro(true)}
-              className={`px-4 py-1.5 rounded text-sm border ${margemOutro || ![20, 30, 40].includes(Number(margem)) ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/70'}`}>Outro</button>
+              className={`px-4 py-1.5 rounded text-sm border ${margemOutro || ![20, 30, 40].includes(Number(margem)) ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/75'}`}>Outro</button>
             {(margemOutro || ![20, 30, 40].includes(Number(margem))) && (
               <input type="number" value={margem} onChange={(e) => setMargem(e.target.value)} placeholder="%" className="w-20 border border-linha rounded px-2 py-1.5 bg-papel text-sm" />
             )}
           </div>
-          <div className="mt-4 flex justify-between text-sm text-marinho/60">
+          <div className="mt-4 flex justify-between text-sm text-marinho/75">
             <span>Custo base (MO + MA)</span>
             <span className="font-mono">{fmtBRL(totalBase)}</span>
           </div>
@@ -332,15 +332,15 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
           </div>
         )}
         <details open={seguroFianca || undefined} className="sm:col-span-2 rounded-lg border border-marinho/15 bg-marinho/[0.03] p-4">
-          <summary className="cursor-pointer text-sm font-semibold select-none">Orçamento 2 <span className="font-normal text-marinho/50">(segunda empresa)</span></summary>
-          <p className="text-xs text-marinho/60 mt-1">Segunda versão do PDF, emitida pela sua outra empresa (Davi Moreira Construtor), com textos reescritos e valores 30% acima do valor final (MO e material, arredondados para cima). Só é gerada quando você clica e não muda a etapa. {seguroFianca ? 'Como é seguro fiança, depois de gerado o segundo orçamento também aparece para a imobiliária baixar e imprimir.' : 'Não vai para a imobiliária.'}</p>
+          <summary className="cursor-pointer text-sm font-semibold select-none">Orçamento 2 <span className="font-normal text-marinho/75">(segunda empresa)</span></summary>
+          <p className="text-xs text-marinho/75 mt-1">Segunda versão do PDF, emitida pela sua outra empresa (Davi Moreira Construtor), com textos reescritos e valores 30% acima do valor final (MO e material, arredondados para cima). Só é gerada quando você clica e não muda a etapa. {seguroFianca ? 'Como é seguro fiança, depois de gerado o segundo orçamento também aparece para a imobiliária baixar e imprimir.' : 'Não vai para a imobiliária.'}</p>
           <button type="button" onClick={gerarOrcamento2} disabled={gerando2 || salvando} className="mt-3 inline-flex items-center gap-2 rounded-lg border border-verde bg-white px-4 py-2.5 text-sm font-semibold text-verde hover:bg-verde/5 disabled:opacity-50">
             {gerando2 ? <Loader2 size={16} className="animate-spin" /> : <FileDown size={16} />} {gerando2 ? 'Gerando…' : pdf2Url ? 'Gerar o Orçamento 2 de novo' : 'Gerar segundo orçamento'}
           </button>
-          {msg2 && <div className={`text-sm mt-2 ${msg2.startsWith('Erro') ? 'text-erro' : 'text-marinho/70'}`}>{msg2}</div>}
+          {msg2 && <div className={`text-sm mt-2 ${msg2.startsWith('Erro') ? 'text-erro' : 'text-marinho/75'}`}>{msg2}</div>}
           {pdf2Url && <BotoesPdfOrcamento key={pdf2Url} pdfUrl={pdf2Url} nomeArquivo={`${orcamento.numero} - Orcamento 2.pdf`} />}
         </details>
-        <div className="sm:col-span-2 text-xs text-marinho/60 -mt-2 space-y-0.5">
+        <div className="sm:col-span-2 text-xs text-marinho/75 -mt-2 space-y-0.5">
           <p><b className="text-marinho">Gerar PDF</b> baixa o arquivo e libera para a imobiliária aprovar. <b className="text-marinho">Enviar por e-mail</b> só avisa a imobiliária, com o PDF anexo.</p>
           {emailsDestino.length > 0 ? (
             <p>E-mail vai para: <b className="text-marinho">{emailsDestino.join(', ')}</b></p>
@@ -358,7 +358,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
         </div>
         <div className="grid sm:grid-cols-2 gap-3 items-end">
           <div>
-            <label className="block text-xs text-marinho/60 mb-1">Prestador responsável</label>
+            <label className="block text-xs text-marinho/75 mb-1">Prestador responsável</label>
             <select value={prestadorId} onChange={(e) => setPrestadorId(e.target.value)} className="w-full border border-linha rounded px-3 py-2 bg-papel">
               <option value="">— nenhum —</option>
               {(prestadores || []).map((p) => (
@@ -376,15 +376,15 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
             <h4 className="font-semibold text-sm">Pagamento ao prestador — {prestadores?.find((p) => p.id === prestadorId)?.nome}</h4>
             <div className="grid sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs text-marinho/60 mb-1">Valor combinado (R$)</label>
+                <label className="block text-xs text-marinho/75 mb-1">Valor combinado (R$)</label>
                 <input type="number" value={valorCombinado} onChange={(e) => setValorCombinado(e.target.value)} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
               </div>
               <div>
-                <label className="block text-xs text-marinho/60 mb-1">Valor de entrada (R$)</label>
+                <label className="block text-xs text-marinho/75 mb-1">Valor de entrada (R$)</label>
                 <input type="number" value={valorEntrada} onChange={(e) => setValorEntrada(e.target.value)} className="w-full border border-linha rounded px-3 py-2 bg-papel" />
               </div>
               <div>
-                <label className="block text-xs text-marinho/60 mb-1">Status do pagamento</label>
+                <label className="block text-xs text-marinho/75 mb-1">Status do pagamento</label>
                 <select value={statusPagamentoPrestador} onChange={(e) => setStatusPagamentoPrestador(e.target.value)} className="w-full border border-linha rounded px-3 py-2 bg-papel">
                   <option value="aguardando">Aguardando pagamento</option>
                   <option value="entrada_paga">Entrada paga — falta parcela final</option>
@@ -393,7 +393,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
               </div>
             </div>
             {statusPagamentoPrestador === 'entrada_paga' && (
-              <div className="text-xs text-marinho/50">
+              <div className="text-xs text-marinho/75">
                 Falta pagar: {fmtBRL(Math.max(0, (Number(valorCombinado) || 0) - (Number(valorEntrada) || 0)))}
               </div>
             )}

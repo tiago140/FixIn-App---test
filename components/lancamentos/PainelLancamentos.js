@@ -167,7 +167,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
       {asaasPronto && (
         <div className="card p-3 mb-4 flex flex-wrap items-center gap-3 text-xs">
           <span className="font-semibold">Asaas ({ambiente === 'producao' ? 'produção' : 'teste'})</span>
-          <span className="text-marinho/60">Para o "No caixa" automático, o Asaas precisa avisar o sistema quando alguém pagar.</span>
+          <span className="text-marinho/75">Para o "No caixa" automático, o Asaas precisa avisar o sistema quando alguém pagar.</span>
           <Btn onClick={ligarAvisos} off={ocupado === 'aviso'}>{ocupado === 'aviso' ? 'Ligando…' : 'Ligar avisos do Asaas'}</Btn>
           {msg && <span className={`w-full font-semibold text-sm ${/ligados/i.test(msg) ? 'text-emerald-700' : 'text-red-700'}`}>{msg}</span>}
         </div>
@@ -198,7 +198,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
 
       <div className="flex flex-wrap items-center gap-2 mb-3">
         {FILTROS.map(([k, t]) => (
-          <button key={k} onClick={() => setFiltro(k)} className={`px-3 py-1 rounded-full text-xs font-semibold border ${filtro === k ? 'bg-verde text-white border-verde' : 'bg-white border-linha text-marinho/70'}`}>{t}</button>
+          <button key={k} onClick={() => setFiltro(k)} className={`px-3 py-1 rounded-full text-xs font-semibold border ${filtro === k ? 'bg-verde text-white border-verde' : 'bg-white border-linha text-marinho/75'}`}>{t}</button>
         ))}
         <input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar…" className="border border-linha rounded px-3 py-1.5 bg-papel text-sm ml-auto w-full sm:w-56" />
       </div>
@@ -206,7 +206,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
       {msg && <p className="text-sm text-red-700 mb-3">{msg}</p>}
 
       {lista.length === 0 ? (
-        <div className="card p-6 text-sm text-marinho/60">Nenhum lançamento aqui.</div>
+        <div className="card p-6 text-sm text-marinho/75">Nenhum lançamento aqui.</div>
       ) : (
         <div className="space-y-2">
           {lista.map((l) => {
@@ -217,14 +217,14 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
                 <div className="flex flex-wrap items-start gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="font-semibold text-marinho break-words">{l.descricao}</div>
-                    <div className="text-xs text-marinho/60 mt-0.5">
+                    <div className="text-xs text-marinho/75 mt-0.5">
                       {[quem, l.categoria].filter(Boolean).join(' · ')}{quem || l.categoria ? ' · ' : ''}vence {fmtDate(l.vencimento)}
                       {l.origem !== 'manual' && ' · automático'}
                     </div>
                   </div>
                   <div className="text-right">
                     <div className="font-bold">{fmtBRL(l.valor)}</div>
-                    {Number(l.valor_pago) > 0 && l.status !== 'pago' && <div className="text-xs text-marinho/60">pago {fmtBRL(l.valor_pago)}</div>}
+                    {Number(l.valor_pago) > 0 && l.status !== 'pago' && <div className="text-xs text-marinho/75">pago {fmtBRL(l.valor_pago)}</div>}
                     <span className={`inline-block mt-1 text-[11px] font-semibold rounded-full px-2 py-0.5 ${atrasado ? 'bg-red-100 text-red-700' : l.status === 'pago' ? 'bg-verde/15 text-verde' : 'bg-marinho/10 text-marinho'}`}>
                       {atrasado ? 'Vencido' : STATUS_LANC[l.status]}
                     </span>
@@ -234,7 +234,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
                 {l.tipo === 'receber' && Number(l.valor) > 0 && (
                   <div className="mt-3">
                     <div className="h-2 rounded bg-marinho/10 overflow-hidden"><div className="h-2 bg-verde" style={{ width: `${Math.min(100, (Number(l.valor_pago || 0) / Number(l.valor)) * 100)}%` }} /></div>
-                    <div className="text-[11px] text-marinho/60 mt-1">
+                    <div className="text-[11px] text-marinho/75 mt-1">
                       {negociados.includes(l.orcamento_id)
                         ? <>Negociado em 50% + 50% · entrada {fmtBRL(Number(l.valor) / 2)} · saldo {fmtBRL(Number(l.valor) / 2)} vence {fmtDate(l.vencimento)} · recebido {fmtBRL(l.valor_pago || 0)}</>
                         : <>À vista (100%) · recebido {fmtBRL(l.valor_pago || 0)}</>}
@@ -246,7 +246,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
                     {compsDoOrc[l.orcamento_id].map((c) => (
                       <div key={c.id} className="flex flex-wrap items-center gap-2 text-xs border border-linha rounded px-2 py-1.5">
                         <a href={c.url} target="_blank" rel="noreferrer" className="underline text-marinho">Comprovante — {c.tipo_pagamento === 'integral' ? 'integral' : 'entrada 50%'}</a>
-                        <span className="text-marinho/60">{fmtBRL(c.valor)} · pago em {fmtDate(c.data_pagamento)}</span>
+                        <span className="text-marinho/75">{fmtBRL(c.valor)} · pago em {fmtDate(c.data_pagamento)}</span>
                         <span className="flex-1" />
                         {c.verificado
                           ? <span className="text-verde font-semibold">✓ Conferido</span>
@@ -261,8 +261,8 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
                     {(cobrDoLanc[l.id] || []).map((c) => (
                       <div key={c.id} className="flex flex-wrap items-center gap-2 text-xs border border-linha rounded px-2 py-1.5">
                         <span className="font-semibold">Cobrança {c.parcela === 'entrada' ? 'entrada 50%' : c.parcela === 'saldo' ? 'saldo' : 'integral'}</span>
-                        <span className="text-marinho/60">{fmtBRL(c.valor)} · vence {fmtDate(c.vencimento)}</span>
-                        {c.observacao && <span className="basis-full text-[11px] text-marinho/50 break-all">Ref. do comprovante: {c.observacao}</span>}
+                        <span className="text-marinho/75">{fmtBRL(c.valor)} · vence {fmtDate(c.vencimento)}</span>
+                        {c.observacao && <span className="basis-full text-[11px] text-marinho/75 break-all">Ref. do comprovante: {c.observacao}</span>}
                         <span className="flex-1" />
                         {c.status === 'no_caixa' && <span className="text-verde font-semibold">✓ No caixa</span>}
                         {c.status === 'aprovado' && <span className="text-verde font-semibold">Aprovado (aguardando repasse)</span>}
@@ -271,12 +271,12 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
                           {c.url && <><Btn onClick={() => copiar(c.url)}>{copiado === c.url ? 'Copiado!' : 'Copiar link'}</Btn><a href={c.url} target="_blank" rel="noreferrer" className="underline text-marinho">Abrir</a></>}
                           <Btn suave onClick={() => cancelarCobranca(l.id)} off={ocupado === l.id}>Cancelar</Btn>
                         </>)}
-                        {['vencida', 'cancelada', 'estornada'].includes(c.status) && <span className="text-marinho/50">{c.status}</span>}
+                        {['vencida', 'cancelada', 'estornada'].includes(c.status) && <span className="text-marinho/75">{c.status}</span>}
                       </div>
                     ))}
                     {emAberto(l) && !(cobrDoLanc[l.id] || []).some((c) => c.status === 'pendente') && (
                       <div className="flex flex-wrap gap-2 items-center">
-                        <span className="text-[11px] text-marinho/60">Gerar cobrança{ambiente === 'sandbox' ? ' (teste)' : ''}:</span>
+                        <span className="text-[11px] text-marinho/75">Gerar cobrança{ambiente === 'sandbox' ? ' (teste)' : ''}:</span>
                         {negociados.includes(l.orcamento_id) && Number(l.valor_pago || 0) === 0 && <Btn onClick={() => setGerando({ id: l.id, parcela: 'entrada', avulso: false, nome: '', documento: '', email: '' })} off={ocupado === l.id}>Cobrar entrada 50%</Btn>}
                         {Number(l.valor_pago || 0) > 0 && <Btn onClick={() => setGerando({ id: l.id, parcela: 'saldo', avulso: false, nome: '', documento: '', email: '' })} off={ocupado === l.id}>Cobrar saldo</Btn>}
                         {!negociados.includes(l.orcamento_id) && Number(l.valor_pago || 0) === 0 && <Btn onClick={() => setGerando({ id: l.id, parcela: 'total', avulso: false, nome: '', documento: '', email: '' })} off={ocupado === l.id}>Cobrar 100%</Btn>}
@@ -290,7 +290,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
                 {negociando?.id === l.id && (
                   <div className="mt-2 bg-papel rounded p-3 space-y-2 text-xs">
                     <div className="font-semibold">Negociar 50% + 50%</div>
-                    <p className="text-marinho/70">O link do orçamento passa a cobrar 50% agora ({fmtBRL(Number(l.valor) / 2)}). Os outros 50% ficam em aberto e aparecem como atrasados se passarem da data abaixo.</p>
+                    <p className="text-marinho/75">O link do orçamento passa a cobrar 50% agora ({fmtBRL(Number(l.valor) / 2)}). Os outros 50% ficam em aberto e aparecem como atrasados se passarem da data abaixo.</p>
                     <label className="block">Saldo (50%) vence em
                       <input type="date" value={negociando.data} onChange={(e) => setNegociando({ ...negociando, data: e.target.value })} className="ml-2 border border-linha rounded px-2 py-1 bg-white" />
                     </label>
@@ -336,7 +336,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
                 </div>
 
                 {l.tipo === 'pagar' && l.status === 'previsto' && l.orcamento_id && (
-                  <p className="text-xs text-marinho/60 mt-2">Aguarda o recebimento da imobiliária para ser enviada ao pagamento (ou aprove manualmente).</p>
+                  <p className="text-xs text-marinho/75 mt-2">Aguarda o recebimento da imobiliária para ser enviada ao pagamento (ou aprove manualmente).</p>
                 )}
 
                 {atribuindo?.id === l.id && (
@@ -436,8 +436,8 @@ function PainelHoje({ pendentes, nomeDoOrc, aprovar, vencidosReceber, vencidosPa
           {itens.map((i) => (
             <button key={i.k} onClick={i.a} className="w-full text-left flex flex-wrap items-baseline gap-2 py-1.5 border-b border-linha last:border-0 hover:bg-papel">
               <span className={`text-sm font-semibold ${i.cor}`}>{i.t}</span>
-              {i.d && <span className="text-xs text-marinho/60">{i.d}</span>}
-              <span className="ml-auto text-xs text-marinho/50">ver →</span>
+              {i.d && <span className="text-xs text-marinho/75">{i.d}</span>}
+              <span className="ml-auto text-xs text-marinho/75">ver →</span>
             </button>
           ))}
         </div>
@@ -462,11 +462,11 @@ function PorOrcamento({ lancamentos, pagarDoOrcamento }) {
     <div className="card p-5">
       <div className="mb-4">
         <h3 className="text-base font-semibold text-marinho">Obras em andamento</h3>
-        <p className="mt-0.5 text-xs text-marinho/60">
+        <p className="mt-0.5 text-xs text-marinho/75">
           {todas.length === 0 ? 'Nada em aberto.' : <>Falta receber <b className="text-marinho">{fmtBRL(totalFalta)}</b> em {todas.length} orçamento{todas.length > 1 ? 's' : ''}</>}
         </p>
       </div>
-      {linhas.length === 0 ? <p className="text-sm text-marinho/60">Nenhum orçamento com valor em aberto.</p> : (
+      {linhas.length === 0 ? <p className="text-sm text-marinho/75">Nenhum orçamento com valor em aberto.</p> : (
         <ul className="divide-y divide-linha">
           {linhas.map(({ l, valor, pago, falta, pct, num, endereco }) => {
             const p = pagarDoOrcamento[l.orcamento_id];
@@ -474,18 +474,18 @@ function PorOrcamento({ lancamentos, pagarDoOrcamento }) {
               <li key={l.id} className="py-3 first:pt-0 last:pb-0">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    {num && <div className="text-[11px] font-semibold tracking-wide text-marinho/45">{num}</div>}
+                    {num && <div className="text-[11px] font-semibold tracking-wide text-marinho/75">{num}</div>}
                     <div className="truncate text-sm font-semibold text-marinho" title={endereco}>{endereco}</div>
                   </div>
                   <div className="whitespace-nowrap text-right">
                     <div className="text-sm font-semibold text-marinho">{fmtBRL(falta)}</div>
-                    <div className="text-[11px] text-marinho/50">falta receber</div>
+                    <div className="text-[11px] text-marinho/75">falta receber</div>
                   </div>
                 </div>
                 <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-marinho/10" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100}>
                   <div className="h-full rounded-full bg-verde" style={{ width: `${pago > 0 ? Math.max(pct, 3) : 0}%` }} />
                 </div>
-                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-marinho/60">
+                <div className="mt-1.5 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[11px] text-marinho/75">
                   <span>Recebido {fmtBRL(pago)} de {fmtBRL(valor)} · {pct}%</span>
                   {p
                     ? <span>{p.prestadores?.nome || 'Prestador'} {fmtBRL(p.valor)} · margem {fmtBRL(valor - Number(p.valor))}</span>
@@ -496,7 +496,7 @@ function PorOrcamento({ lancamentos, pagarDoOrcamento }) {
           })}
         </ul>
       )}
-      {todas.length > linhas.length && <p className="mt-3 text-[11px] text-marinho/50">Mais {todas.length - linhas.length} em aberto. A lista completa está logo abaixo, em "A receber".</p>}
+      {todas.length > linhas.length && <p className="mt-3 text-[11px] text-marinho/75">Mais {todas.length - linhas.length} em aberto. A lista completa está logo abaixo, em "A receber".</p>}
     </div>
   );
 }
@@ -519,7 +519,7 @@ function Proximos30({ lancamentos, hoje }) {
       <h3 className="text-base font-semibold text-marinho">Próximos 30 dias</h3>
       <div className="mt-3 grid grid-cols-3 gap-3">
         <div className="rounded-lg bg-verde/10 px-3 py-2"><div className="text-[11px] font-semibold text-verde">Entra</div><div className="text-sm font-semibold text-marinho">{fmtBRL(totEnt)}</div></div>
-        <div className="rounded-lg bg-marinho/10 px-3 py-2"><div className="text-[11px] font-semibold text-marinho/70">Sai</div><div className="text-sm font-semibold text-marinho">{fmtBRL(totSai)}</div></div>
+        <div className="rounded-lg bg-marinho/10 px-3 py-2"><div className="text-[11px] font-semibold text-marinho/75">Sai</div><div className="text-sm font-semibold text-marinho">{fmtBRL(totSai)}</div></div>
         <div className={`rounded-lg px-3 py-2 ${saldo < 0 ? 'bg-erro/10' : 'bg-sucesso/10'}`}><div className={`text-[11px] font-semibold ${saldo < 0 ? 'text-erro' : 'text-sucesso'}`}>Saldo</div><div className="text-sm font-semibold text-marinho">{fmtBRL(saldo)}</div></div>
       </div>
       <ul className="mt-4 space-y-3">
@@ -527,8 +527,8 @@ function Proximos30({ lancamentos, hoje }) {
           const vazio = f.ent === 0 && f.sai === 0;
           return (
             <li key={f.rot} className="grid grid-cols-[88px_1fr] items-center gap-3">
-              <div className={`text-xs font-semibold ${vazio ? 'text-marinho/35' : 'text-marinho'}`}>{f.rot}</div>
-              {vazio ? <div className="text-[11px] text-marinho/35">Sem movimento</div> : (
+              <div className={`text-xs font-semibold ${vazio ? 'text-marinho/75' : 'text-marinho'}`}>{f.rot}</div>
+              {vazio ? <div className="text-[11px] text-marinho/75">Sem movimento</div> : (
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <div className="h-2.5 flex-1 rounded-full bg-marinho/5"><div className="h-full rounded-full bg-verde" style={{ width: `${f.ent > 0 ? Math.max((f.ent / max) * 100, 2) : 0}%` }} /></div>
@@ -544,7 +544,7 @@ function Proximos30({ lancamentos, hoje }) {
           );
         })}
       </ul>
-      <p className="mt-4 text-[11px] text-marinho/45">Atrasados entram em "Esta semana". Verde = entra, azul = sai.</p>
+      <p className="mt-4 text-[11px] text-marinho/75">Atrasados entram em "Esta semana". Verde = entra, azul = sai.</p>
     </div>
   );
 }
@@ -561,7 +561,7 @@ function BotaoTikpag({ pronto, off, onClick }) {
       {semLogo
         ? <span className="font-bold tracking-tight">TikPag</span>
         : <img src="/tikpag-logo.png" alt="TikPag" height="16" style={{ height: 16, width: 'auto' }} onError={() => setSemLogo(true)} />}
-      {!pronto && <span className="text-[10px] font-normal text-marinho/50">(em breve)</span>}
+      {!pronto && <span className="text-[10px] font-normal text-marinho/75">(em breve)</span>}
     </button>
   );
 }
