@@ -11,6 +11,22 @@ function novoId() {
   return 'novo-' + uidCounter + '-' + Date.now();
 }
 
+// Fora do componente do formulário: definido dentro dele, remontaria os campos a cada tecla (perdendo o foco).
+function Secao({ n, titulo, dica, ok, children }) {
+  return (
+  <section className="card p-5">
+    <div className="flex items-start gap-3 mb-4">
+      <span className={`shrink-0 w-7 h-7 rounded-full text-sm font-bold flex items-center justify-center ${ok ? 'bg-sucesso text-white' : 'bg-marinho/10 text-marinho'}`} aria-hidden="true">{ok ? '✓' : n}</span>
+      <div>
+        <h2 className="font-semibold text-base text-marinho leading-tight">{titulo}</h2>
+        {dica && <p className="text-sm text-marinho/75 mt-0.5">{dica}</p>}
+      </div>
+    </div>
+    {children}
+  </section>
+  );
+}
+
 export default function NovoOrcamentoForm({ clientes, catalogo, tipoInicial, enderecoInicial, clienteIdInicial }) {
   const veMargem = true; // a margem é sempre visível para a equipe e o dono
   const router = useRouter();
@@ -131,18 +147,6 @@ export default function NovoOrcamentoForm({ clientes, catalogo, tipoInicial, end
 
   const entrada = 'w-full border border-linha-forte rounded-lg px-3 py-2.5 bg-white text-sm focus:outline-none focus:border-marinho focus:ring-2 focus:ring-marinho/20';
   const rotulo = 'block text-sm font-medium text-marinho mb-1';
-  const Secao = ({ n, titulo, dica, ok, children }) => (
-    <section className="card p-5">
-      <div className="flex items-start gap-3 mb-4">
-        <span className={`shrink-0 w-7 h-7 rounded-full text-sm font-bold flex items-center justify-center ${ok ? 'bg-sucesso text-white' : 'bg-marinho/10 text-marinho'}`} aria-hidden="true">{ok ? '✓' : n}</span>
-        <div>
-          <h2 className="font-semibold text-base text-marinho leading-tight">{titulo}</h2>
-          {dica && <p className="text-sm text-marinho/75 mt-0.5">{dica}</p>}
-        </div>
-      </div>
-      {children}
-    </section>
-  );
   const enderecoOk = endereco.trim().length > 3;
   const itensOk = itens.length > 0 || tipo === 'manutencao';
   const faltam = [!enderecoOk && 'o endereço', !itensOk && 'pelo menos 1 item'].filter(Boolean);

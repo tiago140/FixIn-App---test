@@ -41,3 +41,7 @@ test('AppShell mostra a busca rápida e o componente abre com Ctrl/Cmd+K', () =>
   assert.match(comp, /role="dialog"/);
   assert.match(comp, /Escape/);
 });
+
+test('caracteres de controle (NUL, quebra de linha) não passam', () => {
+  assert.equal(limparTermoBusca('ab\u0000c\u001fd'), 'ab c d');
+});

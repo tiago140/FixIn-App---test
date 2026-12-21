@@ -3,6 +3,22 @@
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 
+// Fora do componente do formulário: definido dentro dele, remontaria os campos a cada tecla (perdendo o foco).
+function Passo({ n, titulo, dica, ok, children }) {
+  return (
+  <section className="card p-5">
+    <div className="flex items-start gap-3 mb-4">
+      <span className={`shrink-0 w-7 h-7 rounded-full text-sm font-bold flex items-center justify-center ${ok ? 'bg-sucesso text-white' : 'bg-marinho/10 text-marinho'}`} aria-hidden="true">{ok ? '✓' : n}</span>
+      <div>
+        <h2 className="font-semibold text-base text-marinho leading-tight">{titulo}</h2>
+        {dica && <p className="text-sm text-marinho/75 mt-0.5">{dica}</p>}
+      </div>
+    </div>
+    {children}
+  </section>
+  );
+}
+
 export default function SolicitarOrcamentoForm() {
   const router = useRouter();
   const [form, setForm] = useState({
@@ -78,18 +94,6 @@ export default function SolicitarOrcamentoForm() {
 
   const entrada = 'w-full border border-linha-forte rounded-lg px-3 py-2.5 bg-white text-sm focus:outline-none focus:border-marinho focus:ring-2 focus:ring-marinho/20';
   const rotulo = 'block text-sm font-medium text-marinho mb-1';
-  const Passo = ({ n, titulo, dica, ok, children }) => (
-    <section className="card p-5">
-      <div className="flex items-start gap-3 mb-4">
-        <span className={`shrink-0 w-7 h-7 rounded-full text-sm font-bold flex items-center justify-center ${ok ? 'bg-sucesso text-white' : 'bg-marinho/10 text-marinho'}`} aria-hidden="true">{ok ? '✓' : n}</span>
-        <div>
-          <h2 className="font-semibold text-base text-marinho leading-tight">{titulo}</h2>
-          {dica && <p className="text-sm text-marinho/75 mt-0.5">{dica}</p>}
-        </div>
-      </div>
-      {children}
-    </section>
-  );
   const enderecoOk = form.endereco.trim().length > 3;
   const descricaoOk = form.descricao.trim().length > 0 || itens.length > 0;
   const faltam = [!enderecoOk && 'o endereço do imóvel', !descricaoOk && 'o que precisa (ou a vistoria)'].filter(Boolean);
