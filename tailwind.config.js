@@ -14,7 +14,7 @@ module.exports = {
         'verde-claro': '#E6F4EC',
         papel: 'var(--paper)',
         linha: 'var(--linha)',
-        'linha-forte': '#8593A8',
+        'linha-forte': '#7B8AA0',
         ink: '#0F172A',
         alerta: '#8A5A00',
         sucesso: '#17704A',
