@@ -64,8 +64,8 @@ export default function FotoApp({ token }) {
     </main>
   );
 
-  if (erroGeral) return casca(<div className="bg-white border border-[#D5DBE3] rounded-xl p-6 text-center"><p className="font-semibold">Link indisponível</p><p className="text-sm text-[#182F50]/60 mt-1">{erroGeral}</p></div>);
-  if (!dados) return casca(<p className="text-center text-sm text-[#182F50]/60 py-10">Carregando…</p>);
+  if (erroGeral) return casca(<div className="bg-white border border-[#D5DBE3] rounded-xl p-6 text-center"><p className="font-semibold">Link indisponível</p><p className="text-sm text-[#182F50]/75 mt-1">{erroGeral}</p></div>);
+  if (!dados) return casca(<p className="text-center text-sm text-[#182F50]/75 py-10">Carregando…</p>);
 
   const execucao = dados.fotos.filter((f) => f.tipo !== 'reprovacao');
   const reprov = dados.fotos.filter((f) => f.tipo === 'reprovacao');
@@ -74,9 +74,9 @@ export default function FotoApp({ token }) {
   return casca(
     <>
       <div className="bg-white border border-[#D5DBE3] rounded-xl p-4">
-        <p className="text-xs text-[#182F50]/55">{dados.numero}</p>
+        <p className="text-xs text-[#182F50]/75">{dados.numero}</p>
         <p className="font-semibold text-lg leading-tight">{dados.endereco}</p>
-        {dados.prestador && <p className="text-xs text-[#182F50]/55 mt-1">Prestador: {dados.prestador}</p>}
+        {dados.prestador && <p className="text-xs text-[#182F50]/75 mt-1">Prestador: {dados.prestador}</p>}
       </div>
 
       {dados.reprovacao_motivo && (
@@ -120,7 +120,7 @@ export default function FotoApp({ token }) {
         <div className="bg-white border border-[#D5DBE3] rounded-xl p-4 space-y-3">
           <textarea rows={2} value={obs} onChange={(e) => setObs(e.target.value)} placeholder="Observações (opcional)" className="w-full border border-[#D5DBE3] rounded-lg px-3 py-2 text-sm bg-[#F3F4F0]" />
           <button disabled={ocupado || qtdDepois === 0} onClick={concluir} className="w-full bg-[#182F50] text-white rounded-xl py-4 text-base font-bold disabled:opacity-40">{ocupado ? 'Enviando…' : 'Concluir serviço'}</button>
-          {qtdDepois === 0 && <p className="text-xs text-center text-[#182F50]/55">Tire ao menos uma foto &quot;Depois&quot; para concluir.</p>}
+          {qtdDepois === 0 && <p className="text-xs text-center text-[#182F50]/75">Tire ao menos uma foto &quot;Depois&quot; para concluir.</p>}
         </div>
       )}
     </>

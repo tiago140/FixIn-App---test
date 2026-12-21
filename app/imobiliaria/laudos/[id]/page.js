@@ -20,7 +20,7 @@ export default async function LaudoImobiliariaPage({ params }) {
   const fotos = laudo.fotos || [];
   return (
     <AppShell profile={profile} tabs={imobiliariaTabs(profile)} homeHref="/imobiliaria/dashboard">
-      <Link href="/imobiliaria/laudos" className="text-sm text-marinho/60 hover:underline">← voltar</Link>
+      <Link href="/imobiliaria/laudos" className="text-sm text-marinho/75 hover:underline">← voltar</Link>
       <PageHeader
         icone="laudos" titulo={laudo.numero} etiqueta={profile.empresa} subtitulo={`${laudo.endereco} · inspeção em ${fmtDate(laudo.data_inspecao)}`}
         direita={laudo.pdf_path ? <a href={`/api/laudos/${laudo.id}/arquivo?tipo=pdf`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 bg-marinho text-white text-sm font-semibold px-4 py-2.5 rounded-lg"><FileDown size={16} /> Abrir o PDF</a> : null}
@@ -35,7 +35,7 @@ export default async function LaudoImobiliariaPage({ params }) {
                 <a href={`/api/laudos/${laudo.id}/arquivo?foto=${f.id}`} target="_blank" rel="noreferrer" className="block aspect-[4/3] bg-papel flex items-center justify-center">
                   <img src={`/api/laudos/${laudo.id}/arquivo?foto=${f.id}`} alt={f.legenda || `Foto ${i + 1}`} loading="lazy" className="max-w-full max-h-full object-contain" />
                 </a>
-                <figcaption className="p-2 text-xs text-marinho/70"><b className="text-marinho">Foto {i + 1}</b>{f.legenda ? ` — ${f.legenda}` : ''}</figcaption>
+                <figcaption className="p-2 text-xs text-marinho/75"><b className="text-marinho">Foto {i + 1}</b>{f.legenda ? ` — ${f.legenda}` : ''}</figcaption>
               </figure>
             ))}
           </div>

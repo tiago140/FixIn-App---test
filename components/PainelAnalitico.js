@@ -93,7 +93,7 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
       <div className="grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] gap-4" data-resultado>
         <div className="rounded-lg bg-marinho text-white p-6 shadow-sm flex flex-col justify-between">
           <div>
-            <div className="text-[11px] font-semibold uppercase tracking-widest text-white/65">Caixa livre · lucro líquido do fechado</div>
+            <div className="text-[11px] font-semibold uppercase tracking-widest text-white/75">Caixa livre · lucro líquido do fechado</div>
             <div className={`font-slab text-[44px] leading-none font-bold mt-3 ${f.sobra < 0 ? 'text-red-300' : ''}`}>{fmtBRL(f.sobra)}</div>
             <div className="mt-3 text-sm text-white/80">{pctTxt(f.sobraPct)} de margem líquida sobre {fmtBRL(f.receita)} faturados</div>
           </div>
