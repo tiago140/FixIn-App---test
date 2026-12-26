@@ -48,3 +48,9 @@ test('maiores: soma por imobiliária, separa o vencido e junta o resto sem perde
   const g = agruparMovimento([...ls, rec({ id: 'a2', orcamento_id: 'a2', valor: 900, clientes: { nome_empresa: 'a' } })], [], hoje);
   assert.deepEqual(maiores(g, 'receber', hoje, 2).map((x) => [x.nome, x.valor, x.vencido]), [['a', 1000, 100], ['d', 400, 0], ['Outras 2', 500, 0]]);
 });
+test('comprovante que sobrou em conta quitada não pede conferência', () => {
+  const comp = [{ id: 'c', orcamento_id: 'o1', valor: 500, verificado: false }];
+  const passo = (o) => agruparMovimento([rec({ orcamento_id: 'o1', ...o })], comp, hoje)[0].passo;
+  assert.equal(passo({}), 'conferir');
+  assert.equal(passo({ status: 'pago', valor_pago: 1000 }), 'concluido');
+});

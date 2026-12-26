@@ -35,7 +35,7 @@ export default function Conciliacao({ estado, pendentes, recentes, contas, aCair
   const entradasPend = pendentes.filter((m) => Number(m.valor) > 0);
   const semConta = (m) => Number(m.valor) > 0 && !m.lancamento_id;
   const sugestoes = new Map(conferir.filter(semConta).map((m) => [m.id, candidatos(m, contas, comprovantes)]));
-  const daConta = new Map(contas.filter((c) => c.orcamento_id).map((c) => [c.orcamento_id, c]));
+  const daConta = new Map(contas.filter((c) => c.orcamento_id && c.status !== 'pago').map((c) => [c.orcamento_id, c]));
   const enviados = varredura(comprovantes.filter((c) => daConta.has(c.orcamento_id)), entradasPend);
   const avisoRuim = estado.ultima_em && estado.aviso !== 'ligado';
 

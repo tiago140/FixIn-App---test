@@ -95,12 +95,17 @@ export async function PATCH(req, { params }) {
     .eq('orcamento_id', id);
   if (erroComp) return NextResponse.json({ error: erroComp.message }, { status: 400 });
 
-  const { data: orc } = await supabase.from('orcamentos').select('numero, data_deposito').eq('id', id).single();
+  const { data: orc } = await supabase.from('orcamentos').select('numero, data_deposito, valor_pago, pagamento_cliente_status').eq('id', id).single();
   const { data: comp } = await supabase.from('orcamento_comprovantes').select('data_pagamento').eq('id', comprovante_id).eq('orcamento_id', id).single();
 
+  // Confirmar um comprovante nunca diminui o que já entrou (o Asaas pode ter dado baixa em mais do que o comprovante diz).
+  const jaRecebido = Number(orc?.valor_pago) || 0;
+  const manter = jaRecebido > (Number(valor_pago) || 0);
+  const recebido = manter ? jaRecebido : Number(valor_pago) || 0;
+  const situacao = manter ? orc.pagamento_cliente_status : pagamento_cliente_status;
   const atualizacao = {
-    valor_pago: Number(valor_pago) || 0,
-    pagamento_cliente_status,
+    valor_pago: recebido,
+    pagamento_cliente_status: situacao,
     pagamento_verificado_por: user.id,
     pagamento_verificado_em: new Date().toISOString(),
     atualizado_em: new Date().toISOString(),
@@ -118,7 +123,7 @@ export async function PATCH(req, { params }) {
 
   await supabase.from('auditoria').insert({
     acao: 'Confirmou pagamento do cliente',
-    detalhe: `${orc?.numero || ''}: ${pagamento_cliente_status === 'pago_total' ? 'Pago integral' : 'Entrada'} — R$ ${Number(valor_pago).toFixed(2)}`,
+    detalhe: `${orc?.numero || ''}: ${situacao === 'pago_total' ? 'Pago integral' : 'Entrada'} — R$ ${recebido.toFixed(2)}`,
     alvo_tipo: 'orcamento', alvo_id: id,
     autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role,
   });
