@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { natureza, decidir, candidatos, varredura } from '../lib/conciliacao.js';
+import { natureza, decidir, candidatos, varredura, numeroNaDescricao } from '../lib/conciliacao.js';
 
 const mov = { valor: 500, payment_id: 'pay_1', tipo: 'PAYMENT_RECEIVED' };
 const lanc = { valor: 1000, valor_pago: 0, status: 'previsto' };
@@ -36,4 +36,10 @@ test('varredura: cada entrada do extrato serve para um comprovante só', () => {
   const c = (id, d) => ({ id, valor: 100, data_pagamento: d });
   const r = varredura([c(1, '2026-12-10'), c(2, '2026-12-11'), c(3, '2026-10-01'), { ...c(4, '2026-12-10'), verificado: true }], [{ id: 'm', valor: 100, data: '2026-12-10' }, { id: 'n', valor: -100, data: '2026-12-11' }]);
   assert.deepEqual(r.map((x) => x.movimento?.id || null), ['m', null, null]);
+});
+test('lê o número do orçamento na descrição do Asaas', () => {
+  assert.equal(numeroNaDescricao('Cobrança recebida - fatura nr. 812345678 Orçamento nº ORC-0195 | AE Patrimonio | Rua X, 1000 | 443677ac-96b7'), 'ORC-0195');
+  assert.equal(numeroNaDescricao('pix orc 0195', 'ORC-0195 AE'), 'ORC-0195');
+  assert.equal(numeroNaDescricao('ORC-0195 e ORC-0114'), null);
+  assert.equal(numeroNaDescricao('Pix recebido de Maria', null), null);
 });
