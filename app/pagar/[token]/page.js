@@ -1,12 +1,13 @@
 import QRCode from 'qrcode';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { dadosPagamento, tikpagCheckoutBase, urlTikpagDoOrcamento, MAX_PARCELAS_TIKPAG, MAX_CARTOES_TIKPAG, MAX_PARTES, MIN_PARTE } from '@/lib/pagamentoOrcamento';
-import { fmtBRL, fmtDate } from '@/lib/format';
+import { dadosPagamento, tikpagCheckoutBase, MAX_PARCELAS_TIKPAG, MAX_CARTOES_TIKPAG, MAX_PARTES, MIN_PARTE } from '@/lib/pagamentoOrcamento';
+import { fmtBRL, fmtDate, fmtDataHoraSP } from '@/lib/format';
 import { simularParcelas } from '@/lib/infinitepay';
 import DividirPagamento from '@/components/DividirPagamento';
 import BotaoCopiar from '@/components/BotaoCopiar';
 
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 export const metadata = { title: 'Pagamento do orçamento', robots: { index: false, follow: false }, referrer: 'no-referrer' };
 
 export default async function PaginaPagar({ params }) {
@@ -25,6 +26,7 @@ export default async function PaginaPagar({ params }) {
         {d.estado === 'indisponivel' && <p className="text-marinho/80">Não foi possível abrir o pagamento agora. Fale com a FixIn para receber um novo link.</p>}
         {d.estado === 'ok' && (<>
           <div className="text-3xl font-bold text-marinho">{fmtBRL(d.valor)}<span className="block text-xs font-normal text-marinho/75">{d.parcela === 'entrada' ? 'Entrada de 50%, ' : d.parcela === 'saldo' ? 'Saldo, ' : ''}{d.vencimento ? `Vence em ${fmtDate(d.vencimento)}` : 'Pix à vista ou parcelado no cartão'}</span></div>
+          {d.tikAberto && <p className="text-sm text-marinho rounded-lg border border-alerta bg-alerta/10 p-3">Você abriu o parcelamento do TikPag em {fmtDataHoraSP(d.tikAberto)}. Se o cartão foi aprovado, não pague de novo: a confirmação leva até 48 horas úteis.</p>}
           {d.faltaDepois > 0 && <p className="text-sm text-marinho/75 bg-papel rounded-lg p-3">Pagamento combinado em duas partes. Os outros {fmtBRL(d.faltaDepois)} (50%) ficam para {fmtDate(d.saldoVence)}, no mesmo link.</p>}
           {d.provedor === 'infinitepay' && d.partes && (<section className="border rounded-xl p-4 space-y-3">
             <img src="/infinitepay-logo.png" alt="InfinitePay" width={150} className="mx-auto" />
@@ -56,7 +58,7 @@ export default async function PaginaPagar({ params }) {
           </section>)}
           {tik && (<section className="border rounded-xl p-4 text-center space-y-2">
             <h2 className="font-semibold text-marinho">Parcelado no cartão</h2>
-            <a href={urlTikpagDoOrcamento(token)} rel="nofollow" className="block rounded-lg bg-marinho text-white py-3 font-semibold">Parcelar em até {MAX_PARCELAS_TIKPAG}x com a TikPag</a>
+            <form method="post" action={`/pagar/${token}/tikpag`}><button className="w-full rounded-lg bg-marinho text-white py-3 font-semibold">Parcelar em até {MAX_PARCELAS_TIKPAG}x com a TikPag</button></form>
             <p className="text-xs text-marinho/75">Use até {MAX_CARTOES_TIKPAG} cartões. {MAX_PARCELAS_TIKPAG}x em Visa, Mastercard e Elo; outras bandeiras em até 12x. A taxa do parcelamento aparece antes de você confirmar.</p>
           </section>)}
           {!tik && !d.pix && !d.linkPagamento && !d.partes && !d.boletoUrl && <p className="text-marinho/80">Não foi possível abrir o pagamento agora. Fale com a FixIn.</p>}

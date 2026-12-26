@@ -85,9 +85,16 @@ export async function PATCH(req, { params }) {
     return NextResponse.json({ error: 'Ação inválida.' }, { status: 400 });
   }
 
-  const { error } = await supabase.from('lancamentos').update(campos).eq('id', l.id);
-  if (error) return NextResponse.json({ error: 'Não foi possível salvar.' }, { status: 400 });
-  if (b.acao === 'pagar' && l.tipo === 'receber') await cancelarAbertas(createAdminClient(), l.id);
+  if (l.tipo === 'receber' && ['pagar', 'reabrir'].includes(b.acao)) {
+    // conta e orçamento juntos, recusando se um pagamento entrou enquanto a tela estava aberta
+    const { error } = await createAdminClient().rpc('ajustar_recebido', { p_lancamento: l.id, p_antes: l.valor_pago, p_pago: campos.valor_pago, p_data: campos.data_pagamento });
+    if (error) return NextResponse.json({ error: `Não foi possível salvar: ${error.message}.` }, { status: 409 });
+  } else {
+    const { data: mudou, error } = await supabase.from('lancamentos').update(campos).eq('id', l.id).eq('valor_pago', l.valor_pago).eq('status', l.status).select('id');
+    if (error) return NextResponse.json({ error: 'Não foi possível salvar.' }, { status: 400 });
+    if (!mudou?.length) return NextResponse.json({ error: 'Este lançamento mudou agora mesmo. Atualize a tela.' }, { status: 409 });
+  }
+  if (['pagar', 'cancelar'].includes(b.acao) && l.tipo === 'receber') await cancelarAbertas(createAdminClient(), l.id);
   try { await supabase.from('auditoria').insert({ acao: rotulo, detalhe: `${l.descricao} · R$ ${Number(l.valor).toFixed(2)}`, alvo_tipo: 'lancamento', alvo_id: l.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) { logErro('api/lancamentos/[id]', e); }
   return NextResponse.json({ ok: true });
 }

@@ -63,8 +63,7 @@ begin
   if m.pix_id is not null then
     select * into x from orcamento_pix_estatico where id = m.pix_id for update;
     -- Pix pago antes da aprovação fica "pago" sem ter somado em conta nenhuma: esse ainda precisa somar.
-    -- Os 5 minutos evitam cruzar com o aviso do Asaas, que marca o Pix e soma logo em seguida.
-    if x.status = 'pago' and x.orcamento_id = l.orcamento_id and (l.valor_pago >= x.valor or x.pago_em > now() - interval '5 minutes') then v_somar := false; end if;
+    if x.status = 'pago' and x.orcamento_id = l.orcamento_id and l.valor_pago >= x.valor then v_somar := false; end if;
     update orcamento_pix_estatico set status = 'pago', pago_em = coalesce(pago_em, now()), asaas_payment_id = coalesce(asaas_payment_id, m.payment_id) where id = x.id;
   end if;
 

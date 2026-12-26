@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { natureza, decidir, candidatos, varredura, numeroNaDescricao } from '../lib/conciliacao.js';
+import { natureza, decidir, candidatos, varredura, numeroNaDescricao, recebidoComComprovante } from '../lib/conciliacao.js';
 
 const mov = { valor: 500, payment_id: 'pay_1', tipo: 'PAYMENT_RECEIVED' };
 const lanc = { valor: 1000, valor_pago: 0, status: 'previsto' };
@@ -42,4 +42,17 @@ test('lê o número do orçamento na descrição do Asaas', () => {
   assert.equal(numeroNaDescricao('pix orc 0195', 'ORC-0195 AE'), 'ORC-0195');
   assert.equal(numeroNaDescricao('ORC-0195 e ORC-0114'), null);
   assert.equal(numeroNaDescricao('Pix recebido de Maria', null), null);
+});
+
+test('comprovantes: entrada mais saldo somam, o repetido não, e nunca passa do total nem diminui', () => {
+  const c = (id, valor, data_pagamento, verificado = false) => ({ id, valor, data_pagamento, verificado });
+  const ent = c('a', 500, '2026-12-01', true);
+  assert.equal(recebidoComComprovante(c('b', 500, '2026-12-20'), [ent], 500, 1000), 1000);
+  assert.equal(recebidoComComprovante(c('b', 500, '2026-12-01'), [ent], 500, 1000), 500); // o mesmo enviado duas vezes
+  assert.equal(recebidoComComprovante(c('b', 500, '2026-12-01'), [], 500, 1000), 500); // o Asaas já tinha dado baixa
+  assert.equal(recebidoComComprovante(c('b', 900, '2026-12-20'), [ent], 500, 1000), 1000);
+  assert.equal(recebidoComComprovante(c('b', 100, '2026-12-20'), [], 700, 1000), 700);
+});
+test('conta cancelada que recebeu dinheiro sempre vai para conferir', () => {
+  assert.equal(decidir(mov, achado({ jaBaixado: true }, { status: 'cancelado' })).situacao, 'conferir');
 });

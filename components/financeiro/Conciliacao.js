@@ -99,7 +99,7 @@ export default function Conciliacao({ estado, pendentes: todosPendentes, recente
       {estado.ultima_em && !todosPendentes.length && <p className="painel py-10 px-5 text-center"><b className="block text-base font-semibold text-verde">Tudo ligado</b><span className="text-marinho/75">Todo o dinheiro que entrou no Asaas tem uma conta no sistema.</span></p>}
 
       {tikpag.length > 0 && (!meio || meio === 'TikPag') && <Quadro titulo="Cliente abriu o TikPag" qtd={tikpag.length} total={soma(tikpag)} nota="Se o cartão foi aprovado, o TikPag paga o boleto em até 48 horas úteis e a baixa é automática. Passou disso, o cliente deve ter desistido: cobre de novo.">
-        {tikpag.map((c) => <Encaixe key={c.id} estado="caminho" esquerda={<Lado vazio>Boleto ainda não pago</Lado>} direita={<Lado href={c.lancamentos?.orcamento_id && `/master/orcamentos/${c.lancamentos.orcamento_id}`} titulo={nomeConta(c.lancamentos)} sub={[c.lancamentos?.clientes?.nome_empresa, `aberto em ${fmtDataHoraSP(c.atualizado_em)}`].filter(Boolean).join(', ')} valor={fmtBRL(c.valor)} />} />)}
+        {tikpag.map((c) => <Encaixe key={c.id} estado="caminho" esquerda={<Lado vazio>Boleto ainda não pago</Lado>} direita={<Lado href={c.lancamentos?.orcamento_id && `/master/orcamentos/${c.lancamentos.orcamento_id}`} titulo={nomeConta(c.lancamentos)} sub={[c.lancamentos?.clientes?.nome_empresa, `aberto em ${fmtDataHoraSP(c.aberto_em)}`].filter(Boolean).join(', ')} valor={fmtBRL(c.valor)} />} />)}
       </Quadro>}
 
       {semDinheiro.length > 0 && !meio && <Quadro titulo="Comprovante enviado, dinheiro não encontrado no Asaas" qtd={semDinheiro.length} total={soma(semDinheiro)} nota="Pode ter entrado pela InfinitePay ou por outro banco. Abra o comprovante e confira lá.">

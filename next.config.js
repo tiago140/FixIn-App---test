@@ -20,7 +20,7 @@ const nextConfig = {
       "worker-src 'self' blob:",
       "object-src 'none'",
       "base-uri 'self'",
-      "form-action 'self'",
+      "form-action 'self' https://*.tikpag.com.br", // o botão do TikPag é um formulário que termina no checkout deles
       "frame-ancestors 'none'",
     ].join('; ');
     const geral = [

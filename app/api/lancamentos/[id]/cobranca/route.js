@@ -79,9 +79,9 @@ export async function DELETE(req, { params }) {
   const { user, profile } = await getProfile();
   if (!user || profile?.role !== 'master' || !profile.dono) return NextResponse.json({ error: 'sem permissão' }, { status: 403 });
   const admin = createAdminClient();
-  const { data: abertas } = await admin.from('cobrancas').select('*').eq('lancamento_id', params.id).in('status', ['pendente']);
+  const { data: abertas } = await admin.from('cobrancas').select('*').eq('lancamento_id', params.id).in('status', ['pendente', 'vencida']);
   for (const c of abertas || []) {
-    try { await asaas(`/payments/${c.externo_id}`, { method: 'DELETE' }); } catch (e) { return NextResponse.json({ error: e.message }, { status: 400 }); }
+    if (c.provedor === 'asaas') try { await asaas(`/payments/${c.externo_id}`, { method: 'DELETE' }); } catch (e) { return NextResponse.json({ error: e.message }, { status: 400 }); }
     await admin.from('cobrancas').update({ status: 'cancelada', atualizado_em: new Date().toISOString() }).eq('id', c.id);
   }
   return NextResponse.json({ ok: true });

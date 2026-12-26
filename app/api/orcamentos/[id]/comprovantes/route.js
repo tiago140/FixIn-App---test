@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { cancelarAbertas } from '@/lib/baixaCobranca';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { recebidoComComprovante } from '@/lib/conciliacao';
 import { veValores } from '@/lib/permissoes';
 
 // A imobiliária envia o comprovante. Só ela (dona daquele orçamento) pode enviar — o dono só verifica.
@@ -83,27 +84,22 @@ export async function PATCH(req, { params }) {
   const { user, profile, supabase } = await getProfile();
   if (!user || profile.role !== 'master') return NextResponse.json({ error: 'sem permissão' }, { status: 403 });
   const id = params.id;
-  const { comprovante_id, valor_pago, pagamento_cliente_status } = await req.json();
+  const { comprovante_id } = await req.json();
+  const admin = createAdminClient(); // a conta a receber só o dono lê; quem confirma pode ser da equipe
 
-  if (!['entrada_paga', 'pago_total'].includes(pagamento_cliente_status)) {
-    return NextResponse.json({ error: 'status de pagamento inválido' }, { status: 400 });
-  }
+  const [{ data: orc }, { data: comps }, { data: totalCru }] = await Promise.all([
+    supabase.from('orcamentos').select('numero, data_deposito, valor_pago').eq('id', id).single(),
+    supabase.from('orcamento_comprovantes').select('id, valor, data_pagamento, verificado').eq('orcamento_id', id),
+    admin.rpc('total_orcamento_interno', { p_id: id }),
+  ]);
+  const total = Number(totalCru) || 0;
+  if (!total) return NextResponse.json({ error: 'Não consegui ler o total deste orçamento. Tente de novo.' }, { status: 500 });
+  const comp = (comps || []).find((c) => c.id === comprovante_id);
+  if (!orc || !comp) return NextResponse.json({ error: 'comprovante não encontrado' }, { status: 404 });
+  const jaRecebido = Number(orc.valor_pago) || 0;
+  const recebido = recebidoComComprovante(comp, comps, jaRecebido, total);
+  const situacao = recebido >= total - 0.009 ? 'pago_total' : 'entrada_paga';
 
-  const { error: erroComp } = await supabase
-    .from('orcamento_comprovantes')
-    .update({ verificado: true })
-    .eq('id', comprovante_id)
-    .eq('orcamento_id', id);
-  if (erroComp) return NextResponse.json({ error: erroComp.message }, { status: 400 });
-
-  const { data: orc } = await supabase.from('orcamentos').select('numero, data_deposito, valor_pago, pagamento_cliente_status').eq('id', id).single();
-  const { data: comp } = await supabase.from('orcamento_comprovantes').select('data_pagamento').eq('id', comprovante_id).eq('orcamento_id', id).single();
-
-  // Confirmar um comprovante nunca diminui o que já entrou (o Asaas pode ter dado baixa em mais do que o comprovante diz).
-  const jaRecebido = Number(orc?.valor_pago) || 0;
-  const manter = jaRecebido > (Number(valor_pago) || 0);
-  const recebido = manter ? jaRecebido : Number(valor_pago) || 0;
-  const situacao = manter ? orc.pagamento_cliente_status : pagamento_cliente_status;
   const atualizacao = {
     valor_pago: recebido,
     pagamento_cliente_status: situacao,
@@ -116,13 +112,16 @@ export async function PATCH(req, { params }) {
   // vale o primeiro pagamento confirmado (o da entrada).
   if (comp?.data_pagamento && !orc?.data_deposito) atualizacao.data_deposito = comp.data_pagamento;
 
-  const { error: erroOrc } = await supabase
-    .from('orcamentos')
-    .update(atualizacao)
-    .eq('id', id);
+  const { data: mudou, error: erroOrc } = await supabase.from('orcamentos').update(atualizacao).eq('id', id).eq('valor_pago', orc.valor_pago).select('id');
   if (erroOrc) return NextResponse.json({ error: erroOrc.message }, { status: 400 });
-  const { data: conta } = await supabase.from('lancamentos').select('id').eq('orcamento_id', id).eq('tipo', 'receber').eq('origem', 'orcamento').neq('status', 'cancelado').maybeSingle();
-  if (conta) await cancelarAbertas(createAdminClient(), conta.id);
+  if (!mudou?.length) return NextResponse.json({ error: 'Entrou um pagamento neste orçamento agora mesmo. Atualize a tela e confira de novo.' }, { status: 409 });
+  const { error: erroComp } = await supabase.from('orcamento_comprovantes').update({ verificado: true }).eq('id', comp.id);
+  if (erroComp) return NextResponse.json({ error: erroComp.message }, { status: 400 });
+  // só quando entrou dinheiro novo: comprovante de um pagamento já baixado não pode derrubar o boleto do saldo
+  if (recebido > jaRecebido) {
+    const { data: conta } = await admin.from('lancamentos').select('id').eq('orcamento_id', id).eq('tipo', 'receber').eq('origem', 'orcamento').neq('status', 'cancelado').maybeSingle();
+    if (conta) await cancelarAbertas(admin, conta.id);
+  }
 
   await supabase.from('auditoria').insert({
     acao: 'Confirmou pagamento do cliente',
@@ -131,5 +130,5 @@ export async function PATCH(req, { params }) {
     autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role,
   });
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, somou: recebido > jaRecebido });
 }

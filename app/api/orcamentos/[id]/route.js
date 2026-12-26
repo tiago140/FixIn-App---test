@@ -4,7 +4,8 @@ import { semNul } from '@/lib/semNul';
 import { getProfile } from '@/lib/getProfile';
 import { calcularProximoStatusAutomatico, calcularTotalComMargem, fmtBRL, STATUS_LABEL } from '@/lib/format';
 import { enviarEmailStatusOrcamento } from '@/lib/email';
-import { cancelarAbertas } from '@/lib/baixaCobranca';
+import { cancelarAbertas, cancelarPixs } from '@/lib/baixaCobranca';
+import { asaasConfigurado } from '@/lib/asaas';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { destinatariosDoOrcamento } from '@/lib/destinatarios';
 import { liberarOrdensDoOrcamento, avisarPrestadorOS, garantirOrdemDoOrcamento } from '@/lib/ordens';
@@ -38,6 +39,15 @@ export async function DELETE(req, { params }) {
   try { confirmacao = (await req.json())?.confirmacao || ''; } catch (e) { logErro('api/orcamentos/[id]', e); }
   if (sensivel && confirmacao.trim().toUpperCase() !== String(orc.numero).toUpperCase()) {
     return NextResponse.json({ error: `Este orçamento está ${STATUS_LABEL[orc.status] || orc.status}${Number(orc.valor_pago) > 0 ? ' e tem pagamento registrado' : ''}. Digite o número (${orc.numero}) para confirmar a exclusão.` }, { status: 400 });
+  }
+
+  // Sem o orçamento, o boleto e o Pix abertos continuariam pagáveis e ninguém saberia de quem é o dinheiro.
+  if (asaasConfigurado()) {
+    const adm = createAdminClient();
+    const { data: contas } = await adm.from('lancamentos').select('id').eq('orcamento_id', id).eq('tipo', 'receber');
+    let limpo = await cancelarPixs(adm, id);
+    for (const c of contas || []) limpo = (await cancelarAbertas(adm, c.id)) && limpo;
+    if (!limpo) return NextResponse.json({ error: 'O Asaas não deixou cancelar a cobrança deste orçamento (ela pode ter acabado de ser paga). Confira a conciliação e tente de novo.' }, { status: 409 });
   }
 
   // Apaga primeiro o registro: se o banco recusar, nada mais é tocado.
@@ -79,10 +89,14 @@ export async function PATCH(req, { params }) {
 
   const id = params.id;
   const body = semNul(await req.json());
-  const { itens, ...camposOrcamento } = body;
+  const { itens, valor_pago_antes, ...camposOrcamento } = body;
 
   const { data: antes } = await supabase.from('orcamentos').select('*, orcamento_itens(mo,ma)').eq('id', id).single();
 
+  // Um pagamento que entrou enquanto a tela estava aberta não pode ser apagado por ela.
+  if (camposOrcamento.valor_pago != null && valor_pago_antes != null && antes && Number(antes.valor_pago) !== Number(valor_pago_antes)) {
+    return NextResponse.json({ error: 'Entrou um pagamento neste orçamento enquanto a tela estava aberta. Atualize a página.' }, { status: 409 });
+  }
   if (Object.keys(camposOrcamento).length > 0) {
     camposOrcamento.atualizado_em = new Date().toISOString();
     // só marca a aprovação quando o status MUDA para aprovado (salvar de novo não refaz a data nem o nome)
@@ -111,7 +125,7 @@ export async function PATCH(req, { params }) {
       if (camposOrcamento.valor_pago != null) {
         await registrarAuditoria(supabase, user, profile, 'Registrou pagamento', `${antes.numero}`, 'orcamento', id);
         if (Number(camposOrcamento.valor_pago) > Number(antes.valor_pago || 0)) {
-          const { data: conta } = await supabase.from('lancamentos').select('id').eq('orcamento_id', id).eq('tipo', 'receber').eq('origem', 'orcamento').neq('status', 'cancelado').maybeSingle();
+          const { data: conta } = await createAdminClient().from('lancamentos').select('id').eq('orcamento_id', id).eq('tipo', 'receber').eq('origem', 'orcamento').neq('status', 'cancelado').maybeSingle();
           if (conta) await cancelarAbertas(createAdminClient(), conta.id);
         }
       }

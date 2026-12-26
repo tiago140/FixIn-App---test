@@ -54,10 +54,11 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
     if (!confirm(`Confirmar que ${fmtBRL(c.valor)} entraram? O recebido deste orçamento ficará em ${fmtBRL(acumulado)}.`)) return;
     setOcupado(c.id); setMsg('');
     try {
-      const r = await fetch(`/api/orcamentos/${c.orcamento_id}/comprovantes`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ comprovante_id: c.id, valor_pago: acumulado, pagamento_cliente_status: acumulado >= Number(rec.valor) ? 'pago_total' : 'entrada_paga' }) });
+      const r = await fetch(`/api/orcamentos/${c.orcamento_id}/comprovantes`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ comprovante_id: c.id }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) { setMsg(j.error || 'Não foi possível confirmar.'); }
       else {
+        if (j.somou === false) setMsg('Comprovante conferido sem somar: esse dinheiro já estava no recebido. Se for outro pagamento, registre a baixa no Financeiro.');
         const filha = pagarDoOrcamento[c.orcamento_id];
         if (filha && filha.status === 'previsto' && confirm(`Recebido! Enviar agora para Contas a pagar: ${filha.prestadores?.nome || 'prestador'}, ${fmtBRL(filha.valor)}?`)) {
           await fetch(`/api/lancamentos/${filha.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'aprovar' }) });

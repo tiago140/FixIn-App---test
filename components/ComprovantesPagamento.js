@@ -53,8 +53,6 @@ export default function ComprovantesPagamento({ orcamentoId, comprovantes, role,
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         comprovante_id: comp.id,
-        valor_pago: comp.valor,
-        pagamento_cliente_status: comp.tipo_pagamento === 'integral' ? 'pago_total' : 'entrada_paga',
       }),
     });
     setVerificando(null);
@@ -63,6 +61,7 @@ export default function ComprovantesPagamento({ orcamentoId, comprovantes, role,
       setErro(d.error || 'Não foi possível confirmar.');
       return;
     }
+    if ((await res.json().catch(() => ({}))).somou === false) setErro('Comprovante conferido sem somar: esse dinheiro já estava no recebido. Se for outro pagamento, registre a baixa no Financeiro.');
     router.refresh();
   }
 

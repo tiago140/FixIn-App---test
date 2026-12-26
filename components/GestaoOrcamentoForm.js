@@ -34,7 +34,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
   const [confirmandoCliente, setConfirmandoCliente] = useState(null);
   const [margem, setMargem] = useState(orcamento.margem_percentual);
   const [margemOutro, setMargemOutro] = useState(false);
-  const [valorPago, setValorPago] = useState(orcamento.valor_pago || 0);
+  const [pagoEditado, setPagoEditado] = useState(null); // { valor, antes } só quando alguém mexe no campo: salvar outra coisa não reescreve pagamento
   const [garantia, setGarantia] = useState(orcamento.garantia || '');
   const [observacoes, setObservacoes] = useState(orcamento.observacoes || '');
   const [prestadorId, setPrestadorId] = useState(orcamento.prestador_id || '');
@@ -65,7 +65,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
         status,
         seguro_fianca: seguroFianca,
         margem_percentual: Number(margem) || 0,
-        valor_pago: Number(valorPago) || 0,
+        ...(pagoEditado ? { valor_pago: Number(pagoEditado.valor) || 0, valor_pago_antes: pagoEditado.antes } : {}),
         garantia,
         observacoes: observacoes.trim() || null,
         prestador_id: prestadorId || null,
@@ -82,6 +82,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
       setErro(data.error || 'Erro ao salvar');
       return false;
     }
+    setPagoEditado(null);
     if (!opcoes.silencioso) {
       setAviso('Salvo.');
       router.refresh();
@@ -215,7 +216,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
         </div>
         <div>
           <label className="block text-xs text-marinho/75 mb-1">Valor já pago (R$)</label>
-          <input type="number" step="0.01" value={valorPago} onChange={(e) => setValorPago(e.target.value)} className="w-full border border-linha-forte rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-marinho/30 focus:border-marinho" />
+          <input type="number" step="0.01" value={pagoEditado ? pagoEditado.valor : orcamento.valor_pago || 0} onChange={(e) => setPagoEditado({ valor: e.target.value, antes: pagoEditado ? pagoEditado.antes : orcamento.valor_pago || 0 })} className="w-full border border-linha-forte rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-marinho/30 focus:border-marinho" />
         </div>
         <details className="sm:col-span-2 rounded-lg border border-linha bg-papel/60 px-4 py-3 group">
           <summary className="cursor-pointer text-sm font-semibold text-marinho/75 select-none">Mais opções <span className="font-normal text-marinho/75">(imobiliária, aprovação, garantia, atraso)</span></summary>

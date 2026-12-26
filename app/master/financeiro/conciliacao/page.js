@@ -26,7 +26,7 @@ export default async function ConciliacaoPage() {
     supabase.from('cobrancas').select(`id, valor, pago_em, status, externo_id, lancamentos(${conta})`).eq('provedor', 'asaas').eq('status', 'aprovado'),
     supabase.from('orcamento_comprovantes').select('id, orcamento_id, valor, data_pagamento, verificado, arquivo_path').eq('verificado', false).order('data_pagamento', { ascending: false }),
     // boletos do TikPag que o cliente abriu na última semana e ainda não foram pagos
-    supabase.from('cobrancas').select(`id, valor, atualizado_em, lancamentos(${conta})`).eq('tipo_cobranca', 'TIKPAG').in('status', ['pendente', 'vencida']).gte('atualizado_em', `${somarDias(hojeSP(), -7)}T00:00:00-03:00`).order('atualizado_em', { ascending: false }),
+    supabase.from('cobrancas').select(`id, valor, aberto_em, lancamentos(${conta})`).eq('tipo_cobranca', 'TIKPAG').in('status', ['pendente', 'vencida']).gte('aberto_em', `${somarDias(hojeSP(), -7)}T00:00:00-03:00`).order('atualizado_em', { ascending: false }),
   ]);
 
   return (
