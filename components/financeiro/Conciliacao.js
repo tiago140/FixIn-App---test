@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { fmtBRL, fmtDate, fmtDataHoraSP } from '@/lib/format';
+import { candidatos, varredura } from '@/lib/conciliacao';
 import { Conta } from '@/components/financeiro/Financeiro';
 import { Grupo, Linha, Vazio } from '@/components/Lista';
 
@@ -10,7 +11,7 @@ const AVISO = { ligado: 'Ligado', parado: 'Parado pelo Asaas depois de falhas', 
 const falta = (c) => Math.max(0, Number(c.valor) - Number(c.valor_pago || 0));
 const soma = (ls) => ls.reduce((a, m) => a + Number(m.valor), 0);
 
-export default function Conciliacao({ estado, pendentes, recentes, contas, aCair }) {
+export default function Conciliacao({ estado, pendentes, recentes, contas, aCair, comprovantes }) {
   const router = useRouter();
   const [ocupado, setOcupado] = useState('');
   const [msg, setMsg] = useState(null); // { texto, erro }
@@ -32,6 +33,10 @@ export default function Conciliacao({ estado, pendentes, recentes, contas, aCair
   const conciliados = recentes.filter((m) => m.situacao === 'conciliado');
   const outros = recentes.filter((m) => m.situacao === 'neutro');
   const entradasPend = pendentes.filter((m) => Number(m.valor) > 0);
+  const semConta = (m) => Number(m.valor) > 0 && !m.lancamento_id;
+  const sugestoes = new Map(conferir.filter(semConta).map((m) => [m.id, candidatos(m, contas, comprovantes)]));
+  const daConta = new Map(contas.filter((c) => c.orcamento_id).map((c) => [c.orcamento_id, c]));
+  const enviados = varredura(comprovantes.filter((c) => daConta.has(c.orcamento_id)), entradasPend);
   const avisoRuim = estado.ultima_em && estado.aviso !== 'ligado';
 
   const sincronizar = () => enviar('sinc', { acao: 'sincronizar' }, (j) => (j.novos ? `${j.novos} movimento(s) novo(s): ${j.baixas} com baixa automática, ${j.conferir} para você ver.` : 'Tudo já estava conferido. Nada novo no extrato.'));
@@ -63,9 +68,18 @@ export default function Conciliacao({ estado, pendentes, recentes, contas, aCair
 
       <Grupo titulo="Precisa da sua decisão" qtd={conferir.length} total={soma(conferir.filter((m) => Number(m.valor) > 0))}>
         {conferir.map((m) => (
-          <Movimento key={m.id} m={m} motivo acoes={<button type="button" aria-expanded={aberto === m.id} className="btn btn-secundario !px-3 !py-1.5" onClick={() => setAberto(aberto === m.id ? null : m.id)}>{aberto === m.id ? 'Fechar' : 'Resolver'}</button>}>
-            {aberto === m.id && <Resolver m={m} contas={contas} ocupado={ocupado === m.id} enviar={(corpo, texto) => enviar(m.id, { id: m.id, ...corpo }, () => texto)} />}
+          <Movimento key={m.id} m={m} motivo sugestao={sugestoes.get(m.id)?.[0]} acoes={<button type="button" aria-expanded={aberto === m.id} className="btn btn-secundario !px-3 !py-1.5" onClick={() => setAberto(aberto === m.id ? null : m.id)}>{aberto === m.id ? 'Fechar' : 'Resolver'}</button>}>
+            {aberto === m.id && <Resolver m={m} contas={contas} sugestoes={sugestoes.get(m.id) || []} ocupado={ocupado === m.id} enviar={(corpo, texto) => enviar(m.id, { id: m.id, ...corpo }, () => texto)} />}
           </Movimento>
+        ))}
+      </Grupo>
+
+      <Grupo titulo="Orçamentos aprovados com comprovante, sem baixa" qtd={enviados.length}>
+        {enviados.map((c) => (
+          <Linha key={c.id} href={`/master/orcamentos/${c.orcamento_id}`} titulo={nomeConta(daConta.get(c.orcamento_id))} sub={daConta.get(c.orcamento_id).clientes?.nome_empresa}
+            quem={c.movimento ? <span className="font-semibold text-verde">Achei no Asaas, entrou em {fmtDate(c.movimento.data)}</span> : estado.ultima_em ? 'Não apareceu no Asaas' : 'Falta buscar o extrato'}
+            info={`Pago em ${fmtDate(c.data_pagamento)}`} valor={fmtBRL(c.valor)}
+            acoes={<a href={c.url} target="_blank" rel="noreferrer" className="btn btn-secundario !px-3 !py-1.5">Ver</a>} />
         ))}
       </Grupo>
 
@@ -90,10 +104,10 @@ export default function Conciliacao({ estado, pendentes, recentes, contas, aCair
 
 const nomeConta = (c) => c?.descricao || 'Conta não encontrada';
 
-function Movimento({ m, motivo, acoes = null, children }) {
+function Movimento({ m, motivo, sugestao, acoes = null, children }) {
   return (
     <Linha titulo={m.lancamentos ? nomeConta(m.lancamentos) : m.descricao || 'Movimento sem descrição'} sub={m.lancamentos ? m.descricao : null}
-      quem={motivo ? <span className="text-marinho">{m.motivo}</span> : <><span className="block">{m.lancamentos?.clientes?.nome_empresa || ''}</span>{m.situacao === 'conciliado' && <span className="block text-xs">{m.resolvido_por === 'Conciliação automática' ? 'Automático' : `Por ${m.resolvido_por}`}{m.somou ? ', baixa feita aqui' : ', já estava baixado'}</span>}</>}
+      quem={motivo ? <span className="text-marinho">{sugestao ? <><b className="font-semibold">Parece ser {nomeConta(sugestao.conta)}</b><span className="block text-xs">{sugestao.motivos.join(', ')}</span></> : m.motivo}</span> : <><span className="block">{m.lancamentos?.clientes?.nome_empresa || ''}</span>{m.situacao === 'conciliado' && <span className="block text-xs">{m.resolvido_por === 'Conciliação automática' ? 'Automático' : `Por ${m.resolvido_por}`}{m.somou ? ', baixa feita aqui' : ', já estava baixado'}</span>}</>}
       info={fmtDate(m.data)} valor={<span className={Number(m.valor) < 0 ? 'text-marinho/75' : ''}>{fmtBRL(m.valor)}</span>} acoes={acoes}>
       {children}
     </Linha>
@@ -101,9 +115,9 @@ function Movimento({ m, motivo, acoes = null, children }) {
 }
 
 // A escolha do dono quando o sistema tem dúvida. O valor vem sempre do extrato, nunca da tela.
-function Resolver({ m, contas, ocupado, enviar }) {
+function Resolver({ m, contas, sugestoes, ocupado, enviar }) {
   const v = Number(m.valor);
-  const [conta, setConta] = useState(m.lancamento_id || contas.find((c) => c.status !== 'pago' && Math.abs(falta(c) - v) < 0.01)?.id || '');
+  const [conta, setConta] = useState(m.lancamento_id || sugestoes[0]?.conta.id || '');
   const c = contas.find((x) => x.id === conta);
   const cabe = c && falta(c) >= v - 0.009;
   const jaPago = c && Number(c.valor_pago || 0) >= v - 0.009;
@@ -117,6 +131,11 @@ function Resolver({ m, contas, ocupado, enviar }) {
   }
   return (
     <div className="pb-5 text-sm text-marinho max-w-2xl space-y-3">
+      {sugestoes.length > 1 && (
+        <fieldset className="space-y-1.5"><legend className="mb-1">Mais de um orçamento aprovado combina com este valor:</legend>
+          {sugestoes.map((s) => <label key={s.conta.id} className="flex items-start gap-2"><input type="radio" name={`s${m.id}`} className="mt-1" checked={conta === s.conta.id} onChange={() => setConta(s.conta.id)} /><span>{nomeConta(s.conta)}<span className="block text-xs text-marinho/75">{s.motivos.join(', ')}</span></span></label>)}
+        </fieldset>
+      )}
       <label className="block">De qual conta é este pagamento?
         <select className="mt-1 w-full border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm text-marinho" value={conta} onChange={(e) => setConta(e.target.value)}>
           <option value="">Escolha</option>

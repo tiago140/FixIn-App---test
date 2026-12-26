@@ -79,6 +79,11 @@ begin
     end if;
   end if;
 
+  -- o comprovante que a imobiliária mandou deste mesmo valor sai da fila, para não ser somado de novo à mão
+  update orcamento_comprovantes set verificado = true where id = (
+    select id from orcamento_comprovantes where orcamento_id = l.orcamento_id and not verificado and abs(valor - m.valor) < 0.01
+    order by abs(data_pagamento - m.data) limit 1);
+
   update asaas_extrato set situacao = 'conciliado', motivo = null, lancamento_id = l.id, somou = v_somar, resolvido_por = p_quem, resolvido_em = now() where id = m.id;
   insert into auditoria (acao, detalhe, alvo_tipo, alvo_id, autor_nome, autor_role)
   values (case when v_somar then 'Baixa pela conciliação do Asaas' else 'Pagamento conferido no extrato do Asaas' end,

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { natureza, decidir } from '../lib/conciliacao.js';
+import { natureza, decidir, candidatos, varredura } from '../lib/conciliacao.js';
 
 const mov = { valor: 500, payment_id: 'pay_1', tipo: 'PAYMENT_RECEIVED' };
 const lanc = { valor: 1000, valor_pago: 0, status: 'previsto' };
@@ -22,4 +22,18 @@ test('qualquer dúvida vai para conferir', () => {
     const d = decidir(mov, a);
     assert.equal(d.situacao, 'conferir'); assert.ok(d.motivo);
   }
+});
+test('sem QR: acha o orçamento aprovado pelo valor, e o comprovante desempata', () => {
+  const m = { id: 'm', valor: 1005, data: '2026-12-22', descricao: 'Pix recebido de CASA FORTE LTDA' };
+  const conta = (id, valor, o = {}) => ({ id, orcamento_id: 'o' + id, valor, valor_pago: 0, clientes: { nome_empresa: 'Imobiliária X Ltda' }, orcamentos: { aprovado_em: '2026-10-01T10:00:00Z' }, ...o });
+  const contas = [conta('a', 1005), conta('b', 2010), conta('c', 1005, { valor_pago: 1005 }), conta('d', 900), conta('e', 5000)];
+  assert.deepEqual(candidatos(m, contas, []).map((x) => x.conta.id), ['a', 'b']);
+  const r = candidatos(m, contas, [{ orcamento_id: 'ob', valor: 1005, data_pagamento: '2026-12-21' }, { orcamento_id: 'oe', valor: 1005, data_pagamento: '2026-11-01', verificado: true }]);
+  assert.equal(r[0].conta.id, 'b'); assert.match(r[0].motivos[0], /mesmo valor e data/);
+  assert.equal(candidatos(m, [conta('z', 1005, { clientes: { nome_empresa: 'Casa Forte' } }), conta('a', 1005)], [])[0].conta.id, 'z');
+});
+test('varredura: cada entrada do extrato serve para um comprovante só', () => {
+  const c = (id, d) => ({ id, valor: 100, data_pagamento: d });
+  const r = varredura([c(1, '2026-12-10'), c(2, '2026-12-11'), c(3, '2026-10-01'), { ...c(4, '2026-12-10'), verificado: true }], [{ id: 'm', valor: 100, data: '2026-12-10' }, { id: 'n', valor: -100, data: '2026-12-11' }]);
+  assert.deepEqual(r.map((x) => x.movimento?.id || null), ['m', null, null]);
 });
