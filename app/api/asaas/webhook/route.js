@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { asaas, asaasConfigurado } from '@/lib/asaas';
+import { URL_AVISO } from '@/lib/conciliacaoAsaas';
 
 export const dynamic = 'force-dynamic';
-const URL_AVISO = 'https://app.fixinreformas.com/api/webhooks/asaas';
 
 // Liga (ou confere) o aviso de pagamento do Asaas apontando para o sistema. Só o dono.
 export async function POST() {

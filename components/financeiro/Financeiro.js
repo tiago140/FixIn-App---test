@@ -95,7 +95,7 @@ export function Barras({ itens, cor }) {
 export const ENTRA = { chave: 'entra', nome: 'A receber', cor: 'var(--g-entra)' };
 export const SAI = { chave: 'sai', nome: 'A pagar', cor: 'var(--g-sai)' };
 
-const ABAS = [['movimento', 'Receber e pagar', '/master/financeiro'], ['resultado', 'Resultado', '/master/financeiro/dre'], ['notas', 'Notas e recibos', '/master/financeiro/notas']];
+const ABAS = [['movimento', 'Receber e pagar', '/master/financeiro'], ['conciliacao', 'Conciliação', '/master/financeiro/conciliacao'], ['resultado', 'Resultado', '/master/financeiro/dre'], ['notas', 'Notas e recibos', '/master/financeiro/notas']];
 
 export function TopoFinanceiro({ aba }) {
   return (

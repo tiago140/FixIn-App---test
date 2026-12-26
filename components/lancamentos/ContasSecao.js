@@ -26,6 +26,12 @@ export default async function ContasSecao({ supabase, filaInicial }) {
     cobrancas = data || [];
   } catch (e) {}
 
+  // Pagamentos já conferidos no extrato do Asaas e os que ainda esperam o dono.
+  const [{ data: extrato }, { count: extratoPendente }] = await Promise.all([
+    supabase.from('asaas_extrato').select('id, lancamento_id, data, valor').eq('situacao', 'conciliado').not('lancamento_id', 'is', null),
+    supabase.from('asaas_extrato').select('id', { count: 'exact', head: true }).in('situacao', ['confirmar', 'conferir']),
+  ]);
+
   let negociados = [];
   if (ids.length) {
     const { data } = await supabase.from('orcamentos').select('id').in('id', ids).eq('parcelado_negociado', true);
@@ -43,6 +49,8 @@ export default async function ContasSecao({ supabase, filaInicial }) {
         comprovantes={comprovantes}
         cobrancas={cobrancas}
         negociados={negociados}
+        extrato={extrato || []}
+        extratoPendente={extratoPendente || 0}
         asaasPronto={asaasPronto}
         tikpagPronto={tikpagConfigurado()}
         ambiente={process.env.ASAAS_AMBIENTE === 'producao' ? 'producao' : 'sandbox'}

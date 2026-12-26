@@ -12,7 +12,7 @@ const VERBO = { conferir: 'Conferir', liberar: 'Liberar', pagar: 'Pagar', cobrar
 const ABAS = [['resolver', 'Para resolver'], ['receber', 'A receber'], ['pagar', 'A pagar'], ['tudo', 'Tudo']];
 const campo = 'border border-linha-forte rounded px-3 py-2 bg-white text-sm w-full';
 
-export default function PainelLancamentos({ lancamentos, clientes, prestadores, comprovantes = [], cobrancas = [], negociados = [], asaasPronto = false, tikpagPronto = false, ambiente = 'sandbox', hoje, filaInicial = 'resolver' }) {
+export default function PainelLancamentos({ lancamentos, clientes, prestadores, comprovantes = [], cobrancas = [], negociados = [], extrato = [], extratoPendente = 0, asaasPronto = false, tikpagPronto = false, ambiente = 'sandbox', hoje, filaInicial = 'resolver' }) {
   const router = useRouter();
   const [fila, setFila] = useState(filaInicial);
   const [sel, setSel] = useState(null); // a obra aberta na lista
@@ -172,6 +172,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
           {Number(l.valor_pago) > 0 && l.status !== 'pago' && <>. Já {l.tipo === 'receber' ? 'recebido' : 'pago'}: {fmtBRL(l.valor_pago)}</>}
           {l.tipo === 'receber' && negociados.includes(l.orcamento_id) && '. Combinado em 50% + 50%'}
         </div>
+        {extrato.filter((e) => e.lancamento_id === l.id).map((e) => <p key={e.id} className="text-xs font-semibold text-verde mt-1">✓ {fmtBRL(e.valor)} conferido no extrato do Asaas em {fmtDate(e.data)}</p>)}
                 {l.tipo === 'receber' && (compsDoOrc[l.orcamento_id] || []).length > 0 && (
                   <div className="mt-2 space-y-1">
                     {compsDoOrc[l.orcamento_id].map((c) => (
@@ -348,6 +349,8 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
 
       {novo && <NovoLancamento tipoInicial={fila === 'pagar' ? 'pagar' : 'receber'} clientes={clientes} prestadores={prestadores} hoje={hoje} onFeito={() => { setNovo(false); router.refresh(); }} />}
 
+      {extratoPendente > 0 && <p className="mt-5 text-sm text-marinho"><Link href="/master/financeiro/conciliacao" className="font-semibold underline">{extratoPendente === 1 ? '1 movimento do Asaas espera' : `${extratoPendente} movimentos do Asaas esperam`} você na Conciliação</Link></p>}
+
       <Resumo fila={fila} itens={itens} lancamentos={lancamentos} hoje={hoje} />
 
       {grupos.length === 0 && <p className="py-14 text-center text-sm text-marinho/75">{q ? `Nada encontrado para “${busca.trim()}”.` : fila === 'resolver' ? 'Tudo em dia. Nada esperando por você.' : 'Nada em aberto aqui.'}</p>}
@@ -420,7 +423,7 @@ function Resumo({ fila, itens, lancamentos, hoje }) {
 
   return (
     <section aria-label="Resumo" className="grid lg:grid-cols-[300px_minmax(0,1fr)] gap-x-14 gap-y-9 items-start mt-6 mb-10">
-      <div className="space-y-9">
+      <div className="min-w-0 space-y-9">
         {tipo === 'pagar'
           ? <Conta linhas={[{ nome: 'Pode pagar agora', valor: liberado }, { nome: 'Ainda não', nota: 'esperando o cliente ou a data', valor: sai - liberado }]} total={{ nome: 'Total a pagar', valor: sai }} />
           : tipo === 'receber'

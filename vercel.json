@@ -17,6 +17,10 @@
       "schedule": "0 11 * * *"
     },
     {
+      "path": "/api/cron/conciliar-asaas",
+      "schedule": "20 */3 * * *"
+    },
+    {
       "path": "/api/cron/purgar-rv",
       "schedule": "30 6 * * *"
     }
