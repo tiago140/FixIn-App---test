@@ -40,9 +40,9 @@ export default function NovaOrdemForm({ prestadores, visitas, chamados, orcament
         <span className="block text-xs font-semibold text-marinho/75 mb-1">Prestador</span>
         {todasAreas.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-2" role="group" aria-label="Filtrar por área">
-            <button type="button" onClick={() => setArea('')} className={`text-xs rounded-full px-2.5 py-1 border ${!area ? 'bg-marinho text-white border-marinho' : 'border-linha-forte hover:bg-papel'}`}>Todas as áreas</button>
+            <button type="button" onClick={() => setArea('')} className={`rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap ${!area ? 'bg-marinho/10 text-marinho' : 'text-marinho/75 hover:text-marinho'}`}>Todas as áreas</button>
             {todasAreas.map((a) => (
-              <button key={a} type="button" onClick={() => setArea(a === area ? '' : a)} className={`text-xs rounded-full px-2.5 py-1 border ${area === a ? 'bg-marinho text-white border-marinho' : 'border-linha-forte hover:bg-papel'}`}>{a}</button>
+              <button key={a} type="button" onClick={() => setArea(a === area ? '' : a)} className={`rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap ${area === a ? 'bg-marinho/10 text-marinho' : 'text-marinho/75 hover:text-marinho'}`}>{a}</button>
             ))}
           </div>
         )}
@@ -54,7 +54,7 @@ export default function NovaOrdemForm({ prestadores, visitas, chamados, orcament
                 className={`text-left rounded-lg border p-3 ${sel ? 'border-marinho bg-marinho/5 ring-2 ring-marinho' : 'border-linha hover:bg-papel'}`}>
                 <span className="block text-sm font-semibold">{p.nome}</span>
                 <span className="block text-xs text-marinho/75 mt-0.5">
-                  {p.abertas > 0 ? `${p.abertas} serviço(s) em aberto` : 'Sem serviços em aberto'}{p.tem_acesso ? '' : ' · sem acesso ao portal'}
+                  {p.abertas > 0 ? `${p.abertas} serviço(s) em aberto` : 'Sem serviços em aberto'}{p.tem_acesso ? '' : ', sem acesso ao portal'}
                 </span>
                 {p.areas.length > 0 && <span className="flex flex-wrap gap-1 mt-1.5">{p.areas.map((a) => <span key={a} className="text-xs bg-papel border border-linha rounded-full px-2 py-0.5">{a}</span>)}</span>}
               </button>
@@ -70,7 +70,7 @@ export default function NovaOrdemForm({ prestadores, visitas, chamados, orcament
         <div className="flex flex-wrap gap-2">
           {ORIGENS.map(([v, r]) => (
             <button key={v} type="button" onClick={() => setF((x) => ({ ...x, origem: v }))}
-              className={`px-3 py-1.5 rounded-full text-sm border ${f.origem === v ? 'bg-marinho text-white border-marinho' : 'border-linha hover:bg-papel'}`}>{r}</button>
+              className={`rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap ${f.origem === v ? 'bg-marinho/10 text-marinho' : 'text-marinho/75 hover:text-marinho'}`}>{r}</button>
           ))}
         </div>
       </div>

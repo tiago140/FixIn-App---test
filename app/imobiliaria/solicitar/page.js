@@ -13,7 +13,6 @@ export default async function SolicitarPage() {
   return (
     <AppShell profile={profile} tabs={imobiliariaTabs(profile)} homeHref="/imobiliaria/dashboard">
       <PageHeader
-        icone="solicitar"
         titulo="Nova solicitação"
         etiqueta={profile.empresa}
       />

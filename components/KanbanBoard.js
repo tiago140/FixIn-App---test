@@ -7,12 +7,6 @@ import { KANBAN_COLS, STATUS_LABEL, fmtBRL, fmtDataHoraSP, diasDesde, calcularTo
 import { resumoEspeciais } from '@/lib/itensEspeciais';
 import { intervalo, inicioSP, fimSP } from '@/lib/periodos';
 
-// Cor de cada etapa: aparece na faixa da coluna e na lateral de cada cartão, para bater o olho.
-const COR_ETAPA = {
-  pendente: '#8A5A00', em_preparacao: '#6C9BB8', enviado: '#1D5FA8', aprovado: '#17704A',
-  em_execucao: '#174C86', finalizado: '#475569', rejeitado: '#B42318',
-};
-
 // Texto sem acento e em minúsculas, para a busca não depender de acentuação nem de maiúsculas.
 const norm = (v) => String(v == null ? '' : v).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 
@@ -119,14 +113,14 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
       </div>
       <div className="basis-full flex gap-2 flex-wrap items-center">
         {FILTROS.filter(([k]) => ['todos', 'acao', 'atrasados'].includes(k)).map(([k, rotulo]) => (
-          <button key={k} type="button" onClick={() => setFiltro(k)} className={`text-sm rounded-full px-4 py-1.5 border font-semibold ${filtro === k ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho bg-white'}`}>{rotulo}</button>
+          <button key={k} type="button" onClick={() => setFiltro(k)} className={`rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap ${filtro === k ? 'bg-marinho/10 text-marinho' : 'text-marinho/75 hover:text-marinho'}`}>{rotulo}</button>
         ))}
         <details className="relative">
-          <summary className="cursor-pointer select-none text-xs font-semibold text-marinho/75 px-2 py-2 list-none">Mais filtros e ordem ▾</summary>
+          <summary className="cursor-pointer select-none text-xs font-semibold text-marinho/75 px-2 py-2 list-none">Mais filtros e ordem</summary>
           <div className="absolute z-30 mt-1 w-[min(92vw,26rem)] rounded-lg border border-linha bg-white p-3 shadow-lg">
             <div className="flex gap-2 flex-wrap mb-3">
               {FILTROS.filter(([k]) => !['todos', 'acao', 'atrasados'].includes(k)).map(([k, rotulo]) => (
-                <button key={k} type="button" onClick={() => setFiltro(k)} className={`text-xs rounded-full px-3 py-1 border ${filtro === k ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho bg-white'}`}>{rotulo}</button>
+                <button key={k} type="button" onClick={() => setFiltro(k)} className={`rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap ${filtro === k ? 'bg-marinho/10 text-marinho' : 'text-marinho/75 hover:text-marinho'}`}>{rotulo}</button>
               ))}
             </div>
             <label className="flex items-center gap-2 text-xs text-marinho/75">
@@ -146,11 +140,11 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
         <div className="basis-full flex gap-2 flex-wrap items-center">
           <span className="text-xs text-marinho/75">Feito/enviado em</span>
           {[['', 'Qualquer data'], ['hoje', 'Hoje'], ['ontem', 'Ontem'], ['semana', 'Esta semana'], ['mes', 'Este mês']].map(([k, r]) => (
-            <button key={k} type="button" onClick={() => setPeriodo(k)} className={`text-sm rounded-full px-3.5 py-1 border ${periodo === k ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/75 bg-white'}`}>{r}</button>
+            <button key={k} type="button" onClick={() => setPeriodo(k)} className={`rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap ${periodo === k ? 'bg-marinho/10 text-marinho' : 'text-marinho/75 hover:text-marinho'}`}>{r}</button>
           ))}
           {equipe.length > 0 && <span className="text-xs text-marinho/75 ml-2">Quem fez</span>}
           {equipe.length > 0 && [['', 'Todos'], ...equipe.map((n) => [n, n.split(' ')[0]])].map(([k, r]) => (
-            <button key={k || 'todos'} type="button" onClick={() => setQuem(k)} className={`text-sm rounded-full px-3.5 py-1 border ${quem === k ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/75 bg-white'}`}>{r}</button>
+            <button key={k || 'todos'} type="button" onClick={() => setQuem(k)} className={`rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap ${quem === k ? 'bg-marinho/10 text-marinho' : 'text-marinho/75 hover:text-marinho'}`}>{r}</button>
           ))}
         </div>
       )}
@@ -166,8 +160,7 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
         return (
           <div
             key={status}
-            className="flex-shrink-0 w-[85vw] sm:w-72 snap-start bg-papel border border-linha rounded-xl max-h-[70vh] flex flex-col overflow-hidden shadow-sm"
-            style={{ borderTop: `4px solid ${COR_ETAPA[status] || '#182F50'}` }}
+            className="flex-shrink-0 w-[85vw] sm:w-72 snap-start max-h-[75vh] flex flex-col"
             onDragOver={(e) => !readOnly && e.preventDefault()}
             onDrop={(e) => {
               if (readOnly) return;
@@ -175,11 +168,11 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
               if (dragId) moverPara(dragId, status);
             }}
           >
-            <div className="px-3 py-2.5 text-sm font-semibold flex justify-between items-center bg-white">
-              <span className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-full" style={{ background: COR_ETAPA[status] || '#182F50' }} />{STATUS_LABEL[status]}</span>
-              <span className="text-xs font-semibold rounded-full px-2 py-0.5" style={{ background: `${COR_ETAPA[status] || '#182F50'}1F`, color: COR_ETAPA[status] || '#182F50' }}>{doStatus.length}</span>
+            <div className="pb-2 text-sm font-semibold flex justify-between items-baseline border-b border-marinho">
+              <span>{STATUS_LABEL[status]}</span>
+              <span className="font-normal tabular-nums text-marinho/75">{doStatus.length}</span>
             </div>
-            <div className="p-2 overflow-y-auto flex-1">
+            <div className="pt-2 overflow-y-auto flex-1">
               {doStatus.length === 0 && <div className="text-xs text-marinho/75 p-2">{termos.length ? 'Nada nesta etapa' : 'Vazio'}</div>}
               {doStatus.map((o, posicao) => {
                 const idxAtual = KANBAN_COLS.indexOf(status);
@@ -190,14 +183,12 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
                     key={o.id}
                     draggable={!readOnly}
                     onDragStart={() => setDragId(o.id)}
-                    className="bg-white border border-linha rounded-lg p-2.5 mb-2 text-xs cursor-pointer shadow-sm hover:shadow-md transition"
-                    style={{ borderLeft: `4px solid ${estaAtrasado(o) ? '#B42318' : (COR_ETAPA[status] || '#182F50')}` }}
+                    className="bg-white border border-linha rounded-lg p-2.5 mb-2 text-xs cursor-pointer hover:border-linha-forte"
                     onClick={() => router.push(`${basePath}/${o.id}`)}
                   >
                     <span className="block font-mono text-xs text-marinho/75">
-                      {o.numero} {o.tipo === 'manutencao' ? '· MANUT.' : ''}
+                      {o.numero}{o.tipo === 'manutencao' ? ', manutenção' : ''}{o.seguro_fianca ? ', seguro fiança' : ''}
                     </span>
-                    {o.seguro_fianca && <span className="inline-block mt-0.5 text-xs font-bold uppercase tracking-wide bg-marinho text-white rounded px-1.5 py-0.5">Seguro fiança</span>}
                     {o.clientes?.nome_empresa && (
                       basePath.startsWith('/master') && o.cliente_id ? (
                         <button
@@ -205,25 +196,25 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
                           title="Abrir a imobiliária"
                           onClick={(e) => { e.stopPropagation(); router.push(`/master/clientes/${o.cliente_id}`); }}
                           draggable={false}
-                          className="mt-1 mb-0.5 inline-block max-w-full truncate rounded bg-marinho/10 px-1.5 py-0.5 text-left text-xs font-bold text-marinho underline decoration-marinho/30 underline-offset-2 hover:bg-marinho hover:text-white"
+                          className="block max-w-full truncate text-left text-xs text-marinho underline underline-offset-2"
                         >
                           {o.clientes.nome_empresa}
                         </button>
                       ) : (
-                        <span className="mt-1 mb-0.5 inline-block max-w-full truncate rounded bg-marinho/10 px-1.5 py-0.5 text-xs font-bold text-marinho">{o.clientes.nome_empresa}</span>
+                        <span className="block max-w-full truncate text-xs text-marinho">{o.clientes.nome_empresa}</span>
                       )
                     )}
                     <div className="font-semibold text-sm leading-snug mt-0.5">{o.endereco}</div>
                     {veValores && total != null && <div className="font-mono mt-0.5">{fmtBRL(total)}</div>}
                     {ehMaster && o._ev?.length > 0 && (() => {
                       const env = [...o._ev].reverse().find((e) => e.e);
-                      return <div className="mt-1 text-xs text-marinho/75">👤 Feito por {o._ev[0].n}{env ? ` · enviado por ${env.n} em ${fmtDataHoraSP(env.t)}` : ' · ainda não enviado'}</div>;
+                      return <div className="mt-1 text-xs text-marinho/75">Feito por {o._ev[0].n}{env ? `, enviado por ${env.n} em ${fmtDataHoraSP(env.t)}` : ', ainda não enviado'}</div>;
                     })()}
                     {['aprovado', 'em_execucao', 'finalizado'].includes(status) && o.aprovado_em && (
                       <div className="mt-1 flex items-start gap-1 text-xs text-sucesso">
                         <CheckCircle2 size={13} className="mt-px shrink-0" />
                         <span>
-                          {status === 'aprovado' && ordem !== 'aprovacao_recente' && ordem !== 'menor_valor' && ordem !== 'facil' ? <b>{posicao + 1}º aprovado · </b> : null}
+                          {status === 'aprovado' && ordem !== 'aprovacao_recente' && ordem !== 'menor_valor' && ordem !== 'facil' ? <b>{posicao + 1}º aprovado. </b> : null}
                           Aprovado em {fmtDataHoraSP(o.aprovado_em)} (há {diasDesde(o.aprovado_em)} {diasDesde(o.aprovado_em) === 1 ? 'dia' : 'dias'}){o.aprovado_por_nome ? ` por ${o.aprovado_por_nome}` : ''}
                         </span>
                       </div>
@@ -231,7 +222,7 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
                     {(() => {
                       const esp = o.orcamento_itens ? resumoEspeciais(o.orcamento_itens) : null;
                       return esp && esp.total > 0 ? (
-                        <div className="mt-1 flex items-start gap-1 text-xs font-semibold text-alerta" title={esp.categorias.map((c) => `${c.rotulo} (${c.qtd})`).join(' · ')}>
+                        <div className="mt-1 flex items-start gap-1 text-xs font-semibold text-alerta" title={esp.categorias.map((c) => `${c.rotulo} (${c.qtd})`).join(', ')}>
                           <AlertTriangle size={13} className="mt-px shrink-0" />
                           <span>Atenção: {esp.categorias.map((c) => c.rotulo).join(', ')}</span>
                         </div>
@@ -240,31 +231,25 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
                     {qtdItensDe(o) > 0 && <div className="mt-0.5 text-xs text-marinho/75">{qtdItensDe(o)} {qtdItensDe(o) === 1 ? 'item' : 'itens'}</div>}
                     {estaAtrasado(o) && (
                       <div className="mt-1">
-                        <span className="text-xs bg-erro/10 text-erro px-2 py-0.5 rounded-full font-semibold">EM ATRASO</span>
+                        <span className="text-xs text-erro font-semibold">Pagamento em atraso</span>
                       </div>
                     )}
                     {!readOnly && (
-                      <div className="flex justify-between mt-1.5" onClick={(e) => e.stopPropagation()}>
+                      <div className="flex flex-wrap gap-1.5 mt-2" onClick={(e) => e.stopPropagation()}>
                         {idxAtual > 0 ? (
                           <button
                             className="text-xs border border-linha-forte rounded-md px-2 py-1 hover:bg-papel"
                             onClick={() => moverPara(o.id, KANBAN_COLS[idxAtual - 1])}
                           >
-                            ← {STATUS_LABEL[KANBAN_COLS[idxAtual - 1]]}
-                          </button>
-                        ) : (
-                          <span />
-                        )}
+                            Voltar para {STATUS_LABEL[KANBAN_COLS[idxAtual - 1]]}
+                          </button> ) : null}
                         {idxAtual < KANBAN_COLS.length - 2 ? (
                           <button
                             className="text-xs border border-linha-forte rounded-md px-2 py-1 hover:bg-papel"
                             onClick={() => moverPara(o.id, KANBAN_COLS[idxAtual + 1])}
                           >
-                            {STATUS_LABEL[KANBAN_COLS[idxAtual + 1]]} →
-                          </button>
-                        ) : (
-                          <span />
-                        )}
+                            Mover para {STATUS_LABEL[KANBAN_COLS[idxAtual + 1]]}
+                          </button> ) : null}
                       </div>
                     )}
                   </div>
@@ -275,13 +260,13 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
         );
       })}
       {!mostrarEncerrados && (
-        <button type="button" onClick={() => setVerEncerrados(true)} className="flex-shrink-0 w-44 snap-start self-start rounded border border-dashed border-linha bg-white p-3 text-left text-sm text-marinho/75 hover:border-marinho/40">
+        <button type="button" onClick={() => setVerEncerrados(true)} className="flex-shrink-0 w-44 snap-start self-start text-left text-sm text-marinho/75 hover:border-marinho/40">
           <b className="block text-marinho">Finalizados e recusados</b>
-          {nEncerrados} orçamento(s) · mostrar
+          Mostrar {nEncerrados} orçamento(s)
         </button>
       )}
       {mostrarEncerrados && verEncerrados && filtro === 'todos' && termos.length === 0 && (
-        <button type="button" onClick={() => setVerEncerrados(false)} className="flex-shrink-0 w-32 snap-start self-start rounded border border-linha bg-white p-3 text-left text-xs text-marinho/75 hover:border-marinho/40">Esconder finalizados e recusados</button>
+        <button type="button" onClick={() => setVerEncerrados(false)} className="flex-shrink-0 w-32 snap-start self-start text-left text-xs text-marinho/75 hover:border-marinho/40">Esconder finalizados e recusados</button>
       )}
     </div>
     </>

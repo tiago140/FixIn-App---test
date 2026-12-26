@@ -5,7 +5,7 @@ export const dynamic = 'force-static';
 // Faz o portal do prestador poder ser instalado no celular como aplicativo (necessário para notificações no iPhone).
 export async function GET() {
   return NextResponse.json({
-    name: 'FixIn · Portal do Prestador',
+    name: 'FixIn, Portal do Prestador',
     short_name: 'FixIn Prestador',
     start_url: '/prestador/dashboard',
     scope: '/prestador',

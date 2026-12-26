@@ -24,7 +24,7 @@ export default function TermoPrestador({ titulo, clausulas, versao, nomeEsperado
   return (
     <div className="max-w-3xl mx-auto space-y-5">
       <div>
-        <p className="text-xs uppercase tracking-wide text-marinho/75">Antes de começar · versão {versao}</p>
+        <p className="text-xs text-marinho/75">Antes de começar, versão {versao}</p>
         <h1 className="text-2xl font-bold mt-1">{titulo}</h1>
         <p className="text-sm text-marinho/75 mt-1">Leia com atenção. Para usar o portal e receber ordens de serviço, é preciso concordar e assinar.</p>
       </div>

@@ -13,7 +13,7 @@ export default async function Page({ searchParams }) {
   if (profile.role === 'master') redirect('/master/chamados');
   return (
     <AppShell profile={profile} tabs={imobiliariaTabs(profile)} homeHref="/imobiliaria/dashboard">
-      <PageHeader icone="chamados" titulo="Chamados" etiqueta={profile.empresa} subtitulo="Pedidos abertos por locatários e locadores" />
+      <PageHeader titulo="Chamados" etiqueta={profile.empresa} subtitulo="Pedidos abertos por locatários e locadores" />
       <ListaChamadosPainel supabase={supabase} base="/imobiliaria/chamados" master={false} profile={profile} filtro={searchParams?.s} />
     </AppShell>
   );

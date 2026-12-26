@@ -46,13 +46,12 @@ export default async function EquipePage() {
   return (
     <AppShell profile={profile} tabs={imobiliariaTabs(profile)} homeHref="/imobiliaria/dashboard">
       <PageHeader
-        icone="equipe"
         titulo="Equipe"
         etiqueta={profile.empresa}
         subtitulo="Quem tem acesso ao painel da sua imobiliária"
         direita={
           <Link href="/imobiliaria/equipe/novo" className="btn btn-primario">
-            + Novo usuário
+            Novo usuário
           </Link>
         }
       />
@@ -64,7 +63,7 @@ export default async function EquipePage() {
       )}
 
       {equipe.length === 0 && !erroEquipe ? (
-        <div className="border-2 border-dashed border-linha rounded-lg p-10 text-center text-marinho/75 bg-white">Nenhum usuário cadastrado ainda.</div>
+        <div className="py-14 text-center text-sm text-marinho/75">Nenhum usuário cadastrado ainda.</div>
       ) : (
         <EquipeImobiliariaLista equipe={equipe} meuId={user.id} />
       )}

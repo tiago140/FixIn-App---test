@@ -4,13 +4,10 @@ import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
 import PageHeader from '@/components/PageHeader';
 import { MASTER_TABS } from '@/lib/navTabs';
+import { Grupo, Linha, Vazio } from '@/components/Lista';
 import BotaoCopiar from '@/components/BotaoCopiar';
 
 export const dynamic = 'force-dynamic';
-
-const Selo = ({ ok, children }) => (
-  <span className={`text-xs font-bold uppercase tracking-wide rounded-full px-2 py-0.5 ${ok ? 'bg-sucesso/15 text-sucesso' : 'bg-marinho/10 text-marinho/75'}`}>{children}</span>
-);
 
 export default async function PrestadoresPage({ searchParams }) {
   const { user, profile, supabase } = await getProfile();
@@ -37,62 +34,41 @@ export default async function PrestadoresPage({ searchParams }) {
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
       <PageHeader
-        icone="prestadores"
         titulo="Prestadores"
         subtitulo="Quem faz o quê, quem está com serviço em aberto e dados de pagamento"
-        direita={<Link href="/master/prestadores/novo" className="btn btn-primario">+ Novo prestador</Link>}
+        direita={<Link href="/master/prestadores/novo" className="btn btn-primario">Novo prestador</Link>}
       />
 
-      <div className="card rounded-xl p-4 mb-4 flex flex-wrap items-center gap-3">
-        <div className="flex-1 min-w-0">
-          <div className="font-semibold">Link de cadastro para prestadores</div>
-          <div className="text-xs text-marinho/75 truncate">{linkCadastro}</div>
-        </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 mb-7 text-sm text-marinho">
+        <span className="flex-1 min-w-[240px]">O prestador pode se cadastrar sozinho: <span className="text-marinho/75 break-all">{linkCadastro}</span></span>
         <div className="w-40"><BotaoCopiar texto={linkCadastro} rotulo="Copiar link" /></div>
         <Link href="/master/cadastros" className="btn btn-secundario">Cadastros recebidos{pendentes > 0 ? ` (${pendentes})` : ''}</Link>
       </div>
 
-      <form className="flex flex-wrap items-center gap-2 mb-3" action="/master/prestadores">
-        <input name="q" defaultValue={busca} placeholder="Buscar por nome, telefone ou serviço" className="flex-1 min-w-[220px] border border-linha-forte rounded-lg px-3 py-2 text-sm bg-white" />
-        {areaSel && <input type="hidden" name="area" value={areaSel} />}
+      <form className="flex flex-wrap items-center gap-2 mb-8" action="/master/prestadores">
+        <input name="q" aria-label="Buscar" defaultValue={busca} placeholder="Nome, telefone ou serviço" className="flex-1 min-w-[200px] max-w-sm border border-linha-forte rounded-lg px-3 py-2 text-sm bg-white" />
+        {todasAreas.length > 0 && <select name="area" aria-label="Serviço" defaultValue={areaSel} className="border border-linha-forte rounded-lg px-3 py-2 text-sm bg-white"><option value="">Todos os serviços</option>{todasAreas.map((a) => <option key={a}>{a}</option>)}</select>}
         <button className="btn btn-secundario">Buscar</button>
       </form>
-      {todasAreas.length > 0 && (
-        <div className="flex flex-wrap gap-2 mb-4">
-          {[['', 'Todos os serviços'], ...todasAreas.map((a) => [a, a])].map(([v, r]) => (
-            <Link key={v} href={`/master/prestadores?${new URLSearchParams({ ...(v ? { area: v } : {}), ...(busca ? { q: busca } : {}) })}`}
-              className={`px-3 py-1.5 rounded-full text-sm border ${areaSel === v ? 'bg-marinho text-white border-marinho' : 'border-linha bg-white hover:bg-papel'}`}>{r}</Link>
-          ))}
-        </div>
-      )}
-      {!prestadores || prestadores.length === 0 ? (
-        <div className="border border-dashed border-linha p-8 text-center text-marinho/75 rounded-xl">Nenhum prestador cadastrado ainda.</div>
-      ) : lista.length === 0 ? (
-        <div className="border border-dashed border-linha p-8 text-center text-marinho/75 rounded-xl">Nenhum prestador encontrado com esse filtro.</div>
-      ) : (
-        <div className="grid gap-3 lg:grid-cols-2">
-          {lista.map((p) => (
-            <Link key={p.id} href={`/master/prestadores/${p.id}`} className="card card-link rounded-xl p-4 block">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="font-semibold truncate">{p.nome}</div>
-                  <div className="text-xs text-marinho/75 mt-0.5 truncate">
-                    {[p.telefone, p.email, p.tipo_pessoa === 'pj' ? (p.cnpj && `CNPJ ${p.cnpj}`) : (p.cpf && `CPF ${p.cpf}`)].filter(Boolean).join(' · ') || 'Sem contato cadastrado'}
-                  </div>
-                </div>
-                {abertas[p.id] > 0 && <span className="shrink-0 bg-marinho text-white text-xs font-bold rounded-full px-2.5 py-1">{abertas[p.id]} em aberto</span>}
-              </div>
-              {(p.areas || []).length > 0 && <div className="flex flex-wrap gap-1.5 mt-2">{p.areas.map((a) => <span key={a} className="text-xs bg-papel border border-linha rounded-full px-2 py-0.5">{a}</span>)}</div>}
-              <div className="flex flex-wrap gap-1.5 mt-3">
-                <Selo ok={comAcesso.has(p.id)}>{comAcesso.has(p.id) ? 'Acesso criado' : 'Sem acesso'}</Selo>
-                <Selo ok={!!p.pix_chave}>{p.pix_chave ? 'Pix cadastrado' : 'Sem Pix'}</Selo>
-                <Selo ok={!!p.asaas_wallet_id}>{p.asaas_wallet_id ? 'Asaas vinculado' : 'Asaas não vinculado'}</Selo>
-                {p.ativo === false && <Selo ok={false}>Inativo</Selo>}
-              </div>
-            </Link>
-          ))}
-        </div>
-      )}
+
+      {lista.length === 0 && <Vazio>{prestadores?.length ? 'Nenhum prestador com esse filtro.' : 'Nenhum prestador cadastrado ainda.'}</Vazio>}
+      {[
+        ['Com serviço em aberto', lista.filter((p) => p.ativo !== false && abertas[p.id])],
+        ['Disponíveis', lista.filter((p) => p.ativo !== false && !abertas[p.id])],
+        ['Inativos', lista.filter((p) => p.ativo === false)],
+      ].map(([titulo, ls]) => (
+        <Grupo key={titulo} titulo={titulo} qtd={ls.length}>
+          {ls.map((p) => {
+            const falta = [!comAcesso.has(p.id) && 'acesso', !p.pix_chave && 'Pix', !p.asaas_wallet_id && 'Asaas'].filter(Boolean);
+            return (
+              <Linha key={p.id} href={`/master/prestadores/${p.id}`} titulo={p.nome} sub={(p.areas || []).join(', ')}
+                quem={[p.telefone, p.email].filter(Boolean).join(', ') || 'Sem contato cadastrado'}
+                info={falta.length ? <span className="text-alerta">Falta {falta.join(', ')}</span> : 'Cadastro completo'}
+                valor={abertas[p.id] ? `${abertas[p.id]} em aberto` : ''} />
+            );
+          })}
+        </Grupo>
+      ))}
     </AppShell>
   );
 }

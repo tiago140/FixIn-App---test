@@ -6,21 +6,10 @@ import StatusOS from '@/components/StatusOS';
 import { PRESTADOR_TABS } from '@/lib/navTabs';
 import { ORIGEM_OS } from '@/lib/ordensStatus';
 import { situacaoPrazo, cadastroCompleto } from '@/lib/etapasObra';
-import { ArrowRight, BadgeCheck, ClipboardCheck, Hammer, Hourglass, Inbox } from 'lucide-react';
+import { Conta } from '@/components/financeiro/Financeiro';
+import { Grupo, Linha, Vazio } from '@/components/Lista';
 
 export const dynamic = 'force-dynamic';
-
-function Bloco({ Icone, titulo, qtd, cor, href, desc }) {
-  return (
-    <Link href={href} className={`card rounded-xl p-4 flex items-center gap-3 hover:shadow-md transition-shadow ${qtd === 0 ? 'opacity-60' : ''}`}>
-      <span className={`w-10 h-10 shrink-0 rounded-lg flex items-center justify-center ${cor}`}><Icone size={20} /></span>
-      <span className="min-w-0">
-        <span className="flex items-baseline gap-2"><span className="text-2xl font-bold leading-none">{qtd}</span><span className="text-sm font-semibold">{titulo}</span></span>
-        <span className="block text-xs text-marinho/75 mt-1">{desc}</span>
-      </span>
-    </Link>
-  );
-}
 
 export function PainelPrestadorView({ profile, todas, fin, cadastro = { pct: 100, faltam: [] }, semPixComOrdemAprovada = false }) {
   const conta = (...s) => todas.filter((o) => s.includes(o.status)).length;
@@ -29,44 +18,42 @@ export function PainelPrestadorView({ profile, todas, fin, cadastro = { pct: 100
   const brl = (v) => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   return (
     <AppShell profile={profile} tabs={PRESTADOR_TABS} homeHref="/prestador/dashboard">
-      <PageHeader icone="painel" titulo={`Olá, ${primeiro}`} subtitulo="Suas ordens de serviço com a FixIn" />
+      <PageHeader titulo={`Olá, ${primeiro}`} subtitulo="Suas ordens de serviço com a FixIn" />
       {semPixComOrdemAprovada && <Link href="/prestador/dados" className="block rounded-xl border border-erro/40 bg-erro/10 p-4 mb-4 text-sm"><b className="text-erro">Você tem serviço aprovado, mas ainda não cadastrou a chave Pix.</b> Sem ela não conseguimos pagar. Toque para cadastrar.</Link>}
-      {cadastro.pct < 100 && <Link href="/prestador/dados" className="block card rounded-xl p-4 mb-4"><div className="flex items-center justify-between text-sm"><b>Complete seu cadastro para receber</b><span className="font-mono">{cadastro.pct}%</span></div><div className="h-2 rounded-full bg-linha mt-2 overflow-hidden"><div className="h-full bg-sucesso" style={{ width: `${cadastro.pct}%` }} /></div><p className="text-xs text-marinho/75 mt-2">Falta: {cadastro.faltam.join(', ')}.</p></Link>}
-      <h2 className="font-semibold text-lg mb-1">Precisa da sua ação</h2>
-      <p className="text-sm text-marinho/75 mb-3">O que está esperando por você agora. Toque para abrir.</p>
-      {!agir.length ? (
-        <div className="border border-dashed border-linha rounded-xl p-8 text-center text-marinho/75 mb-8">Tudo em dia. Quando a FixIn enviar uma nova ordem, ela aparece aqui e chega no seu e-mail.</div>
-      ) : (
-        <div className="space-y-2 mb-8">
-          {agir.map((o) => (
-            <Link key={o.id} href={`/prestador/ordens/${o.id}`} className="card card-link rounded-xl px-4 py-3 flex items-center justify-between gap-3">
-              <span className="min-w-0">
-                <span className="block font-semibold truncate">{o.endereco}</span>
-                <span className="block text-xs text-marinho/75">{o.numero} · {ORIGEM_OS[o.origem]}</span>
-                {o.status === 'reprovada' && o.reprovacao_motivo && <span className="block text-xs text-erro mt-1 line-clamp-2">Ajustar: {o.reprovacao_motivo}</span>}
-                {(() => { const pz = situacaoPrazo(o.prazo_em, o.status); return pz ? <span className={`inline-block text-xs font-semibold mt-1 ${pz.cor === 'erro' ? 'text-erro' : pz.cor === 'alerta' ? 'text-alerta' : 'text-marinho/75'}`}>{pz.texto}</span> : null; })()}
-              </span>
-              <span className="flex items-center gap-3 shrink-0"><StatusOS status={o.status} /><ArrowRight size={16} className="text-marinho/75" /></span>
-            </Link>
-          ))}
+      {cadastro.pct < 100 && <Link href="/prestador/dados" className="block border-b border-linha pb-5 mb-7"><div className="flex items-center justify-between text-sm"><b>Complete seu cadastro para receber</b><span className="font-mono">{cadastro.pct}%</span></div><div className="h-2 rounded-full bg-linha mt-2 overflow-hidden"><div className="h-full bg-sucesso" style={{ width: `${cadastro.pct}%` }} /></div><p className="text-xs text-marinho/75 mt-2">Falta: {cadastro.faltam.join(', ')}.</p></Link>}
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_300px] gap-x-14 items-start">
+        <div className="min-w-0">
+          {!agir.length && <Vazio>Tudo em dia. Quando a FixIn enviar uma nova ordem, ela aparece aqui e chega no seu e-mail.</Vazio>}
+          <Grupo titulo="Precisa da sua ação" qtd={agir.length}>
+            {agir.map((o) => {
+              const pz = situacaoPrazo(o.prazo_em, o.status);
+              return (
+                <Linha key={o.id} href={`/prestador/ordens/${o.id}`} titulo={o.endereco} sub={`${o.numero}, ${ORIGEM_OS[o.origem]}`}
+                  info={<><StatusOS status={o.status} />{pz && <span className={`block text-xs ${pz.cor === 'erro' ? 'text-erro' : pz.cor === 'alerta' ? 'text-alerta' : ''}`}>{pz.texto}</span>}</>}>
+                  {o.status === 'reprovada' && o.reprovacao_motivo && <p className="pb-3 text-sm text-erro">Ajustar: {o.reprovacao_motivo}</p>}
+                </Linha>
+              );
+            })}
+          </Grupo>
+          <Grupo titulo="Suas ordens" qtd={todas.length}>
+            {[
+              ['Para aceitar', 'Aceite ou recuse', conta('enviada'), '?status=enviada'],
+              ['Enviar valores', 'Mão de obra e material', conta('aceita'), '?status=aceita'],
+              ['Em execução', 'Faça e envie as fotos (inclui refazer)', conta('em_execucao', 'reprovada'), '?status=em_execucao'],
+              ['Com a FixIn', 'Valores ou fotos em conferência', conta('orcada', 'aplicada', 'conclusao_pendente'), ''],
+              ['Concluídas', 'Aprovadas e pagas', conta('aprovada', 'paga'), '?status=aprovada'],
+            ].map(([titulo, sub, qtd, q]) => <Linha key={titulo} href={`/prestador/ordens${q}`} titulo={titulo} sub={sub} valor={`${qtd}`} />)}
+          </Grupo>
         </div>
-      )}
-
-      <h2 className="font-semibold text-lg mb-3">Seu dinheiro</h2>
-      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 mb-8">
-        <Link href="/prestador/financeiro" className="card rounded-xl p-4 border-l-4 border-l-alerta"><span className="block text-xs text-marinho/75">A receber</span><span className="block text-xl font-bold font-mono mt-1">{brl(fin.aReceber)}</span><span className="block text-xs text-marinho/75 mt-1">aprovado, ainda não pago</span></Link>
-        <Link href="/prestador/financeiro" className="card rounded-xl p-4 border-l-4 border-l-sucesso"><span className="block text-xs text-marinho/75">Já recebido</span><span className="block text-xl font-bold font-mono mt-1">{brl(fin.recebido)}</span><span className="block text-xs text-marinho/75 mt-1">{fin.processando > 0 ? `${brl(fin.processando)} em processamento` : 'com comprovante'}</span></Link>
-        <Link href="/prestador/financeiro" className="card rounded-xl p-4 border-l-4 border-l-marinho"><span className="block text-xs text-marinho/75">Em execução</span><span className="block text-xl font-bold font-mono mt-1">{brl(fin.emExecucao)}</span><span className="block text-xs text-marinho/75 mt-1">serviços em andamento</span></Link>
-        <Link href="/prestador/financeiro" className={`card rounded-xl p-4 border-l-4 ${fin.semNota ? 'border-l-erro' : 'border-l-sucesso'}`}><span className="block text-xs text-marinho/75">Notas fiscais</span><span className="block text-xl font-bold mt-1">{fin.semNota ? `${fin.semNota} pendente${fin.semNota > 1 ? 's' : ''}` : 'Em dia'}</span><span className="block text-xs text-marinho/75 mt-1">{fin.semNota ? 'anexe para receber' : 'nada pendente'}</span></Link>
-      </div>
-
-      <h2 className="font-semibold text-lg mb-3">Suas ordens</h2>
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3">
-        <Bloco Icone={Inbox} titulo="Para aceitar" desc="Aceite ou recuse" qtd={conta('enviada')} cor="bg-alerta/15 text-alerta" href="/prestador/ordens?status=enviada" />
-        <Bloco Icone={ClipboardCheck} titulo="Enviar valores" desc="Mão de obra e material" qtd={conta('aceita')} cor="bg-[#1D5FA8]/15 text-[#174C86]" href="/prestador/ordens?status=aceita" />
-        <Bloco Icone={Hammer} titulo="Em execução" desc="Faça e envie as fotos (inclui refazer)" qtd={conta('em_execucao', 'reprovada')} cor="bg-sucesso/15 text-sucesso" href="/prestador/ordens?status=em_execucao" />
-        <Bloco Icone={Hourglass} titulo="Com a FixIn" desc="Valores ou fotos em conferência" qtd={conta('orcada', 'aplicada', 'conclusao_pendente')} cor="bg-marinho/10 text-marinho" href="/prestador/ordens" />
-        <Bloco Icone={BadgeCheck} titulo="Concluídas" desc="Aprovadas e pagas" qtd={conta('aprovada', 'paga')} cor="bg-sucesso/20 text-sucesso" href="/prestador/ordens?status=aprovada" />
+        <section>
+          <h2 className="text-sm font-semibold text-marinho mb-2">Seu dinheiro</h2>
+          <Conta linhas={[{ nome: 'A receber', nota: 'aprovado, ainda não pago', valor: fin.aReceber }, { nome: 'Em execução', nota: 'serviços em andamento', valor: fin.emExecucao }]} total={{ nome: 'Ainda por receber', valor: fin.aReceber + fin.emExecucao }} />
+          <dl className="mt-5 space-y-3 text-sm text-marinho">
+            <div className="flex justify-between gap-4"><dt>Já recebido<span className="block text-xs text-marinho/75">{fin.processando > 0 ? `${brl(fin.processando)} em processamento` : 'com comprovante'}</span></dt><dd className="tabular-nums whitespace-nowrap">{brl(fin.recebido)}</dd></div>
+            <div className="flex justify-between gap-4"><dt>Notas fiscais<span className="block text-xs text-marinho/75">{fin.semNota ? 'anexe para receber' : 'nada pendente'}</span></dt><dd className={fin.semNota ? 'font-semibold text-erro' : ''}>{fin.semNota ? `${fin.semNota} pendente${fin.semNota > 1 ? 's' : ''}` : 'Em dia'}</dd></div>
+          </dl>
+          <Link href="/prestador/financeiro" className="inline-block mt-4 text-sm underline">Abrir meu financeiro</Link>
+        </section>
       </div>
     </AppShell>
   );

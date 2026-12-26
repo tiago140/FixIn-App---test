@@ -20,7 +20,7 @@ export default async function MinhaConta() {
 
   const master = profile.role === 'master';
   const prestador = profile.role === 'prestador';
-  const tipo = prestador ? 'Prestador' : master ? (profile.dono ? 'Dono' : 'Funcionário FixIn (master)') : profile.subrole === 'operacional' ? 'Imobiliária · operacional' : 'Imobiliária · administrador';
+  const tipo = prestador ? 'Prestador' : master ? (profile.dono ? 'Dono' : 'Funcionário FixIn (master)') : profile.subrole === 'operacional' ? 'Imobiliária, operacional' : 'Imobiliária, administrador';
 
   let ultimoBackup = null;
   if (profile.dono) {
@@ -35,9 +35,8 @@ export default async function MinhaConta() {
   return (
     <AppShell profile={profile} tabs={prestador ? PRESTADOR_TABS : master ? MASTER_TABS : imobiliariaTabs(profile)} homeHref={prestador ? '/prestador/dashboard' : master ? '/master/dashboard' : '/imobiliaria/dashboard'}>
       <PageHeader
-        icone="conta"
         titulo="Minha conta"
-        subtitulo={`${profile.nome_completo} · ${profile.email || user.email} · ${tipo}`}
+        subtitulo={`${profile.nome_completo}, ${profile.email || user.email}, ${tipo}`}
       />
       <TrocarSenhaForm />
       <MfaConta />

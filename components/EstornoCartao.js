@@ -1,30 +1,20 @@
 import { STATUS_ESTORNO, COR_ESTORNO, PIX_TIPOS } from '@/lib/estornos';
 import { fmtBRL, fmtDataHoraSP } from '@/lib/format';
+import { Linha } from '@/components/Lista';
 
-// Cartão de um pedido de estorno. Usado pela imobiliária (só leitura) e pela FixIn (com ações em `children`).
+// Um pedido de estorno na lista. Usado pela imobiliária (só leitura) e pela FixIn (com ações em `children`).
 export default function EstornoCartao({ e, mostrarImobiliaria = false, mostrarPix = true, children }) {
   const st = STATUS_ESTORNO[e.status] || STATUS_ESTORNO.solicitado;
   return (
-    <div className="rounded-xl border border-linha bg-white p-4 shadow-sm">
-      <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
-        <div className="min-w-0 flex-1 basis-60">
-          <div className="text-xs font-mono text-marinho/75">
-            {e.numero}{mostrarImobiliaria && e.clientes?.nome_empresa ? ` · ${e.clientes.nome_empresa}` : ''} · pedido em {fmtDataHoraSP(e.criado_em)}{e.solicitado_por ? ` por ${e.solicitado_por}` : ''}
-          </div>
-          <div className="mt-1 text-2xl font-bold leading-none text-marinho">{fmtBRL(e.valor)}</div>
-          {e.endereco && <div className="mt-1 text-base font-semibold text-marinho break-words">{e.endereco}</div>}
-        </div>
-        <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${COR_ESTORNO[st.cor]}`}>{st.rotulo}</span>
+    <Linha titulo={e.endereco || e.numero} sub={`${e.numero}, pedido em ${fmtDataHoraSP(e.criado_em)}${e.solicitado_por ? ` por ${e.solicitado_por}` : ''}`}
+      quem={(mostrarImobiliaria && e.clientes?.nome_empresa) || ''} info={<span className={`font-semibold ${COR_ESTORNO[st.cor]}`}>{st.rotulo}</span>} valor={fmtBRL(e.valor)}>
+      <div className="pb-5 text-sm text-marinho space-y-1.5 max-w-3xl">
+        <p><b className="font-semibold">Motivo:</b> {e.motivo}</p>
+        {mostrarPix && <p><b className="font-semibold">Quem recebe:</b> {e.favorecido}{e.documento ? ` (${e.documento})` : ''}, Pix {PIX_TIPOS[e.pix_tipo] || ''} <span className="break-all">{e.pix_chave}</span></p>}
+        {e.resposta && <p className={e.status === 'recusado' ? 'text-erro' : ''}><b className="font-semibold">Resposta da FixIn:</b> {e.resposta}</p>}
+        {!children && <p className="text-marinho/75">{st.dica}</p>}
+        {children}
       </div>
-      <div className="mt-3 rounded-lg bg-papel px-3 py-2 text-sm text-marinho/80"><b className="text-marinho">Motivo:</b> {e.motivo}</div>
-      {mostrarPix && (
-        <div className="mt-2 text-sm text-marinho/75">
-          <b className="text-marinho">Quem recebe:</b> {e.favorecido}{e.documento ? ` (${e.documento})` : ''} · <b className="text-marinho">Pix {PIX_TIPOS[e.pix_tipo] || ''}:</b> <span className="font-mono">{e.pix_chave}</span>
-        </div>
-      )}
-      {e.resposta && <div className={`mt-2 rounded-lg px-3 py-2 text-sm ${e.status === 'recusado' ? 'bg-erro/10 text-erro' : 'bg-info/10 text-marinho'}`}><b>Resposta da FixIn:</b> {e.resposta}</div>}
-      {!children && <div className="mt-2 text-sm text-marinho/75">{st.dica}</div>}
-      {children}
-    </div>
+    </Linha>
   );
 }

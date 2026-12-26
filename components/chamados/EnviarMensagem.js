@@ -31,7 +31,7 @@ export default function EnviarMensagem({ url, onEnviado }) {
       <textarea value={texto} onChange={(e) => setTexto(e.target.value)} rows={2} maxLength={3000} placeholder="Escreva uma mensagem…" className="w-full border border-linha-forte rounded-md px-3 py-2 text-sm" />
       <div className="flex items-center gap-2 flex-wrap">
         <label className="text-sm border border-linha rounded-md px-3 py-1.5 cursor-pointer hover:bg-fundo">
-          📷 Anexar foto/PDF
+          Anexar foto/PDF
           <input ref={inp} type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" className="hidden" onChange={(e) => setArquivos(Array.from(e.target.files || []))} />
         </label>
         {arquivos.length > 0 && <span className="text-xs text-marinho/75">{arquivos.length} arquivo(s)</span>}

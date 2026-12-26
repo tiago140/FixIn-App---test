@@ -32,11 +32,10 @@ export default async function AcompanhamentoDetalheMaster({ params }) {
 
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
-      <Link href="/master/acompanhamento" className="text-sm text-marinho/75">← voltar</Link>
+      <Link href="/master/acompanhamento" className="text-sm text-marinho/75">Voltar</Link>
       <div className="mt-3">
-        <PageHeader
-          icone="acompanhamento" titulo={`Obra · ${o.numero}`} etiqueta={o.clientes?.nome_empresa} subtitulo={o.endereco}
-          direita={<><span className={`text-xs font-semibold rounded-full px-3 py-1 ${ETAPA_COR[a.etapa]}`}>{ETAPA_LABEL[a.etapa]} · {a.percentual}%</span><Link href={`/master/orcamentos/${o.id}`} className="text-sm underline text-marinho/75">Ver orçamento</Link></>}
+        <PageHeader titulo={`Obra, ${o.numero}`} etiqueta={o.clientes?.nome_empresa} subtitulo={o.endereco}
+          direita={<><span className={`text-xs font-semibold ${ETAPA_COR[a.etapa]}`}>{ETAPA_LABEL[a.etapa]}, {a.percentual}%</span><Link href={`/master/orcamentos/${o.id}`} className="text-sm underline text-marinho/75">Ver orçamento</Link></>}
         />
       </div>
       <div className="grid lg:grid-cols-[minmax(0,420px)_1fr] gap-6 items-start">

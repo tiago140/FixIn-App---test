@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
 import PageHeader from '@/components/PageHeader';
+import { Grupo, Vazio } from '@/components/Lista';
 import EstornoCartao from '@/components/EstornoCartao';
 import { imobiliariaTabs } from '@/lib/navTabs';
 
@@ -20,17 +21,13 @@ export default async function ImobiliariaEstornos() {
   return (
     <AppShell profile={profile} tabs={imobiliariaTabs(profile)} homeHref="/imobiliaria/dashboard">
       <PageHeader
-        icone="estornos"
         titulo="Estornos"
         etiqueta={profile.empresa}
         subtitulo="Peça a devolução de um valor e acompanhe a resposta da FixIn"
-        direita={<Link href="/imobiliaria/estornos/novo" className="btn btn-primario">+ Pedir estorno</Link>}
+        direita={<Link href="/imobiliaria/estornos/novo" className="btn btn-primario">Pedir estorno</Link>}
       />
-      {lista.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-linha bg-white p-8 text-center text-marinho/75">Nenhum pedido de estorno ainda. Use “+ Pedir estorno” para enviar o primeiro.</div>
-      ) : (
-        <div className="space-y-3">{lista.map((e) => <EstornoCartao key={e.id} e={e} />)}</div>
-      )}
+      {lista.length === 0 && <Vazio>Nenhum pedido de estorno ainda. Use “Pedir estorno” para enviar o primeiro.</Vazio>}
+      <Grupo titulo="Seus pedidos" qtd={lista.length} total={lista.reduce((a, e) => a + Number(e.valor || 0), 0)}>{lista.map((e) => <EstornoCartao key={e.id} e={e} />)}</Grupo>
     </AppShell>
   );
 }

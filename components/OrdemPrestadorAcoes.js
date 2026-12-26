@@ -36,7 +36,7 @@ export default function OrdemPrestadorAcoes({ os, itensIniciais = [] }) {
       {erro && <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded-lg">{erro}</div>}
 
       {os.status === 'enviada' && !recusando && (
-        <div className="card p-5 rounded-xl border-l-4 border-l-alerta">
+        <div className="card p-5 rounded-xl ">
           <h3 className="font-semibold mb-1">Você aceita esta ordem?</h3>
           <p className="text-sm text-marinho/75 mb-3">Ao aceitar, você vai ao local, tira as fotos e envia os valores por item.</p>
           <div className="flex gap-2">

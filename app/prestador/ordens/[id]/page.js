@@ -53,15 +53,15 @@ export default async function PrestadorOrdem({ params }) {
   return (
     <AppShell profile={profile} tabs={PRESTADOR_TABS} homeHref="/prestador/dashboard">
       <Link href="/prestador/ordens" className="inline-flex items-center gap-1 text-sm text-marinho/75 hover:text-marinho mb-2"><ArrowLeft size={15} /> Voltar às ordens</Link>
-      <PageHeader icone="ordens" titulo={os.endereco} subtitulo={`${os.numero} · ${ORIGEM_OS[os.origem]} · recebida em ${fmtDataHoraSP(os.criado_em)}`} direita={<StatusOS status={os.status} />} />
+      <PageHeader titulo={os.endereco} subtitulo={`${os.numero}, ${ORIGEM_OS[os.origem]}, recebida em ${fmtDataHoraSP(os.criado_em)}`} direita={<StatusOS status={os.status} />} />
 
       <div className={`max-w-3xl space-y-5 ${emAndamento ? 'pb-24 md:pb-0' : ''}`}>
         <PassosOS status={os.status} prazo={os.prazo_em} />
         <div className="card p-5 rounded-xl space-y-3">
           <div className="flex items-start gap-3"><MapPin size={20} className="mt-0.5 text-marinho shrink-0" /><div className="min-w-0"><div className="text-xs text-marinho/75">Endereço</div><div className="font-semibold">{os.endereco}</div></div></div>
           <div className="flex flex-wrap gap-2">
-            <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(os.endereco)}&travelmode=driving`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-marinho text-white px-5 py-2.5 text-sm font-semibold"><MapPin size={16} /> Como chegar</a>
-            <a href={`https://waze.com/ul?q=${encodeURIComponent(os.endereco)}&navigate=yes`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full border border-linha px-5 py-2.5 text-sm font-medium">Abrir no Waze</a>
+            <a href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(os.endereco)}&travelmode=driving`} target="_blank" rel="noreferrer" className="btn btn-primario"><MapPin size={16} /> Como chegar</a>
+            <a href={`https://waze.com/ul?q=${encodeURIComponent(os.endereco)}&navigate=yes`} target="_blank" rel="noreferrer" className="btn btn-secundario">Abrir no Waze</a>
           </div>
           <div className="flex items-start gap-3 pt-1 border-t border-linha"><KeyRound size={20} className="mt-2.5 text-marinho shrink-0" /><div className="pt-2"><div className="text-xs text-marinho/75">Onde pegar as chaves</div><div className="text-sm">{os.chaves || 'Não informado. Fale com a FixIn pelo chat da ordem.'}</div></div></div>
         </div>
@@ -90,9 +90,9 @@ export default async function PrestadorOrdem({ params }) {
 
         {itens.length > 0 && (
           <div className="grid grid-cols-3 gap-3">
-            <div className="card rounded-xl p-4"><div className="text-xs uppercase tracking-wide text-marinho/75">Mão de obra</div><div className="text-lg font-bold font-mono mt-1">{fmtBRL(totMO)}</div></div>
-            <div className="card rounded-xl p-4"><div className="text-xs uppercase tracking-wide text-marinho/75">Material</div><div className="text-lg font-bold font-mono mt-1">{fmtBRL(totMA)}</div></div>
-            <div className="card rounded-xl p-4 border-verde/40"><div className="text-xs uppercase tracking-wide text-marinho/75">Total</div><div className="text-lg font-bold font-mono mt-1 text-verde">{fmtBRL(total)}</div></div>
+            <div className="card rounded-xl p-4"><div className="text-xs text-marinho/75">Mão de obra</div><div className="text-lg font-bold font-mono mt-1">{fmtBRL(totMO)}</div></div>
+            <div className="card rounded-xl p-4"><div className="text-xs text-marinho/75">Material</div><div className="text-lg font-bold font-mono mt-1">{fmtBRL(totMA)}</div></div>
+            <div className="card rounded-xl p-4 border-verde/40"><div className="text-xs text-marinho/75">Total</div><div className="text-lg font-bold font-mono mt-1 text-verde">{fmtBRL(total)}</div></div>
           </div>
         )}
         {['aplicada', 'em_execucao'].includes(os.status) && <p className="text-xs text-marinho/75 -mt-2">Para alterar valores já aplicados ao orçamento, avise a FixIn pelas mensagens desta ordem.</p>}
@@ -108,22 +108,22 @@ export default async function PrestadorOrdem({ params }) {
 
         {!editavel && itens.length > 0 && (
           <div className="card rounded-xl overflow-x-auto">
-            <div className="px-5 py-3 border-b border-linha font-semibold">Itens e valores</div>
+            <div className="py-3 border-b border-linha font-semibold">Itens e valores</div>
             <table className="w-full text-sm">
-              <thead><tr className="text-left text-xs uppercase tracking-wide text-marinho/75 border-b border-linha">
-                <th className="px-5 py-2">Ambiente</th><th className="px-3 py-2">Serviço</th><th className="px-3 py-2 text-right">Mão de obra</th><th className="px-3 py-2 text-right">Material</th><th className="px-5 py-2 text-right">Subtotal</th>
+              <thead><tr className="text-left text-xs text-marinho/75 border-b border-linha">
+                <th className="px-0 py-2">Ambiente</th><th className="px-3 py-2">Serviço</th><th className="px-3 py-2 text-right">Mão de obra</th><th className="px-3 py-2 text-right">Material</th><th className="px-0 py-2 text-right">Subtotal</th>
               </tr></thead>
               <tbody>
                 {itens.map((i) => (
                   <tr key={i.id} className="border-b border-linha last:border-0">
-                    <td className="px-5 py-2.5">{i.ambiente || '—'}</td>
+                    <td className="px-0 py-2.5">{i.ambiente || '—'}</td>
                     <td className="px-3 py-2.5"><b>{i.servico}</b>{i.descricao && <span className="block text-xs text-marinho/75">{i.descricao}</span>}</td>
                     <td className="px-3 py-2.5 text-right font-mono">{fmtBRL(i.mo)}</td>
                     <td className="px-3 py-2.5 text-right font-mono">{fmtBRL(i.ma)}</td>
-                    <td className="px-5 py-2.5 text-right font-mono font-semibold">{fmtBRL((Number(i.mo) || 0) + (Number(i.ma) || 0))}</td>
+                    <td className="px-0 py-2.5 text-right font-mono font-semibold">{fmtBRL((Number(i.mo) || 0) + (Number(i.ma) || 0))}</td>
                   </tr>
                 ))}
-                <tr className="bg-papel"><td colSpan={4} className="px-5 py-3 text-right font-semibold">Total</td><td className="px-5 py-3 text-right font-mono font-bold">{fmtBRL(total)}</td></tr>
+                <tr className="bg-papel"><td colSpan={4} className="px-0 py-3 text-right font-semibold">Total</td><td className="px-0 py-3 text-right font-mono font-bold">{fmtBRL(total)}</td></tr>
               </tbody>
             </table>
           </div>
@@ -138,7 +138,7 @@ export default async function PrestadorOrdem({ params }) {
               <ul className="space-y-2">
                 {pagamentos.map((p) => (
                   <li key={p.id} className="flex items-center justify-between gap-2 text-sm border border-linha rounded-lg px-3 py-2">
-                    <span><b className="font-mono">{fmtBRL(p.valor)}</b> <span className="text-marinho/75">· {new Date(p.data_pagamento + 'T12:00:00').toLocaleDateString('pt-BR')}{p.forma ? ` · ${p.forma}` : ''}</span>{p.status === 'processando' && <span className="ml-2 text-xs font-semibold">Processando</span>}</span>
+                    <span><b className="font-mono">{fmtBRL(p.valor)}</b><span className="text-marinho/75">, {new Date(p.data_pagamento + 'T12:00:00').toLocaleDateString('pt-BR')}{p.forma ? `, ${p.forma}` : ''}</span>{p.status === 'processando' && <span className="ml-2 text-xs font-semibold">Processando</span>}</span>
                     {p.comprovante_url && <a href={p.comprovante_url} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-marinho underline"><FileText size={14} /> Comprovante</a>}
                     {p.comprovante_path && <a href={urlArquivo('ordens-arquivos', p.comprovante_path)} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-marinho underline"><FileText size={14} /> Comprovante</a>}
                   </li>
@@ -150,7 +150,7 @@ export default async function PrestadorOrdem({ params }) {
         <MensagensOS osId={os.id} mensagens={mensagens || []} lado="prestador" api={`/api/prestador/ordens/${os.id}/mensagens`} />
         {(mesmoEndereco || []).length > 0 && (
           <details className="card p-4 rounded-xl"><summary className="text-sm font-semibold cursor-pointer">Outras ordens neste endereço ({mesmoEndereco.length})</summary>
-            <ul className="mt-3 space-y-1.5">{mesmoEndereco.map((o) => <li key={o.id}><Link href={`/prestador/ordens/${o.id}`} className="flex items-center justify-between text-sm border border-linha rounded-lg px-3 py-2"><span>{o.numero} · {new Date(o.criado_em).toLocaleDateString('pt-BR')}</span><StatusOS status={o.status} /></Link></li>)}</ul>
+            <ul className="mt-3 space-y-1.5">{mesmoEndereco.map((o) => <li key={o.id}><Link href={`/prestador/ordens/${o.id}`} className="flex items-center justify-between text-sm border border-linha rounded-lg px-3 py-2"><span>{o.numero}, {new Date(o.criado_em).toLocaleDateString('pt-BR')}</span><StatusOS status={o.status} /></Link></li>)}</ul>
           </details>
         )}
       </div>

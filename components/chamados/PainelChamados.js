@@ -1,7 +1,8 @@
 import Link from 'next/link';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { comLinksTemporarios } from '@/lib/chamados';
-import { STATUS_CHAMADO, COR_STATUS_CHAMADO, PRIORIDADES } from '@/lib/chamadosTextos';
+import { Grupo, Linha, Filtros, Vazio } from '@/components/Lista';
+import { STATUS_CHAMADO, PRIORIDADES } from '@/lib/chamadosTextos';
 import { fmtDataHoraSP } from '@/lib/format';
 import { intervalo, inicioSP, fimSP } from '@/lib/periodos';
 import LinkQr from './LinkQr';
@@ -10,8 +11,8 @@ import DetalheChamado from './DetalheChamado';
 async function MasterLinks({ supabase }) {
   const { data } = await supabase.from('clientes').select('id, nome_empresa, slug_chamados').not('slug_chamados', 'is', null).order('nome_empresa');
   return (
-    <details className="bg-white border border-linha rounded-lg p-4 mb-6">
-      <summary className="cursor-pointer font-semibold text-marinho">Links e QR de cada imobiliária</summary>
+    <details className="mb-7 text-sm">
+      <summary className="cursor-pointer text-marinho/75">Links e QR de cada imobiliária</summary>
       <div className="mt-3 space-y-3">{(data || []).map((c) => <LinkQr key={c.id} slug={c.slug_chamados} nome={c.nome_empresa} />)}</div>
     </details>
   );
@@ -49,6 +50,11 @@ export async function ListaChamadosPainel({ supabase, base, master, profile, fil
     return fa - fb || (ORDEM_PRIO[a.prioridade] ?? 2) - (ORDEM_PRIO[b.prioridade] ?? 2);
   });
 
+  const url = (x) => {
+    const q2 = new URLSearchParams(Object.entries({ s: filtro, p: per, u: filtroQuem, ...x }).filter(([, v]) => v));
+    return q2.size ? `${base}?${q2}` : base;
+  };
+
   let slug = null, nome = null;
   if (!master && profile.cliente_id) {
     const { data: cli } = await supabase.from('clientes').select('slug_chamados, nome_empresa').eq('id', profile.cliente_id).maybeSingle();
@@ -56,41 +62,33 @@ export async function ListaChamadosPainel({ supabase, base, master, profile, fil
   }
   return (
     <div>
-      <div className="mb-4"><Link href={`${base}/novo`} className="inline-block bg-marinho text-white font-semibold rounded-md px-4 py-2 text-sm">+ Novo chamado</Link></div>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 mb-6">
+        <Filtros className="flex-1" itens={[['andamento', 'Em andamento'], ['encerrados', 'Encerrados'], ['todos', 'Todos'], ...(!GRUPOS[ativo] && ativo !== 'todos' ? [[ativo, STATUS_CHAMADO[ativo]]] : [])].map(([k, r]) => [url({ s: k === 'andamento' ? '' : k }), r, ativo === k])} />
+        <Link href={`${base}/novo`} className="btn btn-primario">Novo chamado</Link>
+      </div>
+      {master && <div className="flex flex-wrap gap-x-6 gap-y-1 mb-4">
+        <Filtros className="" rotulo="Aberto em" itens={PER.map(([v, r]) => [url({ p: v }), r, per === v])} />
+        {equipe.length > 0 && <Filtros className="" rotulo="Quem atendeu" itens={[['', 'Todos'], ...equipe.map((n) => [n, n.split(' ')[0]])].map(([v, r]) => [url({ u: v }), r, filtroQuem === v])} />}
+      </div>}
       {master && <MasterLinks supabase={supabase} />}
       {slug && <LinkQr slug={slug} nome={nome} />}
-      <div className="flex gap-2 flex-wrap mb-4">
-        {[['andamento', 'Em andamento'], ['encerrados', 'Encerrados'], ['todos', 'Todos']].map(([k, r]) => (
-          <Link key={k} href={k === 'andamento' ? base : `${base}?s=${k}`} className={`text-sm rounded-full px-4 py-1.5 border font-semibold ${ativo === k ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho bg-white'}`}>{r}</Link>
-        ))}
-        {!GRUPOS[ativo] && ativo !== 'todos' && <span className="text-sm rounded-full px-4 py-1.5 border bg-marinho text-white border-marinho font-semibold">{STATUS_CHAMADO[ativo]}</span>}
-      </div>
-      {master && (
-        <div className="flex gap-2 flex-wrap items-center mb-4">
-          <span className="text-xs text-marinho/75">Aberto em</span>
-          {PER.map(([v, r]) => { const q2 = new URLSearchParams(); if (filtro) q2.set('s', filtro); if (v) q2.set('p', v); if (filtroQuem) q2.set('u', filtroQuem); const h = q2.toString(); return <Link key={v} href={h ? `${base}?${h}` : base} className={`text-sm rounded-full px-3.5 py-1 border ${per === v ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/75 bg-white'}`}>{r}</Link>; })}
-          {equipe.length > 0 && <span className="text-xs text-marinho/75 ml-2">Quem atendeu</span>}
-          {equipe.length > 0 && [['', 'Todos'], ...equipe.map((n) => [n, n.split(' ')[0]])].map(([v, r]) => { const q2 = new URLSearchParams(); if (filtro) q2.set('s', filtro); if (per) q2.set('p', per); if (v) q2.set('u', v); const h = q2.toString(); return <Link key={v || 'todos'} href={h ? `${base}?${h}` : base} className={`text-sm rounded-full px-3.5 py-1 border ${filtroQuem === v ? 'bg-marinho text-white border-marinho' : 'border-linha text-marinho/75 bg-white'}`}>{r}</Link>; })}
-        </div>
-      )}
-      {lista.length === 0 ? (
-        <div className="border border-dashed border-linha p-8 text-center text-marinho/75">{ativo === 'andamento' && !per && !filtroQuem ? 'Nenhum chamado em andamento. Tudo resolvido!' : 'Nenhum chamado por aqui.'}</div>
-      ) : (
-        <div className="bg-white border border-linha rounded-lg divide-y divide-linha">
-          {lista.map((c) => (
-            <Link key={c.id} href={`${base}/${c.id}`} className="flex items-center gap-3 px-4 py-3 hover:bg-fundo flex-wrap">
-              <div className="min-w-0 flex-1">
-                <div className="text-xs text-marinho/75">{c.numero}{master ? ` · ${c.clientes?.nome_empresa || ''}` : ''} · {c.solicitante_tipo === 'locador' ? 'Locador' : 'Locatário'}: {c.solicitante_nome}</div>
-                <div className="font-semibold text-marinho truncate">{c.titulo}</div>
-                <div className="text-xs text-marinho/75 truncate">📍 {c.endereco} · atualizado {fmtDataHoraSP(c.atualizado_em)}</div>
-                {master && (() => { const a = atendimento.get(c.id) || {}; const t = [a.abertoPor ? `aberto por ${a.abertoPor}` : null, a.respondidoPor ? `último atendimento: ${a.respondidoPor}` : null].filter(Boolean).join(' · '); return t ? <div className="text-xs text-marinho/75 truncate">👤 {t}</div> : null; })()}
-              </div>
-              {(c.prioridade === 'alta' || c.prioridade === 'urgente') && <span className="text-xs font-semibold rounded-full px-2 py-0.5 bg-erro/10 text-erro">{PRIORIDADES[c.prioridade]}</span>}
-              <span className={`text-xs font-semibold rounded-full px-3 py-1 ${COR_STATUS_CHAMADO[c.status] || ''}`}>{STATUS_CHAMADO[c.status]}</span>
-            </Link>
-          ))}
-        </div>
-      )}
+      {lista.length === 0 && <Vazio>{ativo === 'andamento' && !per && !filtroQuem ? 'Nenhum chamado em andamento. Tudo resolvido.' : 'Nenhum chamado por aqui.'}</Vazio>}
+      {Object.keys(STATUS_CHAMADO).map((st) => {
+        const ls = lista.filter((c) => c.status === st);
+        return (
+          <Grupo key={st} titulo={STATUS_CHAMADO[st]} qtd={ls.length}>
+            {ls.map((c) => {
+              const a = atendimento.get(c.id) || {};
+              const equipeTxt = [a.abertoPor && `Aberto por ${a.abertoPor}`, a.respondidoPor && `último atendimento de ${a.respondidoPor}`].filter(Boolean).join(', ');
+              return (
+                <Linha key={c.id} href={`${base}/${c.id}`} titulo={c.titulo} sub={[c.numero, c.endereco].filter(Boolean).join(', ')}
+                  quem={<><span className="block">{c.solicitante_tipo === 'locador' ? 'Locador' : 'Locatário'} {c.solicitante_nome}</span>{master && <span className="block text-xs">{[c.clientes?.nome_empresa, equipeTxt].filter(Boolean).join('. ')}</span>}</>}
+                  info={`Atualizado ${fmtDataHoraSP(c.atualizado_em)}`} valor={['alta', 'urgente'].includes(c.prioridade) ? <span className="text-erro">{PRIORIDADES[c.prioridade]}</span> : ''} />
+              );
+            })}
+          </Grupo>
+        );
+      })}
     </div>
   );
 }

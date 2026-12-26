@@ -17,6 +17,6 @@ export default function BotaoVoltar({ fallback, className = 'text-sm text-marinh
     else router.push(fallback);
   }
   return (
-    <a href={fallback} onClick={voltar} className={className}>← voltar</a>
+    <a href={fallback} onClick={voltar} className={className}>Voltar</a>
   );
 }

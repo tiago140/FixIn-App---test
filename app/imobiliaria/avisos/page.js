@@ -18,7 +18,6 @@ export default async function ImobiliariaAvisos() {
   return (
     <AppShell profile={profile} tabs={imobiliariaTabs(profile)} homeHref="/imobiliaria/dashboard">
       <PageHeader
-        icone="avisos"
         titulo="Avisos"
         etiqueta={profile.empresa}
         subtitulo="O que está esperando por você. Use Abrir para resolver e Já vi para tirar da lista."

@@ -32,12 +32,12 @@ export default async function PrestadorFinanceiro() {
 
   return (
     <AppShell profile={profile} tabs={PRESTADOR_TABS} homeHref="/prestador/dashboard">
-      <PageHeader icone="financeiro" titulo="Financeiro" subtitulo="O que você já recebeu, o que falta e os comprovantes" />
+      <PageHeader titulo="Financeiro" subtitulo="O que você já recebeu, o que falta e os comprovantes" />
       <div className="max-w-sm mb-8">
         <Conta linhas={[{ nome: 'A receber', nota: 'serviços aprovados', valor: aReceber }, { nome: 'Em execução ou análise', valor: emExecucao }, { nome: 'Já recebido', valor: recebido }]} />
       </div>
       {semNota.length > 0 && <div className="mb-5 rounded-xl border border-alerta/40 bg-alerta/10 px-4 py-3 text-sm"><b>{semNota.length}</b> ordem(ns) sem nota fiscal anexada. Anexe na própria ordem para agilizar o pagamento.</div>}
-      {!lista.length ? <div className="border border-dashed border-linha rounded-xl p-8 text-center text-marinho/75">Quando um serviço for liberado, os valores e pagamentos aparecem aqui.</div> : (
+      {!lista.length ? <div className="py-14 text-center text-sm text-marinho/75">Quando um serviço for liberado, os valores e pagamentos aparecem aqui.</div> : (
         <div className="overflow-x-auto border-t border-marinho">
           <table className="[&_tr>*:first-child]:pl-0 [&_tr>*:last-child]:pr-0 w-full text-sm">
             <thead><tr className="text-left text-xs text-marinho/75 border-b border-linha">

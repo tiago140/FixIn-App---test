@@ -1,38 +1,12 @@
-import {
-  LayoutDashboard, ClipboardList, Columns3, Table2, CalendarDays, HardHat, Wallet, ShieldCheck,
-  Undo2, Send, Hammer, Wrench, UserRound, Building2, Users, BookOpen, Bell, FilePlus2, UserCog, ClipboardCheck, MessageSquareWarning,
-} from 'lucide-react';
-
-// Ícone por seção. Recebe o NOME (texto) e não o componente, para funcionar tanto em páginas de servidor quanto de navegador.
-const ICONES = {
-  painel: LayoutDashboard, orcamentos: ClipboardList, kanban: Columns3, controle: Table2, visitas: CalendarDays,
-  prestadores: HardHat, financeiro: Wallet, auditoria: ShieldCheck, clientes: Building2, acessos: Users,
-  catalogo: BookOpen, avisos: Bell, solicitar: FilePlus2, conta: UserCog, equipe: Users, laudos: ClipboardCheck, chamados: MessageSquareWarning, ordens: Wrench, dados: UserRound, estornos: Undo2, enviados: Send, acompanhamento: Hammer,
-};
-
-// Cabeçalho padrão de todas as telas: ícone da seção, título forte, etiqueta (ex.: nome da imobiliária)
-// e um espaço à direita para indicadores/botões. Leve: sem faixa nem cartão em volta, para o conteúdo vir primeiro.
-export default function PageHeader({ icone = 'painel', titulo, subtitulo, etiqueta, direita, escuro = false }) {
-  const Icone = ICONES[icone] || LayoutDashboard;
+// Cabeçalho padrão de todas as telas: título, de quem é (imobiliária), uma linha de explicação e o botão principal à direita.
+export default function PageHeader({ titulo, subtitulo, etiqueta, direita }) {
   return (
-    <header className="page-header mb-6 flex items-center gap-3 flex-wrap">
-      <span className={`flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center ${escuro ? 'bg-emerald-400/15 text-emerald-300' : 'bg-marinho/10 text-marinho'}`}>
-        <Icone size={22} strokeWidth={2} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <h1 className={`font-slab text-2xl font-semibold leading-tight ${escuro ? 'text-white' : 'text-marinho'}`}>{titulo}</h1>
-        {(subtitulo || etiqueta) && (
-          <div className="flex items-center gap-2 flex-wrap mt-0.5">
-            {etiqueta && (
-              <span className="inline-block bg-verde-claro text-verde-escuro text-xs font-semibold rounded-full px-2.5 py-0.5">
-                {etiqueta}
-              </span>
-            )}
-            {subtitulo && <span className={`text-sm ${escuro ? 'text-slate-300' : 'text-marinho/75'}`}>{subtitulo}</span>}
-          </div>
-        )}
+    <header className="page-header mb-7 border-b border-linha pb-3 flex flex-wrap items-end gap-x-6 gap-y-3">
+      <div className="min-w-0 flex-1 basis-60">
+        <h1 className="text-xl font-semibold leading-tight text-marinho">{titulo}{etiqueta && <span className="font-normal text-marinho/75">, {etiqueta}</span>}</h1>
+        {subtitulo && <p className="text-sm text-marinho/75 mt-1">{subtitulo}</p>}
       </div>
-      {direita && <div className="flex items-center gap-2 flex-wrap">{direita}</div>}
+      {direita && <div className="flex flex-wrap items-center gap-2">{direita}</div>}
     </header>
   );
 }

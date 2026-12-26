@@ -14,7 +14,6 @@ export default async function NovoAcessoImobiliariaPage() {
   return (
     <AppShell profile={profile} tabs={imobiliariaTabs(profile)} homeHref="/imobiliaria/dashboard">
       <PageHeader
-        icone="equipe"
         titulo="Novo usuário"
         etiqueta={profile.empresa}
       />

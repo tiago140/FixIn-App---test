@@ -20,9 +20,8 @@ export default async function LaudoImobiliariaPage({ params }) {
   const fotos = laudo.fotos || [];
   return (
     <AppShell profile={profile} tabs={imobiliariaTabs(profile)} homeHref="/imobiliaria/dashboard">
-      <Link href="/imobiliaria/laudos" className="text-sm text-marinho/75 hover:underline">← voltar</Link>
-      <PageHeader
-        icone="laudos" titulo={laudo.numero} etiqueta={profile.empresa} subtitulo={`${laudo.endereco} · inspeção em ${fmtDate(laudo.data_inspecao)}`}
+      <Link href="/imobiliaria/laudos" className="text-sm text-marinho/75 hover:underline">Voltar</Link>
+      <PageHeader titulo={laudo.numero} etiqueta={profile.empresa} subtitulo={`${laudo.endereco}, inspeção em ${fmtDate(laudo.data_inspecao)}`}
         direita={laudo.pdf_path ? <a href={`/api/laudos/${laudo.id}/arquivo?tipo=pdf`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 bg-marinho text-white text-sm font-semibold px-4 py-2.5 rounded-lg"><FileDown size={16} /> Abrir o PDF</a> : null}
       />
       <div className="card p-5 mb-6"><TextoLaudo texto={laudo.texto_tecnico || laudo.descricao_original} /></div>

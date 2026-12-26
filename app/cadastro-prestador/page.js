@@ -1,6 +1,6 @@
 import CadastroPrestadorForm from '@/components/prestadores/CadastroPrestadorForm';
 
-export const metadata = { title: 'Cadastro de prestador · FixIn Reformas', robots: { index: false } };
+export const metadata = { title: 'Cadastro de prestador, FixIn Reformas', robots: { index: false } };
 
 export default function Page() {
   return (

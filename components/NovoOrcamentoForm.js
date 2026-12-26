@@ -139,7 +139,7 @@ export default function NovoOrcamentoForm({ clientes, catalogo, tipoInicial, end
 
   if (!clientes || clientes.length === 0) {
     return (
-      <div className="border border-dashed border-linha p-8 text-center text-marinho/75">
+      <div className="py-14 text-center text-sm text-marinho/75">
         Cadastre uma imobiliária antes de criar um orçamento.
       </div>
     );
@@ -269,12 +269,12 @@ export default function NovoOrcamentoForm({ clientes, catalogo, tipoInicial, end
             </div>
             {veMargem && (
               <div className="hidden sm:block">
-                <div className="text-xs text-marinho/75">Custo base · margem {margemEfetiva}%</div>
+                <div className="text-xs text-marinho/75">Custo base, margem {margemEfetiva}%</div>
                 <div className="text-sm font-semibold tabular-nums text-marinho/75">{fmtBRL(totalBase)}</div>
               </div>
             )}
             <div className="hidden md:block text-sm text-marinho/75">
-              {itens.length} {itens.length === 1 ? 'item' : 'itens'}{faltam.length > 0 && <> · falta <b className="text-marinho">{faltam.join(' e ')}</b></>}
+              {itens.length} {itens.length === 1 ? 'item' : 'itens'}{faltam.length > 0 && <>, falta <b className="text-marinho">{faltam.join(' e ')}</b></>}
             </div>
           </div>
           <button disabled={salvando} className="btn btn-primario shrink-0">{rotuloBotao}</button>

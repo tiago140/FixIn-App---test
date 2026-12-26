@@ -55,9 +55,8 @@ export default async function ControlePage() {
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard" fullWidth>
       <PageHeader
-        icone="controle"
         titulo="Controle"
-        subtitulo="Visão em planilha — mesmo formato do seu controle de manutenção"
+        subtitulo="Visão em planilha, no mesmo formato do seu controle de manutenção"
       />
       <ControleTabela linhas={linhas} role="master" podeEditar />
     </AppShell>

@@ -1,6 +1,6 @@
 import CadastroImobiliariaForm from '@/components/imobiliarias/CadastroImobiliariaForm';
 
-export const metadata = { title: 'Cadastro de imobiliária · FixIn Reformas', robots: { index: false } };
+export const metadata = { title: 'Cadastro de imobiliária, FixIn Reformas', robots: { index: false } };
 
 export default function Page() {
   return (

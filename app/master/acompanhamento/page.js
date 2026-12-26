@@ -1,10 +1,10 @@
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
 import AppShell from '@/components/AppShell';
 import PageHeader from '@/components/PageHeader';
-import CartaoObra from '@/components/CartaoObra';
+import { Filtros } from '@/components/Lista';
+import ListaObras from '@/components/ListaObras';
 import { MASTER_TABS } from '@/lib/navTabs';
 import { sincronizarAcompanhamentos } from '@/lib/acompanhamento';
 
@@ -28,19 +28,9 @@ export default async function AcompanhamentoMaster({ searchParams }) {
 
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
-      <PageHeader icone="acompanhamento" titulo="Acompanhamento de obras" subtitulo="Todas as obras iniciadas: etapa, fotos e o que foi feito, com link para o locador" />
-      <div className="flex flex-wrap gap-2 mb-4">
-        {FILTROS.map(([v, l]) => (
-          <Link key={v} href={v ? `/master/acompanhamento?f=${v}` : '/master/acompanhamento'} className={`text-sm rounded-full px-3.5 py-1.5 border ${f === v ? 'bg-marinho text-white border-marinho' : 'bg-white border-linha text-marinho/75'}`}>{l}{v === '' ? ` (${todas.filter((a) => a.etapa !== 'concluida').length})` : ''}</Link>
-        ))}
-      </div>
-      {lista.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-linha bg-white p-8 text-center text-marinho/75">Nenhuma obra por aqui. O acompanhamento abre sozinho quando a obra começa, ou pelo botão dentro do orçamento aprovado.</div>
-      ) : (
-        <div className="grid md:grid-cols-2 gap-3">
-          {lista.map((a) => { const o = mapa[a.orcamento_id]; if (!o) return null; return <CartaoObra key={a.id} href={`/master/acompanhamento/${a.id}`} a={a} numero={o.numero} endereco={o.endereco} empresa={o.clientes?.nome_empresa} />; })}
-        </div>
-      )}
+      <PageHeader titulo="Acompanhamento de obras" subtitulo="Todas as obras iniciadas: etapa, fotos e o que foi feito, com link para o locador" />
+      <Filtros itens={FILTROS.map(([v, l]) => [v ? `/master/acompanhamento?f=${v}` : '/master/acompanhamento', l, f === v])} />
+      <ListaObras base="/master/acompanhamento" itens={lista.map((a) => ({ a, o: mapa[a.orcamento_id] })).filter((x) => x.o)} vazio="Nenhuma obra por aqui. O acompanhamento abre sozinho quando a obra começa, ou pelo botão dentro do orçamento aprovado." />
     </AppShell>
   );
 }

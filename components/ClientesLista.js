@@ -1,19 +1,20 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import { Grupo, Linha } from '@/components/Lista';
 import { useRouter } from 'next/navigation';
-import { Pencil, Power, PowerOff } from 'lucide-react';
 
 export default function ClientesLista({ clientes }) {
   return (
-    <div>
-      {clientes.map((c) => <Linha key={c.id} c={c} />)}
-    </div>
+    <>
+      {[['Ativas', clientes.filter((c) => c.ativo !== false)], ['Desativadas', clientes.filter((c) => c.ativo === false)]].map(([titulo, ls]) => (
+        <Grupo key={titulo} titulo={titulo} qtd={ls.length}>{ls.map((c) => <Cliente key={c.id} c={c} />)}</Grupo>
+      ))}
+    </>
   );
 }
 
-function Linha({ c }) {
+function Cliente({ c }) {
   const router = useRouter();
   const [modo, setModo] = useState(null); // null | 'editar' | 'desativar'
   const [carregando, setCarregando] = useState(false);
@@ -36,35 +37,18 @@ function Linha({ c }) {
     router.refresh();
   }
 
-  const botao = 'inline-flex items-center gap-1.5 text-sm font-semibold border border-linha bg-white rounded-lg px-3 py-1.5 hover:bg-papel disabled:opacity-50';
+  const botao = 'btn btn-secundario !px-3 !py-1.5';
 
   return (
-    <div className={`py-3 border-b border-linha ${desativada ? 'opacity-75' : ''}`}>
-      <div className="flex justify-between gap-3 flex-wrap items-start">
-        <Link href={`/master/clientes/${c.id}`} className="min-w-0 flex-1 hover:underline">
-          <div className="font-semibold text-marinho flex items-center gap-2 flex-wrap">
-            {c.nome_empresa}
-            {desativada && <span className="text-xs font-bold uppercase tracking-wide rounded px-2 py-0.5 bg-erro text-white">Desativada</span>}
-          </div>
-          <div className="text-xs text-marinho/75">
-            {c.nome} {c.email ? `· ${c.email}` : ''} {c.cnpj ? `· ${c.cnpj}` : ''}
-          </div>
-          <div className="text-xs text-marinho/75 mt-0.5">{c.qtd_usuarios} usuário(s) ativo(s) · {c.qtd_orcamentos} orçamento(s)</div>
-        </Link>
-        {modo === null && (
-          <div className="flex gap-2 flex-wrap">
-            <button type="button" className={botao} onClick={() => { setModo('editar'); setErro(''); setAviso(''); }}><Pencil size={15} /> Editar</button>
-            {desativada ? (
-              <button type="button" disabled={carregando} className={botao} onClick={() => enviar({ acao: 'reativar' }, (d) => `Imobiliária reativada. ${d.usuarios_liberados || 0} usuário(s) com acesso de volta.`)}><Power size={15} /> Reativar</button>
-            ) : (
-              <button type="button" className={`${botao} text-erro border-erro/40`} onClick={() => { setModo('desativar'); setErro(''); setAviso(''); }}><PowerOff size={15} /> Desativar</button>
-            )}
-          </div>
-        )}
-      </div>
-
+    <Linha href={`/master/clientes/${c.id}`} titulo={c.nome_empresa} sub={[c.nome, c.cnpj].filter(Boolean).join(', ')} quem={c.email || 'Sem e-mail'} info={`${c.qtd_usuarios} usuário(s) ativo(s)`} valor={`${c.qtd_orcamentos} orçam.`}
+      larguraAcoes="190px" acoes={modo === null ? <>
+        <button type="button" className={botao} onClick={() => { setModo('editar'); setErro(''); setAviso(''); }}>Editar</button>
+        {desativada
+          ? <button type="button" disabled={carregando} className={botao} onClick={() => enviar({ acao: 'reativar' }, (d) => `Imobiliária reativada. ${d.usuarios_liberados || 0} usuário(s) com acesso de volta.`)}>Reativar</button>
+          : <button type="button" className={botao} onClick={() => { setModo('desativar'); setErro(''); setAviso(''); }}>Desativar</button>}
+      </> : null}>
       {modo === 'editar' && (
-        <form onSubmit={(e) => { e.preventDefault(); enviar({ acao: 'editar', ...form }, () => 'Cadastro atualizado.'); }} className="mt-3 grid sm:grid-cols-2 gap-3 bg-papel/60 border border-linha rounded-lg p-3">
+        <form onSubmit={(e) => { e.preventDefault(); enviar({ acao: 'editar', ...form }, () => 'Cadastro atualizado.'); }} className="pb-5 grid sm:grid-cols-2 gap-3 max-w-3xl">
           <label className="block text-xs text-marinho/75">Nome da imobiliária
             <input value={form.nome_empresa} onChange={set('nome_empresa')} required className="mt-1 w-full border border-linha-forte rounded px-3 py-2 bg-white text-sm text-marinho" />
           </label>
@@ -85,7 +69,7 @@ function Linha({ c }) {
       )}
 
       {modo === 'desativar' && (
-        <div className="mt-3 bg-erro/5 border border-erro/30 rounded-lg p-3 text-sm space-y-3">
+        <div className="pb-5 text-sm space-y-3 max-w-3xl">
           <div>
             Desativar <b>{c.nome_empresa}</b>?
             <ul className="list-disc ml-5 mt-1 text-marinho/75 space-y-0.5">
@@ -97,13 +81,13 @@ function Linha({ c }) {
           </div>
           <div className="flex gap-2 justify-end">
             <button type="button" className={botao} onClick={() => setModo(null)}>Cancelar</button>
-            <button disabled={carregando} onClick={() => enviar({ acao: 'desativar' }, (d) => `Imobiliária desativada. ${d.usuarios_bloqueados || 0} usuário(s) bloqueado(s).`)} className="bg-erro text-white text-sm font-semibold rounded-lg px-4 py-1.5 disabled:opacity-50">{carregando ? 'Desativando…' : 'Sim, desativar'}</button>
+            <button disabled={carregando} onClick={() => enviar({ acao: 'desativar' }, (d) => `Imobiliária desativada. ${d.usuarios_bloqueados || 0} usuário(s) bloqueado(s).`)} className="btn btn-perigo">{carregando ? 'Desativando…' : 'Sim, desativar'}</button>
           </div>
         </div>
       )}
 
-      {erro && <div className="mt-2 text-xs bg-erro/10 border border-erro text-erro px-3 py-2 rounded">{erro}</div>}
-      {aviso && <div className="mt-2 text-xs text-sucesso">{aviso}</div>}
-    </div>
+      {erro && <div role="alert" className="pb-4 text-sm font-semibold text-erro">{erro}</div>}
+      {aviso && <div role="status" className="pb-4 text-sm text-sucesso">{aviso}</div>}
+    </Linha>
   );
 }

@@ -139,7 +139,7 @@ export default function BuscaRapida({ role }) {
               {termo.length < 2 && !acoes.length && <div className="px-4 py-3 text-sm text-marinho/75">Digite pelo menos 2 letras.</div>}
               {secoes.map((s) => (
                 <div key={s.titulo} role="group" aria-label={s.titulo}>
-                  <div className="px-4 pt-2.5 pb-1 text-xs font-semibold uppercase tracking-wide text-marinho/75">{s.titulo}</div>
+                  <div className="px-4 pt-2.5 pb-1 text-xs font-semibold text-marinho/75">{s.titulo}</div>
                   {s.itens.map((i) => {
                     indice += 1;
                     const meu = indice;

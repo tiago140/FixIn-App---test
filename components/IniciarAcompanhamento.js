@@ -22,7 +22,7 @@ export default function IniciarAcompanhamento({ orcamentoId, acomp }) {
     <div className="card rounded-xl p-5 flex flex-wrap items-center justify-between gap-3">
       <div>
         <div className="font-semibold text-sm">Acompanhamento da obra</div>
-        <p className="text-xs text-marinho/75 mt-0.5">{acomp ? `${ETAPA_LABEL[acomp.etapa]} · ${acomp.percentual}% concluído` : 'Quando a obra começar, abra o acompanhamento para lançar fotos, etapas e enviar o link ao locador.'}</p>
+        <p className="text-xs text-marinho/75 mt-0.5">{acomp ? `${ETAPA_LABEL[acomp.etapa]}, ${acomp.percentual}% concluído` : 'Quando a obra começar, abra o acompanhamento para lançar fotos, etapas e enviar o link ao locador.'}</p>
         {erro && <p className="text-xs text-erro mt-1">{erro}</p>}
       </div>
       {acomp

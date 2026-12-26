@@ -53,16 +53,16 @@ export default function PopupNovidades({ endpoint = '/api/prestador/novidades', 
   if (!item) return null;
   return (
     <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
-      <div className="w-full max-w-sm rounded-2xl bg-white shadow-xl overflow-hidden">
+      <div className="w-full max-w-sm rounded-xl bg-white shadow-xl overflow-hidden">
         <div className={`${COR[item.cor] || 'bg-marinho'} text-white px-5 py-4 flex items-center gap-3`}><Bell size={22} /><div className="font-semibold text-lg leading-tight">{item.titulo}</div></div>
         <div className="p-5 space-y-4">
           <p className="text-sm text-marinho/80">{item.texto}</p>
           {msg && <p className="text-sm text-erro">{msg}</p>}
           {fila.length > 1 && <p className="text-xs text-marinho/75">Mais {fila.length - 1} aviso{fila.length > 2 ? 's' : ''} na fila.</p>}
           <div className="flex gap-2">
-            {item.aceitarId && <button type="button" disabled={enviando} onClick={() => aceitar(item)} className="flex-1 rounded-full bg-verde text-white py-3 text-sm font-semibold disabled:opacity-60">{enviando ? 'Aceitando…' : 'Aceitar'}</button>}
-            <button type="button" onClick={() => dispensar(item, true)} className={`flex-1 rounded-full py-3 text-sm font-semibold ${item.aceitarId ? 'border border-marinho text-marinho' : 'bg-marinho text-white'}`}>{item.aceitarId ? 'Ver detalhes' : 'Abrir'}</button>
-            <button type="button" onClick={() => dispensar(item, false)} className="rounded-full border border-linha px-5 py-3 text-sm">Depois</button>
+            {item.aceitarId && <button type="button" disabled={enviando} onClick={() => aceitar(item)} className="flex-1 btn btn-primario">{enviando ? 'Aceitando…' : 'Aceitar'}</button>}
+            <button type="button" onClick={() => dispensar(item, true)} className={`flex-1 btn ${item.aceitarId ? 'btn-secundario' : 'btn-primario'}`}>{item.aceitarId ? 'Ver detalhes' : 'Abrir'}</button>
+            <button type="button" onClick={() => dispensar(item, false)} className="btn btn-secundario">Depois</button>
           </div>
         </div>
       </div>

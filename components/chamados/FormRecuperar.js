@@ -20,7 +20,7 @@ export default function FormRecuperar() {
       <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
       <input value={contato} onChange={(e) => setContato(e.target.value)} required maxLength={200} className="w-full border border-linha-forte rounded-md px-3 py-2 text-sm" />
       <label className="text-sm font-semibold text-marinho">Código de acesso (6 caracteres)</label>
-      <input value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} maxLength={7} placeholder="Ex.: K7M-3QX" className="w-full border border-linha-forte rounded-md px-3 py-2 text-sm font-mono tracking-widest" />
+      <input value={codigo} onChange={(e) => setCodigo(e.target.value.toUpperCase())} maxLength={7} placeholder="Ex.: K7M-3QX" className="w-full border border-linha-forte rounded-md px-3 py-2 text-sm font-mono" />
       <p className="text-xs text-marinho/75">Com o código, o chamado abre na hora. Sem o código, enviamos o link para o e-mail cadastrado.</p>
       {erro && <p className="text-sm text-erro">{erro}</p>}
       {msg && <p className="text-sm text-sucesso font-semibold">{msg}</p>}

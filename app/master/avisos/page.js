@@ -18,7 +18,6 @@ export default async function AvisosPage() {
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
       <PageHeader
-        icone="avisos"
         titulo="Avisos"
         subtitulo="O que está esperando por você. Use Abrir para resolver e Já vi para tirar da lista."
       />

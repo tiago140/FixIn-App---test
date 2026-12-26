@@ -3,6 +3,7 @@ import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
 import PageHeader from '@/components/PageHeader';
 import { MASTER_TABS } from '@/lib/navTabs';
+import { Grupo, Linha, Vazio } from '@/components/Lista';
 import NovoCatalogoItemForm from '@/components/NovoCatalogoItemForm';
 import { fmtBRL } from '@/lib/format';
 
@@ -19,28 +20,21 @@ export default async function CatalogoPage() {
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
       <PageHeader
-        icone="catalogo"
         titulo="Catálogo de itens"
         subtitulo="Valores de referência de mão de obra e material, reutilizáveis em qualquer orçamento"
       />
 
       <NovoCatalogoItemForm />
 
-      {!itens || itens.length === 0 ? (
-        <div className="border border-dashed border-linha p-8 text-center text-marinho/75">Nenhum item cadastrado ainda.</div>
-      ) : (
-        itens.map((it) => (
-          <div key={it.id} className="py-2.5 border-b border-linha flex justify-between text-sm">
-            <div>
-              <span className="text-marinho/75">{it.ambiente} · </span>
-              <span className="font-medium">{it.servico}</span>
-            </div>
-            <div className="font-mono text-marinho/75">
-              MO {fmtBRL(it.mo_padrao)} · MA {fmtBRL(it.ma_padrao)}
-            </div>
-          </div>
-        ))
-      )}
+      {!itens?.length && <Vazio>Nenhum item cadastrado ainda.</Vazio>}
+      {[...new Set((itens || []).map((i) => i.ambiente))].map((amb) => {
+        const ls = itens.filter((i) => i.ambiente === amb);
+        return (
+          <Grupo key={amb} titulo={amb || 'Sem ambiente'} qtd={ls.length}>
+            {ls.map((it) => <Linha key={it.id} titulo={it.servico} info={`Mão de obra ${fmtBRL(it.mo_padrao)}`} valor={fmtBRL(Number(it.mo_padrao || 0) + Number(it.ma_padrao || 0))} quem={`Material ${fmtBRL(it.ma_padrao)}`} />)}
+          </Grupo>
+        );
+      })}
     </AppShell>
   );
 }

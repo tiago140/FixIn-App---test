@@ -41,12 +41,11 @@ export default async function AcessosPage() {
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
       <PageHeader
-        icone="acessos"
         titulo="Equipe e acessos"
-        subtitulo="Cada pessoa com o seu próprio login — a Auditoria mostra quem fez o quê"
+        subtitulo="Cada pessoa com o seu próprio login. A Auditoria mostra quem fez o quê"
         direita={
           <>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {profile.dono && (
             <Link href="/master/acessos/novo?tipo=master" className="btn btn-primario">
               Novo funcionário

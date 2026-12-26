@@ -13,7 +13,6 @@ export default async function NovoClientePage() {
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
       <PageHeader
-        icone="clientes"
         titulo="Nova imobiliária"
       />
       <NovoClienteForm />

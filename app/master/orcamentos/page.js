@@ -33,14 +33,13 @@ export default async function OrcamentosPage() {
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
       <PageHeader
-        icone="kanban"
         titulo="Orçamentos"
-        subtitulo="Toque num cartão para abrir. Use as setinhas do cartão para mudar de etapa."
+        subtitulo="Toque num cartão para abrir. Para mudar de etapa, arraste ou use os botões."
         direita={
           <>
         <div className="flex gap-2">
           <Link href="/master/orcamentos/novo?tipo=manutencao" className="border border-linha text-sm font-semibold px-3 py-2 rounded">
-            + Manutenção
+            Manutenção
           </Link>
           <Link href="/master/orcamentos/novo" className="btn btn-primario">
             Novo

@@ -63,7 +63,7 @@ export default function CadastroPrestadorForm() {
           <div className="flex flex-wrap gap-2">
             {AREAS_SERVICO.map((a) => {
               const on = f.areas.includes(a);
-              return <button key={a} type="button" onClick={() => setF((x) => ({ ...x, areas: on ? x.areas.filter((y) => y !== a) : [...x.areas, a] }))} className={`rounded-full px-3.5 py-2 text-sm border ${on ? 'bg-marinho text-white border-marinho' : 'border-linha bg-white'}`}>{a}</button>;
+              return <button key={a} type="button" onClick={() => setF((x) => ({ ...x, areas: on ? x.areas.filter((y) => y !== a) : [...x.areas, a] }))} className={`rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap ${on ? 'bg-marinho/10 text-marinho' : 'text-marinho/75 hover:text-marinho'}`}>{a}</button>;
             })}
           </div>
         </div>

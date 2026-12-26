@@ -15,7 +15,7 @@ export default async function Page() {
   
   return (
     <AppShell profile={profile} tabs={imobiliariaTabs(profile)} homeHref="/imobiliaria/dashboard">
-      <PageHeader icone="chamados" titulo="Novo chamado" etiqueta={profile.empresa} direita={<Link href="/imobiliaria/chamados" className="text-sm underline text-marinho">← Voltar</Link>} />
+      <PageHeader titulo="Novo chamado" etiqueta={profile.empresa} direita={<Link href="/imobiliaria/chamados" className="text-sm underline text-marinho">Voltar</Link>} />
       <NovoChamadoForm clientes={null} base="/imobiliaria/chamados" />
     </AppShell>
   );

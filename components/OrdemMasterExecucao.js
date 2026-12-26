@@ -80,7 +80,7 @@ export default function OrdemMasterExecucao({ os, linkAtual = null, telefone = '
       )}
 
       {os.status === 'conclusao_pendente' && !reprovando && (
-        <div className="card p-4 rounded-xl border-l-4 border-l-alerta space-y-3">
+        <div className="card p-4 rounded-xl space-y-3">
           <p className="text-sm font-semibold">O prestador enviou a conclusão. Confira as fotos e decida.</p>
           <div className="flex flex-wrap gap-2">
             <button disabled={ocupado} onClick={aprovar} className="btn btn-primario items-center gap-2 disabled:opacity-50 !inline-flex"><CheckCircle2 size={16} /> Aprovar</button>
@@ -90,7 +90,7 @@ export default function OrdemMasterExecucao({ os, linkAtual = null, telefone = '
       )}
 
       {reprovando && (
-        <div className="card p-4 rounded-xl border-l-4 border-l-erro space-y-3">
+        <div className="card p-4 rounded-xl space-y-3">
           <p className="text-sm font-semibold">O que precisa ser ajustado?</p>
           <textarea rows={4} value={motivo} onChange={(e) => setMotivo(e.target.value)} className={ent} placeholder="Descreva o problema: o que está errado e onde." />
           <div>

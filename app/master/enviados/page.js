@@ -1,9 +1,9 @@
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
 import AppShell from '@/components/AppShell';
 import PageHeader from '@/components/PageHeader';
+import { Grupo, Linha, Filtros, Vazio } from '@/components/Lista';
 import StatusTag from '@/components/StatusTag';
 import { MASTER_TABS } from '@/lib/navTabs';
 import { intervalo, inicioSP, fimSP } from '@/lib/periodos';
@@ -53,9 +53,6 @@ export default async function EnviadosPage({ searchParams }) {
 
   const resFiltrados = new Map(linhas.map(({ o, r }) => [o.id, r]));
   const pessoas = contarPorPessoa(resFiltrados);
-  const nFeitos = linhas.length;
-  const nEnviados = linhas.filter(({ r }) => r.enviadoEm).length;
-  const soma = linhas.reduce((s, l) => s + l.total, 0);
 
   const url = (extra) => {
     const q = new URLSearchParams();
@@ -64,76 +61,38 @@ export default async function EnviadosPage({ searchParams }) {
     if (u) q.set('u', u); if (c) q.set('c', c); if (s) q.set('so', s);
     return `/master/enviados?${q}`;
   };
-  const chip = (ativo) => `text-sm rounded-full px-3.5 py-1.5 border ${ativo ? 'bg-marinho text-white border-marinho' : 'bg-white border-linha text-marinho/75'}`;
 
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
-      <PageHeader icone="enviados" titulo="Orçamentos feitos e enviados" subtitulo={`${de === ate ? dm(de) : `${dm(de)} a ${dm(ate)}`} · por dia, semana ou mês, e quem fez cada um`} />
+      <PageHeader titulo="Orçamentos feitos e enviados" subtitulo={`${de === ate ? dm(de) : `${dm(de)} a ${dm(ate)}`}, e quem fez cada um`} />
 
-      <div className="card rounded-xl p-4 mb-5 space-y-3">
-        <div className="flex flex-wrap gap-2">
-          {PERIODOS.map(([v, l]) => <Link key={v} href={url({ p: v })} className={chip(!personalizado && p === v)}>{l}</Link>)}
-        </div>
-        <form className="flex flex-wrap items-end gap-3 text-xs text-marinho/75" action="/master/enviados">
-          <label>De <input type="date" name="de" defaultValue={de} className="block border border-linha-forte rounded-lg px-2 py-1.5 bg-white text-sm text-marinho" /></label>
-          <label>Até <input type="date" name="ate" defaultValue={ate} className="block border border-linha-forte rounded-lg px-2 py-1.5 bg-white text-sm text-marinho" /></label>
-          {quem && <input type="hidden" name="u" value={quem} />}{cli && <input type="hidden" name="c" value={cli} />}{so && <input type="hidden" name="so" value={so} />}
-          <button className="border border-linha rounded-lg px-3 py-1.5 text-sm text-marinho bg-white">Ver período</button>
-        </form>
-        <div className="flex flex-wrap gap-2 items-center">
-          <span className="text-xs text-marinho/75">Quem fez</span>
-          <Link href={url({ u: '' })} className={chip(!quem)}>Todos</Link>
-          {(equipe || []).map((e) => <Link key={e.id} href={url({ u: e.id })} className={chip(quem === e.id)}>{(e.nome_completo || '').split(' ')[0]}</Link>)}
-        </div>
-        <div className="flex flex-wrap gap-2 items-center">
-          <span className="text-xs text-marinho/75">Mostrar</span>
-          <Link href={url({ so: '' })} className={chip(!so)}>Feitos e enviados</Link>
-          <Link href={url({ so: 'enviados' })} className={chip(so === 'enviados')}>Só enviados</Link>
-          <form action="/master/enviados" className="ml-auto flex gap-2 items-center">
-            {personalizado ? <><input type="hidden" name="de" value={de} /><input type="hidden" name="ate" value={ate} /></> : <input type="hidden" name="p" value={p} />}
-            {quem && <input type="hidden" name="u" value={quem} />}{so && <input type="hidden" name="so" value={so} />}
-            <select name="c" defaultValue={cli} className="border border-linha-forte rounded-lg px-2 py-1.5 bg-white text-sm"><option value="">Todas as imobiliárias</option>{(clientes || []).map((c) => <option key={c.id} value={c.id}>{c.nome_empresa}</option>)}</select>
-            <button className="border border-linha rounded-lg px-3 py-1.5 text-sm bg-white">Filtrar</button>
-          </form>
-        </div>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 mb-4">
+        <Filtros className="" rotulo="Quando" itens={PERIODOS.map(([v, l]) => [url({ p: v }), l, !personalizado && p === v])} />
+        <Filtros className="" rotulo="Mostrar" itens={[[url({ so: '' }), 'Feitos e enviados', !so], [url({ so: 'enviados' }), 'Só enviados', so === 'enviados']]} />
       </div>
+      <form className="flex flex-wrap items-end gap-3 text-xs text-marinho/75 mb-8" action="/master/enviados">
+        <label>De<input type="date" name="de" defaultValue={de} className="mt-1 block border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm text-marinho" /></label>
+        <label>Até<input type="date" name="ate" defaultValue={ate} className="mt-1 block border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm text-marinho" /></label>
+        <label>Quem fez<select name="u" defaultValue={quem} className="mt-1 block border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm text-marinho"><option value="">Todos</option>{(equipe || []).map((e) => <option key={e.id} value={e.id}>{e.nome_completo}</option>)}</select></label>
+        <label>Imobiliária<select name="c" defaultValue={cli} className="mt-1 block max-w-[16rem] border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm text-marinho"><option value="">Todas</option>{(clientes || []).map((c) => <option key={c.id} value={c.id}>{c.nome_empresa}</option>)}</select></label>
+        {so && <input type="hidden" name="so" value={so} />}
+        <button className="btn btn-secundario">Filtrar</button>
+      </form>
 
-      <div className="grid grid-cols-3 gap-3 mb-5">
-        {[['Feitos', nFeitos], ['Enviados', nEnviados], ['Soma dos totais', fmtBRL(soma)]].map(([r, v]) => (
-          <div key={r} className="card rounded-xl p-4"><span className="block text-xs text-marinho/75">{r}</span><span className="block text-2xl font-bold mt-1">{v}</span></div>
-        ))}
-      </div>
+      <Grupo titulo="Por pessoa" qtd={pessoas.length}>
+        {pessoas.map((x) => <Linha key={x.id} titulo={x.nome || 'Não registrado'} info={`${x.feitos} feito(s)`} valor={`${x.enviados} enviado(s)`} />)}
+      </Grupo>
 
-      {pessoas.length > 0 && (
-        <div className="card rounded-xl p-4 mb-5">
-          <h2 className="font-semibold text-sm mb-2">Por pessoa</h2>
-          <ul className="divide-y divide-linha text-sm">
-            {pessoas.map((x) => <li key={x.id} className="py-1.5 flex justify-between gap-3"><span>{x.nome || '—'}</span><span className="text-marinho/75">{x.feitos} feito(s) · <b className="text-marinho">{x.enviados}</b> enviado(s)</span></li>)}
-          </ul>
-        </div>
-      )}
-
-      {linhas.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-linha bg-white p-8 text-center text-marinho/75">Nenhum orçamento feito ou enviado neste período com esses filtros.</div>
-      ) : (
-        <div className="card rounded-xl overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead><tr className="text-left text-xs text-marinho/75 border-b border-linha"><th className="p-3">Orçamento</th><th className="p-3">Imobiliária / endereço</th><th className="p-3 text-right">Total</th><th className="p-3">Feito por</th><th className="p-3">Enviado</th><th className="p-3">Situação</th></tr></thead>
-            <tbody>
-              {linhas.map(({ o, r, total }) => (
-                <tr key={o.id} className="border-b border-linha last:border-0 align-top">
-                  <td className="p-3 font-semibold whitespace-nowrap"><Link href={`/master/orcamentos/${o.id}`} className="underline">{o.numero}</Link></td>
-                  <td className="p-3"><div>{o.clientes?.nome_empresa}</div><div className="text-xs text-marinho/75">{o.endereco}</div></td>
-                  <td className="p-3 text-right whitespace-nowrap">{fmtBRL(total)}</td>
-                  <td className="p-3"><div>{r.feitoPor || '—'}</div><div className="text-xs text-marinho/75">{fmtDataHoraSP(r.feitoEm)}</div></td>
-                  <td className="p-3">{r.enviadoEm ? <><div>{r.enviadoPor || '—'}</div><div className="text-xs text-marinho/75">{fmtDataHoraSP(r.enviadoEm)}</div></> : <span className="text-xs text-alerta">Ainda não enviado</span>}</td>
-                  <td className="p-3"><StatusTag status={o.status} /></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {linhas.length === 0 && <Vazio>Nenhum orçamento feito ou enviado neste período com esses filtros.</Vazio>}
+      {[['Feitos, ainda não enviados', linhas.filter(({ r }) => !r.enviadoEm)], ['Enviados', linhas.filter(({ r }) => r.enviadoEm)]].map(([titulo, ls]) => (
+        <Grupo key={titulo} titulo={titulo} qtd={ls.length} total={ls.reduce((x, l) => x + l.total, 0)}>
+          {ls.map(({ o, r, total }) => (
+            <Linha key={o.id} href={`/master/orcamentos/${o.id}`} titulo={o.endereco || o.numero} sub={`${o.numero}, ${o.clientes?.nome_empresa || ''}`}
+              quem={<><span className="block">Feito por {r.feitoPor || 'não registrado'}, {fmtDataHoraSP(r.feitoEm)}</span>{r.enviadoEm && <span className="block">Enviado por {r.enviadoPor || 'não registrado'}, {fmtDataHoraSP(r.enviadoEm)}</span>}</>}
+              info={<StatusTag status={o.status} />} valor={fmtBRL(total)} />
+          ))}
+        </Grupo>
+      ))}
       <p className="text-xs text-marinho/75 mt-3">“Feito” = alguém gerou o PDF do orçamento; “Enviado” = enviou por e-mail. Horários de Brasília. A semana vai de segunda a domingo.</p>
     </AppShell>
   );

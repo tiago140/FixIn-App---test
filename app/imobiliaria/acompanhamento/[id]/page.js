@@ -28,10 +28,10 @@ export default async function AcompanhamentoDetalheImobiliaria({ params }) {
 
   return (
     <AppShell profile={profile} tabs={imobiliariaTabs(profile)} homeHref="/imobiliaria/dashboard">
-      <Link href="/imobiliaria/acompanhamento" className="text-sm text-marinho/75">← voltar</Link>
+      <Link href="/imobiliaria/acompanhamento" className="text-sm text-marinho/75">Voltar</Link>
       <div className="mt-3">
-        <PageHeader icone="acompanhamento" titulo={`Obra · ${o.numero}`} etiqueta={profile.empresa} subtitulo={o.endereco}
-          direita={<><span className={`text-xs font-semibold rounded-full px-3 py-1 ${ETAPA_COR[a.etapa]}`}>{ETAPA_LABEL[a.etapa]} · {a.percentual}%</span><Link href={`/imobiliaria/orcamentos/${o.id}`} className="text-sm underline text-marinho/75">Ver orçamento</Link></>} />
+        <PageHeader titulo={`Obra, ${o.numero}`} etiqueta={profile.empresa} subtitulo={o.endereco}
+          direita={<><span className={`text-xs font-semibold ${ETAPA_COR[a.etapa]}`}>{ETAPA_LABEL[a.etapa]}, {a.percentual}%</span><Link href={`/imobiliaria/orcamentos/${o.id}`} className="text-sm underline text-marinho/75">Ver orçamento</Link></>} />
       </div>
       <div className="card rounded-xl p-4 mb-6">
         <div className="h-2.5 rounded-full bg-linha overflow-hidden"><div className="h-full bg-verde" style={{ width: `${a.percentual}%` }} /></div>

@@ -57,13 +57,13 @@ export default function DividirOrdens({ orcamentoId, itens, prestadores, ordens 
         {escolhidos.map((id) => (
           <span key={id} className="inline-flex items-center gap-1 rounded-full bg-marinho text-white text-xs font-semibold pl-3 pr-1.5 py-1">{nome(id)}<button type="button" onClick={() => remover(id)} className="px-1" aria-label={`Tirar ${nome(id)}`}>×</button></span>
         ))}
-        <select value="" onChange={(e) => adicionar(e.target.value)} className={ent}><option value="">+ Adicionar prestador</option>{disponiveis.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select>
+        <select value="" onChange={(e) => adicionar(e.target.value)} className={ent}><option value="">Adicionar prestador</option>{disponiveis.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}</select>
       </div>
 
       {escolhidos.length > 0 && (
         <>
           <div className="flex flex-wrap items-center gap-2 rounded-lg bg-papel border border-linha px-3 py-2 text-sm">
-            <b>{marcados.size}</b> item(ns) marcado(s) →
+            <b>{marcados.size}</b> item(ns) marcado(s) para
             <select value={alvo} onChange={(e) => setAlvo(e.target.value)} className={ent}>{escolhidos.map((id) => <option key={id} value={id}>{nome(id)}</option>)}</select>
             <button type="button" onClick={atribuirMarcados} disabled={!marcados.size || !alvo} className="btn btn-primario disabled:opacity-40">Atribuir</button>
             <button type="button" onClick={limparMarcados} disabled={!marcados.size} className="border border-linha rounded-lg px-3 py-1.5 disabled:opacity-40">Tirar atribuição</button>
@@ -79,7 +79,7 @@ export default function DividirOrdens({ orcamentoId, itens, prestadores, ordens 
                     <input type="checkbox" className="mt-1" checked={marcados.has(i.id)} onChange={(e) => marcar(i.id, e.target.checked)} />
                     <span className="flex-1 min-w-0">{i.servico}</span>
                     <span className="text-xs text-marinho/75 whitespace-nowrap">{fmtBRL(custo(i))}</span>
-                    <span className={`text-xs font-semibold rounded-full px-2 py-0.5 whitespace-nowrap ${atrib[i.id] ? 'bg-sucesso/15 text-sucesso' : 'bg-linha text-marinho/75'}`}>{atrib[i.id] ? nome(atrib[i.id]) : 'sem prestador'}</span>
+                    <span className={`text-xs font-semibold whitespace-nowrap ${atrib[i.id] ? 'text-sucesso' : 'text-marinho/75'}`}>{atrib[i.id] ? nome(atrib[i.id]) : 'sem prestador'}</span>
                   </label>
                 ))}
               </div>
@@ -89,7 +89,7 @@ export default function DividirOrdens({ orcamentoId, itens, prestadores, ordens 
           <div className="grid sm:grid-cols-2 gap-3">
             {porPrestador.map((g) => (
               <div key={g.id} className="card rounded-xl p-3 text-sm">
-                <div className="flex justify-between gap-2"><b>{nome(g.id)}</b><span className="text-marinho/75">{g.its.length} item(ns) · {fmtBRL(g.total)}</span></div>
+                <div className="flex justify-between gap-2"><b>{nome(g.id)}</b><span className="text-marinho/75">{g.its.length} item(ns), {fmtBRL(g.total)}</span></div>
                 <textarea value={instr[g.id] || ''} onChange={(e) => setInstr({ ...instr, [g.id]: e.target.value })} rows={2} placeholder="Instruções para este prestador (opcional)" className={`${ent} w-full mt-2`} />
               </div>
             ))}
@@ -102,7 +102,7 @@ export default function DividirOrdens({ orcamentoId, itens, prestadores, ordens 
       {feito && (
         <div className="rounded-lg border border-sucesso/40 bg-sucesso/10 p-3 text-sm">
           <b>Ordens criadas e enviadas aos prestadores:</b>
-          <ul className="mt-1">{feito.map((o) => <li key={o.id}><Link href={`/master/ordens/${o.id}`} className="underline">{o.numero}</Link> · {o.prestador} · {o.itens} item(ns)</li>)}</ul>
+          <ul className="mt-1">{feito.map((o) => <li key={o.id}><Link href={`/master/ordens/${o.id}`} className="underline">{o.numero}</Link>, {o.prestador}, {o.itens} item(ns)</li>)}</ul>
         </div>
       )}
     </div>

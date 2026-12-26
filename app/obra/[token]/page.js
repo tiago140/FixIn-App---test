@@ -3,7 +3,7 @@ import LinhaDoTempoObra from '@/components/LinhaDoTempoObra';
 import { ETAPAS, ETAPA_LABEL, ETAPA_COR, linhaDoTempo } from '@/lib/acompanhamento';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Acompanhamento da obra · FixIn', robots: { index: false, follow: false }, referrer: 'no-referrer' };
+export const metadata = { title: 'Acompanhamento da obra, FixIn', robots: { index: false, follow: false }, referrer: 'no-referrer' };
 
 // Link externo do locador: sem login, sem valores, sem dados do prestador. Notas e fotos ocultas ficam de fora.
 export default async function Obra({ params }) {
@@ -29,9 +29,9 @@ export default async function Obra({ params }) {
     <main className="min-h-screen bg-papel">
       <header className="bg-marinho text-white px-4 py-4"><div className="max-w-2xl mx-auto"><b className="text-2xl">FixIn</b> <span className="text-xs tracking-[0.25em] opacity-80">REFORMAS</span></div></header>
       <div className="max-w-2xl mx-auto px-4 py-6">
-        <p className="text-xs uppercase tracking-wide text-marinho/75">Acompanhamento da obra</p>
+        <p className="text-xs text-marinho/75">Acompanhamento da obra</p>
         <h1 className="text-2xl font-bold mt-1">{o.endereco}</h1>
-        <span className={`inline-block mt-3 text-sm font-semibold rounded-full px-3 py-1 ${ETAPA_COR[a.etapa]}`}>{ETAPA_LABEL[a.etapa]}</span>
+        <span className={`inline-block mt-3 text-sm font-semibold ${ETAPA_COR[a.etapa]}`}>{ETAPA_LABEL[a.etapa]}</span>
 
         <div className="card rounded-xl p-4 mt-5">
           <div className="flex justify-between text-sm mb-2"><b>{a.percentual}% concluído</b><span className="text-marinho/75">Atualizado em {atualizado}</span></div>

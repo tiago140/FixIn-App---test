@@ -10,7 +10,7 @@ export default function LinhaDoTempoOrcamento({ lt }) {
   return (
     <div className="card rounded-xl p-4">
       <div className="flex items-start justify-between gap-3 flex-wrap mb-3">
-        <div className="text-xs uppercase tracking-wide text-marinho/75">Linha do tempo</div>
+        <div className="text-xs text-marinho/75">Linha do tempo</div>
         <div className="text-xs text-marinho/75">{lt.encerrado ? 'Ciclo completo em' : 'Aberto há'} <b className="text-marinho">{plural(lt.totalDias, 'dia', 'dias')}</b></div>
       </div>
 
@@ -29,7 +29,7 @@ export default function LinhaDoTempoOrcamento({ lt }) {
             <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
               <span className="font-semibold text-marinho text-sm">{m.rotulo}</span>
               <span className="text-xs text-marinho/75">{dh(m.quando)}</span>
-              {m.quem && <span className="text-xs text-marinho/75">· {m.quem}{m.papel ? ` (${m.papel})` : ''}</span>}
+              {m.quem && <span className="text-xs text-marinho/75">{m.quem}{m.papel ? ` (${m.papel})` : ''}</span>}
             </div>
             {m.dias != null && (
               <div className="text-xs mt-0.5 text-marinho/75">

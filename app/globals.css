@@ -13,15 +13,10 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Cartão: branco sobre fundo cinza-claro, borda definida e sombra curta */
-.card {
-  background: #fff;
-  border: 1px solid var(--linha);
-  border-radius: .75rem;
-  box-shadow: 0 1px 2px rgba(15,23,42,.06), 0 1px 3px rgba(15,23,42,.08);
-}
-.card-link { transition: border-color .15s, box-shadow .15s; }
-.card-link:hover { border-color: #7B8AA0; box-shadow: 0 2px 4px rgba(15,23,42,.06), 0 4px 12px rgba(15,23,42,.08); }
+/* Seção da página: só um traço em cima, com o texto na mesma margem do título. Coleção vai em components/Lista.js */
+.card { border-top: 1px solid var(--linha); border-radius: 0 !important; padding-left: 0 !important; padding-right: 0 !important; }
+/* A primeira seção já vem logo abaixo do traço do título */
+.page-header + .card, .page-header + :not(ul) > .card:first-child, .page-header + form > :first-child .card:first-child { border-top: 0; padding-top: 0 !important; }
 .app-topbar,
 .app-aside { box-shadow: 0 1px 2px rgba(15,23,42,.05); }
 
@@ -44,17 +39,14 @@ html, body {
 .tag {
   font-size: 0.75rem;
   font-weight: 600;
-  padding: 2px 10px;
-  border-radius: 9999px;
-  letter-spacing: 0;
 }
-.tag-pendente { background: rgba(138,90,0,.12); color: #6B4500; }
-.tag-em_preparacao { background: rgba(29,95,168,.12); color: #174C86; }
-.tag-enviado { background: rgba(29,95,168,.18); color: #143F70; }
-.tag-aprovado { background: rgba(23,112,74,.12); color: #115A3A; }
-.tag-rejeitado { background: rgba(180,35,24,.12); color: #8E1B12; }
-.tag-em_execucao { background: rgba(14,107,122,.12); color: #0A5460; }
-.tag-finalizado { background: rgba(71,85,105,.12); color: #334155; }
+.tag-pendente { color: #6B4500; }
+.tag-em_preparacao { color: #174C86; }
+.tag-enviado { color: #143F70; }
+.tag-aprovado { color: #115A3A; }
+.tag-rejeitado { color: #8E1B12; }
+.tag-em_execucao { color: #0A5460; }
+.tag-finalizado { color: #334155; }
 
 .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
 .cal-head { font-size: .68rem; text-align: center; color: #475569; padding: 4px 0; font-weight: 600; }
@@ -84,14 +76,11 @@ html, body {
   [data-theme="dark"] { --c-ciano:#22D3EE; --c-verde:#34D399; --c-azul:#60A5FA; --c-ambar:#FBBF24; --c-rosa:#FB7185; --c-violeta:#A78BFA; --c-cinza:#94A3B8; --card:#0B1526; --brilho:0%; --p-txt:#F1F5F9; --p-mut:#CBD5E1; --p-trilho:rgba(148,163,184,.22); --paper: #0B1526; --linha: rgba(148,163,184,.24); --foco: #7DB4F5; color-scheme: dark; color: #F1F5F9; }
 
   /* superfícies */
-  [data-theme="dark"] .bg-white,
+  [data-theme="dark"] .bg-white, [data-theme="dark"] .bg-white\/95, [data-theme="dark"] .bg-white\/90,
   [data-theme="dark"] .bg-gray-50,
   [data-theme="dark"] .bg-gray-100,
-  [data-theme="dark"] .bg-\[\#F3F4F0\],
-  [data-theme="dark"] .card { background-color: var(--paper); }
+  [data-theme="dark"] .bg-\[\#F3F4F0\] { background-color: var(--paper); }
   [data-theme="dark"] .bg-gray-200, [data-theme="dark"] .bg-slate-200 { background-color: #1D3050; }
-  [data-theme="dark"] .card { border-color: var(--linha); box-shadow: none; }
-  [data-theme="dark"] .card-link:hover { border-color: #5B7394; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
   [data-theme="dark"] .hover\:bg-papel:hover, [data-theme="dark"] .hover\:bg-marinho\/5:hover { background-color: #19294A; }
   [data-theme="dark"] .bg-papel\/60, [data-theme="dark"] .bg-papel\/50 { background-color: rgba(11,21,38,.6); }
   [data-theme="dark"] .bg-verde-claro { background-color: rgba(52,211,153,.16); }
@@ -146,13 +135,13 @@ html, body {
   [data-theme="dark"] .btn-primario:hover { background: #1B6B45; }
 
   /* etiquetas de status */
-  [data-theme="dark"] .tag-pendente { background: rgba(251,191,36,.18); color: #FDE68A; }
-  [data-theme="dark"] .tag-em_preparacao { background: rgba(96,165,250,.18); color: #BFDBFE; }
-  [data-theme="dark"] .tag-enviado { background: rgba(96,165,250,.24); color: #DBEAFE; }
-  [data-theme="dark"] .tag-aprovado { background: rgba(52,211,153,.18); color: #A7F3D0; }
-  [data-theme="dark"] .tag-rejeitado { background: rgba(251,113,133,.18); color: #FECDD3; }
-  [data-theme="dark"] .tag-em_execucao { background: rgba(34,211,238,.18); color: #A5F3FC; }
-  [data-theme="dark"] .tag-finalizado { background: rgba(148,163,184,.22); color: #E2E8F0; }
+  [data-theme="dark"] .tag-pendente { color: #FDE68A; }
+  [data-theme="dark"] .tag-em_preparacao { color: #BFDBFE; }
+  [data-theme="dark"] .tag-enviado { color: #DBEAFE; }
+  [data-theme="dark"] .tag-aprovado { color: #A7F3D0; }
+  [data-theme="dark"] .tag-rejeitado { color: #FECDD3; }
+  [data-theme="dark"] .tag-em_execucao { color: #A5F3FC; }
+  [data-theme="dark"] .tag-finalizado { color: #E2E8F0; }
 
   /* calendário */
   [data-theme="dark"] .cal-head, [data-theme="dark"] .cal-num { color: #C9D5E3; }

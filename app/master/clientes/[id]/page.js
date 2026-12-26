@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
 import PageHeader from '@/components/PageHeader';
+import { Grupo, Linha, Vazio } from '@/components/Lista';
 import StatusTag from '@/components/StatusTag';
 import { MASTER_TABS } from '@/lib/navTabs';
 import { fmtBRL, fmtDate, calcularTotalComMargem } from '@/lib/format';
@@ -26,33 +27,18 @@ export default async function ClienteDetalhePage({ params }) {
 
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
-      <Link href="/master/clientes" className="text-sm text-marinho/75">← voltar</Link>
+      <Link href="/master/clientes" className="text-sm text-marinho/75">Voltar</Link>
 
       <PageHeader
-        icone="clientes"
         titulo={cliente.nome_empresa}
-        subtitulo={`${cliente.nome} ${cliente.email ? `· ${cliente.email}` : ''} ${cliente.cnpj ? `· CNPJ ${cliente.cnpj}` : ''}`}
-        direita={cliente.ativo === false ? <span className="text-sm font-bold uppercase tracking-wide rounded-lg px-3 py-1.5 bg-erro text-white">Desativada</span> : null}
+        subtitulo={[cliente.nome, cliente.email, cliente.cnpj && `CNPJ ${cliente.cnpj}`].filter(Boolean).join(', ')}
+        direita={cliente.ativo === false ? <span className="text-sm font-bold rounded-lg px-3 py-1.5 bg-erro text-white">Desativada</span> : null}
       />
 
-      <h2 className="font-semibold text-xl mb-2">Orçamentos ({orcamentos.length})</h2>
-      {orcamentos.length === 0 ? (
-        <div className="border border-dashed border-linha p-8 text-center text-marinho/75">Nenhum orçamento ainda.</div>
-      ) : (
-        orcamentos.map((o) => (
-          <Link key={o.id} href={`/master/orcamentos/${o.id}`} className="flex items-center justify-between py-3 border-b border-linha hover:bg-papel">
-            <div>
-              <span className="block text-xs font-mono text-marinho/75">{o.numero}</span>
-              <span className="font-semibold">{o.endereco}</span>
-              <div className="text-xs text-marinho/75">{fmtDate(o.criado_em)}</div>
-            </div>
-            <div className="text-right">
-              <StatusTag status={o.status} />
-              <div className="font-mono font-semibold mt-1">{fmtBRL(o.total)}</div>
-            </div>
-          </Link>
-        ))
-      )}
+      {orcamentos.length === 0 && <Vazio>Nenhum orçamento ainda.</Vazio>}
+      <Grupo titulo="Orçamentos" qtd={orcamentos.length}>
+        {orcamentos.map((o) => <Linha key={o.id} href={`/master/orcamentos/${o.id}`} titulo={o.endereco} sub={`${o.numero}, ${fmtDate(o.criado_em)}`} info={<StatusTag status={o.status} />} valor={fmtBRL(o.total)} />)}
+      </Grupo>
     </AppShell>
   );
 }

@@ -48,7 +48,7 @@ export default function NotasFiscaisOS({ os, notas }) {
         <ul className="space-y-2">
           {notas.map((n) => (
             <li key={n.id} className="flex items-center justify-between gap-2 text-sm border border-linha rounded-lg px-3 py-2">
-              <a href={urlArquivo('ordens-arquivos', n.path)} target="_blank" rel="noreferrer" className="flex items-center gap-2 min-w-0 hover:underline"><FileText size={16} /> <span className="truncate">{n.numero ? `NF ${n.numero}` : n.nome_arquivo || 'Nota fiscal'}{n.valor ? ` · ${fmtBRL(n.valor)}` : ''}</span></a>
+              <a href={urlArquivo('ordens-arquivos', n.path)} target="_blank" rel="noreferrer" className="flex items-center gap-2 min-w-0 hover:underline"><FileText size={16} /> <span className="truncate">{n.numero ? `NF ${n.numero}` : n.nome_arquivo || 'Nota fiscal'}{n.valor ? `, ${fmtBRL(n.valor)}` : ''}</span></a>
               {os.status !== 'paga' && <button type="button" onClick={() => remover(n.id)} className="text-erro" aria-label="Remover"><Trash2 size={15} /></button>}
             </li>
           ))}

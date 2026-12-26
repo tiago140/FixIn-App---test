@@ -1,14 +1,12 @@
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
 import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
 import PageHeader from '@/components/PageHeader';
 import { MASTER_TABS } from '@/lib/navTabs';
+import { Conta } from '@/components/financeiro/Financeiro';
+import { Grupo, Linha } from '@/components/Lista';
 import ToggleAtraso from '@/components/ToggleAtraso';
 import { GraficoBarrasClientes, GraficoBarrasAprovadoReprovado } from '@/components/DashboardCharts';
-import { CheckCircle2, Wallet, AlertTriangle, XCircle, Percent } from 'lucide-react';
-import KpiCard from '@/components/KpiCard';
-import { Rosca } from '@/components/Graficos';
 import { PAGAMENTO_CLIENTE_LABEL, fmtBRL, calcularTotalComMargem, calcularTotalItens, estaAtrasado } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
@@ -32,7 +30,6 @@ export default async function ResultadosPage() {
   const reprovados = comTotal.filter((o) => o.status === 'rejeitado');
 
   const totalAprovadoGeral = aprovados.reduce((a, o) => a + o.total, 0);
-  const totalReprovadoGeral = reprovados.reduce((a, o) => a + o.total, 0);
   const totalPagoGeral = aprovados.reduce((a, o) => a + (Number(o.valor_pago) || 0), 0);
   const margemGeral = aprovados.reduce((a, o) => a + (o.total - o.base), 0);
   const atrasadosGeral = comTotal.filter(estaAtrasado);
@@ -51,121 +48,47 @@ export default async function ResultadosPage() {
     { tipo: 'Manutenção', Aprovado: aprovados.filter((o) => o.tipo === 'manutencao').reduce((a, o) => a + o.total, 0), Reprovado: reprovados.filter((o) => o.tipo === 'manutencao').reduce((a, o) => a + o.total, 0) },
   ];
 
+  const porCliente = (clientes || []).map((c) => {
+    const os = aprovados.filter((o) => o.cliente_id === c.id);
+    return { c, qtd: os.length, reprovadosQtd: reprovados.filter((o) => o.cliente_id === c.id).length, total: os.reduce((a, o) => a + o.total, 0), pago: os.reduce((a, o) => a + (Number(o.valor_pago) || 0), 0), atrasados: os.filter(estaAtrasado).length };
+  }).sort((a, b) => b.total - a.total);
+
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
       <PageHeader
-        icone="painel"
         titulo="Resultados"
         subtitulo="Totais aprovados, margem interna e desempenho por serviço e por imobiliária"
       />
 
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
-        <KpiCard icone={CheckCircle2} cor="#17704A" num={fmtBRL(totalAprovadoGeral)} lbl="Aprovado" />
-        <KpiCard icone={Wallet} cor="#1D5FA8" num={fmtBRL(totalAprovadoGeral - totalPagoGeral)} lbl="A receber" />
-        <KpiCard icone={AlertTriangle} cor={atrasadosGeral.length ? '#B42318' : '#475569'} num={String(atrasadosGeral.length)} lbl="Em atraso" />
-        <KpiCard icone={XCircle} cor="#B42318" num={fmtBRL(totalReprovadoGeral)} lbl="Reprovado" />
-        <KpiCard icone={Percent} cor="#182F50" num={fmtBRL(margemGeral)} lbl="Margem FixIn (só aqui)" />
-      </div>
-
-      <div className="card rounded-xl p-5 mb-6">
-        <h3 className="font-semibold text-marinho mb-0.5">Dos orçamentos aprovados: quanto já caiu</h3>
-        <p className="text-xs text-marinho/75 mb-3">Recebido e o que ainda falta receber</p>
-        <Rosca altura={170} centroTitulo="aprovado" dados={[
-          { nome: 'Já recebido', valor: totalPagoGeral, cor: '#17704A' },
-          { nome: 'Falta receber', valor: Math.max(0, totalAprovadoGeral - totalPagoGeral), cor: '#8A5A00' },
-        ]} />
-      </div>
-
-      <div className="grid xl:grid-cols-2 gap-5 mb-8">
-        <div className="card p-6">
-          <h3 className="font-semibold text-base mb-3">Valor aprovado por imobiliária</h3>
+      <div className="grid lg:grid-cols-[300px_minmax(0,1fr)_minmax(0,1fr)] gap-x-12 gap-y-8 items-start mb-10">
+        <Conta linhas={[{ nome: 'Aprovado', valor: totalAprovadoGeral, nota: `margem FixIn de ${fmtBRL(margemGeral)}, só aqui` }, { nome: 'Já recebido', valor: -totalPagoGeral }]}
+          total={{ nome: 'Falta receber', nota: atrasadosGeral.length ? `${atrasadosGeral.length} em atraso` : 'nada em atraso', valor: totalAprovadoGeral - totalPagoGeral }} />
+        <section>
+          <h2 className="text-sm font-semibold text-marinho mb-3">Valor aprovado por imobiliária</h2>
           <GraficoBarrasClientes dados={dadosBarrasClientes} />
-        </div>
-        <div className="card p-6">
-          <h3 className="font-semibold text-base mb-3">Aprovado x reprovado por tipo</h3>
+        </section>
+        <section>
+          <h2 className="text-sm font-semibold text-marinho mb-3">Aprovado e reprovado por tipo</h2>
           <GraficoBarrasAprovadoReprovado dados={dadosAprovadoReprovado} />
-        </div>
+        </section>
       </div>
 
-      <h2 className="font-semibold text-xl mb-3">Por imobiliária</h2>
-      <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
-      {(clientes || []).map((c) => {
-        const os = aprovados.filter((o) => o.cliente_id === c.id);
-        const reprovadosCliente = reprovados.filter((o) => o.cliente_id === c.id);
-        const totalAprovado = os.reduce((a, o) => a + o.total, 0);
-        const totalPago = os.reduce((a, o) => a + (Number(o.valor_pago) || 0), 0);
-        const pendente = Math.max(0, totalAprovado - totalPago);
-        const atrasadosCliente = os.filter(estaAtrasado);
-        const pct = totalAprovado > 0 ? Math.min(100, (totalPago / totalAprovado) * 100) : 0;
-        return (
-          <div key={c.id} className="card rounded-xl p-4">
-            <Link href={`/master/clientes/${c.id}`} className="font-semibold text-marinho hover:underline">{c.nome_empresa}</Link>
-            <div className="text-xs text-marinho/75 mb-3">
-              {os.length} aprovado(s) · {reprovadosCliente.length} reprovado(s)
-              {atrasadosCliente.length ? <span className="text-erro font-semibold"> · {atrasadosCliente.length} em atraso</span> : ''}
-            </div>
-            <div className="text-xl font-bold text-marinho">{fmtBRL(totalAprovado)}</div>
-            <div className="h-2 rounded-full bg-marinho/10 overflow-hidden my-2"><div className="h-2 bg-sucesso rounded-full" style={{ width: `${pct}%` }} /></div>
-            <div className="flex justify-between text-xs">
-              <span className="text-sucesso font-semibold">Pago {fmtBRL(totalPago)}</span>
-              <span className={pendente > 0 ? 'text-erro font-semibold' : 'text-marinho/75'}>Pendente {fmtBRL(pendente)}</span>
-            </div>
-          </div>
-        );
-      })}
-      </div>
+      <Grupo titulo="Por imobiliária" qtd={porCliente.length} total={totalAprovadoGeral}>
+        {porCliente.map(({ c, qtd, reprovadosQtd, total, pago, atrasados }) => (
+          <Linha key={c.id} href={`/master/clientes/${c.id}`} titulo={c.nome_empresa} sub={`${qtd} aprovado(s), ${reprovadosQtd} reprovado(s)`}
+            quem={`Pago ${fmtBRL(pago)}, falta ${fmtBRL(Math.max(0, total - pago))}`} info={atrasados ? <span className="font-semibold text-erro">{atrasados} em atraso</span> : ''} valor={fmtBRL(total)} />
+        ))}
+      </Grupo>
 
-      <h2 className="font-semibold text-xl mb-3 mt-8">Aprovados: marcar atraso</h2>
-      {aprovados.length === 0 && <div className="border border-dashed border-linha p-8 text-center text-marinho/75">Nenhum orçamento aprovado ainda.</div>}
-      {aprovados.map((o) => {
-        const pend = Math.max(0, o.total - (o.valor_pago || 0));
-        return (
-          <div key={o.id} className="flex justify-between items-center py-3 border-b border-linha gap-2 flex-wrap">
-            <div>
-              <div className="text-xs font-mono text-marinho/75">
-                <Link href={`/master/orcamentos/${o.id}`} className="hover:underline">{o.numero}</Link> ·{' '}
-                <Link href={`/master/clientes/${o.cliente_id}`} className="hover:underline">{o.clientes?.nome_empresa}</Link>
-              </div>
-              <Link href={`/master/orcamentos/${o.id}`} className="font-semibold hover:underline">{o.endereco}</Link>
-              <div className="text-xs text-marinho/75">
-                Total {fmtBRL(o.total)} · Pago {fmtBRL(o.valor_pago || 0)} · Pendente {fmtBRL(pend)}
-                {' · '}
-                <span className={o.pagamento_cliente_status === 'pago_total' ? 'text-sucesso font-semibold' : o.pagamento_cliente_status === 'entrada_paga' ? 'text-info font-semibold' : ''}>
-                  {PAGAMENTO_CLIENTE_LABEL[o.pagamento_cliente_status] || PAGAMENTO_CLIENTE_LABEL.aguardando}
-                </span>
-              </div>
-            </div>
-            <ToggleAtraso orcamentoId={o.id} atrasado={estaAtrasado(o)} />
-          </div>
-        );
-      })}
-
-      {reprovados.length > 0 && (
-        <>
-          <h2 className="font-semibold text-xl mb-3 mt-8">Reprovados</h2>
-          {reprovados.map((o) => (
-            <div key={o.id} className="flex justify-between items-center py-3 border-b border-linha">
-              <div>
-                <div className="text-xs font-mono text-marinho/75">
-                  <Link href={`/master/orcamentos/${o.id}`} className="hover:underline">{o.numero}</Link> ·{' '}
-                  <Link href={`/master/clientes/${o.cliente_id}`} className="hover:underline">{o.clientes?.nome_empresa}</Link>
-                </div>
-                <Link href={`/master/orcamentos/${o.id}`} className="font-semibold hover:underline">{o.endereco}</Link>
-              </div>
-              <div className="font-mono">{fmtBRL(o.total)}</div>
-            </div>
+      {[['Aprovados em atraso', aprovados.filter(estaAtrasado)], ['Aprovados', aprovados.filter((o) => !estaAtrasado(o))], ['Reprovados', reprovados]].map(([titulo, ls]) => (
+        <Grupo key={titulo} titulo={titulo} qtd={ls.length} total={ls.reduce((a, o) => a + o.total, 0)}>
+          {ls.map((o) => (
+            <Linha key={o.id} href={`/master/orcamentos/${o.id}`} titulo={o.endereco} sub={`${o.numero}, ${o.clientes?.nome_empresa || ''}`}
+              quem={titulo === 'Reprovados' ? '' : <><span className="block">{PAGAMENTO_CLIENTE_LABEL[o.pagamento_cliente_status] || PAGAMENTO_CLIENTE_LABEL.aguardando}</span><span className="block text-xs">Pago {fmtBRL(o.valor_pago || 0)}, falta {fmtBRL(Math.max(0, o.total - (o.valor_pago || 0)))}</span></>}
+              valor={fmtBRL(o.total)} larguraAcoes="120px" acoes={titulo === 'Reprovados' ? null : <ToggleAtraso orcamentoId={o.id} atrasado={estaAtrasado(o)} />} />
           ))}
-        </>
-      )}
+        </Grupo>
+      ))}
     </AppShell>
-  );
-}
-
-function Kpi({ num, lbl, tom = '', destaque = false }) {
-  return (
-    <div className={`card rounded-xl p-4 ${destaque ? 'border-l-4 border-l-accent' : ''}`}>
-      <span className="block text-xs text-marinho/75">{lbl}</span>
-      <span className={`block font-mono text-xl font-semibold mt-1 ${tom === 'erro' ? 'text-erro' : ''}`}>{num}</span>
-    </div>
   );
 }

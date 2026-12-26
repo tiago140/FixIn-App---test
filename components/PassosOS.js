@@ -1,6 +1,6 @@
 import { PASSOS_OS, posicaoOS, proximoPassoOS, situacaoPrazo } from '@/lib/etapasObra';
 
-const COR = { erro: 'bg-erro/10 text-erro', alerta: 'bg-alerta/15 text-alerta', marinho: 'bg-marinho/10 text-marinho' };
+const COR = { erro: 'text-erro', alerta: 'text-alerta', marinho: 'text-marinho/75' };
 
 // Barra de passos no topo da ordem: onde ele está e qual é a próxima ação.
 export default function PassosOS({ status, prazo }) {
@@ -23,7 +23,7 @@ export default function PassosOS({ status, prazo }) {
       </ol>
       <div className="flex flex-wrap items-center gap-2 text-sm">
         <span><b>Agora:</b> {proximoPassoOS(status)}</span>
-        {pz && <span className={`text-xs font-semibold rounded-full px-2.5 py-1 ${COR[pz.cor]}`}>{pz.texto}</span>}
+        {pz && <span className={`text-xs font-semibold ${COR[pz.cor]}`}>{pz.texto}</span>}
       </div>
     </div>
   );

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
 import PageHeader from '@/components/PageHeader';
+import { Grupo, Linha, Vazio } from '@/components/Lista';
 import { MASTER_TABS } from '@/lib/navTabs';
 import { fmtDate } from '@/lib/format';
 
@@ -22,28 +23,20 @@ export default async function LaudosPage() {
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
       <PageHeader
-        icone="laudos"
         titulo="Laudos de inspeção"
-        subtitulo="Fotos, descrição técnica e PDF no padrão FixIn — só você cria e edita; a imobiliária lê o que você publicar"
-        direita={<Link href="/master/laudos/novo" className="bg-verde text-white text-sm font-semibold px-4 py-2.5 rounded-lg shadow-sm">+ Novo laudo</Link>}
+        subtitulo="Fotos, descrição técnica e PDF no padrão FixIn. Só você cria e edita; a imobiliária lê o que você publicar"
+        direita={<Link href="/master/laudos/novo" className="btn btn-primario">Novo laudo</Link>}
       />
       {error && <div className="mb-5 bg-erro/10 border border-erro text-erro rounded-lg px-4 py-3 text-sm"><b>Não consegui carregar os laudos.</b> {error.message}</div>}
-      {(laudos || []).length === 0 && !error ? (
-        <div className="border-2 border-dashed border-linha rounded-lg p-10 text-center text-marinho/75 bg-white">Nenhum laudo ainda. Clique em “+ Novo laudo”.</div>
-      ) : (
-        <div className="grid gap-3">
-          {(laudos || []).map((l) => (
-            <Link key={l.id} href={`/master/laudos/${l.id}`} className="card p-4 flex items-center gap-4 hover:bg-papel flex-wrap">
-              <span className="font-mono text-xs text-marinho/75">{l.numero}</span>
-              <div className="min-w-0 flex-1">
-                <div className="font-semibold text-marinho">{l.endereco}</div>
-                <div className="text-xs text-marinho/75">{l.clientes?.nome_empresa} · inspeção em {fmtDate(l.data_inspecao)} · {(l.fotos || []).length} foto(s)</div>
-              </div>
-              <span className={`text-xs font-bold uppercase tracking-wide rounded px-2 py-1 text-white ${l.publicado ? 'bg-sucesso' : 'bg-[#6B7280]'}`}>{l.publicado ? 'Publicado' : 'Rascunho'}</span>
-            </Link>
-          ))}
-        </div>
-      )}
+      {!error && !laudos?.length && <Vazio>Nenhum laudo ainda. Comece em “Novo laudo”.</Vazio>}
+      {[['Rascunhos', false], ['Publicados', true]].map(([titulo, pub]) => {
+        const ls = (laudos || []).filter((l) => !!l.publicado === pub);
+        return (
+          <Grupo key={titulo} titulo={titulo} qtd={ls.length}>
+            {ls.map((l) => <Linha key={l.id} href={`/master/laudos/${l.id}`} titulo={l.endereco} sub={l.numero} quem={l.clientes?.nome_empresa || ''} info={`Inspeção em ${fmtDate(l.data_inspecao)}`} valor={`${(l.fotos || []).length} foto(s)`} />)}
+          </Grupo>
+        );
+      })}
     </AppShell>
   );
 }

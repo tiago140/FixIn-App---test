@@ -65,7 +65,7 @@ export default function MfaConta() {
           <img src={novo.qr} alt="QR Code" className="w-40 h-40 border border-linha" />
           <p className="text-xs text-marinho/75 break-all">Ou digite a chave: <span className="font-mono">{novo.secret}</span></p>
           <p className="text-sm">2. Digite o código de 6 números que aparece:</p>
-          <input inputMode="numeric" maxLength={7} value={codigo} onChange={(e) => setCodigo(e.target.value)} required className="w-full border border-linha-forte rounded px-3 py-2 bg-white font-mono tracking-widest" />
+          <input inputMode="numeric" maxLength={7} value={codigo} onChange={(e) => setCodigo(e.target.value)} required className="w-full border border-linha-forte rounded px-3 py-2 bg-white font-mono" />
           <button disabled={ocupado} className="btn btn-primario">Confirmar e ativar</button>
         </form>
       )}

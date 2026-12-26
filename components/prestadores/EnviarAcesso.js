@@ -16,5 +16,5 @@ export default function EnviarAcesso({ id, rotulo = 'Enviar acesso por e-mail' }
     else alert((j.aviso || 'Não foi possível enviar.') + (j.senha ? `\n\nSenha provisória: ${j.senha}` : ''));
     router.refresh();
   }
-  return <button type="button" disabled={busy} onClick={enviar} className="rounded-full border border-linha px-4 py-2 text-sm font-medium disabled:opacity-50">{busy ? 'Enviando…' : rotulo}</button>;
+  return <button type="button" disabled={busy} onClick={enviar} className="btn btn-secundario">{busy ? 'Enviando…' : rotulo}</button>;
 }

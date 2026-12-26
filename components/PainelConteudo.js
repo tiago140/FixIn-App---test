@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { Plus, ArrowRight, Inbox } from 'lucide-react';
 import SecaoOrcamentos from '@/components/SecaoOrcamentos';
 import BuscaOrcamento from '@/components/BuscaOrcamento';
 import FunilOrcamentos from '@/components/FunilOrcamentos';
@@ -18,70 +17,39 @@ export default function PainelConteudo({ orcamentos, papel = 'master', veValores
 
   const secoes = master
     ? [
-        ['Em atraso', '#B42318', g.atrasados],
-        ['Novas solicitações', '#D9A441', g.solicitados],
-        ['Em análise pela FixIn', '#8A5A00', g.emAnalise],
-        ['Aguardando a imobiliária', '#1D5FA8', g.aguardando],
-        ['Aprovado / em execução', '#17704A', g.andamento],
-        ['Finalizado', '#475569', g.finalizados],
-        ['Rejeitado', '#B42318', g.rejeitados],
+        ['Em atraso', g.atrasados],
+        ['Novas solicitações, para orçar', g.solicitados],
+        ['Em análise pela FixIn', g.emAnalise],
+        ['Aguardando a imobiliária', g.aguardando],
+        ['Aprovado / em execução', g.andamento],
+        ['Finalizado', g.finalizados],
+        ['Rejeitado', g.rejeitados],
       ]
     : [
-        ['Em atraso', '#B42318', g.atrasados],
-        ['Aguardando sua aprovação', '#1D5FA8', g.aguardando],
-        ['Solicitados (a FixIn vai orçar)', '#D9A441', g.solicitados],
-        ['Em análise pela FixIn', '#8A5A00', g.emAnalise],
-        ['Aprovado / em execução', '#17704A', g.andamento],
-        ['Finalizado', '#475569', g.finalizados],
-        ['Rejeitado', '#B42318', g.rejeitados],
+        ['Em atraso', g.atrasados],
+        ['Aguardando sua aprovação', g.aguardando],
+        ['Solicitados (a FixIn vai orçar)', g.solicitados],
+        ['Em análise pela FixIn', g.emAnalise],
+        ['Aprovado / em execução', g.andamento],
+        ['Finalizado', g.finalizados],
+        ['Rejeitado', g.rejeitados],
       ];
-
-  // Só o dono: solicitações que as imobiliárias mandaram e que ainda ninguém orçou
-  const novasSolicitacoes = master ? lista.filter((o) => o.status === 'pendente' && o.solicitado_por) : [];
 
   return (
     <>
       {master && veValores && !enxuto && <PainelAnalitico orcamentos={lista} escopo={escopo} agora={agora || new Date()} />}
 
-      {novasSolicitacoes.length > 0 && (
-        <div className="rounded-2xl mb-6 overflow-hidden border border-amber-400/40 bg-amber-400/5">
-          <div className="px-4 py-3 bg-amber-400/15 text-alerta text-sm font-bold flex items-center gap-2">
-            <Inbox size={18} /> {novasSolicitacoes.length} {novasSolicitacoes.length === 1 ? 'novo orçamento solicitado' : 'novos orçamentos solicitados'} — aguardando você orçar
-          </div>
-          {novasSolicitacoes.slice(0, 4).map((o) => (
-            <Link key={o.id} href={`/master/orcamentos/${o.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 border-t border-linha hover:bg-papel text-sm">
-              <span className="min-w-0">
-                <span className="font-mono text-xs text-marinho/75 mr-2">{o.numero}</span>
-                <b>{o.endereco}</b>
-                {o.clientes?.nome_empresa && <span className="text-marinho/75"> · {o.clientes.nome_empresa}</span>}
-              </span>
-              <span className="font-semibold text-marinho whitespace-nowrap inline-flex items-center gap-1">Abrir e orçar <ArrowRight size={14} /></span>
-            </Link>
-          ))}
-          {novasSolicitacoes.length > 4 && <div className="px-4 py-2 border-t border-linha text-xs text-marinho/75">+ {novasSolicitacoes.length - 4} outra(s) — veja em Avisos</div>}
-        </div>
-      )}
-
-      {!master && (
-        <Link
-          href="/imobiliaria/solicitar"
-          className="flex items-center justify-center gap-2 bg-verde text-white text-base font-bold px-4 py-3.5 rounded-lg mb-6 shadow hover:brightness-110 transition"
-        >
-          <Plus size={20} /> Nova solicitação
-        </Link>
-      )}
+      {!master && <Link href="/imobiliaria/solicitar" className="btn btn-primario mb-8">Nova solicitação</Link>}
 
       {lista.length > 5 && <BuscaOrcamento orcamentos={lista} basePath={basePath} mostrarCliente={master} />}
 
-      <FunilOrcamentos orcamentos={lista} papel={papel} veValores={veValores && !enxuto} agora={agora || new Date()} escopo={escopo} analitico={master && veValores && !enxuto} />
-
+      <FunilOrcamentos orcamentos={lista} papel={papel} veValores={veValores && !enxuto} agora={agora || new Date()} escopo={escopo} />
 
       <div id="lista-orcamentos" className="scroll-mt-20">
-      {secoes.map(([titulo, cor, itens]) => (
+      {secoes.map(([titulo, itens]) => (
         <SecaoOrcamentos
           key={titulo}
           titulo={titulo}
-          cor={cor}
           lista={itens}
           basePath={basePath}
           verTodosHref={verTodosHref}
@@ -93,7 +61,7 @@ export default function PainelConteudo({ orcamentos, papel = 'master', veValores
       ))}
 
       {lista.length === 0 && (
-        <div className="border-2 border-dashed border-linha rounded-lg p-10 text-center text-marinho/75 bg-white">
+        <div className="py-14 text-center text-sm text-marinho/75">
           {master ? 'Nenhum orçamento ainda. Crie um na aba Orçamentos.' : 'Nenhum orçamento ainda.'}
         </div>
       )}

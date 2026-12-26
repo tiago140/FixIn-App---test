@@ -5,7 +5,7 @@ import TermoPrestador from '@/components/TermoPrestador';
 import { TERMO_CLAUSULAS, TERMO_TITULO, TERMO_VERSAO, prestadorAceitouTermo } from '@/lib/termoPrestador';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Termo do prestador · FixIn', robots: { index: false, follow: false } };
+export const metadata = { title: 'Termo do prestador, FixIn', robots: { index: false, follow: false } };
 
 // Fica fora de /prestador de propósito: o layout de lá manda para cá quem ainda não assinou.
 export default async function TermoPagina() {

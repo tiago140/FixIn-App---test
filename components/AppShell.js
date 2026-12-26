@@ -187,7 +187,7 @@ export default function AppShell({ profile, tabs, children, homeHref, fullWidth 
               <span className="hidden sm:block leading-tight text-left">
                 <span className="block font-semibold text-marinho">{profile.nome_completo}</span>
                 <span className="flex items-center gap-1.5 mt-0.5">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold rounded-full px-2 py-0.5 bg-marinho/10 text-marinho">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-marinho">
                     <span className="w-1.5 h-1.5 rounded-full" style={{ background: COR_PERFIL[perfilRotulo] || '#475569' }} />
                     {perfilRotulo}
                   </span>
@@ -236,7 +236,7 @@ export default function AppShell({ profile, tabs, children, homeHref, fullWidth 
               return (
                 <div key={t.href} className="contents">
                   {ehMaster && (idx === 0 || novoGrupo) && (
-                    <div className={`${collapsed ? 'md:hidden' : ''} px-2.5 ${idx === 0 ? 'pt-1' : 'pt-4'} pb-1 text-xs font-semibold uppercase tracking-wider text-white/85`}>{NOME_GRUPO[grupo]}</div>
+                    <div className={`${collapsed ? 'md:hidden' : ''} px-2.5 ${idx === 0 ? 'pt-1' : 'pt-4'} pb-1 text-xs font-semibold text-white/85`}>{NOME_GRUPO[grupo]}</div>
                   )}
                   {ehMaster && novoGrupo && collapsed && <div className="hidden md:block border-t border-white/15 my-2" />}
                   <Link

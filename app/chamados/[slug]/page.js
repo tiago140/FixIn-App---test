@@ -13,7 +13,7 @@ export default async function PaginaAbrirChamado({ params }) {
     <main className="min-h-screen bg-fundo py-8 px-4">
       <div className="max-w-xl mx-auto">
         <div className="bg-marinho text-white rounded-t-lg px-5 py-4">
-          <div className="text-xs uppercase tracking-wide text-white/75">Chamados · atendimento FixIn</div>
+          <div className="text-xs text-white/75">Chamados, atendimento FixIn</div>
           <h1 className="font-slab text-2xl font-bold">{cli.nome_empresa}</h1>
           <p className="text-sm text-white/80">Abra um chamado para o seu imóvel e acompanhe tudo por aqui.</p>
         </div>

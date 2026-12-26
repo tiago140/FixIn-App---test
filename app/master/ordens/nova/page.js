@@ -34,13 +34,13 @@ export default async function NovaOrdemPage({ searchParams }) {
 
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
-      <PageHeader icone="ordens" titulo="Nova ordem de serviço" subtitulo="O prestador recebe por e-mail e responde pelo portal" />
+      <PageHeader titulo="Nova ordem de serviço" subtitulo="O prestador recebe por e-mail e responde pelo portal" />
       <NovaOrdemForm
         inicial={inicial}
         prestadores={(prest || []).map((p) => ({ ...p, areas: p.areas || [], abertas: abertas[p.id] || 0, tem_acesso: comAcesso.has(p.id) }))}
-        visitas={(visitas || []).map((v) => ({ id: v.id, rotulo: `${v.endereco} · ${fmtDataHoraSP(v.data_hora)}` }))}
-        chamados={(chamados || []).map((c) => ({ id: c.id, rotulo: `${c.numero} · ${c.titulo} · ${c.endereco}` }))}
-        orcamentos={(orcs || []).map((o) => ({ id: o.id, rotulo: `${o.numero} · ${o.endereco} · ${STATUS_LABEL[o.status] || o.status}` }))}
+        visitas={(visitas || []).map((v) => ({ id: v.id, rotulo: `${v.endereco}, ${fmtDataHoraSP(v.data_hora)}` }))}
+        chamados={(chamados || []).map((c) => ({ id: c.id, rotulo: `${c.numero}, ${c.titulo}, ${c.endereco}` }))}
+        orcamentos={(orcs || []).map((o) => ({ id: o.id, rotulo: `${o.numero}, ${o.endereco}, ${STATUS_LABEL[o.status] || o.status}` }))}
         clientes={clientes || []}
       />
     </AppShell>

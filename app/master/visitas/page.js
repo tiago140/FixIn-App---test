@@ -19,13 +19,12 @@ export default async function VisitasPage() {
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
       <PageHeader
-        icone="visitas"
         titulo="Visitas"
         subtitulo="Responda aos pedidos das imobiliárias e acompanhe o que está combinado"
         direita={
           <>
         <Link href="/master/visitas/novo" className="btn btn-primario">
-          + Agendar visita
+          Agendar visita
         </Link>
           </>
         }

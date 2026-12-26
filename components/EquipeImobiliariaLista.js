@@ -2,30 +2,19 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Pencil, KeyRound, UserX, UserCheck, Trash2, Copy } from 'lucide-react';
+import { Grupo, Linha } from '@/components/Lista';
 import SenhaInput from '@/components/SenhaInput';
 import { gerarSenha, SENHA_MIN } from '@/lib/senha';
 import { fmtDate, fmtDataHora } from '@/lib/format';
 
-const iniciais = (nome) => {
-  const p = String(nome || '').trim().split(/\s+/).filter(Boolean);
-  return p.length ? (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase() : '?';
-};
-
 // Equipe da imobiliária, para o administrador: ver quem está cadastrado e gerenciar cada pessoa.
 export default function EquipeImobiliariaLista({ equipe, meuId }) {
-  const ativos = equipe.filter((p) => p.ativo !== false).length;
   return (
-    <div>
-      <div className="text-sm text-marinho/75 mb-3">
-        <b className="text-marinho">{equipe.length}</b> pessoa(s) cadastrada(s) · <b className="text-marinho">{ativos}</b> com acesso ativo
-      </div>
-      <div className="grid gap-3">
-        {equipe.map((p) => (
-          <Pessoa key={p.id} p={p} eu={p.id === meuId} />
-        ))}
-      </div>
-    </div>
+    <>
+      {[['Com acesso', equipe.filter((p) => p.ativo !== false)], ['Desativados', equipe.filter((p) => p.ativo === false)]].map(([titulo, ls]) => (
+        <Grupo key={titulo} titulo={titulo} qtd={ls.length}>{ls.map((p) => <Pessoa key={p.id} p={p} eu={p.id === meuId} />)}</Grupo>
+      ))}
+    </>
   );
 }
 
@@ -66,43 +55,24 @@ function Pessoa({ p, eu }) {
     router.refresh();
   }
 
-  const botao = 'inline-flex items-center gap-1.5 text-sm font-semibold border border-linha bg-white rounded-lg px-3 py-1.5 hover:bg-papel disabled:opacity-50';
+  const botao = 'btn btn-secundario !px-3 !py-1.5';
 
   return (
-    <div className={`bg-white border rounded-lg shadow-sm ${desativado ? 'border-erro/30 bg-papel/60' : 'border-linha'}`}>
-      <div className="p-4 flex items-start gap-3 flex-wrap">
-        <span className={`flex-shrink-0 w-11 h-11 rounded-full flex items-center justify-center text-white font-bold ${desativado ? 'bg-marinho/30' : admin ? 'bg-marinho' : 'bg-[#475569]'}`}>
-          {iniciais(p.nome_completo)}
-        </span>
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-semibold text-lg text-marinho">{p.nome_completo}</span>
-            {eu && <span className="text-xs font-bold rounded-full px-2 py-0.5 bg-marinho/10 text-marinho">Você</span>}
-            <span className="text-xs font-bold uppercase tracking-wide rounded px-2 py-0.5 text-white" style={{ background: admin ? '#17704A' : '#475569' }}>
-              {admin ? 'Administrador' : 'Operacional'}
-            </span>
-            {desativado && <span className="text-xs font-bold uppercase tracking-wide rounded px-2 py-0.5 bg-erro text-white">Desativado</span>}
-          </div>
-          <div className="text-sm text-marinho/75 break-all">{p.email}</div>
-          <div className="text-xs text-marinho/75 mt-0.5">
-            {p.cpf ? `CPF ${p.cpf} · ` : ''}criado em {fmtDate(p.criado_em)} · {p.ultimo_acesso ? `último acesso ${fmtDataHora(p.ultimo_acesso)}` : 'ainda não entrou'}
-          </div>
-        </div>
-        <div className="flex gap-2 flex-wrap">
-          <button type="button" className={botao} onClick={() => abrir('editar')}><Pencil size={15} /> Editar</button>
-          {!eu && <button type="button" className={botao} onClick={() => abrir('senha')}><KeyRound size={15} /> Trocar senha</button>}
-          {!eu && !desativado && <button type="button" className={botao} onClick={() => abrir('desativar')}><UserX size={15} /> Desativar</button>}
-          {!eu && desativado && (
-            <button type="button" className={botao} disabled={carregando} onClick={() => chamar('PATCH', { acao: 'reativar' })}><UserCheck size={15} /> Reativar</button>
-          )}
-          {!eu && <button type="button" className={`${botao} text-erro border-erro/40`} onClick={() => abrir('excluir')}><Trash2 size={15} /> Excluir</button>}
-        </div>
-      </div>
-
+    <Linha titulo={`${p.nome_completo}${eu ? ' (você)' : ''}`} sub={p.email} quem={<><span className="block">{admin ? 'Administrador' : 'Operacional'}</span><span className="block text-xs">{p.cpf ? `CPF ${p.cpf}, ` : ''}criado em {fmtDate(p.criado_em)}</span></>}
+      info={p.ultimo_acesso ? `Último acesso ${fmtDataHora(p.ultimo_acesso)}` : 'Ainda não entrou'}
+      larguraAcoes="410px" acoes={<>
+        <button type="button" className={botao} onClick={() => abrir('editar')}>Editar</button>
+        {!eu && <button type="button" className={botao} onClick={() => abrir('senha')}>Trocar senha</button>}
+        {!eu && (desativado
+          ? <button type="button" className={botao} disabled={carregando} onClick={() => chamar('PATCH', { acao: 'reativar' })}>Reativar</button>
+          : <button type="button" className={botao} onClick={() => abrir('desativar')}>Desativar</button>)}
+        {!eu && <button type="button" className={`${botao} text-erro`} onClick={() => abrir('excluir')}>Excluir</button>}
+      </>}>
+      {!modo && erro && <p role="alert" className="pb-4 text-sm font-semibold text-erro">{erro}</p>}
       {modo && (
-        <div className="border-t border-linha px-4 py-4 bg-papel/50 rounded-b-lg">
-          {erro && <div className="mb-3 text-xs bg-erro/10 border border-erro text-erro px-3 py-2 rounded">{erro}</div>}
-          {aviso && <div className="mb-3 text-xs bg-sucesso/10 border border-sucesso text-sucesso px-3 py-2 rounded">{aviso}</div>}
+        <div className="pb-5 max-w-3xl">
+          {erro && <div className="mb-3 text-sm font-semibold text-erro">{erro}</div>}
+          {aviso && <div className="mb-3 text-sm font-semibold text-sucesso">{aviso}</div>}
 
           {modo === 'editar' && (
             <form
@@ -120,8 +90,8 @@ function Pessoa({ p, eu }) {
               </label>
               <label className="block text-xs text-marinho/75">Perfil
                 <select value={form.subrole} onChange={set('subrole')} disabled={eu} className="mt-1 w-full border border-linha-forte rounded px-3 py-2 bg-white text-sm text-marinho disabled:opacity-60">
-                  <option value="admin">Administrador — vê tudo, inclusive valores e a equipe</option>
-                  <option value="operacional">Operacional — sem valores em R$</option>
+                  <option value="admin">Administrador: vê tudo, inclusive valores e a equipe</option>
+                  <option value="operacional">Operacional: sem valores em R$</option>
                 </select>
                 {eu && <span className="block mt-1 text-xs">Você não pode mudar o seu próprio perfil.</span>}
               </label>
@@ -149,7 +119,7 @@ function Pessoa({ p, eu }) {
                   {carregando ? 'Salvando…' : 'Salvar nova senha'}
                 </button>
                 {aviso && (
-                  <button type="button" className={botao} onClick={() => navigator.clipboard?.writeText(senha)}><Copy size={15} /> Copiar</button>
+                  <button type="button" className={botao} onClick={() => navigator.clipboard?.writeText(senha)}>Copiar</button>
                 )}
               </div>
             </div>
@@ -160,7 +130,7 @@ function Pessoa({ p, eu }) {
               <div className="text-sm">Desativar o acesso de <b>{p.nome_completo}</b>? A pessoa deixa de conseguir entrar na hora, mas o histórico dela é mantido e você pode reativar quando quiser.</div>
               <div className="flex gap-2 justify-end">
                 <button type="button" className={botao} onClick={() => setModo(null)}>Cancelar</button>
-                <button disabled={carregando} onClick={() => chamar('PATCH', { acao: 'desativar' }, () => setModo(null))} className="bg-erro text-white text-sm font-semibold rounded-lg px-4 py-1.5 disabled:opacity-50">
+                <button disabled={carregando} onClick={() => chamar('PATCH', { acao: 'desativar' }, () => setModo(null))} className="btn btn-perigo !px-3 !py-1.5">
                   {carregando ? 'Desativando…' : 'Sim, desativar'}
                 </button>
               </div>
@@ -174,7 +144,7 @@ function Pessoa({ p, eu }) {
               </div>
               <div className="flex gap-2 justify-end">
                 <button type="button" className={botao} onClick={() => setModo(null)}>Fechar</button>
-                {!desativado && <button type="button" className="bg-erro text-white text-sm font-semibold rounded-lg px-4 py-1.5" onClick={() => abrir('desativar')}>Desativar acesso</button>}
+                {!desativado && <button type="button" className="btn btn-perigo !px-3 !py-1.5" onClick={() => abrir('desativar')}>Desativar acesso</button>}
               </div>
             </div>
           ) : (
@@ -182,7 +152,7 @@ function Pessoa({ p, eu }) {
               <div className="text-sm">Excluir <b>{p.nome_completo}</b> ({p.email}) de forma definitiva? Essa pessoa nunca usou o sistema. <b>Não dá para desfazer.</b></div>
               <div className="flex gap-2 justify-end">
                 <button type="button" className={botao} onClick={() => setModo(null)}>Cancelar</button>
-                <button disabled={carregando} onClick={() => chamar('DELETE', {}, () => setModo(null))} className="bg-erro text-white text-sm font-semibold rounded-lg px-4 py-1.5 disabled:opacity-50">
+                <button disabled={carregando} onClick={() => chamar('DELETE', {}, () => setModo(null))} className="btn btn-perigo !px-3 !py-1.5">
                   {carregando ? 'Excluindo…' : 'Sim, excluir definitivamente'}
                 </button>
               </div>
@@ -190,6 +160,6 @@ function Pessoa({ p, eu }) {
           ))}
         </div>
       )}
-    </div>
+    </Linha>
   );
 }

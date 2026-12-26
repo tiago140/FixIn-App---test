@@ -32,7 +32,7 @@ export default function EstornoForm({ orcamentos = [] }) {
         <div className="mb-2 text-sm font-bold text-marinho">1. De qual serviço é o estorno?</div>
         <select value={f.orcamento_id} onChange={set('orcamento_id')} className={campo}>
           <option value="">Não é de um orçamento específico</option>
-          {orcamentos.map((o) => <option key={o.id} value={o.id}>{o.numero} · {o.endereco}</option>)}
+          {orcamentos.map((o) => <option key={o.id} value={o.id}>{o.numero}, {o.endereco}</option>)}
         </select>
       </div>
 

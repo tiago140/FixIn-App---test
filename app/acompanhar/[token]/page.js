@@ -1,7 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/admin';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Acompanhamento da obra · FixIn', robots: { index: false, follow: false }, referrer: 'no-referrer' };
+export const metadata = { title: 'Acompanhamento da obra, FixIn', robots: { index: false, follow: false }, referrer: 'no-referrer' };
 
 const dia = (d) => new Date(d).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' });
 const diaCurto = (d) => new Date(d).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
@@ -62,9 +62,9 @@ export default async function Acompanhar({ params }) {
     <main className="min-h-screen bg-papel">
       <header className="bg-marinho text-white px-4 py-4"><div className="max-w-2xl mx-auto"><b className="text-2xl">FixIn</b> <span className="text-xs tracking-[0.25em] opacity-80">REFORMAS</span></div></header>
       <div className="max-w-2xl mx-auto px-4 py-6">
-        <p className="text-xs uppercase tracking-wide text-marinho/75">Acompanhamento da obra · {os.numero}</p>
+        <p className="text-xs text-marinho/75">Acompanhamento da obra, {os.numero}</p>
         <h1 className="text-2xl font-bold mt-1">{os.endereco}</h1>
-        <span className={`inline-block mt-3 text-sm font-semibold rounded-full px-3 py-1 ${concluida ? 'bg-sucesso/15 text-sucesso' : 'bg-alerta/15 text-alerta'}`}>{situacao}</span>
+        <span className={`inline-block mt-3 text-sm font-semibold ${concluida ? 'text-sucesso' : 'text-alerta'}`}>{situacao}</span>
         {os.descricao && <p className="text-sm text-marinho/75 mt-3 whitespace-pre-wrap">{os.descricao}</p>}
 
         <ol className="mt-8">

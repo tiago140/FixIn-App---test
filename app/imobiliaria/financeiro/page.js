@@ -30,7 +30,7 @@ export default async function ImobiliariaFinanceiro() {
 
   return (
     <AppShell profile={profile} tabs={imobiliariaTabs(profile)} homeHref="/imobiliaria/dashboard">
-      <PageHeader icone="financeiro" titulo="Financeiro" etiqueta={profile.empresa} subtitulo="Situação dos seus orçamentos" />
+      <PageHeader titulo="Financeiro" etiqueta={profile.empresa} subtitulo="Situação dos seus orçamentos" />
 
       <div className="max-w-sm mb-10">
         <Conta linhas={[{ nome: 'Aprovado', valor: totalAprovado, nota: aguardando.length > 0 && `mais ${aguardando.length} aguardando sua aprovação` }, { nome: 'Já pago', valor: -totalPago }]} total={{ nome: 'Falta pagar', valor: totalFalta }} />

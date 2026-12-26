@@ -50,7 +50,7 @@ export default function AtivarNotificacoes({ chavePublica }) {
 
   if (estado === 'oculto' || estado === 'negado') return null;
   return (
-    <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:w-96 z-40 bg-white border border-linha shadow-xl rounded-2xl p-4">
+    <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:w-96 z-40 bg-white border border-linha shadow-xl rounded-xl p-4">
       {estado === 'ativo' ? <p className="text-sm font-semibold text-sucesso">Notificações ativadas neste aparelho.</p> : (
         <div className="flex gap-3">
           <span className="w-10 h-10 shrink-0 rounded-xl bg-marinho text-white flex items-center justify-center"><Bell size={18} /></span>

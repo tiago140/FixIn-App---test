@@ -22,9 +22,8 @@ export default async function AuditoriaPage() {
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
       <PageHeader
-        icone="auditoria"
         titulo="Auditoria"
-        subtitulo="Registro de quem fez o quê e quando — protege você e sua equipe"
+        subtitulo="Registro de quem fez o quê e quando. Protege você e sua equipe"
       />
       <AuditoriaLista registros={registros || []} />
     </AppShell>

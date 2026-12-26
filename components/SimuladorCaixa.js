@@ -43,7 +43,7 @@ export default function SimuladorCaixa({ receita = 0, margem = 0, imob = 0, equi
     <div className="space-y-4" data-simulador>
       <div className="flex flex-wrap gap-2">
         {cenarios.map(([n, v]) => (
-          <button key={n} type="button" onClick={() => setS(v)} className={`rounded-full border px-3.5 py-1.5 text-sm ${igual(v) ? 'border-verde bg-verde-claro text-marinho' : 'border-linha-forte text-marinho hover:bg-papel'}`}>{n}</button>
+          <button key={n} type="button" onClick={() => setS(v)} className={`rounded-lg px-3 py-1.5 text-sm font-medium ${igual(v) ? 'bg-marinho/10 text-marinho' : 'text-marinho/75 hover:text-marinho'}`}>{n}</button>
         ))}
       </div>
       {campo('Margem bruta (ajuste)', s.dm, `${s.dm > 0 ? '+' : s.dm < 0 ? '−' : ''}${pc(Math.abs(s.dm)).replace('%', ' pp')}`, -5, 5, 0.5, 'dm')}

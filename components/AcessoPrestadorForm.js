@@ -29,7 +29,7 @@ export default function AcessoPrestadorForm({ prestador }) {
 
   if (criado) {
     return (
-      <div className="card p-5 rounded-xl border-l-4 border-l-sucesso max-w-xl">
+      <div className="card p-5 rounded-xl max-w-xl">
         <h3 className="font-semibold mb-1">Acesso criado</h3>
         <p className="text-sm text-marinho/75">Passe estes dados ao prestador. A senha é provisória: ele troca no primeiro acesso.</p>
         <div className="mt-3 font-mono text-sm bg-papel border border-linha rounded-lg p-3">

@@ -81,14 +81,13 @@ export default async function ImobiliariaOrcamentoDetalhe({ params }) {
 
       <div className="mt-3">
         <PageHeader
-          icone="orcamentos"
           titulo={orcamento.numero}
           etiqueta={profile.empresa}
-          subtitulo={`${orcamento.endereco} · criado em ${fmtDate(orcamento.criado_em)}`}
+          subtitulo={`${orcamento.endereco}, criado em ${fmtDate(orcamento.criado_em)}`}
           direita={
             <>
               {orcamento.em_atraso && (
-                <span className="inline-flex items-center gap-1.5 text-sm font-semibold rounded-full px-3 py-1 bg-erro/10 text-erro border border-erro/40">
+                <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-erro">
                   <AlertTriangle size={14} /> Pagamento em atraso
                 </span>
               )}
@@ -131,7 +130,7 @@ export default async function ImobiliariaOrcamentoDetalhe({ params }) {
               const subtotal = g.itens.reduce((acc, it) => acc + (Number(it.preco) || 0), 0);
               return (
                 <div key={g.ambiente || 'geral'} className="mt-3 first:mt-1">
-                  <div className="rounded bg-papel px-2 py-1 text-xs font-bold uppercase tracking-wide text-marinho">{g.ambiente || 'Geral'}</div>
+                  <div className="rounded bg-papel px-2 py-1 text-xs font-bold text-marinho">{g.ambiente || 'Geral'}</div>
                   {g.itens.map((it) => (
                     <div key={it.id} className="py-1.5 border-b border-linha text-sm flex justify-between gap-3">
                       <div>
@@ -179,7 +178,7 @@ export default async function ImobiliariaOrcamentoDetalhe({ params }) {
           />
         )}
 
-        {acompId && <Link href={`/imobiliaria/acompanhamento/${acompId}`} className="card rounded-xl p-4 flex items-center justify-between text-sm font-semibold">Acompanhar a obra: fotos e andamento <span aria-hidden>→</span></Link>}
+        {acompId && <Link href={`/imobiliaria/acompanhamento/${acompId}`} className="card rounded-xl p-4 flex items-center justify-between text-sm font-semibold">Acompanhar a obra: fotos e andamento</Link>}
         <InteressadosObra obras={obras} />
         <DocumentosFiscais orcamentoId={orcamento.id} documentos={documentos} role="imobiliaria" />
         <Chat orcamentoId={orcamento.id} profile={profile} mensagensIniciais={mensagens || []} />

@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
 import PageHeader from '@/components/PageHeader';
+import { Grupo, Linha, Filtros, Vazio } from '@/components/Lista';
 import StatusOS from '@/components/StatusOS';
 import { PRESTADOR_TABS } from '@/lib/navTabs';
 import { STATUS_OS, ORIGEM_OS, totalItensOS } from '@/lib/ordensStatus';
@@ -9,7 +10,10 @@ import { fmtBRL, fmtDataHoraSP } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
 
-const FILTROS = [['', 'Todas'], ['enviada', 'Para aceitar'], ['aceita', 'Para enviar valores'], ['orcada', 'Valores enviados'], ['aplicada', 'Em aprovação'], ['em_execucao', 'Em execução'], ['conclusao_pendente', 'Conclusão em análise'], ['reprovada', 'Reprovadas'], ['aprovada', 'Aprovadas'], ['paga', 'Pagas'], ['recusada', 'Recusadas']];
+const GRUPOS = [
+  ['Para aceitar', ['enviada']], ['Para enviar valores', ['aceita']], ['Para refazer', ['reprovada']], ['Em execução', ['em_execucao']],
+  ['Com a FixIn', ['orcada', 'aplicada', 'conclusao_pendente']], ['Aprovadas, a receber', ['aprovada']], ['Pagas', ['paga']], ['Recusadas e canceladas', ['recusada', 'cancelada']],
+];
 
 export default async function PrestadorOrdens({ searchParams }) {
   const { profile, supabase } = await getProfile();
@@ -20,36 +24,23 @@ export default async function PrestadorOrdens({ searchParams }) {
 
   return (
     <AppShell profile={profile} tabs={PRESTADOR_TABS} homeHref="/prestador/dashboard">
-      <PageHeader icone="ordens" titulo="Ordens de serviço" subtitulo="Aceite, envie valores e acompanhe cada ordem" />
-      <div className="flex flex-wrap gap-2 mb-4">
-        {FILTROS.map(([v, r]) => (
-          <Link key={v} href={v ? `/prestador/ordens?status=${v}` : '/prestador/ordens'}
-            className={`px-3 py-1.5 rounded-full text-sm border ${filtro === v ? 'bg-marinho text-white border-marinho' : 'border-linha bg-white hover:bg-papel'}`}>{r}</Link>
-        ))}
-      </div>
-      {!lista.length ? (
-        <div className="border border-dashed border-linha rounded-xl p-8 text-center text-marinho/75">Nenhuma ordem {filtro ? 'neste status' : 'ainda'}.</div>
-      ) : (
-        <div className="space-y-2">
-          {lista.map((o) => (
-            <Link key={o.id} href={`/prestador/ordens/${o.id}`} className="card card-link rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-              <span className="min-w-0">
-                <span className="block font-semibold">{o.endereco}</span>
-                <span className="block text-xs text-marinho/75">{o.numero} · {ORIGEM_OS[o.origem]} · {fmtDataHoraSP(o.criado_em)}</span>
-              </span>
-              <span className="flex items-center gap-3">
-                {o.os_itens?.length > 0 && (
-                  <span className="text-right leading-tight">
-                    <span className="block font-mono text-sm font-semibold">{fmtBRL(totalItensOS(o.os_itens))}</span>
-                    <span className="block text-xs text-marinho/75">MO {fmtBRL(o.os_itens.reduce((s, i) => s + (Number(i.mo) || 0), 0))} · MA {fmtBRL(o.os_itens.reduce((s, i) => s + (Number(i.ma) || 0), 0))}</span>
-                  </span>
-                )}
-                <StatusOS status={o.status} />
-              </span>
-            </Link>
-          ))}
-        </div>
-      )}
+      <PageHeader titulo="Ordens de serviço" subtitulo="Aceite, envie valores e acompanhe cada ordem" />
+      {filtro && <Filtros itens={[['/prestador/ordens', 'Todas', false, todas.length], [`/prestador/ordens?status=${filtro}`, STATUS_OS[filtro].rotulo, true, lista.length]]} />}
+      {!lista.length && <Vazio>Nenhuma ordem {filtro ? 'nesta situação' : 'ainda'}.</Vazio>}
+      {GRUPOS.map(([titulo, st]) => {
+        const ls = lista.filter((o) => st.includes(o.status));
+        return (
+          <Grupo key={titulo} titulo={titulo} qtd={ls.length} total={ls.reduce((s, o) => s + totalItensOS(o.os_itens), 0)}>
+            {ls.map((o) => {
+              const soma = (k) => fmtBRL(o.os_itens.reduce((s, i) => s + (Number(i[k]) || 0), 0));
+              return (
+                <Linha key={o.id} href={`/prestador/ordens/${o.id}`} titulo={o.endereco} sub={`${o.numero}, ${ORIGEM_OS[o.origem] || ''}, ${fmtDataHoraSP(o.criado_em)}`}
+                  quem={o.os_itens?.length ? `Mão de obra ${soma('mo')}, material ${soma('ma')}` : 'Sem valores ainda'} info={<StatusOS status={o.status} />} valor={o.os_itens?.length ? fmtBRL(totalItensOS(o.os_itens)) : ''} />
+              );
+            })}
+          </Grupo>
+        );
+      })}
     </AppShell>
   );
 }

@@ -13,7 +13,6 @@ export default async function NovaVisitaClientePage() {
   return (
     <AppShell profile={profile} tabs={imobiliariaTabs(profile)} homeHref="/imobiliaria/dashboard">
       <PageHeader
-        icone="visitas"
         titulo="Solicitar visita"
         etiqueta={profile.empresa}
       />

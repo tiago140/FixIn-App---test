@@ -16,7 +16,7 @@ export default async function NovoEstorno() {
 
   return (
     <AppShell profile={profile} tabs={imobiliariaTabs(profile)} homeHref="/imobiliaria/dashboard">
-      <PageHeader icone="estornos" titulo="Pedir estorno" etiqueta={profile.empresa} />
+      <PageHeader titulo="Pedir estorno" etiqueta={profile.empresa} />
       <EstornoForm orcamentos={orcamentos || []} />
     </AppShell>
   );

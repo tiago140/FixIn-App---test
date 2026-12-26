@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 
 export function generateMetadata({ params }) {
   return {
-    title: 'Fotos do serviço · FixIn',
+    title: 'Fotos do serviço, FixIn',
     robots: { index: false, follow: false },
     referrer: 'no-referrer',
     manifest: `/foto/${params.token}/manifest.webmanifest`,

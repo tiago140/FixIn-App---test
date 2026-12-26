@@ -1,14 +1,14 @@
 import Link from 'next/link';
 import { fmtBRL } from '@/lib/format';
 
-// Uma conta armada, como no papel: as linhas, um traço e o resultado. Linhas: { nome, valor, nota }.
+// Uma conta armada, como no papel: as linhas, um traço e o resultado. Linhas: { nome, valor, nota, subtotal }.
 export function Conta({ linhas, total }) {
   return (
     <dl className="text-sm text-marinho">
       {linhas.map((l) => (
-        <div key={l.nome} className="flex items-baseline justify-between gap-4 py-1.5">
-          <dt>{l.nome}{l.nota && <span className="block text-xs text-marinho/75">{l.nota}</span>}</dt>
-          <dd className="tabular-nums whitespace-nowrap font-medium">{fmtBRL(l.valor)}</dd>
+        <div key={l.nome} className={`flex items-baseline justify-between gap-4 py-1.5 ${l.subtotal ? 'border-t border-linha font-semibold' : ''}`}>
+          <dt>{l.nome}{l.nota && <span className="block text-xs font-normal text-marinho/75">{l.nota}</span>}</dt>
+          <dd className="tabular-nums whitespace-nowrap">{fmtBRL(l.valor)}</dd>
         </div>
       ))}
       {total && (

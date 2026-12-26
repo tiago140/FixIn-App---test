@@ -75,7 +75,7 @@ export function BarrasMensais({ dados, series, altura = 240 }) {
 }
 
 // Ranking em barras horizontais (nome comprido cabe, sem girar o texto)
-export function BarrasRanking({ dados, cor = '#182F50', formato = 'brl' }) {
+export function BarrasRanking({ dados, cor = 'var(--c-azul)', formato = 'brl' }) {
   if (!dados || !dados.length) return <div className="text-sm text-marinho/75 flex items-center justify-center h-40">Sem dados ainda</div>;
   const altura = Math.max(150, dados.length * 38 + 20);
   return (
@@ -123,8 +123,8 @@ export function Cascata({ dados, altura = 300 }) {
 }
 
 // Evolução mensal: barras de faturamento e linhas de margem bruta e caixa livre (com pontos).
-export function EvolucaoMensal({ dados, altura = 280, escuro = false, semMargem = false, nomeCaixa = 'Caixa livre' }) {
-  if (!dados || !dados.some((d) => d.faturamento > 0)) return <div className={`text-sm flex items-center justify-center ${escuro ? 'text-slate-400' : 'text-marinho/75'}`} style={{ height: altura }}>Sem movimento nos últimos meses</div>;
+export function EvolucaoMensal({ dados, altura = 280, semMargem = false, nomeCaixa = 'Caixa livre' }) {
+  if (!dados || !dados.some((d) => d.faturamento > 0)) return <div className={`text-sm flex items-center justify-center text-marinho/75`} style={{ height: altura }}>Sem movimento nos últimos meses</div>;
   const t = { grade: 'var(--p-trilho)', eixo: 'var(--p-trilho)', x: 'var(--p-txt)', y: 'var(--p-mut)', barra: 'color-mix(in srgb, var(--c-ciano) 38%, transparent)', margem: 'var(--c-azul)', caixa: 'var(--c-verde)', borda: 'var(--card)', legenda: 'var(--p-txt)', cursor: 'color-mix(in srgb, var(--p-txt) 6%, transparent)', dica: { ...dica, background: 'var(--card)', border: '1px solid var(--p-trilho)', color: 'var(--p-txt)' } };
   return (
     <ResponsiveContainer width="100%" height={altura}>

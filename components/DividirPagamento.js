@@ -40,7 +40,7 @@ export default function DividirPagamento({ token, total, max = 4, min = 100, div
       <h2 className="font-semibold text-marinho">Dividir o pagamento de {brl(total)}</h2>
       <div className="flex gap-2 text-sm">
         {Array.from({ length: max - 1 }, (_, i) => i + 2).map((k) => (
-          <button key={k} type="button" onClick={() => igual(k)} className={`rounded-full px-3 py-1 border ${n === k ? 'bg-marinho text-white border-marinho' : 'border-linha'}`}>{k} partes</button>
+          <button key={k} type="button" onClick={() => igual(k)} className={`rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap ${n === k ? 'bg-marinho/10 text-marinho' : 'text-marinho/75 hover:text-marinho'}`}>{k} partes</button>
         ))}
       </div>
       {vals.slice(0, n).map((v, i) => (

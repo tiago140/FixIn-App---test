@@ -23,14 +23,13 @@ export default async function ImobiliariaVisitas() {
   return (
     <AppShell profile={profile} tabs={imobiliariaTabs(profile)} homeHref="/imobiliaria/dashboard">
       <PageHeader
-        icone="visitas"
         titulo="Visitas"
         etiqueta={profile.empresa}
         subtitulo="Peça uma visita e acompanhe se a FixIn confirmou"
         direita={
           <>
         <Link href="/imobiliaria/visitas/nova" className="btn btn-primario">
-          + Solicitar visita
+          Solicitar visita
         </Link>
           </>
         }

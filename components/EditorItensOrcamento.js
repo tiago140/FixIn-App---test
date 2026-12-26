@@ -180,14 +180,14 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
           <div className="flex gap-3 items-center flex-wrap">
             <div className="flex-1 min-w-[240px]">
               <div className="font-semibold text-marinho">Seguro fiança: orçamento item a item</div>
-              <div className="text-marinho/75">Ordem: {GRUPOS_SEGURO_FIANCA.join(' → ')}. Problemas diferentes na mesma linha (ex.: "pintura, gabinete danificado") viram itens separados, e os novos entram sem preço. Uma ação como "fazer repintura" fica junto do problema dela, no mesmo item, e não é cobrada de novo.</div>
+              <div className="text-marinho/75">Ordem: {GRUPOS_SEGURO_FIANCA.join(', ')}. Problemas diferentes na mesma linha (ex.: "pintura, gabinete danificado") viram itens separados, e os novos entram sem preço. Uma ação como "fazer repintura" fica junto do problema dela, no mesmo item, e não é cobrada de novo.</div>
             </div>
             <button type="button" onClick={() => {
               const antes = itens.length;
               const r = prepararSeguroFianca(itens);
               setDesfazer({ itens, rotulo: 'Organizar para seguro fiança' });
               setItens(r.itens);
-              setMsg({ tipo: 'ok', texto: `Organizado no formato seguro fiança: ${antes} → ${r.itens.length} itens.${r.unidas ? ` ${r.unidas} ação(ões) como "fazer repintura" ficaram junto do item de origem, sem cobrar de novo.` : ''} Preencha o preço dos itens novos e salve.` });
+              setMsg({ tipo: 'ok', texto: `Organizado no formato seguro fiança: ${antes} viraram ${r.itens.length} itens.${r.unidas ? ` ${r.unidas} ação(ões) como "fazer repintura" ficaram junto do item de origem, sem cobrar de novo.` : ''} Preencha o preço dos itens novos e salve.` });
             }} className="btn btn-primario">Organizar para seguro fiança</button>
             <button type="button" onClick={() => {
               const r = unirAcoesSoltas(itens);
@@ -210,12 +210,12 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
       )}
       <AlertaItensEspeciais itens={itens} />
       <div className="card p-0 overflow-hidden">
-        <div className="px-5 pt-5 pb-3 flex items-center gap-3 flex-wrap">
+        <div className="pt-5 pb-3 flex items-center gap-3 flex-wrap">
           <h3 className="font-slab text-xl font-bold text-marinho">Itens do orçamento</h3>
-          <span className="text-xs font-semibold rounded-full px-2.5 py-0.5 bg-marinho/10 text-marinho">{itens.length} {itens.length === 1 ? 'item' : 'itens'}</span>
+          <span className="text-xs font-semibold text-marinho">{itens.length} {itens.length === 1 ? 'item' : 'itens'}</span>
           {itens.length > 0 && (nSemPreco > 0
-            ? <span className="text-xs font-bold rounded-full px-2.5 py-0.5 bg-alerta/20 text-alerta">{nSemPreco} sem preço</span>
-            : <span className="text-xs font-bold rounded-full px-2.5 py-0.5 bg-sucesso/15 text-sucesso">todos com preço</span>)}
+            ? <span className="text-xs font-bold text-alerta">{nSemPreco} sem preço</span>
+            : <span className="text-xs font-bold text-sucesso">todos com preço</span>)}
           <div className="ml-auto flex gap-2 flex-wrap items-center">
             {catalogo && catalogo.length > 0 && (
               <>
@@ -230,7 +230,7 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
         </div>
 
         {itens.length === 0 ? (
-          <div className="mx-5 mb-5 border-2 border-dashed border-linha rounded-lg p-8 text-center text-marinho/75 text-sm">
+          <div className="py-14 text-center text-sm text-marinho/75">
             <p className="font-semibold text-marinho mb-1">Nenhum item ainda</p>
             <p className="mb-4">Envie a vistoria acima, peça para a IA criar os itens ou comece manualmente.</p>
             <div className="flex gap-2 justify-center flex-wrap">
@@ -240,14 +240,14 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
           </div>
         ) : (
           <>
-            <div className={`hidden md:grid ${COLUNAS} gap-2 px-5 py-2 bg-marinho text-white text-xs font-semibold uppercase tracking-wide`}>
+            <div className={`hidden md:grid ${COLUNAS} gap-2 px-2 py-2 border-b border-marinho text-marinho text-xs font-semibold`}>
               <span>Serviço</span><span>Descrição</span><span className="text-right">Mão de obra (R$)</span><span className="text-right">Material (R$)</span><span className="text-right">Total (R$)</span><span />
             </div>
             {grupos.map((g) => {
               const subtotal = g.itens.reduce((a, it) => a + totalItem(it), 0);
               return (
                 <div key={g.chave} className="border-t border-linha">
-                  <div className="flex items-center gap-3 flex-wrap px-5 py-2 bg-papel">
+                  <div className="flex items-center gap-3 flex-wrap px-2 py-2">
                     <input
                       value={g.ambiente}
                       onChange={(e) => renomearGrupo(g, e.target.value)}
@@ -255,7 +255,7 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
                       aria-label="Nome do ambiente"
                       className="font-semibold text-marinho bg-transparent border-b border-dashed border-marinho/30 focus:border-marinho outline-none px-1 py-0.5 min-w-[200px]"
                     />
-                    <span className="text-xs text-marinho/75">{g.itens.length} {g.itens.length === 1 ? 'item' : 'itens'} · subtotal <b className="font-mono text-marinho/75">{fmtBRL(subtotal)}</b></span>
+                    <span className="text-xs text-marinho/75">{g.itens.length} {g.itens.length === 1 ? 'item' : 'itens'}, subtotal <b className="font-mono text-marinho/75">{fmtBRL(subtotal)}</b></span>
                     <button type="button" onClick={() => adicionarNoGrupo(g)} className="ml-auto text-xs font-semibold text-marinho/75 hover:text-marinho inline-flex items-center gap-1"><Plus size={13} /> item neste ambiente</button>
                   </div>
                   {g.itens.map((it) => {
@@ -263,15 +263,15 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
                     const sem = semPreco(it);
                     const especial = categoriaEspecial(it);
                     return (
-                      <div key={it.id} data-item={it.id} className={`grid grid-cols-2 ${COLUNAS} gap-2 px-5 py-3 border-t border-linha/70 items-start border-l-4 ${sem || especial ? 'border-l-alerta bg-alerta/5' : 'border-l-transparent'}`}>
+                      <div key={it.id} data-item={it.id} className={`grid grid-cols-2 ${COLUNAS} gap-2 px-2 py-3 border-t border-linha/70 items-start ${sem || especial ? 'bg-alerta/5' : ''}`}>
                         <div className="col-span-2 md:col-span-1">
                           <label className="md:hidden block text-xs text-marinho/75 mb-0.5">Serviço</label>
                           <input aria-label="Serviço" className={campo} value={it.servico} onChange={(e) => atualizar(it.id, 'servico', e.target.value)} placeholder="Serviço" />
                           {(sem || origem || especial) && (
                             <div className="mt-1 flex gap-1.5 flex-wrap">
-                              {especial && <span title="Item que pede atenção ao orçar" className="text-xs font-bold uppercase rounded px-1.5 py-0.5 bg-alerta text-white">⚠ {especial.rotulo}</span>}
-                              {sem && <span className="text-xs font-bold uppercase text-alerta">sem preço</span>}
-                              {origem && <span title={ORIGEM[origem]} className="text-xs font-bold rounded px-1.5 py-0.5 bg-marinho text-white">IA · {origem === 'catalogo' ? 'catálogo' : origem === 'historico' ? 'seu histórico' : origem === 'estimativa' ? 'estimativa' : origem === 'editado' ? 'alterado' : 'novo'}</span>}
+                              {especial && <span title="Item que pede atenção ao orçar" className="text-xs font-bold rounded px-1.5 py-0.5 bg-alerta text-white">{especial.rotulo}</span>}
+                              {sem && <span className="text-xs font-bold text-alerta">sem preço</span>}
+                              {origem && <span title={ORIGEM[origem]} className="text-xs font-bold rounded px-1.5 py-0.5 bg-marinho text-white">IA, {origem === 'catalogo' ? 'catálogo' : origem === 'historico' ? 'seu histórico' : origem === 'estimativa' ? 'estimativa' : origem === 'editado' ? 'alterado' : 'novo'}</span>}
                             </div>
                           )}
                         </div>
@@ -301,7 +301,7 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
                 </div>
               );
             })}
-            <div className={`${veCusto ? 'flex' : 'hidden'} justify-between items-center px-5 py-3 border-t-2 border-marinho/20 bg-papel text-sm`}>
+            <div className={`${veCusto ? 'flex' : 'hidden'} justify-between items-center px-2 py-3 border-t-2 border-marinho bg-papel text-sm`}>
               <span className="text-marinho/75">Soma dos itens (custo base)</span>
               <span className="font-mono font-bold text-marinho text-base" data-soma>{fmtBRL(somaItens)}</span>
             </div>
@@ -309,7 +309,7 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
         )}
       </div>
 
-      <details id="ferramentas-ia" open={iaAberta} onToggle={(e) => setIaAberta(e.currentTarget.open)} className="card p-5 border-l-4 border-l-marinho scroll-mt-20">
+      <details id="ferramentas-ia" open={iaAberta} onToggle={(e) => setIaAberta(e.currentTarget.open)} className="card p-5 scroll-mt-20">
         <summary className="cursor-pointer select-none font-slab text-xl font-bold text-marinho flex items-center gap-2 flex-wrap"><Sparkles size={20} /> Ferramentas de IA <span className="font-sans text-sm font-normal text-marinho/75">preencher preços, editar ou criar itens</span></summary>
         <p className="text-sm text-marinho/75 mt-1">
           Usam o seu catálogo e os orçamentos que você já fez. O que a IA mexer aparece marcado com <b>IA</b> e só vale depois que você salvar. Dá para desfazer.

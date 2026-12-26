@@ -78,7 +78,7 @@ export default function ComprovantesPagamento({ orcamentoId, comprovantes, role,
       </div>
       {veValores && (
         <div className="text-xs text-marinho/75 mb-3">
-          Total {fmtBRL(total)} · Pago {fmtBRL(valorPago || 0)} · <span className={pendente > 0 ? 'text-erro font-semibold' : ''}>Faltando {fmtBRL(pendente)}</span>
+          Total {fmtBRL(total)}, Pago {fmtBRL(valorPago || 0)}, <span className={pendente > 0 ? 'text-erro font-semibold' : ''}>Faltando {fmtBRL(pendente)}</span>
         </div>
       )}
 
@@ -94,7 +94,7 @@ export default function ComprovantesPagamento({ orcamentoId, comprovantes, role,
                 <a href={c.url} target="_blank" rel="noreferrer" className="text-sm font-medium text-marinho underline">
                   Comprovante — {c.tipo_pagamento === 'integral' ? 'Pago integral' : 'Entrada 50%'}
                 </a>
-                <div className="text-xs text-marinho/75">{veValores && c.valor != null ? `${fmtBRL(c.valor)} · ` : ''}pago em {fmtDate(c.data_pagamento)} · enviado em {fmtDataHora(c.criado_em)}</div>
+                <div className="text-xs text-marinho/75">{veValores && c.valor != null ? `${fmtBRL(c.valor)}, ` : ''}pago em {fmtDate(c.data_pagamento)}, enviado em {fmtDataHora(c.criado_em)}</div>
               </div>
               {c.verificado ? (
                 <span className="text-xs text-sucesso font-semibold">✓ Verificado</span>

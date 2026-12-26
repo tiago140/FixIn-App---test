@@ -1,6 +1,6 @@
 import BuscarObra from '@/components/BuscarObra';
 
-export const metadata = { title: 'Acompanhe sua obra · FixIn', robots: { index: false, follow: false } };
+export const metadata = { title: 'Acompanhe sua obra, FixIn', robots: { index: false, follow: false } };
 
 export default function AcompanharBusca() {
   return (

@@ -21,7 +21,7 @@ export default async function EditarLaudoPage({ params }) {
 
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
-      <PageHeader icone="laudos" titulo={laudo.numero} etiqueta={laudo.clientes?.nome_empresa} subtitulo={laudo.endereco} />
+      <PageHeader titulo={laudo.numero} etiqueta={laudo.clientes?.nome_empresa} subtitulo={laudo.endereco} />
       <LaudoEditor
         laudo={{ id: laudo.id, numero: laudo.numero, endereco: laudo.endereco, titulo: laudo.titulo, data_inspecao: laudo.data_inspecao, orcamento_id: laudo.orcamento_id, descricao_original: laudo.descricao_original, texto_tecnico: laudo.texto_tecnico, fotos: (laudo.fotos || []).map((f) => ({ id: f.id, legenda: f.legenda || '' })), publicado: laudo.publicado, pdf_gerado_em: laudo.pdf_gerado_em }}
         clienteNome={laudo.clientes?.nome_empresa || ''}

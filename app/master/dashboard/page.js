@@ -83,8 +83,6 @@ export default async function MasterDashboard({ searchParams }) {
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
       <div>
       <PageHeader
-       
-        icone="painel"
         titulo="Painel geral"
         subtitulo="Resultado, margem e caixa livre de todas as imobiliárias"
         direita={

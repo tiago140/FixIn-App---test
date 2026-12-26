@@ -33,7 +33,7 @@ export default function MensagensOS({ osId, mensagens, lado, api }) {
           {mensagens.map((m) => (
             <li key={m.id} className={`flex ${m.lado === lado ? 'justify-end' : 'justify-start'}`}>
               <div className={`max-w-[85%] rounded-xl px-3 py-2 text-sm ${m.lado === lado ? 'bg-marinho text-white' : 'bg-papel border border-linha'}`}>
-                <div className={`text-xs mb-0.5 ${m.lado === lado ? 'text-white/70' : 'text-marinho/75'}`}>{m.lado === 'equipe' ? 'FixIn' : (m.autor_nome || 'Prestador')} · {new Date(m.criado_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
+                <div className={`text-xs mb-0.5 ${m.lado === lado ? 'text-marinho' : 'text-marinho/75'}`}>{m.lado === 'equipe' ? 'FixIn' : (m.autor_nome || 'Prestador')}, {new Date(m.criado_em).toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</div>
                 <div className="whitespace-pre-wrap">{m.texto}</div>
               </div>
             </li>

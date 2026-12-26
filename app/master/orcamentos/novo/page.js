@@ -19,7 +19,6 @@ export default async function NovoOrcamentoPage({ searchParams }) {
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
       <PageHeader
-        icone="orcamentos"
         titulo={tipoInicial === 'manutencao' ? 'Nova solicitação de manutenção' : 'Novo orçamento'}
       />
       <NovoOrcamentoForm

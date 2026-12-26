@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { Grupo, Linha } from '@/components/Lista';
 
 const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const ROT = { SCHEDULED: 'Agendada', SYNCHRONIZED: 'Na prefeitura', AUTHORIZED: 'Emitida', ERROR: 'Erro', ERRO: 'Erro', PROCESSING_CANCELLATION: 'Cancelando', CANCELED: 'Cancelada', CANCELLATION_DENIED: 'Cancelamento negado' };
@@ -99,7 +100,7 @@ export default function NotasFiscais({ ajustes = false, cfg, opcoes, notas, ambi
       {!pronto && <p className="text-sm text-marinho">Para emitir, preencha e ligue a emissão em “Ajustes fiscais”.</p>}
       <Grupo titulo="Obras sem nota" qtd={semNota.length} total={semNota.reduce((a, x) => a + x.mo, 0)}>
         {semNota.map((x) => (
-          <Linha key={x.id} titulo={x.endereco || x.numero} sub={x.numero} quem={x.cliente} valor={x.mo}
+          <Linha key={x.id} titulo={x.endereco || x.numero} sub={x.numero} quem={x.cliente} valor={brl(x.mo)}
             acoes={<button className={btn} disabled={!pronto} aria-expanded={linha === x.id} onClick={() => escolher(x.id, x.id)}>{linha === x.id ? 'Fechar' : 'Emitir'}</button>}>
             {linha === x.id && o && formulario}
           </Linha>
@@ -109,7 +110,7 @@ export default function NotasFiscais({ ajustes = false, cfg, opcoes, notas, ambi
         <Grupo key={titulo} titulo={titulo} qtd={ls.length} total={ls.reduce((a, n) => a + Number(n.valor || 0), 0)}
           acao={titulo !== 'Com erro' && <button className={btn} disabled={busy} onClick={() => acao('atualizar')}>Atualizar todas</button>}>
           {ls.map((n) => (
-            <Linha key={n.id} titulo={n.tomador?.nome || 'Sem tomador'} sub={[n.numero_orc || 'Orçamento', n.nota_fiscal?.numero && `nota ${n.nota_fiscal.numero}`].filter(Boolean).join(', ')} valor={n.valor}
+            <Linha key={n.id} titulo={n.tomador?.nome || 'Sem tomador'} sub={[n.numero_orc || 'Orçamento', n.nota_fiscal?.numero && `nota ${n.nota_fiscal.numero}`].filter(Boolean).join(', ')} valor={brl(n.valor)}
               quem={<span className={deuErro(n) ? 'text-erro' : ''}>{n.nota_fiscal?.erro || ROT[st(n)] || st(n)}, {new Date(n.criado_em).toLocaleDateString('pt-BR')}</span>}
               acoes={<>
                 {deuErro(n) && <button className={btn} disabled={busy} onClick={() => acao('emitir', n.id)}>Tentar de novo</button>}
@@ -126,33 +127,5 @@ export default function NotasFiscais({ ajustes = false, cfg, opcoes, notas, ambi
       ))}
       </>)}
     </div>
-  );
-}
-
-function Grupo({ titulo, qtd, total, acao, children }) {
-  if (!qtd) return null;
-  return (
-    <section aria-label={titulo} className="pt-3">
-      <div className="flex items-center gap-4 border-b border-marinho pb-2">
-        <h2 className="text-sm font-semibold text-marinho flex-1">{titulo} <span className="font-normal text-marinho/75">{qtd}</span></h2>
-        {acao}
-        <span className="text-sm font-semibold tabular-nums text-marinho">{brl(total)}</span>
-      </div>
-      <ul>{children}</ul>
-    </section>
-  );
-}
-
-function Linha({ titulo, sub, quem, valor, acoes, children }) {
-  return (
-    <li className="border-b border-linha">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 text-sm text-marinho">
-        <span className="flex-1 min-w-[180px]"><span className="block font-medium break-words">{titulo}</span><span className="block text-xs text-marinho/75">{sub}</span></span>
-        <span className="flex-1 min-w-[160px] text-marinho/75">{quem}</span>
-        <span className="tabular-nums font-semibold whitespace-nowrap">{brl(valor)}</span>
-        <span className="flex flex-wrap gap-2 sm:justify-end sm:min-w-[104px]">{acoes}</span>
-      </div>
-      {children}
-    </li>
   );
 }

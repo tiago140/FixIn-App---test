@@ -27,20 +27,19 @@ export default async function PrestadorPage({ params }) {
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
       <PageHeader
-        icone="prestadores"
         titulo={p.nome}
         subtitulo="Cadastro, acesso e ordens de serviço"
-        direita={<Link href={`/master/ordens/nova?prestador=${p.id}`} className="btn btn-primario">+ Nova ordem</Link>}
+        direita={<Link href={`/master/ordens/nova?prestador=${p.id}`} className="btn btn-primario">Nova ordem</Link>}
       />
       <div className="grid xl:grid-cols-[minmax(0,1fr)_380px] gap-6 items-start">
         <PrestadorForm modo="editar" inicial={p} />
-        <div className="space-y-5">
-          <div className={`card p-4 rounded-xl text-sm ${termo ? 'border-l-4 border-l-sucesso' : 'border-l-4 border-l-erro'}`}>
+        <div className="min-w-0 space-y-5">
+          <div className={`card p-4 rounded-xl text-sm ${termo ? '' : ''}`}>
             <b>Termo de garantia e responsabilidade:</b> {termo ? `assinado em ${new Date(termo.aceito_em).toLocaleDateString('pt-BR')} (versão ${termo.versao})` : 'ainda não assinado — será pedido no primeiro login.'}
           </div>
           <div className="card p-4 rounded-xl"><div className="text-sm mb-2">Dispara o e-mail com login e senha provisória (cria o login se ainda não existir).</div><EnviarAcesso id={p.id} rotulo={acesso ? 'Reenviar acesso por e-mail' : 'Criar login e enviar por e-mail'} /></div>
           {acesso ? (
-            <div className="card p-5 rounded-xl border-l-4 border-l-sucesso">
+            <div className="card p-5 rounded-xl ">
               <h3 className="font-semibold">Acesso ao portal</h3>
               <p className="text-sm text-marinho/75 mt-1">Login: <span className="font-mono">{acesso.email}</span></p>
               <p className="text-xs text-marinho/75 mt-1">{acesso.ativo === false ? 'Acesso desativado.' : 'Acesso ativo.'} Para trocar a senha ou desativar, use a tela Acessos.</p>
@@ -54,7 +53,7 @@ export default async function PrestadorPage({ params }) {
               <ul className="space-y-2">
                 {ordens.map((o) => (
                   <li key={o.id} className="flex items-center justify-between gap-2 text-sm">
-                    <Link href={`/master/ordens/${o.id}`} className="min-w-0 hover:underline"><b>{o.numero}</b> <span className="text-marinho/75 truncate">· {o.endereco}</span></Link>
+                    <Link href={`/master/ordens/${o.id}`} className="min-w-0 hover:underline"><b>{o.numero}</b><span className="text-marinho/75 truncate">, {o.endereco}</span></Link>
                     <StatusOS status={o.status} />
                   </li>
                 ))}

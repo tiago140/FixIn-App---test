@@ -33,10 +33,10 @@ function situacao(v, role) {
   }
 }
 const COR = {
-  alerta: { borda: 'border-l-alerta', chip: 'bg-alerta/15 text-alerta', ponto: 'bg-alerta' },
-  info: { borda: 'border-l-info', chip: 'bg-info/15 text-info', ponto: 'bg-info' },
-  sucesso: { borda: 'border-l-sucesso', chip: 'bg-sucesso/15 text-sucesso', ponto: 'bg-sucesso' },
-  erro: { borda: 'border-l-erro', chip: 'bg-erro/10 text-erro', ponto: 'bg-erro' },
+  alerta: { chip: 'text-alerta', ponto: 'bg-alerta' },
+  info: { chip: 'text-info', ponto: 'bg-info' },
+  sucesso: { chip: 'text-sucesso', ponto: 'bg-sucesso' },
+  erro: { chip: 'text-erro', ponto: 'bg-erro' },
 };
 
 function rotuloDia(chave, hoje, curto = false) {
@@ -44,9 +44,9 @@ function rotuloDia(chave, hoje, curto = false) {
   const dif = Math.round((Date.UTC(a, m - 1, d) - Date.UTC(hoje.ano, hoje.mes - 1, hoje.dia)) / 86400000);
   const sem = new Date(Date.UTC(a, m - 1, d)).getUTCDay();
   const data = `${dois(d)}/${dois(m)}`;
-  if (dif === 0) return curto ? `hoje, ${data}` : `Hoje — ${DIAS_EXT[sem]}, ${data}`;
-  if (dif === 1) return curto ? `amanhã, ${data}` : `Amanhã — ${DIAS_EXT[sem]}, ${data}`;
-  if (dif === -1) return curto ? `ontem, ${data}` : `Ontem — ${DIAS_EXT[sem]}, ${data}`;
+  if (dif === 0) return curto ? `hoje, ${data}` : `Hoje, ${DIAS_EXT[sem]}, ${data}`;
+  if (dif === 1) return curto ? `amanhã, ${data}` : `Amanhã, ${DIAS_EXT[sem]}, ${data}`;
+  if (dif === -1) return curto ? `ontem, ${data}` : `Ontem, ${DIAS_EXT[sem]}, ${data}`;
   return curto ? `${DIAS_SEM[sem]}, ${data}` : `${DIAS_EXT[sem][0].toUpperCase() + DIAS_EXT[sem].slice(1)}, ${data}`;
 }
 const quandoCurto = (iso, hoje) => (iso ? `${rotuloDia(chaveDia(iso), hoje, true)} às ${fmtHoraSP(iso)}` : 'sem data');
@@ -66,7 +66,7 @@ function Botao({ onClick, disabled, tipo = 'neutro', icone: Icone, children }) {
   );
 }
 
-function CartaoVisita({ v, role, hoje, mostrarData = false, destaque = false }) {
+function CartaoVisita({ v, role, hoje, mostrarData = false }) {
   const router = useRouter();
   const master = role === 'master';
   const sit = situacao(v, role);
@@ -88,7 +88,7 @@ function CartaoVisita({ v, role, hoje, mostrarData = false, destaque = false }) 
   }
 
   const hora = v.data_hora ? fmtHoraSP(v.data_hora) : '—';
-  const quem = [master ? v.clientes?.nome_empresa : null, v.responsavel ? `responsável: ${v.responsavel}` : null].filter(Boolean).join(' · ');
+  const quem = [master ? v.clientes?.nome_empresa : null, v.responsavel ? `responsável: ${v.responsavel}` : null].filter(Boolean).join(', ');
   const acoes = [];
   if (master && v.status === 'pendente') {
     acoes.push(<Botao key="c" tipo="principal" icone={Check} disabled={carregando} onClick={() => enviar({ status: 'confirmada' })}>Confirmar visita</Botao>);
@@ -109,19 +109,19 @@ function CartaoVisita({ v, role, hoje, mostrarData = false, destaque = false }) 
   }
 
   return (
-    <div className={`rounded-xl border border-linha border-l-4 ${cor.borda} bg-white p-4 shadow-sm ${destaque ? 'ring-1 ring-marinho/10' : ''}`}>
+    <div className="border-b border-linha py-4">
       <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
         <div className="min-w-[4.5rem]">
-          <div className="text-2xl font-bold leading-none text-marinho">{hora}</div>
+          <div className="text-base font-semibold tabular-nums text-marinho">{hora}</div>
           {mostrarData && v.data_hora && <div className="mt-1 text-xs font-semibold text-marinho/75">{rotuloDia(chaveDia(v.data_hora), hoje, true)}</div>}
         </div>
         <div className="min-w-0 flex-1 basis-60">
           <div className="text-base font-semibold leading-snug text-marinho break-words">{v.endereco}</div>
           {quem && <div className="mt-0.5 text-sm text-marinho/75">{quem}</div>}
-          {v.prestadores?.nome && <div className="mt-1 text-sm text-marinho/75">Prestador: <b>{v.prestadores.nome}</b>{v.prestadores.telefone ? ` · ${v.prestadores.telefone}` : ''}</div>}
+          {v.prestadores?.nome && <div className="mt-1 text-sm text-marinho/75">Prestador: <b>{v.prestadores.nome}</b>{v.prestadores.telefone ? `, ${v.prestadores.telefone}` : ''}</div>}
           {v.observacoes && <div className="mt-1 text-sm text-marinho/75">“{v.observacoes}”</div>}
         </div>
-        <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-bold ${cor.chip}`}>{sit.rotulo}</span>
+        <span className={`shrink-0 text-sm font-semibold ${cor.chip}`}>{sit.rotulo}</span>
       </div>
 
       {v.status === 'sugerida' && v.data_hora_sugerida && (
@@ -148,8 +148,8 @@ function CartaoVisita({ v, role, hoje, mostrarData = false, destaque = false }) 
 }
 
 const ETAPAS = {
-  master: ['A imobiliária pede a visita', 'Você confirma ou propõe outra data', 'A visita aparece como Confirmada'],
-  imobiliaria: ['Você pede a visita', 'A FixIn confirma ou propõe outra data', 'Se propuser outra, você aceita ou recusa'],
+  master: 'A imobiliária pede, você confirma ou propõe outra data, e a visita aparece como confirmada.',
+  imobiliaria: 'Você pede a visita e a FixIn confirma ou propõe outra data, que você aceita ou recusa.',
 };
 
 export default function VisitasPainel({ visitas, role = 'master' }) {
@@ -232,25 +232,18 @@ export default function VisitasPainel({ visitas, role = 'master' }) {
   const doDiaSel = porDia[diaSel] || [];
 
   const Dia = ({ dia, passado = false }) => (
-    <div className={`mb-5 ${passado ? 'opacity-80' : ''}`}>
-      <div className={`mb-2 text-sm font-bold ${dia === chaveHoje ? 'text-verde' : 'text-marinho/75'}`}>{rotuloDia(dia, hoje)}</div>
-      <div className="space-y-2.5">{porDia[dia].map((v) => <CartaoVisita key={v.id} v={v} role={role} hoje={hoje} />)}</div>
+    <div className={`mb-9 ${passado ? 'opacity-80' : ''}`}>
+      <div className={`text-sm font-semibold text-marinho border-b border-marinho pb-2`}>{rotuloDia(dia, hoje)}</div>
+      <div>{porDia[dia].map((v) => <CartaoVisita key={v.id} v={v} role={role} hoje={hoje} />)}</div>
     </div>
   );
 
   return (
     <div>
-      {/* Como funciona, em 3 passos */}
-      <ol className="mb-5 grid gap-2 sm:grid-cols-3">
-        {ETAPAS[role].map((t, i) => (
-          <li key={t} className="flex items-center gap-3 rounded-xl border border-linha bg-white px-4 py-3 text-sm text-marinho/80">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-marinho text-xs font-bold text-white">{i + 1}</span>{t}
-          </li>
-        ))}
-      </ol>
+      <p className="mb-6 text-sm text-marinho/75">{ETAPAS[role]}</p>
 
       {/* Filtros */}
-      <div className="mb-5 flex flex-wrap items-end gap-3 rounded-xl border border-linha bg-white p-3">
+      <div className="mb-7 flex flex-wrap items-end gap-3">
         <label className="min-w-[200px] flex-1 text-xs font-semibold text-marinho/75">
           Buscar
           <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Endereço, imobiliária ou responsável…"
@@ -273,8 +266,8 @@ export default function VisitasPainel({ visitas, role = 'master' }) {
               return (
                 <button key={id || 'todas'} type="button" onClick={() => setPeriodo(id)}
                   title={id === 'orcar' ? 'Visitas confirmadas que já aconteceram: falta criar o orçamento' : id === 'prioridade' ? 'Visitas sem resposta com data para hoje, amanhã ou já passada' : id === 'atrasadas' ? 'Pedidos que ninguém respondeu e a data já passou' : undefined}
-                  className={`rounded-full border px-3.5 py-1.5 text-sm font-semibold transition ${periodo === id ? 'border-marinho bg-marinho text-white' : 'border-linha bg-white text-marinho/75 hover:border-marinho/40'} ${id && n === 0 && periodo !== id ? 'opacity-50' : ''}`}>
-                  {nome} <span className={periodo === id ? 'text-white/70' : 'text-marinho/75'}>{n}</span>
+                  className={`rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap ${periodo === id ? 'bg-marinho/10 text-marinho' : 'text-marinho/75 hover:text-marinho'} ${id && n === 0 && periodo !== id ? 'opacity-50' : ''}`}>
+                  {nome} <span className={periodo === id ? 'text-marinho' : 'text-marinho/75'}>{n}</span>
                 </button>
               );
             })}
@@ -294,15 +287,14 @@ export default function VisitasPainel({ visitas, role = 'master' }) {
       </div>
 
       {precisaDeVoce.length > 0 ? (
-        <section className="mb-7 rounded-2xl border-2 border-alerta/40 bg-alerta/5 p-4">
-          <h2 className="mb-1 text-lg font-bold text-marinho">
+        <section className="mb-10">
+          <h2 className="text-sm font-semibold text-marinho border-b border-marinho pb-2">
             {master ? `${precisaDeVoce.length} visita${precisaDeVoce.length === 1 ? '' : 's'} esperando sua resposta` : `${precisaDeVoce.length} visita${precisaDeVoce.length === 1 ? '' : 's'} com nova data para você responder`}
           </h2>
-          <p className="mb-3 text-sm text-marinho/75">Resolva por aqui mesmo: use os botões de cada visita.</p>
-          <div className="space-y-2.5">{precisaDeVoce.map((v) => <CartaoVisita key={v.id} v={v} role={role} hoje={hoje} mostrarData destaque />)}</div>
+          <div>{precisaDeVoce.map((v) => <CartaoVisita key={v.id} v={v} role={role} hoje={hoje} mostrarData />)}</div>
         </section>
       ) : bruto.length > 0 && !filtrosAtivos ? (
-        <div className="mb-7 flex items-center gap-2 rounded-xl border border-sucesso/30 bg-sucesso/10 px-4 py-3 text-sm font-semibold text-sucesso"><Check size={18} /> Tudo respondido. Nada esperando por você.</div>
+        <p className="mb-8 text-sm text-marinho/75">Tudo respondido. Nada esperando por você.</p>
       ) : null}
 
       {/* Abas simples + modo de ver */}
@@ -310,14 +302,14 @@ export default function VisitasPainel({ visitas, role = 'master' }) {
         <div className="flex flex-wrap gap-2">
           {abas.map((a) => (
             <button key={a.id} type="button" onClick={() => setAba(a.id)}
-              className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${aba === a.id ? 'border-marinho bg-marinho text-white' : 'border-linha bg-white text-marinho/75 hover:border-marinho/40'}`}>
-              {a.rotulo} <span className={aba === a.id ? 'text-white/70' : 'text-marinho/75'}>{a.n}</span>
+              className={`rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap ${aba === a.id ? 'bg-marinho/10 text-marinho' : 'text-marinho/75 hover:text-marinho'}`}>
+              {a.rotulo} <span className={aba === a.id ? 'text-marinho' : 'text-marinho/75'}>{a.n}</span>
             </button>
           ))}
         </div>
         <div className="inline-flex overflow-hidden rounded-lg border border-linha text-sm font-semibold">
           {[['lista', 'Lista'], ['mes', 'Calendário']].map(([id, nome]) => (
-            <button key={id} type="button" onClick={() => setVista(id)} className={`px-4 py-2 ${vista === id ? 'bg-marinho text-white' : 'bg-white text-marinho/75'}`}>{nome}</button>
+            <button key={id} type="button" onClick={() => setVista(id)} className={`px-4 py-2 ${vista === id ? 'bg-marinho/10 text-marinho' : 'text-marinho/75'}`}>{nome}</button>
           ))}
         </div>
       </div>
@@ -325,18 +317,18 @@ export default function VisitasPainel({ visitas, role = 'master' }) {
       {vista === 'lista' && (
         <div>
           {aba === 'proximas' && precisaDeVoce.length > 0 && (
-            <div className="mb-4 text-sm text-marinho/75">As visitas que esperam sua resposta estão no quadro acima. Aqui estão as demais.</div>
+            <div className="mb-4 text-sm text-marinho/75">As visitas que esperam sua resposta estão acima. Aqui estão as demais.</div>
           )}
           {diasFuturos.length === 0 && semData.length === 0 && (
-            <div className="rounded-xl border border-dashed border-linha bg-white p-8 text-center text-marinho/75">
+            <div className="py-14 text-center text-sm text-marinho/75">
               <CalendarDays className="mx-auto mb-2 text-marinho/75" size={32} />
-              {bruto.length === 0 ? (master ? 'Nenhuma visita ainda. Use “+ Agendar visita” para criar a primeira.' : 'Nenhuma visita ainda. Use “+ Solicitar visita” para pedir a primeira.') : 'Nenhuma visita nesta aba.'}
+              {bruto.length === 0 ? (master ? 'Nenhuma visita ainda. Use “Agendar visita” para criar a primeira.' : 'Nenhuma visita ainda. Use “Solicitar visita” para pedir a primeira.') : 'Nenhuma visita nesta aba.'}
             </div>
           )}
           {diasFuturos.map((d) => <Dia key={d} dia={d} />)}
           {semData.length > 0 && (
-            <div className="mb-5"><div className="mb-2 text-sm font-bold text-marinho/75">Sem data definida</div>
-              <div className="space-y-2.5">{semData.map((v) => <CartaoVisita key={v.id} v={v} role={role} hoje={hoje} />)}</div></div>
+            <div className="mb-9"><div className="text-sm font-semibold text-marinho border-b border-marinho pb-2">Sem data definida</div>
+              <div>{semData.map((v) => <CartaoVisita key={v.id} v={v} role={role} hoje={hoje} />)}</div></div>
           )}
           {diasPassados.length > 0 && (
             <div className="border-t border-linha pt-3">
@@ -350,7 +342,7 @@ export default function VisitasPainel({ visitas, role = 'master' }) {
       )}
 
       {vista === 'mes' && (
-        <div className="rounded-xl border border-linha bg-white p-3 sm:p-4">
+        <div>
           <div className="mb-3 flex items-center justify-between">
             <button type="button" aria-label="Mês anterior" className="rounded-lg border border-linha p-2" onClick={() => setOffset((o) => o - 1)}><ChevronLeft size={18} /></button>
             <div className="flex items-center gap-3">
@@ -360,7 +352,7 @@ export default function VisitasPainel({ visitas, role = 'master' }) {
             <button type="button" aria-label="Próximo mês" className="rounded-lg border border-linha p-2" onClick={() => setOffset((o) => o + 1)}><ChevronRight size={18} /></button>
           </div>
           <div className="grid grid-cols-7 gap-1">
-            {DIAS_SEM.map((d) => <div key={d} className="py-1 text-center text-xs font-semibold uppercase text-marinho/75">{d}</div>)}
+            {DIAS_SEM.map((d) => <div key={d} className="py-1 text-center text-xs font-semibold text-marinho/75">{d}</div>)}
             {Array.from({ length: vazios }).map((_, i) => <div key={`v${i}`} />)}
             {Array.from({ length: diasNoMes }, (_, i) => i + 1).map((dia) => {
               const chave = chaveDoDia(dia);
@@ -386,8 +378,8 @@ export default function VisitasPainel({ visitas, role = 'master' }) {
           <div className="mt-4 border-t border-linha pt-4">
             <div className="mb-2 text-sm font-bold text-marinho/75">{rotuloDia(diaSel, hoje)}</div>
             {doDiaSel.length === 0
-              ? <div className="rounded-lg border border-dashed border-linha p-5 text-center text-sm text-marinho/75">Nenhuma visita neste dia.</div>
-              : <div className="space-y-2.5">{doDiaSel.map((v) => <CartaoVisita key={v.id} v={v} role={role} hoje={hoje} />)}</div>}
+              ? <div className="py-14 text-center text-sm text-marinho/75">Nenhuma visita neste dia.</div>
+              : <div>{doDiaSel.map((v) => <CartaoVisita key={v.id} v={v} role={role} hoje={hoje} />)}</div>}
           </div>
         </div>
       )}

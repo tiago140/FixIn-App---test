@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
 import PageHeader from '@/components/PageHeader';
+import { Grupo, Filtros, Vazio } from '@/components/Lista';
 import EstornoCartao from '@/components/EstornoCartao';
 import EstornoAcoes from '@/components/EstornoAcoes';
 import { MASTER_TABS } from '@/lib/navTabs';
@@ -25,27 +26,18 @@ export default async function EstornosPage({ searchParams }) {
 
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
-      <PageHeader icone="estornos" titulo="Estornos" subtitulo="Pedidos de devolução das imobiliárias. Ao aprovar, vira conta a pagar no Financeiro" />
-      <div className="mb-4 flex flex-wrap gap-2">
-        {FILTROS.map(([v, r]) => (
-          <Link key={v} href={`/master/estornos?status=${v}`} className={`rounded-full border px-4 py-2 text-sm font-semibold ${filtro === v ? 'border-marinho bg-marinho text-white' : 'border-linha bg-white text-marinho/75 hover:border-marinho/40'}`}>
-            {r} <span className={filtro === v ? 'text-white/70' : 'text-marinho/75'}>{todos.filter((e) => casa(e, v)).length}</span>
-          </Link>
+      <PageHeader titulo="Estornos" subtitulo="Pedidos de devolução das imobiliárias. Ao aprovar, vira conta a pagar no Financeiro" />
+      <Filtros itens={FILTROS.map(([v, r]) => [`/master/estornos?status=${v}`, r, filtro === v, todos.filter((e) => casa(e, v)).length])} />
+      {lista.length === 0 && <Vazio>Nenhum pedido {filtro === 'abertos' ? 'esperando análise' : 'neste filtro'}.</Vazio>}
+      <Grupo titulo={FILTROS.find(([v]) => v === filtro)[1]} qtd={lista.length} total={lista.reduce((a, e) => a + Number(e.valor || 0), 0)}>
+        {lista.map((e) => (
+          <EstornoCartao key={e.id} e={e} mostrarImobiliaria>
+            {e.orcamento_id && <Link href={`/master/orcamentos/${e.orcamento_id}`} className="font-semibold underline">Abrir o orçamento</Link>}
+            <EstornoAcoes e={e} dono={!!profile.dono} />
+            {!['solicitado', 'em_analise'].includes(e.status) && !(e.status === 'aprovado' && profile.dono) && <p className="text-marinho/75">{STATUS_ESTORNO[e.status]?.dica}</p>}
+          </EstornoCartao>
         ))}
-      </div>
-      {lista.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-linha bg-white p-8 text-center text-marinho/75">Nenhum pedido {filtro === 'abertos' ? 'esperando análise' : 'neste filtro'}.</div>
-      ) : (
-        <div className="space-y-3">
-          {lista.map((e) => (
-            <EstornoCartao key={e.id} e={e} mostrarImobiliaria>
-              {e.orcamento_id && <div className="mt-2 text-sm"><Link href={`/master/orcamentos/${e.orcamento_id}`} className="font-semibold text-marinho underline">Abrir o orçamento</Link></div>}
-              <EstornoAcoes e={e} dono={!!profile.dono} />
-              {!['solicitado', 'em_analise'].includes(e.status) && !(e.status === 'aprovado' && profile.dono) && <div className="mt-2 text-sm text-marinho/75">{STATUS_ESTORNO[e.status]?.dica}</div>}
-            </EstornoCartao>
-          ))}
-        </div>
-      )}
+      </Grupo>
     </AppShell>
   );
 }

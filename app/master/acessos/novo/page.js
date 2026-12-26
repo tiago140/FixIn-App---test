@@ -19,7 +19,6 @@ export default async function NovoAcessoPage({ searchParams }) {
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
       <PageHeader
-        icone="acessos"
         titulo={pedeMaster ? 'Novo funcionário' : 'Novo acesso'}
       />
       <NovoAcessoForm clientes={clientes || []} podeCriarMaster={!!profile.dono} tipoInicial={pedeMaster ? 'master' : 'imobiliaria'} />

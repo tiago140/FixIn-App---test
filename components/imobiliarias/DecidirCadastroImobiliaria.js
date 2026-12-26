@@ -21,8 +21,8 @@ export default function DecidirCadastroImobiliaria({ id }) {
   }
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <button disabled={busy} onClick={() => agir('aprovar')} className="rounded-full bg-marinho text-white px-5 py-2 text-sm font-semibold disabled:opacity-50">Aprovar e enviar acesso</button>
-      <button disabled={busy} onClick={() => agir('recusar')} className="rounded-full border border-linha px-5 py-2 text-sm font-medium disabled:opacity-50">Recusar</button>
+      <button disabled={busy} onClick={() => agir('aprovar')} className="btn btn-primario">Aprovar e enviar acesso</button>
+      <button disabled={busy} onClick={() => agir('recusar')} className="btn btn-secundario">Recusar</button>
       {erro && <span className="text-sm text-erro">{erro}</span>}
     </div>
   );

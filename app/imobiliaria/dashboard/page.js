@@ -32,7 +32,6 @@ export default async function ImobiliariaDashboard() {
   return (
     <AppShell profile={profile} tabs={imobiliariaTabs(profile)} homeHref="/imobiliaria/dashboard">
       <PageHeader
-        icone="painel"
         titulo="Seus orçamentos"
         etiqueta={profile.empresa}
         direita={

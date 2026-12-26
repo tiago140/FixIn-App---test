@@ -33,19 +33,19 @@ export default function EditarValoresRepasse({ osId, itens, recebido, varias }) 
   const ent = 'w-28 border border-linha-forte rounded-lg px-2 py-1.5 text-right font-mono text-sm';
   return (
     <div className="card rounded-xl overflow-x-auto">
-      <div className="px-5 py-3 border-b border-linha font-semibold">Valores a repassar ao prestador <span className="text-xs font-normal text-marinho/75">· você pode editar</span></div>
+      <div className="py-3 border-b border-linha font-semibold">Valores a repassar ao prestador <span className="text-xs font-normal text-marinho/75">(você pode editar)</span></div>
       <table className="w-full text-sm">
-        <thead><tr className="text-left text-xs uppercase tracking-wide text-marinho/75 border-b border-linha">
-          <th className="px-5 py-2">Ambiente</th><th className="px-3 py-2">Serviço</th><th className="px-3 py-2 text-right">Mão de obra (MO)</th><th className="px-3 py-2 text-right">Material (MA)</th><th className="px-5 py-2 text-right">Subtotal</th>
+        <thead><tr className="text-left text-xs text-marinho/75 border-b border-linha">
+          <th className="px-0 py-2">Ambiente</th><th className="px-3 py-2">Serviço</th><th className="px-3 py-2 text-right">Mão de obra (MO)</th><th className="px-3 py-2 text-right">Material (MA)</th><th className="px-0 py-2 text-right">Subtotal</th>
         </tr></thead>
         <tbody>
           {linhas.map((i, k) => (
             <tr key={i.id} className="border-b border-linha last:border-0">
-              <td className="px-5 py-2">{i.ambiente || '—'}</td>
+              <td className="px-0 py-2">{i.ambiente || '—'}</td>
               <td className="px-3 py-2"><b>{i.servico}</b></td>
               <td className="px-3 py-2 text-right"><input inputMode="decimal" value={i.mo} onChange={set(k, 'mo')} className={ent} /></td>
               <td className="px-3 py-2 text-right"><input inputMode="decimal" value={i.ma} onChange={set(k, 'ma')} className={ent} /></td>
-              <td className="px-5 py-2 text-right font-mono font-semibold">{fmtBRL(num(i.mo) + num(i.ma))}</td>
+              <td className="px-0 py-2 text-right font-mono font-semibold">{fmtBRL(num(i.mo) + num(i.ma))}</td>
             </tr>
           ))}
         </tbody>

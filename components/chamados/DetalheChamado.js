@@ -55,12 +55,12 @@ export default function DetalheChamado({ chamado: c, mensagens, meuTipo, orcamen
         <div className="bg-white border border-linha rounded-lg p-5">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div>
-              <div className="text-xs text-marinho/75">{c.numero}{empresa ? ` · ${empresa}` : ''}</div>
+              <div className="text-xs text-marinho/75">{c.numero}{empresa ? `, ${empresa}` : ''}</div>
               <h2 className="font-slab text-2xl font-bold text-marinho">{c.titulo}</h2>
             </div>
-            <span className={`text-sm font-semibold rounded-full px-3 py-1 ${COR_STATUS_CHAMADO[c.status] || ''}`}>{STATUS_CHAMADO[c.status]}</span>
+            <span className={`text-sm font-semibold ${COR_STATUS_CHAMADO[c.status] || ''}`}>{STATUS_CHAMADO[c.status]}</span>
           </div>
-          <p className="text-sm text-marinho/75 mt-2">📍 {c.endereco}</p>
+          <p className="text-sm text-marinho/75 mt-2">{c.endereco}</p>
           <p className="text-sm text-marinho mt-2 whitespace-pre-wrap">{c.descricao}</p>
           <p className="text-xs text-marinho/75 mt-2">Aberto em {fmtDataHoraSP(c.criado_em)}</p>
         </div>

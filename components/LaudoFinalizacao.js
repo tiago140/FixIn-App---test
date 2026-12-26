@@ -45,7 +45,7 @@ export default function LaudoFinalizacao({ osId, status, nomePadrao, docPadrao, 
   if (assinado) return (
     <div className="card p-5 rounded-xl flex flex-wrap items-center justify-between gap-3">
       <div><h3 className="font-semibold">Laudo de finalização assinado</h3><p className="text-xs text-marinho/75">Fica registrado com data, hora e código de verificação.</p></div>
-      <a href={`/api/ordens/${osId}/laudo-final`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-full bg-marinho text-white px-5 py-2.5 text-sm font-semibold"><FileText size={16} /> Abrir laudo (PDF)</a>
+      <a href={`/api/ordens/${osId}/laudo-final`} target="_blank" rel="noreferrer" className="btn btn-primario"><FileText size={16} /> Abrir laudo (PDF)</a>
     </div>
   );
 
@@ -68,7 +68,7 @@ export default function LaudoFinalizacao({ osId, status, nomePadrao, docPadrao, 
         <canvas ref={cv} style={{ width: '100%', height: 180, touchAction: 'none' }} className="border-2 border-dashed border-linha rounded-xl bg-white" />
       </div>
       <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={aceite} onChange={(e) => setAceite(e.target.checked)} className="mt-1" /> Declaro que executei o serviço conforme o combinado, que o imóvel foi entregue limpo e em condições de uso, e que as informações e fotos enviadas são verdadeiras.</label>
-      <button type="button" disabled={busy || !temFotoFinal || !aceite} onClick={enviar} className="w-full sm:w-auto rounded-full bg-verde text-white px-6 py-3 font-semibold disabled:opacity-50">{busy ? 'Assinando…' : emExecucao ? 'Assinar e concluir o serviço' : 'Assinar laudo'}</button>
+      <button type="button" disabled={busy || !temFotoFinal || !aceite} onClick={enviar} className="w-full sm:w-auto btn btn-primario">{busy ? 'Assinando…' : emExecucao ? 'Assinar e concluir o serviço' : 'Assinar laudo'}</button>
     </div>
   );
 }

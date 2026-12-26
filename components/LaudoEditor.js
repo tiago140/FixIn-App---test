@@ -188,8 +188,8 @@ export default function LaudoEditor({ laudo, clienteNome, orcamentos = [], email
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3 flex-wrap">
-        <span className={`text-xs font-bold uppercase tracking-wide rounded px-2.5 py-1 text-white ${publicado ? 'bg-sucesso' : 'bg-[#6B7280]'}`}>{publicado ? 'Publicado para a imobiliária' : 'Rascunho (só você vê)'}</span>
-        {sujo && <span className="text-xs font-semibold rounded-full px-2.5 py-1 bg-alerta/20 text-alerta">Alterações não salvas</span>}
+        <span className={`text-xs font-bold rounded px-2.5 py-1 text-white ${publicado ? 'bg-sucesso' : 'bg-[#6B7280]'}`}>{publicado ? 'Publicado para a imobiliária' : 'Rascunho (só você vê)'}</span>
+        {sujo && <span className="text-xs font-semibold text-alerta">Alterações não salvas</span>}
         <div className="ml-auto flex gap-2 flex-wrap">
           <button type="button" className={botao} disabled={ocup} onClick={() => salvar(false)}>{ocupado === 'salvar' ? <Loader2 size={15} className="animate-spin" /> : <Save size={15} />} Salvar</button>
           <button type="button" className={botao} disabled={ocup} onClick={gerarPdf}>{ocupado === 'pdf' ? <Loader2 size={15} className="animate-spin" /> : <FileDown size={15} />} Gerar PDF</button>
@@ -200,7 +200,7 @@ export default function LaudoEditor({ laudo, clienteNome, orcamentos = [], email
       {msg && <div role="status" className={`text-sm border rounded-lg px-4 py-3 ${cor[msg.tipo]}`}>{msg.texto}</div>}
 
       <div className="card p-5 grid sm:grid-cols-2 gap-4">
-        <div className="sm:col-span-2 text-sm text-marinho/75">Laudo <b className="text-marinho">{laudo.numero}</b> · {clienteNome}</div>
+        <div className="sm:col-span-2 text-sm text-marinho/75">Laudo <b className="text-marinho">{laudo.numero}</b>, {clienteNome}</div>
         <label className="block text-xs text-marinho/75 sm:col-span-2">Endereço do imóvel<input value={form.endereco} onChange={alterar('endereco')} maxLength={200} className={campo} /></label>
         <label className="block text-xs text-marinho/75">Data da inspeção<input type="date" value={form.data_inspecao} onChange={alterar('data_inspecao')} className={campo} /></label>
         <label className="block text-xs text-marinho/75">Orçamento relacionado
@@ -221,7 +221,7 @@ export default function LaudoEditor({ laudo, clienteNome, orcamentos = [], email
           </button>
           {textoAnterior !== null && <button type="button" onClick={desfazerIA} className={botao}><Undo2 size={15} /> Desfazer</button>}
         </div>
-        {avisosIA.map((a, i) => <div key={i} className="mt-3 text-sm bg-alerta/10 border border-alerta text-marinho rounded-lg px-4 py-2.5">⚠ {a}</div>)}
+        {avisosIA.map((a, i) => <div key={i} className="mt-3 text-sm bg-alerta/10 border border-alerta text-marinho rounded-lg px-4 py-2.5">{a}</div>)}
       </div>
 
       <div className="card p-5">
@@ -230,7 +230,7 @@ export default function LaudoEditor({ laudo, clienteNome, orcamentos = [], email
         <div className="grid lg:grid-cols-2 gap-4 mt-3">
           <textarea aria-label="Texto técnico" value={form.texto_tecnico} onChange={alterar('texto_tecnico')} rows={14} className={`${campo} mt-0 font-mono text-[13px]`} placeholder="# Constatações&#10;Texto corrido...&#10;&#10;# Itens verificados&#10;- Item 1&#10;- Item 2" />
           <div className="border border-linha rounded-lg p-4 bg-white max-h-[22rem] overflow-auto" aria-label="Pré-visualização">
-            <div className="text-xs uppercase tracking-wide text-marinho/75 mb-2">Pré-visualização</div>
+            <div className="text-xs text-marinho/75 mb-2">Pré-visualização</div>
             <TextoLaudo texto={form.texto_tecnico || form.descricao_original} vazio="O texto aparece aqui." />
           </div>
         </div>
@@ -272,7 +272,7 @@ export default function LaudoEditor({ laudo, clienteNome, orcamentos = [], email
         )}
       </div>
 
-      <div className="card p-5 border-l-4 border-l-marinho">
+      <div className="card p-5 ">
         <h3 className="font-slab text-xl font-bold text-marinho">4. Publicar para a imobiliária</h3>
         {!publicado ? (
           <>

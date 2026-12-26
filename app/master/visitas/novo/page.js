@@ -16,7 +16,6 @@ export default async function NovaVisitaPage() {
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
       <PageHeader
-        icone="visitas"
         titulo="Agendar visita"
       />
       <NovaVisitaForm clientes={clientes || []} prestadores={prestadores || []} />

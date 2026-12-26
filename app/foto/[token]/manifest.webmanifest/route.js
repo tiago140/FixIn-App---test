@@ -6,7 +6,7 @@ export const dynamic = 'force-dynamic';
 export async function GET(_req, { params }) {
   const t = String(params.token || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64);
   return NextResponse.json({
-    name: 'FixIn · Fotos do serviço',
+    name: 'FixIn, Fotos do serviço',
     short_name: 'FixIn Fotos',
     start_url: `/foto/${t}`,
     scope: `/foto/${t}`,

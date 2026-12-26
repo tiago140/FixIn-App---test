@@ -81,10 +81,9 @@ export default async function OrcamentoDetalhePage({ params }) {
 
       <div className="mt-3">
         <PageHeader
-          icone="orcamentos"
-          titulo={orcamento.tipo === 'manutencao' ? `${orcamento.numero} · MANUTENÇÃO` : orcamento.numero}
+          titulo={orcamento.tipo === 'manutencao' ? `${orcamento.numero}, MANUTENÇÃO` : orcamento.numero}
           etiqueta={orcamento.clientes?.nome_empresa}
-          subtitulo={`${orcamento.endereco} · criado em ${fmtDate(orcamento.criado_em)}`}
+          subtitulo={`${orcamento.endereco}, criado em ${fmtDate(orcamento.criado_em)}`}
           direita={
             <>
               {estaAtrasado({ ...orcamento, orcamento_itens: itens }) && <span className="tag tag-rejeitado">ATRASO</span>}
@@ -98,12 +97,12 @@ export default async function OrcamentoDetalhePage({ params }) {
 
       {['aprovado', 'em_execucao', 'finalizado'].includes(orcamento.status) && (
         <div className="mb-6 card rounded-xl p-4">
-          <div className="text-xs uppercase tracking-wide text-marinho/75 mb-2">Ordem de serviço</div>
+          <div className="text-xs text-marinho/75 mb-2">Ordem de serviço</div>
           {(ordensDoOrc || []).length > 0 ? (
             <div className="space-y-2">
               {ordensDoOrc.map((o) => (
                 <Link key={o.id} href={`/master/ordens/${o.id}`} className="flex items-center justify-between gap-3 rounded-lg border border-linha px-4 py-3 hover:bg-papel">
-                  <span><b>{o.numero}</b> <span className="text-sm text-marinho/75">· {o.prestadores?.nome || 'sem prestador'}</span></span>
+                  <span><b>{o.numero}</b><span className="text-sm text-marinho/75">, {o.prestadores?.nome || 'sem prestador'}</span></span>
                   <span className="flex items-center gap-3"><span className="font-mono text-sm font-semibold">{fmtBRL(totalItensOS(o.os_itens))}</span><StatusOS status={o.status} /></span>
                 </Link>
               ))}
@@ -176,7 +175,7 @@ export default async function OrcamentoDetalhePage({ params }) {
             <div className="card p-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="font-semibold text-marinho">Nota fiscal</div>
-                <div className="text-sm text-gray-600">NFS-e (só mão de obra): <b>{f(v.mo)}</b> · Material, em NF-e de produto: <b>{f(v.ma)}</b></div>
+                <div className="text-sm text-gray-600">NFS-e (só mão de obra): <b>{f(v.mo)}</b>, Material, em NF-e de produto: <b>{f(v.ma)}</b></div>
               </div>
               <Link href={`/master/financeiro/notas?orc=${orcamento.id}`} className="btn btn-primario">Emitir nota</Link>
             </div>

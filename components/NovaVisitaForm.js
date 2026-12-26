@@ -40,7 +40,7 @@ export default function NovaVisitaForm({ clientes, prestadores }) {
   }
 
   if (!clientes || clientes.length === 0) {
-    return <div className="border border-dashed border-linha p-8 text-center text-marinho/75">Cadastre uma imobiliária antes.</div>;
+    return <div className="py-14 text-center text-sm text-marinho/75">Cadastre uma imobiliária antes.</div>;
   }
 
   return (

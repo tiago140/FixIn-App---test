@@ -12,7 +12,7 @@ export default async function NovoPrestadorPage() {
 
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
-      <PageHeader icone="prestadores" titulo="Novo prestador" subtitulo="Depois de cadastrar, você cria o acesso dele ao portal" />
+      <PageHeader titulo="Novo prestador" subtitulo="Depois de cadastrar, você cria o acesso dele ao portal" />
       <PrestadorForm modo="novo" />
     </AppShell>
   );

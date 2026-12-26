@@ -7,7 +7,7 @@ export default function TextoLaudo({ texto, vazio = 'Sem texto.' }) {
   return (
     <div className="space-y-2 text-[15px] leading-relaxed text-marinho">
       {blocos.map((b, i) => {
-        if (b.tipo === 'titulo') return <h3 key={i} className="mt-4 first:mt-0 bg-papel text-marinho font-bold uppercase text-sm tracking-wide px-3 py-1.5 rounded">{b.texto}</h3>;
+        if (b.tipo === 'titulo') return <h3 key={i} className="mt-4 first:mt-0 bg-papel text-marinho font-bold text-sm px-3 py-1.5 rounded">{b.texto}</h3>;
         if (b.tipo === 'topico') return <p key={i} className="pl-5 relative before:content-['•'] before:absolute before:left-1.5 before:text-marinho/75">{b.texto}</p>;
         return <p key={i}>{b.texto}</p>;
       })}

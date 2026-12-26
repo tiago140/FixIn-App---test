@@ -52,7 +52,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
       if (!r.ok) { setMsg(j.error || 'Não foi possível confirmar.'); }
       else {
         const filha = pagarDoOrcamento[c.orcamento_id];
-        if (filha && filha.status === 'previsto' && confirm(`Recebido! Enviar agora para Contas a pagar: ${filha.prestadores?.nome || 'prestador'} · ${fmtBRL(filha.valor)}?`)) {
+        if (filha && filha.status === 'previsto' && confirm(`Recebido! Enviar agora para Contas a pagar: ${filha.prestadores?.nome || 'prestador'}, ${fmtBRL(filha.valor)}?`)) {
           await fetch(`/api/lancamentos/${filha.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'aprovar' }) });
         }
         router.refresh();
@@ -136,7 +136,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
         setPagando(null); setAtribuindo(null);
         const origem = lancamentos.find((x) => x.id === id);
         const filha = origem && origem.tipo === 'receber' && corpo.acao === 'pagar' ? pagarDoOrcamento[origem.orcamento_id] : null;
-        if (filha && filha.status === 'previsto' && confirm(`Recebido! Enviar agora para Contas a pagar: ${filha.prestadores?.nome || 'prestador'} · ${fmtBRL(filha.valor)}?`)) {
+        if (filha && filha.status === 'previsto' && confirm(`Recebido! Enviar agora para Contas a pagar: ${filha.prestadores?.nome || 'prestador'}, ${fmtBRL(filha.valor)}?`)) {
           await fetch(`/api/lancamentos/${filha.id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'aprovar' }) });
         }
         router.refresh();

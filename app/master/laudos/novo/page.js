@@ -16,7 +16,7 @@ export default async function NovoLaudoPage() {
   const { data: orcamentos } = await supabase.from('orcamentos').select('id, numero, endereco, cliente_id').order('numero', { ascending: false }).limit(1000);
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
-      <PageHeader icone="laudos" titulo="Novo laudo de inspeção" subtitulo="Escolha a imobiliária e o imóvel; depois você descreve, coloca as fotos e gera o PDF" />
+      <PageHeader titulo="Novo laudo de inspeção" subtitulo="Escolha a imobiliária e o imóvel; depois você descreve, coloca as fotos e gera o PDF" />
       <NovoLaudoForm clientes={clientes || []} orcamentos={orcamentos || []} />
     </AppShell>
   );

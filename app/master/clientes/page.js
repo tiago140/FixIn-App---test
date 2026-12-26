@@ -25,7 +25,6 @@ export default async function ClientesPage() {
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
       <PageHeader
-        icone="clientes"
         titulo="Imobiliárias"
         subtitulo="Clientes cadastrados"
         direita={
@@ -38,7 +37,7 @@ export default async function ClientesPage() {
       />
 
       {!clientes || clientes.length === 0 ? (
-        <div className="border border-dashed border-linha p-8 text-center text-marinho/75">Nenhuma imobiliária cadastrada.</div>
+        <div className="py-14 text-center text-sm text-marinho/75">Nenhuma imobiliária cadastrada.</div>
       ) : (
         <ClientesLista clientes={clientes} />
       )}

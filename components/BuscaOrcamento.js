@@ -29,14 +29,14 @@ export default function BuscaOrcamento({ orcamentos, basePath, mostrarCliente = 
         {q && <button type="button" onClick={() => setQ('')} aria-label="Limpar busca" className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-marinho/75"><X size={15} /></button>}
       </div>
       {termos.length > 0 && (
-        <div className="mt-2 card rounded-xl overflow-hidden">
+        <div className="mt-2 bg-white border border-linha rounded-xl overflow-hidden">
           {achados.length === 0 && <div className="px-4 py-3 text-sm text-marinho/75">Nenhum orçamento encontrado.</div>}
           {achados.slice(0, 8).map(({ o }, i) => (
             <Link key={o.id} href={`${basePath}/${o.id}`} className={`flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-papel ${i ? 'border-t border-linha' : ''}`}>
               <span className="min-w-0">
                 <span className="font-mono text-xs text-marinho/75 mr-2">{o.numero}</span>
                 <b className="break-words">{o.endereco}</b>
-                {mostrarCliente && o.clientes?.nome_empresa && <span className="text-marinho/75"> · {o.clientes.nome_empresa}</span>}
+                {mostrarCliente && o.clientes?.nome_empresa && <span className="text-marinho/75">, {o.clientes.nome_empresa}</span>}
               </span>
               <span className="text-xs text-marinho/75 whitespace-nowrap">{STATUS_LABEL[o.status] || o.status}</span>
             </Link>

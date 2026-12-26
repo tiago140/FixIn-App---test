@@ -36,7 +36,7 @@ export default async function ControleImobiliariaPage() {
 
   return (
     <AppShell profile={profile} tabs={imobiliariaTabs(profile)} homeHref="/imobiliaria/dashboard" fullWidth>
-      <PageHeader icone="controle" titulo="Controle" etiqueta={profile.empresa} subtitulo="Visão em planilha dos seus orçamentos" />
+      <PageHeader titulo="Controle" etiqueta={profile.empresa} subtitulo="Visão em planilha dos seus orçamentos" />
       <ControleTabela linhas={linhas} role="imobiliaria" podeEditar={false} veValores={veValores(profile)} />
     </AppShell>
   );
