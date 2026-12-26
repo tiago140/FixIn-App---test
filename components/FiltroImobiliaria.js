@@ -28,7 +28,7 @@ function atalho(chave) {
 
 // Filtros do Painel geral: imobiliária e período (atalho, mês ou datas livres). Tudo na URL, então o painel inteiro
 // (números, funil, gráficos) é recalculado no servidor e dá para guardar/compartilhar o endereço.
-export default function FiltroImobiliaria({ opcoes, selecionado = null, totalGeral = 0, meses = [], de = null, ate = null, qtdNoPeriodo = 0 }) {
+export default function FiltroImobiliaria({ opcoes, selecionado = null, totalGeral = 0, meses = [], de = null, ate = null, qtdNoPeriodo = 0, escuro = false }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -67,16 +67,18 @@ export default function FiltroImobiliaria({ opcoes, selecionado = null, totalGer
     ir({ de: a, ate: b });
   };
 
-  const campo = 'border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm text-marinho';
+  const campo = escuro ? 'border border-white/15 rounded-lg px-3 py-2 bg-[#060B16] text-sm text-slate-100 [color-scheme:dark]' : 'border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm text-marinho';
+  const txt = escuro ? 'text-slate-200' : 'text-marinho';
+  const txt2 = escuro ? 'text-slate-400' : 'text-marinho/75';
   return (
-    <div role="search" className="flex items-center gap-3 flex-wrap mb-6 bg-white border border-linha rounded-2xl px-4 py-3 shadow-sm">
-      <label htmlFor="filtro-imobiliaria" className="inline-flex items-center gap-2 text-sm font-semibold text-marinho"><Building2 size={16} /> Imobiliária</label>
+    <div role="search" className={`flex items-center gap-3 flex-wrap mb-6 rounded-2xl px-4 py-3 ${escuro ? 'bg-[#0D1424] border border-white/10' : 'bg-white border border-linha shadow-sm'}`}>
+      <label htmlFor="filtro-imobiliaria" className={`inline-flex items-center gap-2 text-sm font-semibold ${txt}`}><Building2 size={16} /> Imobiliária</label>
       <select id="filtro-imobiliaria" value={selecionado || ''} onChange={(e) => ir({ cliente: e.target.value })} className={`${campo} min-w-[16rem] max-w-full`}>
         <option value="">Todas as imobiliárias ({totalGeral})</option>
         {opcoes.map((o) => <option key={o.id} value={o.id}>{o.nome} ({o.qtd}){o.ativo ? '' : ' — desativada'}</option>)}
       </select>
 
-      <label htmlFor="filtro-periodo" className="inline-flex items-center gap-2 text-sm font-semibold text-marinho md:ml-3"><CalendarDays size={16} /> Período</label>
+      <label htmlFor="filtro-periodo" className={`inline-flex items-center gap-2 text-sm font-semibold md:ml-3 ${txt}`}><CalendarDays size={16} /> Período</label>
       <select id="filtro-periodo" value={valorPeriodo} onChange={(e) => trocarPeriodo(e.target.value)} className={`${campo} min-w-[12rem]`}>
         <option value="todos">Todo o período</option>
         <optgroup label="Atalhos">
@@ -94,20 +96,20 @@ export default function FiltroImobiliaria({ opcoes, selecionado = null, totalGer
         <option value="custom">Escolher datas…</option>
       </select>
       {valorPeriodo === 'custom' && (
-        <span className="inline-flex items-center gap-2 text-sm text-marinho">
+        <span className={`inline-flex items-center gap-2 text-sm ${txt}`}>
           de <input type="date" aria-label="Data inicial" value={de || ''} max={ate || undefined} onChange={(e) => ir({ de: e.target.value })} className={campo} />
           até <input type="date" aria-label="Data final" value={ate || ''} min={de || undefined} onChange={(e) => ir({ ate: e.target.value })} className={campo} />
         </span>
       )}
 
       {(atual || de || ate) && (
-        <span className="ml-auto flex items-center gap-3 flex-wrap text-sm text-marinho/75">
+        <span className={`ml-auto flex items-center gap-3 flex-wrap text-sm ${txt2}`}>
           <span>
-            Mostrando {atual ? <b className="text-marinho">{atual.nome}</b> : 'todas'}
-            {(de || ate) && <> · <b className="text-marinho">{de ? fmt(de) : 'início'} a {ate ? fmt(ate) : 'hoje'}</b></>}
+            Mostrando {atual ? <b className={txt}>{atual.nome}</b> : 'todas'}
+            {(de || ate) && <> · <b className={txt}>{de ? fmt(de) : 'início'} a {ate ? fmt(ate) : 'hoje'}</b></>}
             {' '}· {qtdNoPeriodo} orçamento(s)
           </span>
-          <Link href={pathname} className="font-semibold text-marinho underline">Limpar filtros</Link>
+          <Link href={pathname} className={`font-semibold underline ${txt}`}>Limpar filtros</Link>
         </span>
       )}
     </div>

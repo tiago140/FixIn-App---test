@@ -159,7 +159,7 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
   const mostraRanking = !escopo && imobs.length > 1;
 
   return (
-    <div className="mb-8 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 py-6 space-y-4 bg-[#060B16] text-slate-200" data-analitico>
+    <div className="mb-8 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 pt-1 pb-6 space-y-4 bg-[#060B16] text-slate-200" data-analitico>
       <div className="flex items-end justify-between gap-3 flex-wrap">
         <div>
           <div className="text-xs font-bold uppercase tracking-widest" style={{ color: COR.verde }}>Visão do dono</div>

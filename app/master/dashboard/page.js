@@ -81,19 +81,22 @@ export default async function MasterDashboard({ searchParams }) {
 
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
+      <div className={profile.dono ? '-mx-4 sm:-mx-6 lg:-mx-8 -mt-5 px-4 sm:px-6 lg:px-8 pt-5 pb-1 bg-[#060B16]' : ''}>
       <PageHeader
+        escuro={!!profile.dono}
         icone="painel"
         titulo="Painel geral"
         subtitulo="Resultado, margem e caixa livre de todas as imobiliárias"
         direita={
           <>
-            <ChipIndicador n={n.aguardando} texto="aguardando aprovação" tom="info" alvo="aguardando" />
-            <ChipIndicador n={n.atrasados} texto="em atraso" tom="erro" alvo="atraso" />
+            <ChipIndicador escuro={!!profile.dono} n={n.aguardando} texto="aguardando aprovação" tom="info" alvo="aguardando" />
+            <ChipIndicador escuro={!!profile.dono} n={n.atrasados} texto="em atraso" tom="erro" alvo="atraso" />
           </>
         }
       />
-      <HojeAcao itens={hoje} />
-      <FiltroImobiliaria opcoes={opcoes} selecionado={filtro?.id || null} totalGeral={(contagem || []).length} meses={mesesComOrcamento(contagem)} de={periodo.de} ate={periodo.ate} qtdNoPeriodo={lista.length} />
+      <HojeAcao escuro={!!profile.dono} itens={hoje} />
+      <FiltroImobiliaria opcoes={opcoes} selecionado={filtro?.id || null} totalGeral={(contagem || []).length} meses={mesesComOrcamento(contagem)} de={periodo.de} ate={periodo.ate} qtdNoPeriodo={lista.length} escuro={!!profile.dono} />
+      </div>
       <PainelConteudo orcamentos={lista} papel="master" veValores enxuto={!profile.dono} escopo={filtro?.nome_empresa || null} />
     </AppShell>
   );

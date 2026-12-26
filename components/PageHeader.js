@@ -12,15 +12,15 @@ const ICONES = {
 
 // Cabeçalho padrão de todas as telas: ícone da seção, título forte, etiqueta (ex.: nome da imobiliária)
 // e um espaço à direita para indicadores/botões. Leve: sem faixa nem cartão em volta, para o conteúdo vir primeiro.
-export default function PageHeader({ icone = 'painel', titulo, subtitulo, etiqueta, direita }) {
+export default function PageHeader({ icone = 'painel', titulo, subtitulo, etiqueta, direita, escuro = false }) {
   const Icone = ICONES[icone] || LayoutDashboard;
   return (
     <header className="page-header mb-6 flex items-center gap-3 flex-wrap">
-      <span className="flex-shrink-0 w-10 h-10 rounded-lg bg-marinho/10 text-marinho flex items-center justify-center">
+      <span className={`flex-shrink-0 w-10 h-10 rounded-lg flex items-center justify-center ${escuro ? 'bg-emerald-400/15 text-emerald-300' : 'bg-marinho/10 text-marinho'}`}>
         <Icone size={22} strokeWidth={2} />
       </span>
       <div className="min-w-0 flex-1">
-        <h1 className="font-slab text-2xl font-semibold text-marinho leading-tight">{titulo}</h1>
+        <h1 className={`font-slab text-2xl font-semibold leading-tight ${escuro ? 'text-white' : 'text-marinho'}`}>{titulo}</h1>
         {(subtitulo || etiqueta) && (
           <div className="flex items-center gap-2 flex-wrap mt-0.5">
             {etiqueta && (
@@ -28,7 +28,7 @@ export default function PageHeader({ icone = 'painel', titulo, subtitulo, etique
                 {etiqueta}
               </span>
             )}
-            {subtitulo && <span className="text-sm text-marinho/75">{subtitulo}</span>}
+            {subtitulo && <span className={`text-sm ${escuro ? 'text-slate-400' : 'text-marinho/75'}`}>{subtitulo}</span>}
           </div>
         )}
       </div>
