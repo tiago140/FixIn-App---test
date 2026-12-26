@@ -37,7 +37,7 @@ export default function CadastroPrestadorForm() {
       {erro && <div className="text-sm bg-red-50 border border-red-300 text-red-800 px-3 py-2 rounded-lg">{erro}</div>}
       <div className="hidden" aria-hidden="true"><input tabIndex={-1} autoComplete="off" value={f.site} onChange={set('site')} /></div>
 
-      <section className="bg-white border border-linha rounded-xl p-5 space-y-3">
+      <section className="card py-5 space-y-3">
         <h2 className="font-semibold text-marinho">Quem é você</h2>
         <Campo rotulo="Tipo de cadastro">
           <select value={f.tipo_pessoa} onChange={set('tipo_pessoa')} className={ent}><option value="pf">Pessoa física (CPF)</option><option value="pj">Empresa / MEI (CNPJ)</option></select>
@@ -55,7 +55,7 @@ export default function CadastroPrestadorForm() {
         </div>
       </section>
 
-      <section className="bg-white border border-linha rounded-xl p-5 space-y-3">
+      <section className="card py-5 space-y-3">
         <h2 className="font-semibold text-marinho">Onde e em que você atua</h2>
         <Campo rotulo="Cidade ou região em que atende *"><input value={f.cidade} onChange={set('cidade')} placeholder="Ex.: Sorocaba e região" className={ent} /></Campo>
         <div>
@@ -63,14 +63,14 @@ export default function CadastroPrestadorForm() {
           <div className="flex flex-wrap gap-2">
             {AREAS_SERVICO.map((a) => {
               const on = f.areas.includes(a);
-              return <button key={a} type="button" onClick={() => setF((x) => ({ ...x, areas: on ? x.areas.filter((y) => y !== a) : [...x.areas, a] }))} className={`rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap ${on ? 'bg-marinho/10 text-marinho' : 'text-marinho/75 hover:text-marinho'}`}>{a}</button>;
+              return <button key={a} type="button" onClick={() => setF((x) => ({ ...x, areas: on ? x.areas.filter((y) => y !== a) : [...x.areas, a] }))} className={`border rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap ${on ? 'bg-marinho/10 border-marinho text-marinho' : 'border-linha text-marinho/75 hover:text-marinho'}`}>{a}</button>;
             })}
           </div>
         </div>
         <Campo rotulo="Experiência (opcional)" dica="Há quanto tempo atua, tipos de obra, se tem equipe."><textarea rows={3} value={f.experiencia} onChange={set('experiencia')} className={ent} /></Campo>
       </section>
 
-      <section className="bg-white border border-linha rounded-xl p-5 space-y-3">
+      <section className="card py-5 space-y-3">
         <h2 className="font-semibold text-marinho">Como você recebe</h2>
         <div className="grid sm:grid-cols-2 gap-3">
           <Campo rotulo="Tipo da chave Pix *"><select value={f.pix_tipo} onChange={set('pix_tipo')} className={ent}><option value="cpf">CPF</option><option value="cnpj">CNPJ</option><option value="email">E-mail</option><option value="telefone">Telefone</option><option value="aleatoria">Chave aleatória</option></select></Campo>
@@ -85,7 +85,7 @@ export default function CadastroPrestadorForm() {
       </section>
 
       <label className="flex items-start gap-2 text-sm text-marinho"><input type="checkbox" checked={f.aceite} onChange={set('aceite')} className="mt-1" /> Declaro que as informações acima são verdadeiras.</label>
-      <button disabled={busy} className="w-full rounded-lg bg-marinho text-white py-3 font-semibold disabled:opacity-60">{busy ? 'Enviando…' : 'Enviar cadastro'}</button>
+      <button disabled={busy} className="w-full btn btn-primario !py-3">{busy ? 'Enviando…' : 'Enviar cadastro'}</button>
     </form>
   );
 }

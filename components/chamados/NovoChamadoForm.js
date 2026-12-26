@@ -24,20 +24,20 @@ export default function NovoChamadoForm({ clientes, base }) {
   if (ok) {
     const link = `${window.location.origin}/c/${ok.token}`;
     return (
-      <div className="bg-white border border-linha rounded-lg p-6 max-w-xl">
-        <h2 className="font-slab text-2xl font-bold text-marinho">Chamado {ok.numero} aberto</h2>
+      <div className="card p-6 max-w-xl">
+        <h2 className="text-lg font-semibold text-marinho">Chamado {ok.numero} aberto</h2>
         <p className="text-sm text-marinho/75 mt-2">Se quiser que o solicitante acompanhe, envie este link a ele (aparece só agora; depois dá para gerar outro no chamado):</p>
         <div className="text-xs break-all bg-fundo border border-linha rounded p-2 mt-2">{link}</div>
         {ok.codigo && <p className="text-sm mt-2">Protocolo: <strong className="font-mono">{ok.numero}</strong>, código de acesso: <strong className="font-mono">{ok.codigo.slice(0, 3)}-{ok.codigo.slice(3)}</strong> (passe ao solicitante; não aparece de novo).</p>}
         <div className="flex gap-2 mt-3">
-          <button onClick={() => navigator.clipboard?.writeText(link)} className="border border-linha rounded-md px-3 py-1.5 text-sm">Copiar link</button>
-          <button onClick={() => router.push(`${base}/${ok.id}`)} className="bg-marinho text-white rounded-md px-4 py-1.5 text-sm font-semibold">Abrir chamado</button>
+          <button onClick={() => navigator.clipboard?.writeText(link)} className="btn btn-secundario">Copiar link</button>
+          <button onClick={() => router.push(`${base}/${ok.id}`)} className="btn btn-primario">Abrir chamado</button>
         </div>
       </div>
     );
   }
   return (
-    <form onSubmit={enviar} className="bg-white border border-linha rounded-lg p-5 space-y-4 max-w-xl">
+    <form onSubmit={enviar} className="card p-5 space-y-4 max-w-xl">
       {clientes && (
         <div><label className="text-sm font-semibold text-marinho">Imobiliária *</label>
           <select name="cliente_id" required className={campo} defaultValue=""><option value="" disabled>Selecione…</option>{clientes.map((c) => <option key={c.id} value={c.id}>{c.nome_empresa}</option>)}</select></div>
@@ -57,7 +57,7 @@ export default function NovoChamadoForm({ clientes, base }) {
       <div><label className="text-sm font-semibold text-marinho">Descrição *</label><textarea name="descricao" required rows={4} className={campo} /></div>
       <div><label className="text-sm font-semibold text-marinho">Fotos (opcional)</label><input type="file" multiple accept="image/jpeg,image/png,image/webp,application/pdf" onChange={(e) => setArquivos(Array.from(e.target.files || []))} className="block mt-1 text-sm" /></div>
       {erro && <p className="text-sm text-erro">{erro}</p>}
-      <button disabled={enviando} className="w-full bg-marinho text-white font-semibold rounded-md px-4 py-2.5 disabled:opacity-50">{enviando ? 'Abrindo…' : 'Abrir chamado'}</button>
+      <button disabled={enviando} className="w-full btn btn-primario">{enviando ? 'Abrindo…' : 'Abrir chamado'}</button>
     </form>
   );
 }

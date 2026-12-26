@@ -52,11 +52,11 @@ export default function DetalheChamado({ chamado: c, mensagens, meuTipo, orcamen
   return (
     <div className="grid lg:grid-cols-3 gap-5">
       <div className="lg:col-span-2 space-y-4">
-        <div className="bg-white border border-linha rounded-lg p-5">
+        <div className="card p-5">
           <div className="flex items-start justify-between gap-3 flex-wrap">
             <div>
               <div className="text-xs text-marinho/75">{c.numero}{empresa ? `, ${empresa}` : ''}</div>
-              <h2 className="font-slab text-2xl font-bold text-marinho">{c.titulo}</h2>
+              <h2 className="text-lg font-semibold text-marinho">{c.titulo}</h2>
             </div>
             <span className={`text-sm font-semibold ${COR_STATUS_CHAMADO[c.status] || ''}`}>{STATUS_CHAMADO[c.status]}</span>
           </div>
@@ -64,40 +64,40 @@ export default function DetalheChamado({ chamado: c, mensagens, meuTipo, orcamen
           <p className="text-sm text-marinho mt-2 whitespace-pre-wrap">{c.descricao}</p>
           <p className="text-xs text-marinho/75 mt-2">Aberto em {fmtDataHoraSP(c.criado_em)}</p>
         </div>
-        <div className="bg-white border border-linha rounded-lg p-5">
-          <h3 className="font-slab text-lg font-bold text-marinho mb-2">Conversa com o solicitante</h3>
+        <div className="card p-5">
+          <h3 className="text-lg font-semibold text-marinho mb-2">Conversa com o solicitante</h3>
           <MensagensChamado mensagens={mensagens} meuTipo={meuTipo} />
           <EnviarMensagem url={`/api/chamados/${c.id}/mensagem`} onEnviado={() => router.refresh()} />
         </div>
       </div>
 
       <div className="space-y-4">
-        <div className="bg-white border border-linha rounded-lg p-5 space-y-3">
+        <div className="card p-5 space-y-3">
           <div>
             <div className="text-xs font-semibold text-marinho/75">Solicitante</div>
             <div className="text-sm text-marinho">{c.solicitante_nome} ({c.solicitante_tipo === 'locador' ? 'locador' : 'locatário'})</div>
-            {c.solicitante_telefone && <div className="text-sm text-marinho/75">📞 {c.solicitante_telefone}</div>}
-            {c.solicitante_email && <div className="text-sm text-marinho/75 break-all">✉ {c.solicitante_email}</div>}
+            {c.solicitante_telefone && <div className="text-sm text-marinho/75">{c.solicitante_telefone}</div>}
+            {c.solicitante_email && <div className="text-sm text-marinho/75 break-all">{c.solicitante_email}</div>}
           </div>
           <div>
             <label className="text-xs font-semibold text-marinho/75">Status</label>
-            <select disabled={ocupado} value={c.status} onChange={(e) => patch({ status: e.target.value })} className="w-full border border-linha-forte rounded-md px-2 py-1.5 text-sm">
+            <select disabled={ocupado} value={c.status} onChange={(e) => patch({ status: e.target.value })} className="w-full border border-linha-forte rounded-md px-2 py-1.5 text-sm bg-white">
               {Object.entries(STATUS_CHAMADO).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </div>
           <div>
             <label className="text-xs font-semibold text-marinho/75">Prioridade</label>
-            <select disabled={ocupado} value={c.prioridade || 'normal'} onChange={(e) => patch({ prioridade: e.target.value })} className="w-full border border-linha-forte rounded-md px-2 py-1.5 text-sm">
+            <select disabled={ocupado} value={c.prioridade || 'normal'} onChange={(e) => patch({ prioridade: e.target.value })} className="w-full border border-linha-forte rounded-md px-2 py-1.5 text-sm bg-white">
               {Object.entries(PRIORIDADES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
             </select>
           </div>
           {c.orcamento_id ? (
-            <Link href={`${orcamentoHref}/${c.orcamento_id}`} className="block text-center bg-marinho text-white font-semibold rounded-md px-3 py-2 text-sm">Abrir orçamento do chamado</Link>
+            <Link href={`${orcamentoHref}/${c.orcamento_id}`} className="w-full btn btn-primario">Abrir orçamento do chamado</Link>
           ) : (
-            <button disabled={ocupado} onClick={criarOrcamento} className="w-full bg-marinho text-white font-semibold rounded-md px-3 py-2 text-sm disabled:opacity-50">Criar orçamento deste chamado</button>
+            <button disabled={ocupado} onClick={criarOrcamento} className="w-full btn btn-primario">Criar orçamento deste chamado</button>
           )}
           {c.aprovado_externo_em && <p className="text-sm text-sucesso font-semibold">Respondido por {c.aprovado_externo_nome} em {fmtDataHoraSP(c.aprovado_externo_em)}</p>}
-          <button disabled={ocupado} onClick={novoLink} className="w-full border border-linha rounded-md px-3 py-2 text-sm hover:bg-fundo">Gerar novo link para o solicitante</button>
+          <button disabled={ocupado} onClick={novoLink} className="w-full btn btn-secundario">Gerar novo link para o solicitante</button>
           {link && (
             <div className="text-xs break-all bg-fundo border border-linha rounded p-2">
               {link}
@@ -105,7 +105,7 @@ export default function DetalheChamado({ chamado: c, mensagens, meuTipo, orcamen
               <p className="text-erro mt-1">Mostrado só agora. Envie ao solicitante.</p>
             </div>
           )}
-          {podeExcluir && <button disabled={ocupado} onClick={excluir} className="w-full border border-erro text-erro rounded-md px-3 py-2 text-sm hover:bg-erro/10 disabled:opacity-50">Excluir chamado</button>}
+          {podeExcluir && <button disabled={ocupado} onClick={excluir} className="w-full btn btn-secundario text-erro">Excluir chamado</button>}
           {msg && <p className="text-sm text-erro">{msg}</p>}
         </div>
       </div>

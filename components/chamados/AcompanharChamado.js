@@ -30,17 +30,17 @@ export default function AcompanharChamado({ token }) {
     setDecidindo(false); carregar();
   }
 
-  if (erro) return <div className="bg-white border border-linha rounded-lg p-8 text-center text-marinho">{erro}<p className="mt-3 text-sm"><a href="/chamados/recuperar" className="underline">Recuperar o link do meu chamado</a></p></div>;
+  if (erro) return <div className="card p-8 text-center text-marinho">{erro}<p className="mt-3 text-sm"><a href="/chamados/recuperar" className="underline">Recuperar o link do meu chamado</a></p></div>;
   if (!dados) return <div className="text-center text-marinho/75 py-10">Carregando…</div>;
   const { chamado: c, mensagens, orcamento: o } = dados;
 
   return (
     <div className="space-y-4">
-      <div className="bg-white border border-linha rounded-lg p-5">
+      <div className="card p-5">
         <div className="flex items-start justify-between gap-3 flex-wrap">
           <div>
             <div className="text-xs text-marinho/75">{c.numero}, {c.imobiliaria}</div>
-            <h1 className="font-slab text-2xl font-bold text-marinho">{c.titulo}</h1>
+            <h1 className="text-lg font-semibold text-marinho">{c.titulo}</h1>
           </div>
           <span className={`text-sm font-semibold ${COR_STATUS_CHAMADO[c.status] || ''}`}>{c.status_rotulo}</span>
         </div>
@@ -50,17 +50,17 @@ export default function AcompanharChamado({ token }) {
       </div>
 
       {o && (
-        <div className="bg-white border-2 border-marinho/30 rounded-lg p-5">
-          <h2 className="font-slab text-xl font-bold text-marinho">Orçamento {o.numero}</h2>
+        <div className="card p-5">
+          <h2 className="text-lg font-semibold text-marinho">Orçamento {o.numero}</h2>
           <ul className="mt-2 text-sm text-marinho list-disc pl-5 space-y-0.5">
-            {o.itens.map((it, i) => <li key={i}><strong>{it.ambiente}</strong> — {it.servico}</li>)}
+            {o.itens.map((it, i) => <li key={i}><strong>{it.ambiente}</strong>: {it.servico}</li>)}
           </ul>
           <div className="mt-3 text-2xl font-bold text-marinho">{fmtBRL(o.total)}</div>
           <p className="text-xs text-marinho/75">{o.forma_pagamento}, válido por {o.validade_dias} dias</p>
           {o.pode_responder ? (
             <div className="flex gap-2 mt-4 flex-wrap">
-              <button disabled={decidindo} onClick={() => decidir('aprovado')} className="bg-sucesso text-white font-semibold rounded-md px-5 py-2 disabled:opacity-50">Aprovar orçamento</button>
-              <button disabled={decidindo} onClick={() => decidir('rejeitado')} className="border border-erro text-erro font-semibold rounded-md px-5 py-2 disabled:opacity-50">Recusar</button>
+              <button disabled={decidindo} onClick={() => decidir('aprovado')} className="btn btn-primario">Aprovar orçamento</button>
+              <button disabled={decidindo} onClick={() => decidir('rejeitado')} className="btn btn-secundario text-erro">Recusar</button>
             </div>
           ) : (
             <p className="mt-3 text-sm font-semibold text-marinho">{o.status === 'rejeitado' ? 'Orçamento recusado.' : o.status === 'enviado' ? 'Resposta já registrada.' : 'Orçamento aprovado.'}</p>
@@ -68,8 +68,8 @@ export default function AcompanharChamado({ token }) {
         </div>
       )}
 
-      <div className="bg-white border border-linha rounded-lg p-5">
-        <h2 className="font-slab text-lg font-bold text-marinho mb-2">Conversa e histórico</h2>
+      <div className="card p-5">
+        <h2 className="text-lg font-semibold text-marinho mb-2">Conversa e histórico</h2>
         <MensagensChamado mensagens={mensagens} meuTipo="externo" />
         <EnviarMensagem url={`/api/chamados/externo/${token}/mensagem`} onEnviado={carregar} />
       </div>

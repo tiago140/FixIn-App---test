@@ -34,7 +34,7 @@ export default function CadastroImobiliariaForm() {
     <form onSubmit={enviar} className="space-y-5">
       {erro && <div className="text-sm bg-red-50 border border-red-300 text-red-800 px-3 py-2 rounded-lg">{erro}</div>}
       <div className="hidden" aria-hidden="true"><input tabIndex={-1} autoComplete="off" value={f.site} onChange={set('site')} /></div>
-      <section className="bg-white border border-linha rounded-xl p-5 space-y-3">
+      <section className="card py-5 space-y-3">
         <h2 className="font-semibold text-marinho">A imobiliária</h2>
         <Campo rotulo="Nome da imobiliária *"><input value={f.nome_empresa} onChange={set('nome_empresa')} required className={ent} /></Campo>
         <div className="grid sm:grid-cols-2 gap-3">
@@ -42,7 +42,7 @@ export default function CadastroImobiliariaForm() {
           <Campo rotulo="Cidade *"><input value={f.cidade} onChange={set('cidade')} placeholder="Ex.: Sorocaba" className={ent} /></Campo>
         </div>
       </section>
-      <section className="bg-white border border-linha rounded-xl p-5 space-y-3">
+      <section className="card py-5 space-y-3">
         <h2 className="font-semibold text-marinho">Quem vai usar o sistema</h2>
         <Campo rotulo="Nome do responsável *"><input value={f.responsavel} onChange={set('responsavel')} required className={ent} /></Campo>
         <div className="grid sm:grid-cols-2 gap-3">
@@ -51,7 +51,7 @@ export default function CadastroImobiliariaForm() {
         </div>
       </section>
       <label className="flex items-start gap-2 text-sm text-marinho"><input type="checkbox" checked={f.aceite} onChange={set('aceite')} className="mt-1" /> Declaro que as informações acima são verdadeiras.</label>
-      <button disabled={busy} className="w-full rounded-lg bg-marinho text-white py-3 font-semibold disabled:opacity-60">{busy ? 'Enviando…' : 'Enviar cadastro'}</button>
+      <button disabled={busy} className="w-full btn btn-primario !py-3">{busy ? 'Enviando…' : 'Enviar cadastro'}</button>
     </form>
   );
 }

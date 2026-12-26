@@ -68,7 +68,7 @@ export default function FotosExecucao({ os, fotos, linkFotos = null }) {
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex rounded-lg border border-linha overflow-hidden text-sm">
               {ETAPAS_FOTO.map(([v, r]) => (
-                <button key={v} type="button" onClick={() => setTipo(v)} className={`px-4 py-2 ${tipo === v ? 'bg-marinho text-white font-semibold' : 'bg-white'}`}>{r} <span className={`ml-1 text-xs ${tipo === v ? 'text-marinho' : 'text-marinho/75'}`}>({qtd(v)})</span></button>
+                <button key={v} type="button" onClick={() => setTipo(v)} className={`px-4 py-2 ${tipo === v ? 'bg-marinho text-white font-semibold' : 'bg-white'}`}>{r} <span className={`ml-1 text-xs ${tipo === v ? 'text-white/75' : 'text-marinho/75'}`}>({qtd(v)})</span></button>
               ))}
             </div>
             <button type="button" disabled={!!prog} onClick={() => input.current?.click()} className="btn btn-primario items-center gap-2 disabled:opacity-50 !inline-flex"><Camera size={17} /> {prog || 'Tirar ou escolher fotos'}</button>
