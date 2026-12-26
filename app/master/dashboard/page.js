@@ -81,7 +81,7 @@ export default async function MasterDashboard({ searchParams }) {
 
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
-      <div data-theme={profile.dono ? 'dark' : undefined} className={profile.dono ? '-mx-4 sm:-mx-6 lg:-mx-8 -mt-5 -mb-16 px-4 sm:px-6 lg:px-8 pt-5 pb-16 bg-[#060B16] min-h-[calc(100vh-3.5rem)]' : ''}>
+      <div data-theme={profile.dono ? 'dark' : undefined} className={profile.dono ? '-mx-4 sm:-mx-6 lg:-mx-8 -mt-5 -mb-16 px-4 sm:px-6 lg:px-8 pt-5 pb-16 bg-[#0B1526] min-h-[calc(100vh-3.5rem)]' : ''}>
       <PageHeader
         escuro={!!profile.dono}
         icone="painel"

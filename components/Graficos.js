@@ -126,7 +126,7 @@ export function Cascata({ dados, altura = 300 }) {
 export function EvolucaoMensal({ dados, altura = 280, escuro = false }) {
   if (!dados || !dados.some((d) => d.faturamento > 0)) return <div className={`text-sm flex items-center justify-center ${escuro ? 'text-slate-400' : 'text-marinho/75'}`} style={{ height: altura }}>Sem movimento nos últimos meses</div>;
   const t = escuro
-    ? { grade: 'rgba(148,163,184,.18)', eixo: 'rgba(148,163,184,.3)', x: '#E2E8F0', y: '#94A3B8', barra: 'rgba(34,211,238,.35)', margem: '#60A5FA', caixa: '#34D399', borda: '#0D1424', legenda: '#CBD5E1', cursor: 'rgba(255,255,255,.05)', dica: { ...dica, background: '#0D1424', border: '1px solid rgba(148,163,184,.3)', color: '#E2E8F0' } }
+    ? { grade: 'rgba(148,163,184,.18)', eixo: 'rgba(148,163,184,.3)', x: '#F1F5F9', y: '#CBD5E1', barra: 'rgba(34,211,238,.35)', margem: '#60A5FA', caixa: '#34D399', borda: '#122038', legenda: '#E2E8F0', cursor: 'rgba(255,255,255,.05)', dica: { ...dica, background: '#122038', border: '1px solid rgba(148,163,184,.3)', color: '#E2E8F0' } }
     : { grade: '#D5DBE3', eixo: '#C9CCC2', x: '#182F50', y: '#475569', barra: '#C9D3E3', margem: '#1D5FA8', caixa: '#17704A', borda: '#fff', legenda: undefined, cursor: 'rgba(24,47,80,.04)', dica };
   return (
     <ResponsiveContainer width="100%" height={altura}>

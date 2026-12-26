@@ -19,9 +19,9 @@ function ValorGrande({ valor }) {
   return (
     <span className="font-slab font-bold leading-none tabular-nums" style={{ color: neg ? COR.rosa : '#fff' }}>
       {neg && <span className="text-3xl mr-1">−</span>}
-      <span className="text-xl text-slate-400 mr-1.5">R$</span>
+      <span className="text-xl text-slate-300 mr-1.5">R$</span>
       <span className="text-5xl 2xl:text-6xl">{inteiro}</span>
-      <span className="text-2xl text-slate-400">,{cent}</span>
+      <span className="text-2xl text-slate-300">,{cent}</span>
     </span>
   );
 }
@@ -37,7 +37,7 @@ function Anel({ pct, rotulo }) {
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         <span className="font-slab text-2xl font-bold tabular-nums text-white">{pctTxt(pct)}</span>
-        <span className="text-xs text-slate-400 leading-tight">{rotulo}</span>
+        <span className="text-xs text-slate-300 leading-tight">{rotulo}</span>
       </div>
     </div>
   );
@@ -46,12 +46,12 @@ function Anel({ pct, rotulo }) {
 // Cartão escuro com um fio de luz no topo
 function Painel({ titulo, nota, cor = COR.verde, className = '', children }) {
   return (
-    <section className={`relative overflow-hidden rounded-2xl border border-white/10 bg-[#0D1424] ${className}`}>
+    <section className={`relative overflow-hidden rounded-2xl border border-white/10 bg-[#122038] ${className}`}>
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px" style={{ background: `linear-gradient(90deg, ${cor}, transparent 70%)` }} />
       {(titulo || nota) && (
         <header className="px-5 pt-4 pb-2 flex items-baseline justify-between gap-3 flex-wrap">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-slate-300">{titulo}</h3>
-          {nota && <span className="text-xs text-slate-400">{nota}</span>}
+          <h3 className="text-xs font-bold uppercase tracking-widest text-slate-100">{titulo}</h3>
+          {nota && <span className="text-xs text-slate-300">{nota}</span>}
         </header>
       )}
       <div className="px-5 pb-5 pt-2">{children}</div>
@@ -62,14 +62,14 @@ function Painel({ titulo, nota, cor = COR.verde, className = '', children }) {
 // Indicador grande do topo
 function Tile({ icone: Icone, cor, rotulo, valor, sub, alerta = false }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#0D1424] p-5">
+    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#122038] p-5">
       <span aria-hidden="true" className="absolute -top-10 -right-10 w-28 h-28 rounded-full opacity-20 blur-2xl" style={{ background: cor }} />
-      <div className="relative flex items-center gap-2.5 text-xs font-semibold uppercase tracking-wider text-slate-300">
+      <div className="relative flex items-center gap-2.5 text-xs font-semibold uppercase tracking-wider text-slate-100">
         <span className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `${cor}22`, color: cor }}><Icone size={18} /></span>
         {rotulo}
       </div>
       <div className="relative font-slab text-3xl font-bold tabular-nums mt-3 whitespace-nowrap" style={{ color: alerta ? COR.rosa : '#fff' }}>{valor}</div>
-      <div className="relative text-xs text-slate-400 mt-1.5 leading-snug">{sub}</div>
+      <div className="relative text-xs text-slate-300 mt-1.5 leading-snug">{sub}</div>
     </div>
   );
 }
@@ -79,11 +79,11 @@ function Indicador({ icone: Icone, cor, rotulo, valor, sub, barra = null }) {
   return (
     <div className="py-3 border-t border-white/10 first:border-t-0 first:pt-0 last:pb-0">
       <div className="flex items-center justify-between gap-3">
-        <span className="inline-flex items-center gap-2 text-sm text-slate-300"><Icone size={16} style={{ color: cor }} />{rotulo}</span>
+        <span className="inline-flex items-center gap-2 text-sm text-slate-100"><Icone size={16} style={{ color: cor }} />{rotulo}</span>
         <b className="font-slab text-lg tabular-nums text-white whitespace-nowrap">{valor}</b>
       </div>
       {barra != null && <div className="h-1.5 rounded-full bg-white/10 overflow-hidden mt-2"><div className="h-full rounded-full" style={{ width: `${limita(barra)}%`, background: cor }} /></div>}
-      <div className="text-xs text-slate-400 mt-1.5 leading-snug">{sub}</div>
+      <div className="text-xs text-slate-300 mt-1.5 leading-snug">{sub}</div>
     </div>
   );
 }
@@ -98,13 +98,13 @@ function Demonstrativo({ linhas, max }) {
         return (
           <li key={d.nome} className={`py-2.5 ${i ? 'border-t border-white/10' : ''} ${d.destaque ? 'rounded-lg bg-emerald-400/10 -mx-2 px-2 border-t-0 mt-1' : ''}`}>
             <div className="flex items-baseline justify-between gap-3">
-              <span className={`text-sm leading-tight ${d.total ? 'font-bold text-white' : 'text-slate-300'}`}>
+              <span className={`text-sm leading-tight ${d.total ? 'font-bold text-white' : 'text-slate-100'}`}>
                 {d.nome}
-                {d.nota && <span className="block text-xs font-normal text-slate-400">{d.nota}</span>}
+                {d.nota && <span className="block text-xs font-normal text-slate-300">{d.nota}</span>}
               </span>
               <span className="text-right whitespace-nowrap">
                 <b className={`font-mono tabular-nums text-sm ${d.total ? 'text-white' : 'text-slate-200'}`} style={d.destaque ? { color: d.negativo ? COR.rosa : COR.verde } : undefined}>{d.rotulo}</b>
-                <span className="font-mono tabular-nums text-xs text-slate-400 ml-2 inline-block w-12">{d.sub}</span>
+                <span className="font-mono tabular-nums text-xs text-slate-300 ml-2 inline-block w-12">{d.sub}</span>
               </span>
             </div>
             <div className="relative h-1.5 rounded-full bg-white/10 mt-1.5 overflow-hidden">
@@ -159,13 +159,13 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
   const mostraRanking = !escopo && imobs.length > 1;
 
   return (
-    <div className="mb-8 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 pt-1 pb-6 space-y-4 bg-[#060B16] text-slate-200" data-analitico>
+    <div className="mb-8 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 pt-1 pb-6 space-y-4 bg-[#0B1526] text-slate-200" data-analitico>
       <div className="flex items-end justify-between gap-3 flex-wrap">
         <div>
           <div className="text-xs font-bold uppercase tracking-widest" style={{ color: COR.verde }}>Visão do dono</div>
           <h2 className="font-slab text-2xl font-bold text-white">Resultado{escopo ? ` — ${escopo}` : ''}</h2>
         </div>
-        <span className="inline-flex items-center gap-2 text-xs text-slate-300 bg-white/5 border border-white/10 rounded-full px-3 py-1">
+        <span className="inline-flex items-center gap-2 text-xs text-slate-100 bg-white/5 border border-white/10 rounded-full px-3 py-1">
           <span className="w-1.5 h-1.5 rounded-full" style={{ background: COR.verde }} />
           Base: {f.qtd} orçamento(s) fechados (aprovados, em execução e finalizados)
         </span>
@@ -181,34 +181,34 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
 
       {/* Linha 2: caixa livre, demonstrativo e indicadores */}
       <div className="grid xl:grid-cols-12 gap-4">
-        <section data-resultado className="xl:col-span-5 relative overflow-hidden rounded-2xl border border-emerald-400/25 p-5 sm:p-6 space-y-5" style={{ background: 'radial-gradient(80% 70% at 100% 0%, rgba(52,211,153,.18), transparent 60%), #0D1424' }}>
+        <section data-resultado className="xl:col-span-5 relative overflow-hidden rounded-2xl border border-emerald-400/25 p-5 sm:p-6 space-y-5" style={{ background: 'radial-gradient(80% 70% at 100% 0%, rgba(52,211,153,.18), transparent 60%), #122038' }}>
           <div className="flex items-center justify-between gap-5 flex-wrap">
             <div className="min-w-0">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-slate-300">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-slate-100">
                 <span className="relative flex w-2 h-2"><span className="absolute inline-flex w-full h-full rounded-full opacity-60 animate-ping" style={{ background: COR.verde }} /><span className="relative inline-flex w-2 h-2 rounded-full" style={{ background: COR.verde }} /></span>
                 Caixa livre · lucro líquido do fechado
               </div>
               <div className="mt-3"><ValorGrande valor={f.sobra} /></div>
-              <div className="mt-2.5 text-sm text-slate-300">{pctTxt(f.sobraPct)} de margem líquida sobre {fmtBRL(f.receita)} faturados</div>
+              <div className="mt-2.5 text-sm text-slate-100">{pctTxt(f.sobraPct)} de margem líquida sobre {fmtBRL(f.receita)} faturados</div>
             </div>
             <Anel pct={f.sobraPct} rotulo="margem líquida" />
           </div>
 
           <div>
-            <div className="flex items-baseline justify-between gap-3 text-xs uppercase tracking-wide text-slate-400 mb-1.5">
+            <div className="flex items-baseline justify-between gap-3 text-xs uppercase tracking-wide text-slate-300 mb-1.5">
               <span>Já realizado × a realizar</span>
               <span className="font-mono tabular-nums">{Math.round(realizadoPct)}% realizado</span>
             </div>
             <div className="h-2.5 rounded-full bg-white/10 overflow-hidden"><div className="h-full rounded-full" style={{ width: `${realizadoPct}%`, background: `linear-gradient(90deg, #059669, ${COR.verde})`, boxShadow: '0 0 12px rgba(52,211,153,.5)' }} /></div>
             <div className="grid grid-cols-2 gap-4 mt-2.5">
-              <div><span className="block text-xs text-slate-400">Já realizado</span><b className="font-mono tabular-nums text-lg text-white">{fmtBRL(f.sobraRealizada)}</b><span className="block text-xs text-slate-400">proporcional ao já recebido</span></div>
-              <div className="text-right"><span className="block text-xs text-slate-400">A realizar</span><b className="font-mono tabular-nums text-lg text-white">{fmtBRL(f.sobraAReceber)}</b><span className="block text-xs text-slate-400">quando o cliente pagar o resto</span></div>
+              <div><span className="block text-xs text-slate-300">Já realizado</span><b className="font-mono tabular-nums text-lg text-white">{fmtBRL(f.sobraRealizada)}</b><span className="block text-xs text-slate-300">proporcional ao já recebido</span></div>
+              <div className="text-right"><span className="block text-xs text-slate-300">A realizar</span><b className="font-mono tabular-nums text-lg text-white">{fmtBRL(f.sobraAReceber)}</b><span className="block text-xs text-slate-300">quando o cliente pagar o resto</span></div>
             </div>
           </div>
 
           {centavos.length > 0 && (
             <div>
-              <div className="text-xs uppercase tracking-wide text-slate-400 mb-1.5">Para cada R$ 100 que o cliente paga</div>
+              <div className="text-xs uppercase tracking-wide text-slate-300 mb-1.5">Para cada R$ 100 que o cliente paga</div>
               <div className="flex h-3 rounded-full overflow-hidden bg-white/10 gap-px">
                 {centavos.map(([n, , p, c]) => <div key={n} title={`${n}: ${pctTxt(p)}`} style={{ width: `${limita(p)}%`, background: c }} />)}
               </div>
@@ -216,7 +216,7 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
                 {centavos.map(([n, d, p, c]) => (
                   <li key={n} className="flex items-start gap-2">
                     <span className="w-2.5 h-2.5 rounded-sm mt-1 shrink-0" style={{ background: c }} />
-                    <span className="min-w-0 leading-tight"><span className="block text-sm text-slate-200">{n}</span><span className="block text-xs text-slate-400">{d}</span><b className="font-mono tabular-nums text-sm text-white">R$ {p.toFixed(2).replace('.', ',')}</b></span>
+                    <span className="min-w-0 leading-tight"><span className="block text-sm text-slate-200">{n}</span><span className="block text-xs text-slate-300">{d}</span><b className="font-mono tabular-nums text-sm text-white">R$ {p.toFixed(2).replace('.', ',')}</b></span>
                   </li>
                 ))}
               </ul>
@@ -228,9 +228,9 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
           {f.qtd ? (
             <>
               <Demonstrativo linhas={linhas} max={f.receita || 1} />
-              <p className="text-xs text-slate-400 mt-3 leading-relaxed">Margem bruta = o que não vai para o prestador. A comissão da imobiliária é sobre o total do orçamento. A da equipe é sobre o lucro que sobra depois do prestador e da imobiliária. Caixa livre = lucro menos a comissão da equipe.</p>
+              <p className="text-xs text-slate-300 mt-3 leading-relaxed">Margem bruta = o que não vai para o prestador. A comissão da imobiliária é sobre o total do orçamento. A da equipe é sobre o lucro que sobra depois do prestador e da imobiliária. Caixa livre = lucro menos a comissão da equipe.</p>
             </>
-          ) : <p className="text-sm text-slate-400">Ainda não há orçamentos fechados neste filtro.</p>}
+          ) : <p className="text-sm text-slate-300">Ainda não há orçamentos fechados neste filtro.</p>}
         </Painel>
 
         <Painel className="xl:col-span-3" titulo="Indicadores" nota="dinheiro e vendas" cor={COR.ambar}>
@@ -258,7 +258,7 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
               {topImobs.map((x, i) => (
                 <li key={x.id}>
                   <div className="flex items-baseline justify-between gap-2 text-sm">
-                    <Link href={`?cliente=${x.id}`} className="min-w-0 truncate text-slate-100 hover:underline"><span className="font-mono text-xs text-slate-400 mr-1.5">{i === 0 ? <Trophy size={12} className="inline -mt-0.5" style={{ color: COR.ambar }} /> : `${i + 1}º`}</span>{x.nome}</Link>
+                    <Link href={`?cliente=${x.id}`} className="min-w-0 truncate text-slate-100 hover:underline"><span className="font-mono text-xs text-slate-300 mr-1.5">{i === 0 ? <Trophy size={12} className="inline -mt-0.5" style={{ color: COR.ambar }} /> : `${i + 1}º`}</span>{x.nome}</Link>
                     <b className="font-mono tabular-nums text-sm whitespace-nowrap" style={{ color: x.sobra >= 0 ? COR.verde : COR.rosa }}>{fmtBRL(x.sobra)}</b>
                   </div>
                   <div className="h-1.5 rounded-full bg-white/10 overflow-hidden mt-1"><div className="h-full rounded-full" style={{ width: `${limita((Math.abs(x.sobra) / maxImob) * 100)}%`, background: x.sobra >= 0 ? COR.verde : COR.rosa }} /></div>
@@ -274,7 +274,7 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
           <div className="overflow-x-auto -mx-5">
             <table className="w-full min-w-[56rem] text-sm">
               <thead>
-                <tr className="text-xs uppercase tracking-wide text-slate-400 border-b border-white/10">
+                <tr className="text-xs uppercase tracking-wide text-slate-300 border-b border-white/10">
                   <th className="text-left font-semibold px-5 pb-2">Imobiliária</th>
                   <th className="text-right font-semibold px-2 pb-2">Fechados</th>
                   <th className="text-right font-semibold px-2 pb-2">Faturamento</th>
@@ -292,10 +292,10 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
                     <td className="px-5 py-2.5"><Link href={`?cliente=${x.id}`} className="font-semibold text-slate-100 hover:underline">{x.nome}</Link></td>
                     <td className="px-2 py-2.5 text-right font-mono tabular-nums">{x.qtd}</td>
                     <td className="px-2 py-2.5 text-right font-mono tabular-nums">{fmtBRL(x.receita)}</td>
-                    <td className="px-2 py-2.5 text-right font-mono tabular-nums text-slate-400">{fmtBRL(x.prestador)}</td>
+                    <td className="px-2 py-2.5 text-right font-mono tabular-nums text-slate-300">{fmtBRL(x.prestador)}</td>
                     <td className="px-2 py-2.5 text-right font-mono tabular-nums">{fmtBRL(x.margem)}</td>
                     <td className="px-2 py-2.5 text-right font-mono tabular-nums">{pctTxt(x.margemPct)}</td>
-                    <td className="px-2 py-2.5 text-right font-mono tabular-nums text-slate-400">{fmtBRL(x.imob + x.equipe)}</td>
+                    <td className="px-2 py-2.5 text-right font-mono tabular-nums text-slate-300">{fmtBRL(x.imob + x.equipe)}</td>
                     <td className="px-2 py-2.5 text-right font-mono tabular-nums font-bold" style={{ color: x.sobra >= 0 ? COR.verde : COR.rosa }}>{fmtBRL(x.sobra)}</td>
                     <td className="px-5 py-2.5 text-right font-mono tabular-nums">{x.taxa != null ? `${x.taxa}%` : '—'}</td>
                   </tr>

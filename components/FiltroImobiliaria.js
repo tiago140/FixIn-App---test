@@ -67,11 +67,11 @@ export default function FiltroImobiliaria({ opcoes, selecionado = null, totalGer
     ir({ de: a, ate: b });
   };
 
-  const campo = escuro ? 'border border-white/15 rounded-lg px-3 py-2 bg-[#060B16] text-sm text-slate-100 [color-scheme:dark]' : 'border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm text-marinho';
+  const campo = escuro ? 'border border-white/15 rounded-lg px-3 py-2 bg-[#0B1526] text-sm text-slate-100 [color-scheme:dark]' : 'border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm text-marinho';
   const txt = escuro ? 'text-slate-200' : 'text-marinho';
-  const txt2 = escuro ? 'text-slate-400' : 'text-marinho/75';
+  const txt2 = escuro ? 'text-slate-300' : 'text-marinho/75';
   return (
-    <div role="search" className={`flex items-center gap-3 flex-wrap mb-6 rounded-2xl px-4 py-3 ${escuro ? 'bg-[#0D1424] border border-white/10' : 'bg-white border border-linha shadow-sm'}`}>
+    <div role="search" className={`flex items-center gap-3 flex-wrap mb-6 rounded-2xl px-4 py-3 ${escuro ? 'bg-[#122038] border border-white/10' : 'bg-white border border-linha shadow-sm'}`}>
       <label htmlFor="filtro-imobiliaria" className={`inline-flex items-center gap-2 text-sm font-semibold ${txt}`}><Building2 size={16} /> Imobiliária</label>
       <select id="filtro-imobiliaria" value={selecionado || ''} onChange={(e) => ir({ cliente: e.target.value })} className={`${campo} min-w-[16rem] max-w-full`}>
         <option value="">Todas as imobiliárias ({totalGeral})</option>

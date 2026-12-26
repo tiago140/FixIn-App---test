@@ -21,13 +21,13 @@ export default function HojeAcao({ itens, escuro = false }) {
           {ativos.map((i) => {
             const erro = i.tom === 'erro';
             return (
-              <Link key={i.rotulo} href={i.href} className={`group relative overflow-hidden rounded-2xl px-4 py-3.5 ${escuro ? 'bg-[#0D1424] border hover:bg-[#111A2E] transition' : 'card card-link'}`} style={{ borderColor: escuro ? (erro ? 'rgba(251,113,133,.45)' : 'rgba(251,191,36,.35)') : (erro ? '#B4231855' : '#8A5A0055') }}>
+              <Link key={i.rotulo} href={i.href} className={`group relative overflow-hidden rounded-2xl px-4 py-3.5 ${escuro ? 'bg-[#122038] border hover:bg-[#19294A] transition' : 'card card-link'}`} style={{ borderColor: escuro ? (erro ? 'rgba(251,113,133,.45)' : 'rgba(251,191,36,.35)') : (erro ? '#B4231855' : '#8A5A0055') }}>
                 <span aria-hidden="true" className="absolute inset-x-0 top-0 h-0.5" style={{ background: `linear-gradient(90deg, ${erro ? '#B42318' : '#D9A441'}, transparent)` }} />
                 <span className="flex items-start justify-between gap-2">
                   <span className={`block font-slab text-4xl font-bold leading-none tabular-nums ${erro ? (escuro ? 'text-rose-400' : 'text-erro') : (escuro ? 'text-white' : 'text-marinho')}`}>{i.n}</span>
-                  <ArrowUpRight size={18} className={escuro ? 'text-slate-400 group-hover:text-white transition' : 'text-marinho/50 group-hover:text-marinho transition'} aria-hidden="true" />
+                  <ArrowUpRight size={18} className={escuro ? 'text-slate-300 group-hover:text-white transition' : 'text-marinho/50 group-hover:text-marinho transition'} aria-hidden="true" />
                 </span>
-                <span className={`block text-sm mt-2 leading-snug ${escuro ? 'text-slate-300' : 'text-marinho/80'}`}>{i.rotulo}</span>
+                <span className={`block text-sm mt-2 leading-snug ${escuro ? 'text-slate-100' : 'text-marinho/80'}`}>{i.rotulo}</span>
               </Link>
             );
           })}

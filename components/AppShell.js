@@ -156,7 +156,8 @@ export default function AppShell({ profile, tabs, children, homeHref, fullWidth 
             <Menu size={18} />
           </button>
           <Link href={homeHref} className="flex items-center cursor-pointer" aria-label="FixIn Reformas, ir para o painel">
-            <img src="/logo-fixin-horizontal.png" alt="FixIn Reformas" className="h-8 w-auto" />
+            <img src="/logo-fixin-horizontal.png" alt="FixIn Reformas" className="logo-claro h-8 w-auto" />
+            <img src="/logo-fixin-horizontal-branco.png" alt="" aria-hidden="true" className="logo-escuro h-8 w-auto" />
           </Link>
         </div>
         <div className="flex items-center gap-1.5 sm:gap-3 text-sm">
@@ -235,7 +236,7 @@ export default function AppShell({ profile, tabs, children, homeHref, fullWidth 
               return (
                 <div key={t.href} className="contents">
                   {ehMaster && (idx === 0 || novoGrupo) && (
-                    <div className={`${collapsed ? 'md:hidden' : ''} px-2.5 ${idx === 0 ? 'pt-1' : 'pt-4'} pb-1 text-xs font-semibold uppercase tracking-wider text-white/75`}>{NOME_GRUPO[grupo]}</div>
+                    <div className={`${collapsed ? 'md:hidden' : ''} px-2.5 ${idx === 0 ? 'pt-1' : 'pt-4'} pb-1 text-xs font-semibold uppercase tracking-wider text-white/85`}>{NOME_GRUPO[grupo]}</div>
                   )}
                   {ehMaster && novoGrupo && collapsed && <div className="hidden md:block border-t border-white/15 my-2" />}
                   <Link
@@ -245,7 +246,7 @@ export default function AppShell({ profile, tabs, children, homeHref, fullWidth 
                     aria-current={active ? 'page' : undefined}
                     className={`relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] whitespace-nowrap transition-colors ${
                       collapsed ? 'md:justify-center md:px-0' : ''
-                    } ${active ? 'bg-white/10 text-white font-semibold' : 'text-white/80 hover:bg-white/5 hover:text-white font-medium'}`}
+                    } ${active ? 'bg-white/10 text-white font-semibold' : 'text-white/90 hover:bg-white/5 hover:text-white font-medium'}`}
                   >
                     {active && <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-[#3DBA7E]" aria-hidden="true" />}
                     {Icone && <Icone size={18} strokeWidth={active ? 2.4 : 2} className="shrink-0" />}
@@ -262,7 +263,7 @@ export default function AppShell({ profile, tabs, children, homeHref, fullWidth 
           </div>
           <button
             onClick={alternarColapso}
-            className="hidden md:flex items-center justify-center gap-1 text-xs text-white/75 hover:text-white border-t border-white/15 pt-3 mt-2 px-3"
+            className="hidden md:flex items-center justify-center gap-1 text-xs text-white/85 hover:text-white border-t border-white/15 pt-3 mt-2 px-3"
           >
             {collapsed ? <ChevronsRight size={16} /> : <><ChevronsLeft size={16} /> Minimizar</>}
           </button>
