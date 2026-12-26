@@ -20,7 +20,7 @@ export default function AtualizarPdfs() {
     } finally { setBusy(false); }
   }
   return (
-    <section className="card rounded-xl p-5 flex flex-wrap items-center gap-3">
+    <section className="max-w-3xl border-t border-linha pt-5 flex flex-wrap items-center gap-3">
       <div className="flex-1 min-w-0">
         <div className="font-semibold text-marinho">PDFs antigos dos orçamentos</div>
         <div className="text-xs text-marinho/75">Refaz os PDFs antigos com o QR Pix do banco (100% do valor), o link do cartão e o código/imobiliária/endereço no comprovante. Orçamentos já pagos ficam sem Pix novo.</div>

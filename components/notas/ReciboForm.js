@@ -32,7 +32,7 @@ export default function ReciboForm({ historico = [] }) {
   const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const campo = (k, l, extra = '') => <label className={`block text-xs text-marinho/75 ${extra}`}>{l}<input className={inp} value={f[k]} onChange={set(k)} /></label>;
   return (
-    <section className="card rounded-xl p-5 space-y-3">
+    <section className="max-w-3xl space-y-3">
       <h2 className="font-semibold text-marinho">Gerar recibo</h2>
       <p className="text-xs text-marinho/75">O valor por extenso sai sozinho. O texto fica: &quot;A empresa … recebeu o valor de R$ … (extenso), correspondente a … (destaque).&quot;</p>
       <div className="grid sm:grid-cols-2 gap-3">
@@ -56,8 +56,8 @@ export default function ReciboForm({ historico = [] }) {
             {historico.map((h) => (
               <div key={h.id} className="py-2 flex flex-wrap items-center gap-3 text-sm">
                 <div className="flex-1 min-w-0">
-                  <div className="font-medium text-marinho">{brl(h.valor)} · {h.dados?.descricao || h.dados?.titulo}{h.dados?.detalhe ? ` (${h.dados.detalhe})` : ''}</div>
-                  <div className="text-xs text-marinho/75">{new Date(h.criado_em).toLocaleDateString('pt-BR')}{h.dados?.pagador ? ` · ${h.dados.pagador}` : ''}</div>
+                  <div className="font-medium text-marinho">{brl(h.valor)}, {h.dados?.descricao || h.dados?.titulo}{h.dados?.detalhe ? ` (${h.dados.detalhe})` : ''}</div>
+                  <div className="text-xs text-marinho/75">{new Date(h.criado_em).toLocaleDateString('pt-BR')}{h.dados?.pagador ? `, de ${h.dados.pagador}` : ''}</div>
                 </div>
                 <button type="button" onClick={() => reabrir(h.id)} className="rounded-lg px-3 py-1.5 text-sm font-medium border border-linha bg-white text-marinho hover:border-marinho">Abrir PDF</button>
                 <button type="button" onClick={() => setF({ ...f, ...h.dados, valor: String(h.dados.valor).replace('.', ','), data: hoje() })} className="rounded-lg px-3 py-1.5 text-sm font-medium border border-linha bg-white text-marinho hover:border-marinho">Usar como base</button>

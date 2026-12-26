@@ -19,18 +19,26 @@ test('próximo passo: conferir, cobrar, liberar, pagar, concluído, cancelado', 
   assert.equal(um([rec({ status: 'pago', valor_pago: 1000 }), pag({ status: 'pago', valor_pago: 400 })]).passo, 'concluido');
   assert.equal(um([rec({ status: 'cancelado' })]).passo, 'cancelado');
 });
-test('prestador nunca é liberado sem o cliente quitar; vence hoje não é atraso', () => {
+test('prestador nunca é liberado sem o cliente quitar; vence hoje não se cobra', () => {
   assert.equal(um([rec({ valor_pago: 999 }), pag({ vencimento: '2026-12-01' })]).passo, 'aguardar');
-  assert.equal(um([rec({ vencimento: hoje })]).atrasado, 0);
+  assert.equal(um([rec({ vencimento: hoje })]).passo, 'aguardar');
 });
 test('cancelado não soma e conta avulsa vira linha própria', () => {
   const g = agruparMovimento([rec({}), pag({ status: 'cancelado' }), pag({ id: 'x', orcamento_id: null, descricao: 'Aluguel', vencimento: '2026-12-30' })], [], hoje);
   assert.equal(g.length, 2);
   assert.equal(g.find((i) => i.key === 'A').faltaPagar, 0);
   assert.equal(g.find((i) => i.key === 'x').passo, 'liberar');
-  assert.equal(g.filter(FILAS.agir).length, 1);
+  assert.deepEqual(FILAS.resolver(g).map(([, l]) => l.length), [0, 1, 0]);
 });
-test('previsão: atrasado entra na 1ª semana e depois de 30 dias fica de fora', () => {
-  const s = previsao30([rec({ vencimento: '2026-11-01' }), pag({ vencimento: '2027-01-02' }), pag({ vencimento: '2027-01-03' }), rec({ vencimento: '2027-01-26' })], hoje);
-  assert.deepEqual(s.map((x) => [x.entra, x.sai]), [[1000, 400], [0, 400], [0, 0], [0, 0]]);
+test('filas por data: grupos, saldo da parte certa e nenhuma conta perdida', () => {
+  const g = agruparMovimento([rec({ valor_pago: 250, vencimento: '2026-12-25' }), pag({ vencimento: '2027-01-02' }), rec({ id: 'r2', orcamento_id: 'B', vencimento: '2027-03-01' })], [], hoje);
+  assert.deepEqual(FILAS.receber(g, hoje).map(([, l]) => l.map((x) => x.valor)), [[750], [], [], [1000]]);
+  assert.deepEqual(FILAS.pagar(g, hoje).map(([, l]) => l.map((x) => x.valor)), [[], [400], [], []]);
+  assert.equal(FILAS.tudo(g, hoje).flatMap(([, l]) => l).length, 2);
+});
+test('previsão: vencido num bloco, dia 30 entra, dia 31 fica de fora', () => {
+  const d = previsao30([rec({ vencimento: '2026-11-01' }), pag({ vencimento: hoje }), pag({ vencimento: '2027-01-25' }), rec({ vencimento: '2027-01-26' })], hoje);
+  assert.equal(d.length, 32);
+  assert.deepEqual([d[0].entra, d[1].sai, d[31].sai], [1000, 400, 400]);
+  assert.equal(d.reduce((a, x) => a + x.entra, 0), 1000);
 });

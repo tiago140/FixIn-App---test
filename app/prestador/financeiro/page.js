@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
 import PageHeader from '@/components/PageHeader';
-import { Destaque, Divisao } from '@/components/financeiro/Destaque';
+import { Conta } from '@/components/financeiro/Financeiro';
 import StatusOS from '@/components/StatusOS';
 import { PRESTADOR_TABS } from '@/lib/navTabs';
 import { totalItensOS } from '@/lib/ordensStatus';
@@ -33,16 +33,12 @@ export default async function PrestadorFinanceiro() {
   return (
     <AppShell profile={profile} tabs={PRESTADOR_TABS} homeHref="/prestador/dashboard">
       <PageHeader icone="financeiro" titulo="Financeiro" subtitulo="O que você já recebeu, o que falta e os comprovantes" />
-      <Destaque rotulo="A receber por serviços aprovados" valor={aReceber} texto={<>Você já recebeu <b>{fmtBRL(recebido)}</b>.</>}>
-        <Divisao partes={[
-          { nome: 'Recebido', valor: recebido, cor: 'var(--c-verde)' },
-          { nome: 'A receber', valor: aReceber, cor: 'var(--c-azul)' },
-          { nome: 'Em execução ou análise', valor: emExecucao, cor: 'var(--c-cinza)' },
-        ]} />
-      </Destaque>
+      <div className="max-w-sm mb-8">
+        <Conta linhas={[{ nome: 'A receber', nota: 'serviços aprovados', valor: aReceber }, { nome: 'Em execução ou análise', valor: emExecucao }, { nome: 'Já recebido', valor: recebido }]} />
+      </div>
       {semNota.length > 0 && <div className="mb-5 rounded-xl border border-alerta/40 bg-alerta/10 px-4 py-3 text-sm"><b>{semNota.length}</b> ordem(ns) sem nota fiscal anexada. Anexe na própria ordem para agilizar o pagamento.</div>}
       {!lista.length ? <div className="border border-dashed border-linha rounded-xl p-8 text-center text-marinho/75">Quando um serviço for liberado, os valores e pagamentos aparecem aqui.</div> : (
-        <div className="card rounded-xl overflow-x-auto">
+        <div className="overflow-x-auto border-t border-marinho">
           <table className="w-full text-sm">
             <thead><tr className="text-left text-xs text-marinho/75 border-b border-linha">
               <th className="px-4 py-3">Ordem</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Valor</th><th className="px-4 py-3 text-right">Pago</th><th className="px-4 py-3 text-right">Saldo</th><th className="px-4 py-3">NF</th><th className="px-4 py-3">Comprovantes</th>
@@ -55,7 +51,7 @@ export default async function PrestadorFinanceiro() {
                   <td className="px-4 py-3 text-right font-mono">{fmtBRL(o.total)}</td>
                   <td className="px-4 py-3 text-right font-mono text-sucesso">{fmtBRL(o.pago)}</td>
                   <td className="px-4 py-3 text-right font-mono">{fmtBRL(o.saldo)}</td>
-                  <td className="px-4 py-3">{o.temNota ? '✓' : <span className="text-marinho/75">—</span>}</td>
+                  <td className="px-4 py-3">{o.temNota ? 'anexada' : <span className="text-marinho/75">falta</span>}</td>
                   <td className="px-4 py-3">{o.pags.filter((p) => p.comprovante_url).map((p) => <a key={p.id} href={p.comprovante_url} target="_blank" rel="noreferrer" className="flex items-center gap-1 underline"><FileText size={13} /> {new Date(p.data_pagamento + 'T12:00:00').toLocaleDateString('pt-BR')}</a>)}{o.pags.filter((p) => p.comprovante_path).map((p) => <a key={p.id} href={urlArquivo('ordens-arquivos', p.comprovante_path)} target="_blank" rel="noreferrer" className="flex items-center gap-1 underline"><FileText size={13} /> {new Date(p.data_pagamento + 'T12:00:00').toLocaleDateString('pt-BR')}</a>)}</td>
                 </tr>
               ))}

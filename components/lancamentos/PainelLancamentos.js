@@ -2,27 +2,20 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { X } from 'lucide-react';
-import { Destaque, Barra } from '@/components/financeiro/Destaque';
+import { ChevronDown } from 'lucide-react';
+import { Conta } from '@/components/financeiro/Financeiro';
 import { fmtBRL, fmtDate } from '@/lib/format';
 import { STATUS_LANC, CATEGORIAS_RECEBER, CATEGORIAS_PAGAR, emAberto, saldoAberto, vencido, somarDias } from '@/lib/lancamentos';
 import { agruparMovimento, previsao30, FILAS } from '@/lib/movimento';
 
-const PASSOS = {
-  conferir: ['Conferir comprovante', 'bg-amber-100 text-amber-800'],
-  liberar: ['Liberar pagamento', 'bg-amber-100 text-amber-800'],
-  pagar: ['Pagar', 'bg-amber-100 text-amber-800'],
-  cobrar: ['Cobrar cliente', 'bg-red-100 text-red-800'],
-  aguardar: ['Aguardar', 'bg-marinho/10 text-marinho'],
-  concluido: ['Concluído', 'bg-emerald-100 text-emerald-800'],
-  cancelado: ['Cancelado', 'bg-marinho/10 text-marinho/75'],
-};
+const VERBO = { conferir: 'Conferir', liberar: 'Liberar', pagar: 'Pagar', cobrar: 'Cobrar' };
+const ABAS = [['resolver', 'Para resolver'], ['receber', 'A receber'], ['pagar', 'A pagar'], ['tudo', 'Tudo']];
 const campo = 'border border-linha-forte rounded px-3 py-2 bg-white text-sm w-full';
 
-export default function PainelLancamentos({ lancamentos, clientes, prestadores, comprovantes = [], cobrancas = [], negociados = [], asaasPronto = false, tikpagPronto = false, ambiente = 'sandbox', hoje, filaInicial = 'agir' }) {
+export default function PainelLancamentos({ lancamentos, clientes, prestadores, comprovantes = [], cobrancas = [], negociados = [], asaasPronto = false, tikpagPronto = false, ambiente = 'sandbox', hoje, filaInicial = 'resolver' }) {
   const router = useRouter();
   const [fila, setFila] = useState(filaInicial);
-  const [sel, setSel] = useState(null); // obra aberta no detalhe; sem escolha, a primeira da lista
+  const [sel, setSel] = useState(null); // a obra aberta na lista
   const [busca, setBusca] = useState('');
   const [novo, setNovo] = useState(false);
   const [msg, setMsg] = useState('');
@@ -118,27 +111,20 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
   }
 
   const itens = useMemo(() => agruparMovimento(lancamentos, comprovantes, hoje), [lancamentos, comprovantes, hoje]);
-  const semanas = useMemo(() => previsao30(lancamentos, hoje), [lancamentos, hoje]);
-  const entra = semanas.reduce((a, x) => a + x.entra, 0);
-  const sai = semanas.reduce((a, x) => a + x.sai, 0);
-  const maior = Math.max(1, ...semanas.flatMap((x) => [x.entra, x.sai]));
-  const somar = (ls, k) => ls.reduce((a, i) => a + i[k], 0);
-  const quemDe = (i) => [...new Set(i.lancs.map((l) => l.clientes?.nome_empresa).filter(Boolean))].join(', ') || i.lancs[0].categoria || '';
-  const prestDe = (i) => [...new Set(i.pags.map((l) => l.prestadores?.nome).filter(Boolean))].join(', ');
-
-  const vencidoReceber = lancamentos.filter((l) => l.tipo === 'receber' && vencido(l, hoje)).reduce((a, l) => a + saldoAberto(l), 0);
-  const cartoes = [
-    ['agir', 'Precisa de você', 'text-alerta', () => 'decisões pendentes'],
-    ['atrasadas', 'Atrasadas', 'text-erro', (g) => fmtBRL(somar(g, 'atrasado'))],
-    ['receber', 'A receber', 'text-marinho/75', (g) => fmtBRL(somar(g, 'faltaReceber'))],
-    ['pagar', 'A pagar', 'text-marinho/75', (g) => fmtBRL(somar(g, 'faltaPagar'))],
-    ['concluidas', 'Concluídas', 'text-marinho/75', (g) => fmtBRL(somar(g, 'recebido')) + ' recebidos'],
-    ['todas', 'Todas', 'text-marinho/75', () => 'inclui canceladas'],
-  ].map(([k, nome, cor, texto]) => { const g = itens.filter(FILAS[k]); return { k, nome, cor, qtd: g.length, texto: texto(g) }; });
+  const dias = useMemo(() => previsao30(lancamentos, hoje), [lancamentos, hoje]);
+  const entra = dias.reduce((a, x) => a + x.entra, 0);
+  const sai = dias.reduce((a, x) => a + x.sai, 0);
 
   const q = busca.trim().toLowerCase();
-  const lista = itens.filter(FILAS[fila]).filter((i) => !q || i.lancs.some((l) => `${l.descricao} ${l.categoria || ''} ${l.clientes?.nome_empresa || ''} ${l.prestadores?.nome || ''}`.toLowerCase().includes(q)));
-  const item = itens.find((i) => i.key === sel) || lista[0];
+  const achados = itens.filter((i) => !q || i.lancs.some((l) => `${l.descricao} ${l.categoria || ''} ${l.clientes?.nome_empresa || ''} ${l.prestadores?.nome || ''}`.toLowerCase().includes(q)));
+  const gruposDe = (k) => FILAS[k](achados, hoje).filter(([, linhas]) => linhas.length);
+  const grupos = gruposDe(fila);
+  const nomes = (ls, k) => [...new Set(ls.map((l) => l[k]?.nome_empresa || l[k]?.nome).filter(Boolean))].join(', ');
+
+  function trocarFila(k) {
+    setFila(k); setSel(null);
+    window.history.replaceState(null, '', k === 'resolver' ? '/master/financeiro' : `/master/financeiro?f=${k}`); // recarregar ou voltar mantém a lista
+  }
 
   async function acao(id, corpo) {
     setOcupado(id); setMsg('');
@@ -161,13 +147,13 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
 
   const abrirPagamento = (l) => setPagando({ id: l.id, valor: String(saldoAberto(l)).replace('.', ','), data: hoje });
 
-  // A decisão da vez para a obra: frase que explica o porquê + um botão.
+  // A decisão da vez para a obra: o porquê e um botão.
   function decisao(i) {
     const l = i.alvo;
     const c = i.conferir[0];
-    if (i.passo === 'conferir') return [`Chegou um comprovante de ${fmtBRL(c.valor)}. Confira se o valor caiu na conta.`, 'Confirmar que o dinheiro entrou', () => conferir(c), c.id];
+    if (i.passo === 'conferir') return [`Chegou um comprovante de ${fmtBRL(c.valor)}. Abra, confira na conta e confirme.`, 'Confirmar que o dinheiro entrou', () => conferir(c), c.id];
     if (i.passo === 'liberar') return [i.recs.length ? `O cliente já pagou tudo. Falta liberar ${fmtBRL(saldoAberto(l))}${l.prestadores?.nome ? ` para ${l.prestadores.nome}` : ''}.` : `${fmtBRL(saldoAberto(l))} vence em ${fmtDate(l.vencimento)} e ainda não foi aprovado.`, 'Aprovar para pagar', () => acao(l.id, { acao: 'aprovar' }), l.id];
-    if (i.passo === 'pagar') return [`${fmtBRL(saldoAberto(l))} aprovado${l.prestadores?.nome ? ` para ${l.prestadores.nome}` : ''}. Pague e registre aqui.`, 'Marcar como pago', () => abrirPagamento(l), l.id];
+    if (i.passo === 'pagar') return [`${fmtBRL(saldoAberto(l))} já aprovado${l.prestadores?.nome ? ` para ${l.prestadores.nome}` : ''}. Pague e registre aqui.`, 'Marcar como pago', () => abrirPagamento(l), l.id];
     if (i.passo === 'cobrar') {
       const aberta = (cobrDoLanc[l.id] || []).find((x) => x.status === 'pendente' && x.url);
       const frase = `Faltam ${fmtBRL(saldoAberto(l))}, vencidos em ${fmtDate(l.vencimento)}.`;
@@ -175,11 +161,56 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
       if (asaasPronto && l.orcamento_id) return [frase, 'Gerar cobrança', () => setGerando({ id: l.id, parcela: Number(l.valor_pago || 0) > 0 ? 'saldo' : negociados.includes(l.orcamento_id) ? 'entrada' : 'total', avulso: false, nome: '', documento: '', email: '' }), l.id];
       return [frase, 'Marcar recebido', () => abrirPagamento(l), l.id];
     }
-    return [i.passo === 'concluido' ? 'Tudo pago. Nada pendente aqui.' : i.passo === 'cancelado' ? 'Lançamento cancelado.' : `Nada para fazer agora. Próximo vencimento em ${fmtDate(i.vencimento)}.`];
+    return [i.passo === 'concluido' ? 'Tudo pago. Nada pendente aqui.' : i.passo === 'cancelado' ? 'Lançamento cancelado.' : `Nada para fazer agora. O próximo vencimento é ${fmtDate(i.vencimento)}.`];
   }
 
-  const formularios = (l) => (
-    <>
+  function lancamento(l) {
+    return (
+      <div key={l.id} className="py-3 border-t border-linha">
+        <div className="flex items-baseline justify-between gap-3 text-sm text-marinho">
+          <span className="min-w-0">{(l.tipo === 'receber' ? l.clientes?.nome_empresa : l.prestadores?.nome) || l.categoria || l.descricao}</span>
+          <b className="tabular-nums whitespace-nowrap font-semibold">{fmtBRL(l.valor)}</b>
+        </div>
+        <div className="text-xs text-marinho/75 mt-0.5">
+          {vencido(l, hoje) ? <b className="font-semibold text-erro">Venceu em {fmtDate(l.vencimento)}</b> : l.status === 'pago' ? <>{l.tipo === 'receber' ? 'Recebido' : 'Pago'} em {fmtDate(l.data_pagamento)}</> : <>{STATUS_LANC[l.status]}, vence em {fmtDate(l.vencimento)}</>}
+          {Number(l.valor_pago) > 0 && l.status !== 'pago' && <>. Já {l.tipo === 'receber' ? 'recebido' : 'pago'}: {fmtBRL(l.valor_pago)}</>}
+          {l.tipo === 'receber' && negociados.includes(l.orcamento_id) && '. Combinado em 50% + 50%'}
+        </div>
+                {l.tipo === 'receber' && (compsDoOrc[l.orcamento_id] || []).length > 0 && (
+                  <div className="mt-2 space-y-1">
+                    {compsDoOrc[l.orcamento_id].map((c) => (
+                      <div key={c.id} className="flex flex-wrap items-center gap-2 text-xs py-1.5">
+                        <a href={c.url} target="_blank" rel="noreferrer" className="underline text-marinho">Comprovante, {c.tipo_pagamento === 'integral' ? 'integral' : 'entrada 50%'}</a>
+                        <span className="text-marinho/75">{fmtBRL(c.valor)}, pago em {fmtDate(c.data_pagamento)}</span>
+                        <span className="flex-1" />
+                        {c.verificado
+                          ? <span className="text-verde font-semibold">✓ Conferido</span>
+                          : <><span className="text-amber-700 font-semibold">Aguardando conferência</span>{compsDoOrc[l.orcamento_id].filter((x) => !x.verificado).length > 1 && <Btn onClick={() => conferir(c)} off={ocupado === c.id}>Confirmar este</Btn>}</>}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+        {l.tipo === 'receber' && (cobrDoLanc[l.id] || []).length > 0 && (
+          <div className="mt-2 space-y-1">
+                    {(cobrDoLanc[l.id] || []).map((c) => (
+                      <div key={c.id} className="flex flex-wrap items-center gap-2 text-xs py-1.5">
+                        <span className="font-semibold">Cobrança {c.parcela === 'entrada' ? 'entrada 50%' : c.parcela === 'saldo' ? 'saldo' : 'integral'}</span>
+                        <span className="text-marinho/75">{fmtBRL(c.valor)}, vence {fmtDate(c.vencimento)}</span>
+                        {c.observacao && <span className="basis-full text-xs text-marinho/75 break-all">Ref. do comprovante: {c.observacao}</span>}
+                        <span className="flex-1" />
+                        {c.status === 'no_caixa' && <span className="text-verde font-semibold">✓ No caixa</span>}
+                        {c.status === 'aprovado' && <span className="text-verde font-semibold">Aprovado (aguardando repasse)</span>}
+                        {c.status === 'pendente' && (<>
+                          <span className="text-amber-700 font-semibold">Cobrança enviada</span>
+                          {c.url && <><Btn onClick={() => copiar(c.url)}>{copiado === c.url ? 'Copiado!' : 'Copiar link'}</Btn><a href={c.url} target="_blank" rel="noreferrer" className="underline text-marinho">Abrir</a></>}
+                          <Btn suave onClick={() => cancelarCobranca(l.id)} off={ocupado === l.id}>Cancelar</Btn>
+                        </>)}
+                        {['vencida', 'cancelada', 'estornada'].includes(c.status) && <span className="text-marinho/75">{c.status}</span>}
+                      </div>
+                    ))}
+          </div>
+        )}
                 {negociando?.id === l.id && (
                   <div className="mt-2 bg-papel rounded p-3 space-y-2 text-xs">
                     <div className="font-semibold">Negociar 50% + 50%</div>
@@ -193,7 +224,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
 
                 {gerando?.id === l.id && (
                   <div className="mt-2 bg-papel rounded p-3 space-y-2 text-xs">
-                    <div className="font-semibold">Gerar cobrança — {gerando.parcela === 'entrada' ? 'entrada 50%' : gerando.parcela === 'saldo' ? 'saldo' : '100%'}</div>
+                    <div className="font-semibold">Gerar cobrança: {gerando.parcela === 'entrada' ? 'entrada 50%' : gerando.parcela === 'saldo' ? 'saldo' : '100%'}</div>
                     <label className="flex items-center gap-2"><input type="radio" checked={!gerando.avulso} onChange={() => setGerando({ ...gerando, avulso: false })} /> Quem paga é a imobiliária{l.clientes?.nome_empresa ? ` (${l.clientes.nome_empresa})` : ''}</label>
                     <label className="flex items-center gap-2"><input type="radio" checked={gerando.avulso} onChange={() => setGerando({ ...gerando, avulso: true })} /> Quem paga é outra pessoa ou empresa</label>
                     {gerando.avulso && (
@@ -215,7 +246,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
                   <div className="mt-3 flex flex-wrap items-end gap-2 bg-papel rounded p-3">
                     <label className="text-xs">Prestador
                       <select className={campo + ' mt-1'} value={atribuindo.prestador_id} onChange={(e) => setAtribuindo({ ...atribuindo, prestador_id: e.target.value })}>
-                        <option value="">—</option>{prestadores.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
+                        <option value="">Escolha</option>{prestadores.map((p) => <option key={p.id} value={p.id}>{p.nome}</option>)}
                       </select>
                     </label>
                     <label className="text-xs">Valor que ele cobra (R$)<input className={campo + ' mt-1'} value={atribuindo.valor} onChange={(e) => setAtribuindo({ ...atribuindo, valor: e.target.value })} inputMode="decimal" /></label>
@@ -232,88 +263,9 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
                     <Btn suave onClick={() => setPagando(null)}>Fechar</Btn>
                   </div>
                 )}
-    </>
-  );
-
-  function detalhe(i) {
-    const [frase, rotulo, fazer, chave] = decisao(i);
-    return (
-      <>
-        <div className="flex items-start gap-3">
-          <div className="min-w-0 flex-1">
-            <div className="text-xs text-marinho/75">{[i.numero, quemDe(i)].filter(Boolean).join(' · ')}</div>
-            <h2 className="text-lg font-bold text-marinho leading-snug break-words">{i.titulo}</h2>
-          </div>
-          <button type="button" onClick={() => setSel(null)} aria-label="Fechar detalhe" className="xl:hidden p-2 -mr-2 -mt-1 text-marinho"><X size={22} /></button>
-        </div>
-
-        <div className={`rounded-xl p-4 space-y-3 ${PASSOS[i.passo][1].split(' ')[0]}`}>
-          <p className="text-sm text-marinho leading-relaxed">{frase}</p>
-          {rotulo && <button type="button" disabled={ocupado === chave} onClick={() => { setSel(i.key); fazer(); }} className="btn btn-primario w-full !py-3">{ocupado === chave ? 'Aguarde…' : rotulo}</button>}
-        </div>
-        {msg && <p role="alert" className="text-sm font-semibold text-erro">{msg}</p>}
-
-        {i.recs.length > 0 && <Barra rotulo="Cliente pagou" valor={i.recebido} total={i.total} cor="var(--c-verde)" />}
-        {i.pags.length > 0 && <Barra rotulo={prestDe(i) ? `Pago a ${prestDe(i)}` : 'Já pago'} valor={i.pago} total={i.totalPagar} cor="var(--c-cinza)" />}
-        {i.recs.length > 0 && i.pags.length > 0 && (
-          <div className="flex items-baseline justify-between gap-3 border-t border-linha pt-3">
-            <span className="text-sm text-marinho">Sobra da obra<span className="block text-xs text-marinho/75">antes da comissão e das despesas</span></span>
-            <b className={`text-lg tabular-nums whitespace-nowrap ${i.total < i.totalPagar ? 'text-erro' : 'text-sucesso'}`}>{fmtBRL(i.total - i.totalPagar)}</b>
-          </div>
-        )}
-        {i.recs.length > 0 && i.pags.length === 0 && <p className="text-sm text-alerta font-semibold">Sem prestador definido.</p>}
-
-        {i.lancs.map((l) => (
-          <div key={l.id} className="border-t border-linha pt-3">
-            <div className="flex items-start justify-between gap-3 text-sm">
-              <div className="min-w-0">
-                <div className="font-semibold text-marinho">{l.tipo === 'receber' ? 'A receber' : 'A pagar'}{l.categoria ? ` · ${l.categoria}` : ''}</div>
-                <div className="text-xs text-marinho/75">
-                  {vencido(l, hoje) ? <b className="text-erro">Venceu {fmtDate(l.vencimento)}</b> : l.status === 'pago' ? <>{l.tipo === 'receber' ? 'Recebido' : 'Pago'} em {fmtDate(l.data_pagamento)}</> : <>{STATUS_LANC[l.status]} · vence {fmtDate(l.vencimento)}</>}
-                  {l.tipo === 'receber' && negociados.includes(l.orcamento_id) && ' · 50% + 50%'}
-                </div>
-              </div>
-              <b className="tabular-nums whitespace-nowrap text-marinho">{fmtBRL(l.valor)}</b>
-            </div>
-                {l.tipo === 'receber' && (compsDoOrc[l.orcamento_id] || []).length > 0 && (
-                  <div className="mt-2 space-y-1">
-                    {compsDoOrc[l.orcamento_id].map((c) => (
-                      <div key={c.id} className="flex flex-wrap items-center gap-2 text-xs border border-linha rounded px-2 py-1.5">
-                        <a href={c.url} target="_blank" rel="noreferrer" className="underline text-marinho">Comprovante — {c.tipo_pagamento === 'integral' ? 'integral' : 'entrada 50%'}</a>
-                        <span className="text-marinho/75">{fmtBRL(c.valor)} · pago em {fmtDate(c.data_pagamento)}</span>
-                        <span className="flex-1" />
-                        {c.verificado
-                          ? <span className="text-verde font-semibold">✓ Conferido</span>
-                          : <><span className="text-amber-700 font-semibold">Aguardando conferência</span><Btn onClick={() => conferir(c)} off={ocupado === c.id}>Conferir e confirmar</Btn></>}
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-            {l.tipo === 'receber' && (cobrDoLanc[l.id] || []).length > 0 && (
-              <div className="mt-2 space-y-1">
-                    {(cobrDoLanc[l.id] || []).map((c) => (
-                      <div key={c.id} className="flex flex-wrap items-center gap-2 text-xs border border-linha rounded px-2 py-1.5">
-                        <span className="font-semibold">Cobrança {c.parcela === 'entrada' ? 'entrada 50%' : c.parcela === 'saldo' ? 'saldo' : 'integral'}</span>
-                        <span className="text-marinho/75">{fmtBRL(c.valor)} · vence {fmtDate(c.vencimento)}</span>
-                        {c.observacao && <span className="basis-full text-xs text-marinho/75 break-all">Ref. do comprovante: {c.observacao}</span>}
-                        <span className="flex-1" />
-                        {c.status === 'no_caixa' && <span className="text-verde font-semibold">✓ No caixa</span>}
-                        {c.status === 'aprovado' && <span className="text-verde font-semibold">Aprovado (aguardando repasse)</span>}
-                        {c.status === 'pendente' && (<>
-                          <span className="text-amber-700 font-semibold">Cobrança enviada</span>
-                          {c.url && <><Btn onClick={() => copiar(c.url)}>{copiado === c.url ? 'Copiado!' : 'Copiar link'}</Btn><a href={c.url} target="_blank" rel="noreferrer" className="underline text-marinho">Abrir</a></>}
-                          <Btn suave onClick={() => cancelarCobranca(l.id)} off={ocupado === l.id}>Cancelar</Btn>
-                        </>)}
-                        {['vencida', 'cancelada', 'estornada'].includes(c.status) && <span className="text-marinho/75">{c.status}</span>}
-                      </div>
-                    ))}
-              </div>
-            )}
-            {formularios(l)}
-            <details onClick={() => setSel(i.key)} className="mt-2">
-              <summary className="cursor-pointer text-sm font-semibold text-marinho py-1.5">Outras ações</summary>
-              <div className="flex flex-wrap gap-2 pt-2">
+        <details className="mt-1">
+          <summary className="cursor-pointer text-sm font-medium text-marinho py-2">Outras ações</summary>
+          <div className="flex flex-wrap gap-2">
                   {l.tipo === 'pagar' && l.status === 'previsto' && <Btn onClick={() => acao(l.id, { acao: 'aprovar' })} off={ocupado === l.id}>Aprovar para pagar</Btn>}
                   {emAberto(l) && !(l.tipo === 'pagar' && l.status !== 'aprovado') && (
                     <Btn onClick={() => setPagando({ id: l.id, valor: String(saldoAberto(l)).replace('.', ','), data: hoje })} off={ocupado === l.id}>{l.tipo === 'receber' ? 'Marcar recebido' : 'Marcar pago'}</Btn>
@@ -328,9 +280,9 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
                   )}
                   {emAberto(l) && <Btn suave onClick={() => confirm('Cancelar este lançamento?') && acao(l.id, { acao: 'cancelar' })} off={ocupado === l.id}>Cancelar</Btn>}
                   {!emAberto(l) && <Btn suave onClick={() => acao(l.id, { acao: 'reabrir' })} off={ocupado === l.id}>Reabrir</Btn>}
-              </div>
-              {l.tipo === 'receber' && asaasPronto && l.orcamento_id && (
-                <div className="mt-2">
+          </div>
+          {l.tipo === 'receber' && asaasPronto && l.orcamento_id && (
+            <div className="mt-2">
                     {emAberto(l) && !(cobrDoLanc[l.id] || []).some((c) => c.status === 'pendente') && (
                       <div className="flex flex-wrap gap-2 items-center">
                         <span className="text-xs text-marinho/75">Gerar cobrança{ambiente === 'sandbox' ? ' (teste)' : ''}:</span>
@@ -341,105 +293,102 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
                         {Number(l.valor_pago || 0) === 0 && negociados.includes(l.orcamento_id) && <Btn suave onClick={() => negociar(l.id, false)} off={ocupado === l.id}>Voltar para à vista</Btn>}
                       </div>
                     )}
-                </div>
-              )}
-              {l.tipo === 'pagar' && l.status === 'previsto' && l.orcamento_id && <p className="text-xs text-marinho/75 mt-2">Fica liberado sozinho na lista quando o cliente quita. Aqui dá para aprovar antes.</p>}
-            </details>
+            </div>
+          )}
+          {l.tipo === 'pagar' && l.status === 'previsto' && l.orcamento_id && <p className="text-xs text-marinho/75 mt-2">Quando o cliente quitar, esta conta aparece sozinha em “Para resolver”. Aqui dá para aprovar antes.</p>}
+        </details>
+      </div>
+    );
+  }
+
+  function detalhe(i) {
+    const [frase, rotulo, fazer, chave] = decisao(i);
+    const lados = [['O cliente paga', i.lancs.filter((l) => l.tipo === 'receber')], ['Você paga', i.lancs.filter((l) => l.tipo === 'pagar')]].filter(([, ls]) => ls.length);
+    return (
+      <div className="px-3 sm:px-4 pb-6 pt-1">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pb-5">
+          <p className="text-sm text-marinho flex-1 min-w-[240px]">{frase}</p>
+          {rotulo && <button type="button" disabled={ocupado === chave} onClick={fazer} className="btn btn-primario">{ocupado === chave ? 'Aguarde…' : rotulo}</button>}
+        </div>
+        {msg && <p role="alert" className="text-sm font-semibold text-erro pb-4">{msg}</p>}
+        <div className="grid md:grid-cols-2 xl:grid-cols-[1fr_1fr_300px] gap-x-10 gap-y-6">
+          {lados.map(([nome, ls]) => (
+            <section key={nome}>
+              <h3 className="text-sm font-semibold text-marinho pb-2">{nome}</h3>
+              {ls.map(lancamento)}
+            </section>
+          ))}
+          <div className="md:col-span-2 xl:col-span-1 xl:col-start-3 space-y-5">
+            {i.recs.length > 0 && (i.pags.length > 0
+              ? <Conta linhas={[{ nome: 'O cliente paga', valor: i.total }, { nome: 'Você paga', valor: -i.totalPagar }]} total={{ nome: 'Sobra da obra', nota: 'antes de comissão e despesas', valor: i.total - i.totalPagar }} />
+              : <p className="text-sm text-marinho">Esta obra ainda não tem prestador definido. Use “Outras ações”.</p>)}
+            {i.lancs[0].orcamento_id && (
+              <div className="flex flex-wrap gap-2">
+                <Link href={`/master/orcamentos/${i.lancs[0].orcamento_id}`} className="btn btn-secundario">Abrir orçamento</Link>
+                {i.recs.length > 0 && <Link href={`/master/financeiro/notas?orc=${i.lancs[0].orcamento_id}`} className="btn btn-secundario">Emitir nota</Link>}
+              </div>
+            )}
           </div>
-        ))}
-        {i.lancs[0].orcamento_id && (
-          <div className="flex flex-wrap gap-2 border-t border-linha pt-4">
-            <Link href={`/master/orcamentos/${i.lancs[0].orcamento_id}`} className="btn btn-secundario flex-1">Abrir orçamento</Link>
-            {i.recs.length > 0 && <Link href={`/master/financeiro/notas?orc=${i.lancs[0].orcamento_id}`} className="btn btn-secundario flex-1">Emitir nota</Link>}
-          </div>
-        )}
-      </>
+        </div>
+      </div>
     );
   }
 
   return (
     <div>
-      <Destaque rotulo="Saldo previsto para os próximos 30 dias" valor={entra - sai}
-        texto={<>Entram <b>{fmtBRL(entra)}</b> e saem <b>{fmtBRL(sai)}</b>.{vencidoReceber > 0 && <> Do que entra, <b className="text-erro whitespace-nowrap">{fmtBRL(vencidoReceber)}</b> já está atrasado.</>}</>}>
-        <div className="grid grid-cols-4 gap-3 sm:gap-5">
-          {semanas.map((x) => (
-            <div key={x.nome} className="min-w-0">
-              <div className="h-20 flex items-end gap-1" role="img" aria-label={`${x.nome}: entram ${fmtBRL(x.entra)}, saem ${fmtBRL(x.sai)}`}>
-                <div className="flex-1 rounded-t" style={{ height: `${(x.entra / maior) * 100}%`, background: 'var(--c-verde)' }} />
-                <div className="flex-1 rounded-t" style={{ height: `${(x.sai / maior) * 100}%`, background: 'var(--c-cinza)' }} />
-              </div>
-              <div className="border-t border-linha pt-1.5 text-xs text-marinho/75">{x.nome}</div>
-              <div className={`text-xs 2xl:text-sm whitespace-nowrap font-semibold tabular-nums ${x.entra < x.sai ? 'text-erro' : 'text-marinho'}`}>{x.entra || x.sai ? fmtBRL(x.entra - x.sai) : '–'}</div>
-            </div>
+      <section aria-label="Próximos 30 dias" className="grid lg:grid-cols-[300px_minmax(0,1fr)] gap-x-14 gap-y-7 items-start mb-10">
+        <Conta linhas={[{ nome: 'Entra em 30 dias', valor: entra, nota: dias[0].entra > 0 && `${fmtBRL(dias[0].entra)} já venceram` }, { nome: 'Sai em 30 dias', valor: -sai, nota: dias[0].sai > 0 && `${fmtBRL(dias[0].sai)} já venceram` }]} total={{ nome: 'Sobra', valor: entra - sai }} />
+        <Linha30 dias={dias} />
+      </section>
+
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 mb-2">
+        <div role="group" aria-label="O que mostrar" className="flex sm:gap-1 overflow-x-auto -ml-2 sm:-ml-3">
+          {ABAS.map(([k, nome]) => (
+            <button key={k} type="button" aria-pressed={fila === k} onClick={() => trocarFila(k)} className={`rounded-lg px-2 sm:px-3 py-2 text-sm font-medium whitespace-nowrap ${fila === k ? 'bg-marinho/10 text-marinho' : 'text-marinho/75 hover:text-marinho'}`}>
+              {nome} <span className="tabular-nums font-normal">{gruposDe(k).reduce((a, [, ls]) => a + ls.length, 0)}</span>
+            </button>
           ))}
         </div>
-        <p className="text-xs text-marinho/75 mt-2">Verde entra, cinza sai. O que já venceu conta nos primeiros 7 dias.</p>
-      </Destaque>
-
-      <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-2.5 mb-5">
-        {cartoes.map((c) => (
-          <button key={c.k} type="button" aria-pressed={fila === c.k} onClick={() => { setFila(c.k); setSel(null); }}
-            className={`text-left rounded-xl border px-4 py-3 transition-colors ${fila === c.k ? 'border-marinho bg-marinho/5' : 'border-linha bg-white hover:border-marinho'}`}>
-            <span className="block text-sm font-semibold text-marinho">{c.nome} <span className={c.cor}>{c.qtd}</span></span>
-            <span className="block text-xs text-marinho/75 tabular-nums mt-0.5">{c.texto}</span>
-          </button>
-        ))}
+        <div className="flex flex-1 flex-wrap justify-end gap-3">
+          <input type="search" aria-label="Buscar" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Obra, imobiliária ou prestador" className="flex-1 min-w-[180px] max-w-xs border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm text-marinho" />
+          <button type="button" aria-expanded={novo} onClick={() => setNovo(!novo)} className="btn btn-secundario">{novo ? 'Fechar' : 'Novo lançamento'}</button>
+        </div>
       </div>
 
       {novo && <NovoLancamento tipoInicial={fila === 'pagar' ? 'pagar' : 'receber'} clientes={clientes} prestadores={prestadores} hoje={hoje} onFeito={() => { setNovo(false); router.refresh(); }} />}
 
-      <div className="grid xl:grid-cols-[minmax(0,1fr)_350px] gap-5 items-start">
-        <section aria-label="Lista" className="card rounded-xl overflow-hidden">
-          <div className="flex flex-wrap items-center gap-3 p-3 border-b border-linha">
-            <input type="search" aria-label="Buscar" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por obra, imobiliária ou prestador" className="flex-1 min-w-[200px] border border-linha-forte rounded-lg px-3 py-2.5 bg-white text-sm" />
-            <button type="button" onClick={() => setNovo(!novo)} className="btn btn-primario">{novo ? 'Fechar' : 'Novo lançamento'}</button>
+      {grupos.length === 0 && <p className="py-14 text-center text-sm text-marinho/75">{q ? `Nada encontrado para “${busca.trim()}”.` : fila === 'resolver' ? 'Tudo em dia. Nada esperando por você.' : 'Nada em aberto aqui.'}</p>}
+      {grupos.map(([titulo, linhas]) => (
+        <section key={titulo} aria-label={titulo} className="mt-7">
+          <div className="flex items-baseline justify-between gap-4 border-b border-marinho pb-2 px-3 sm:px-4">
+            <h2 className="text-sm font-semibold text-marinho">{titulo} <span className="font-normal text-marinho/75">{linhas.length}</span></h2>
+            <span className="text-sm font-semibold tabular-nums text-marinho">{fmtBRL(linhas.reduce((a, x) => a + x.valor, 0))}</span>
           </div>
-          {lista.length === 0 ? <p className="p-10 text-center text-sm text-marinho/75">{fila === 'agir' && !q ? 'Tudo em dia. Nada esperando por você.' : 'Nada encontrado aqui.'}</p> : (
-            <table className="w-full text-sm">
-              <thead><tr className="text-left text-xs text-marinho/75 border-b border-linha">
-                <th className="px-4 py-2.5 font-medium">Obra ou conta</th>
-                <th className="px-3 py-2.5 font-medium text-right">Falta receber</th>
-                <th className="px-3 py-2.5 font-medium text-right hidden sm:table-cell">Falta pagar</th>
-                <th className="px-4 py-2.5 font-medium hidden min-[1400px]:table-cell">Próximo passo</th>
-              </tr></thead>
-              <tbody>
-                {lista.map((i) => {
-                  const recAtraso = i.recs.some((l) => vencido(l, hoje));
-                  const pagAtraso = i.pags.some((l) => vencido(l, hoje));
-                  const etiqueta = <span className={`inline-block rounded-md px-2.5 py-1 text-xs font-semibold whitespace-nowrap ${PASSOS[i.passo][1]}`}>{PASSOS[i.passo][0]}</span>;
-                  return (
-                    <tr key={i.key} className={`relative border-b border-linha last:border-0 ${item?.key === i.key ? 'xl:bg-marinho/5' : 'hover:bg-papel'}`}>
-                      <td className="px-4 py-3">
-                        <button type="button" onClick={() => { setSel(i.key); setMsg(''); }} className="text-left font-semibold text-marinho after:absolute after:inset-0">{i.titulo}</button>
-                        <div className="text-xs text-marinho/75">{[i.numero, quemDe(i)].filter(Boolean).join(' · ')}</div>
-                        <div className="min-[1400px]:hidden mt-1.5">{etiqueta}</div>
-                      </td>
-                      <td className="px-3 py-3 text-right tabular-nums whitespace-nowrap">
-                        <b className="text-marinho">{i.faltaReceber > 0 ? fmtBRL(i.faltaReceber) : '–'}</b>
-                        <div className={`text-xs ${recAtraso ? 'text-erro font-semibold' : 'text-marinho/75'}`}>{i.faltaReceber > 0 ? `${recAtraso ? 'venceu' : 'vence'} ${fmtDate(i.recs.filter(emAberto).map((l) => l.vencimento).sort()[0])}` : i.recs.length ? 'recebido' : ''}</div>
-                      </td>
-                      <td className="px-3 py-3 text-right tabular-nums whitespace-nowrap hidden sm:table-cell">
-                        <span className="text-marinho">{i.faltaPagar > 0 ? fmtBRL(i.faltaPagar) : '–'}</span>
-                        <div className={`text-xs max-w-[140px] truncate ml-auto ${pagAtraso ? 'text-erro font-semibold' : 'text-marinho/75'}`}>{i.pags.length ? (i.faltaPagar > 0 ? (pagAtraso ? 'vencido' : prestDe(i) || 'a pagar') : 'pago') : i.recs.length ? 'sem prestador' : ''}</div>
-                      </td>
-                      <td className="px-4 py-3 hidden min-[1400px]:table-cell">{etiqueta}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          )}
+          <ul>
+            {linhas.map(({ item: i, valor, vence }) => {
+              const aberta = sel === i.key;
+              const quem = (fila === 'pagar' || ['liberar', 'pagar'].includes(i.passo)) && nomes(i.pags, 'prestadores') ? nomes(i.pags, 'prestadores') : nomes(i.lancs, 'clientes') || i.lancs[0].categoria;
+              const verbo = fila === 'resolver' && VERBO[i.passo];
+              return (
+                <li key={i.key} className={`border-b border-linha ${aberta ? 'bg-marinho/5' : ''}`}>
+                  <button type="button" aria-expanded={aberta} onClick={() => { setSel(aberta ? null : i.key); setMsg(''); }}
+                    className="w-full text-left grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_110px_120px_104px] gap-x-4 gap-y-0.5 items-center px-3 sm:px-4 py-3 text-sm text-marinho hover:bg-marinho/5">
+                    <span className="min-w-0"><span className="block font-medium break-words">{i.titulo}</span>{i.numero && <span className="block text-xs text-marinho/75">{i.numero}</span>}</span>
+                    <span className="md:order-none order-3 min-w-0 text-xs md:text-sm text-marinho/75 md:text-marinho truncate">{quem}</span>
+                    <span className={`md:order-none order-4 text-right md:text-left text-xs md:text-sm tabular-nums ${vence && vence < hoje ? 'text-erro font-semibold' : 'text-marinho/75'}`}>{fmtDate(vence)}</span>
+                    <span className="md:order-none order-2 text-right tabular-nums font-semibold whitespace-nowrap">{fmtBRL(valor)}</span>
+                    <span className="hidden md:flex items-center justify-end gap-1.5 font-medium">{verbo || 'Ver'}<ChevronDown size={16} aria-hidden="true" className={aberta ? 'rotate-180' : ''} /></span>
+                  </button>
+                  {aberta && detalhe(i)}
+                </li>
+              );
+            })}
+          </ul>
         </section>
-
-        {item && (
-          <aside aria-label="Detalhe" className={`${sel ? 'fixed inset-0 z-40 rounded-none' : 'hidden'} xl:block xl:sticky xl:inset-auto xl:top-[4.5rem] xl:z-auto xl:rounded-xl card overflow-y-auto xl:max-h-[calc(100vh-5.5rem)] p-5 space-y-4`}>
-            {detalhe(item)}
-          </aside>
-        )}
-      </div>
+      ))}
 
       {asaasPronto && (
-        <details className="mt-6 text-sm">
+        <details className="mt-10 text-sm">
           <summary className="cursor-pointer text-marinho/75">Conexão com o Asaas ({ambiente === 'producao' ? 'produção' : 'teste'})</summary>
           <div className="mt-2 flex flex-wrap items-center gap-3 text-marinho/75">
             <span>Para a baixa automática, o Asaas precisa avisar o sistema quando alguém pagar.</span>
@@ -448,6 +397,33 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
           </div>
         </details>
       )}
+    </div>
+  );
+}
+
+// Os próximos 30 dias numa linha: para cima o que entra, para baixo o que sai, na mesma escala.
+function Linha30({ dias }) {
+  const maxE = Math.max(0, ...dias.map((d) => d.entra));
+  const maxS = Math.max(0, ...dias.map((d) => d.sai));
+  if (!maxE && !maxS) return <p className="text-sm text-marinho/75">Nenhum vencimento nos próximos 30 dias.</p>;
+  const px = 150 / (maxE + maxS);
+  const altura = (v) => (v > 0 ? Math.max(3, v * px) : 0);
+  const curta = (iso) => iso.slice(8, 10) + '/' + iso.slice(5, 7);
+  return (
+    <div>
+      <div className="grid grid-cols-[3fr_repeat(31,minmax(0,1fr))] " role="img" aria-label="Vencimentos dia a dia. Os valores estão na lista abaixo.">
+        {dias.map((d, n) => (
+          <div key={d.dia || 'vencido'} title={`${d.dia ? fmtDate(d.dia) : 'Já venceu'}: entra ${fmtBRL(d.entra)}, sai ${fmtBRL(d.sai)}`} className={n === 0 ? 'pr-2' : ''}>
+            <div className="flex items-end" style={{ height: maxE * px }}><div className="flex-1 mx-px sm:mx-0.5 rounded-t-[2px]" style={{ height: altura(d.entra), background: 'var(--c-verde)' }} /></div>
+            <div className="border-t border-marinho" style={{ height: maxS * px + 4 }}><div className="mx-px sm:mx-0.5 rounded-b-[2px]" style={{ height: altura(d.sai), background: 'var(--c-cinza)' }} /></div>
+            <div className="h-5 text-xs text-marinho/75 whitespace-nowrap overflow-visible">{n === 0 ? 'Já venceu' : n === 1 ? 'Hoje' : (n - 1) % 7 === 0 && n < 28 ? curta(d.dia) : ''}</div>
+          </div>
+        ))}
+      </div>
+      <p className="flex gap-5 text-xs text-marinho/75 mt-2">
+        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-[2px]" style={{ background: 'var(--c-verde)' }} />Entra</span>
+        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-[2px]" style={{ background: 'var(--c-cinza)' }} />Sai</span>
+      </p>
     </div>
   );
 }
@@ -482,7 +458,7 @@ function NovoLancamento({ tipoInicial, clientes, prestadores, hoje, onFeito }) {
   }
 
   return (
-    <form onSubmit={salvar} className="card rounded-xl p-5 mb-5 grid sm:grid-cols-2 gap-3">
+    <form onSubmit={salvar} className="bg-marinho/5 rounded-lg p-4 sm:p-5 my-4 grid sm:grid-cols-2 gap-3">
       <div className="sm:col-span-2 flex gap-2">
         {[['receber', 'A receber'], ['pagar', 'A pagar']].map(([k, t]) => (
           <button key={k} type="button" aria-pressed={tipo === k} onClick={() => { setTipo(k); setF({ ...f, categoria: '', quem: '' }); }} className={`btn border ${tipo === k ? 'bg-marinho text-white border-marinho' : 'bg-white border-linha text-marinho'}`}>{t}</button>
@@ -492,11 +468,11 @@ function NovoLancamento({ tipoInicial, clientes, prestadores, hoje, onFeito }) {
       <label className="text-xs">Valor (R$)<input className={campo + ' mt-1'} value={f.valor} onChange={set('valor')} inputMode="decimal" required /></label>
       <label className="text-xs">Vencimento<input type="date" className={campo + ' mt-1'} value={f.vencimento} onChange={set('vencimento')} required /></label>
       <label className="text-xs">Categoria
-        <select className={campo + ' mt-1'} value={f.categoria} onChange={set('categoria')}><option value="">—</option>{cats.map((c) => <option key={c}>{c}</option>)}</select>
+        <select className={campo + ' mt-1'} value={f.categoria} onChange={set('categoria')}><option value="">Escolha</option>{cats.map((c) => <option key={c}>{c}</option>)}</select>
       </label>
       <label className="text-xs">{tipo === 'receber' ? 'Cliente (imobiliária)' : 'Prestador'}
         <select className={campo + ' mt-1'} value={f.quem} onChange={set('quem')}>
-          <option value="">—</option>
+          <option value="">Escolha</option>
           {(tipo === 'receber' ? clientes.map((c) => [c.id, c.nome_empresa]) : prestadores.map((p) => [p.id, p.nome])).map(([id, n]) => <option key={id} value={id}>{n}</option>)}
         </select>
       </label>

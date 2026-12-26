@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
-import { TopoFinanceiro, Destaque, Divisao } from '@/components/financeiro/Destaque';
+import { TopoFinanceiro, Conta } from '@/components/financeiro/Financeiro';
 import { MASTER_TABS } from '@/lib/navTabs';
 import { montarDre, totalAno, MESES } from '@/lib/dre';
 import { hojeSP } from '@/lib/lancamentos';
@@ -46,17 +46,15 @@ export default async function DrePage({ searchParams }) {
 
   const link = (a, r) => `/master/financeiro/dre?ano=${a}&regime=${r}${filtroOrc ? `&orc=${filtroOrc}` : filtroCliente ? `&cliente=${filtroCliente}` : ''}`;
   const pct = (v) => (tRec > 0 ? `${((v / tRec) * 100).toFixed(1).replace('.', ',')}%` : '—');
-  const cel = (v, neg) => (v === 0 ? <span className="text-marinho/75">–</span> : <span className={v < 0 || neg ? 'text-red-700' : ''}>{neg ? '(' : ''}{Math.abs(v).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}{neg ? ')' : ''}</span>);
+  const cel = (v, neg) => (v === 0 ? <span className="text-marinho/75">–</span> : <span className={v < 0 ? 'text-erro' : ''}>{neg ? '(' : ''}{Math.abs(v).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}{neg ? ')' : ''}</span>);
 
   const tRes = totalAno(d.resultado);
-  const melhor = d.resultado.reduce((m, v, i) => (v > m.v ? { v, i } : m), { v: -Infinity, i: 0 });
   const dadosMes = MESES.map((mes, i) => ({ mes, Receita: d.receitaBruta[i], Saídas: d.L.impostos[i] + d.custos[i] + d.despesas[i], Resultado: d.resultado[i] }));
   const composicao = [
-    { nome: 'Prestadores', valor: totalAno(d.L.prestadores), cor: 'var(--p-txt)' },
-    { nome: 'Material', valor: totalAno(d.L.material), cor: 'var(--c-azul)' },
-    { nome: 'Impostos e taxas', valor: totalAno(d.L.impostos), cor: 'var(--c-ambar)' },
-    { nome: 'Software, pessoal e outras', valor: totalAno(d.despesas), cor: 'var(--c-cinza)' },
-    { nome: 'Sobrou (resultado)', valor: Math.max(0, tRes), cor: 'var(--c-verde)' },
+    { nome: 'Prestadores', valor: totalAno(d.L.prestadores) },
+    { nome: 'Material', valor: totalAno(d.L.material) },
+    { nome: 'Impostos e taxas', valor: totalAno(d.L.impostos) },
+    { nome: 'Software, pessoal e outras', valor: totalAno(d.despesas) },
   ];
 
   // tipo: 'linha' normal, 'sub' subtotal (negrito), 'res' resultado final
@@ -84,9 +82,9 @@ export default async function DrePage({ searchParams }) {
           {[['caixa', 'Só o que foi pago'], ['previsto', 'Tudo que está lançado']].map(([k, t]) => <Link key={k} href={link(ano, k)} aria-current={regime === k ? 'true' : undefined} className={`px-3.5 py-2 font-medium ${regime === k ? 'bg-marinho text-white' : 'bg-white text-marinho'}`}>{t}</Link>)}
         </div>
         <div className="flex items-center gap-1" role="group" aria-label="Ano">
-          <Link href={link(ano - 1, regime)} aria-label={`Ver ${ano - 1}`} className="px-3 py-2 rounded-lg hover:bg-papel">‹</Link>
+          <Link href={link(ano - 1, regime)} aria-label={`Ver ${ano - 1}`} className="px-3 py-2 rounded-lg hover:bg-papel">Anterior</Link>
           <b>{ano}</b>
-          {ano < anoAtual + 1 && <Link href={link(ano + 1, regime)} aria-label={`Ver ${ano + 1}`} className="px-3 py-2 rounded-lg hover:bg-papel">›</Link>}
+          {ano < anoAtual + 1 && <Link href={link(ano + 1, regime)} aria-label={`Ver ${ano + 1}`} className="px-3 py-2 rounded-lg hover:bg-papel">Próximo</Link>}
         </div>
         <label className="flex flex-col gap-1 text-xs text-marinho/75">Imobiliária
           <select name="cliente" defaultValue={filtroCliente} className="border border-linha-forte rounded-lg bg-white px-2 py-2 text-sm text-marinho w-44">
@@ -97,7 +95,7 @@ export default async function DrePage({ searchParams }) {
         <label className="flex flex-col gap-1 text-xs text-marinho/75">Obra (orçamento)
           <select name="orc" defaultValue={filtroOrc} className="border border-linha-forte rounded-lg bg-white px-2 py-2 text-sm text-marinho w-44">
             <option value="">Todas</option>
-            {obras.map((o) => <option key={o.id} value={o.id}>{o.numero} · {o.endereco}</option>)}
+            {obras.map((o) => <option key={o.id} value={o.id}>{o.numero}, {o.endereco}</option>)}
           </select>
         </label>
         <button className="btn btn-secundario">Ver DRE</button>
@@ -105,25 +103,24 @@ export default async function DrePage({ searchParams }) {
         {escopoNome && <span className="ml-auto text-xs text-marinho/75 pb-2">Mostrando só: <b className="text-marinho">{escopoNome}</b> (despesas gerais da empresa ficam de fora)</span>}
       </form>
 
-      <Destaque rotulo={`Resultado de ${ano}, ${regime === 'caixa' ? 'só o que já foi pago' : 'com tudo que está lançado'}`} valor={tRes}
-        texto={<>{regime === 'caixa' ? 'Entraram' : 'Receita lançada de'} <b>{fmtBRL(tRec)}</b>.{tRec > 0 && <> De cada R$ 100, {tRes >= 0 ? 'sobraram' : 'faltaram'} <b>{fmtBRL((Math.abs(tRes) / tRec) * 100)}</b>.</>}{melhor.v > 0 && <> Melhor mês: <b>{MESES[melhor.i]}</b>, com {fmtBRL(melhor.v)}.</>}</>}>
-        <Divisao partes={composicao} />
-      </Destaque>
-
-      <section className="card rounded-xl p-5 mb-5">
-        <h2 className="font-semibold text-marinho mb-3">Receita e saídas, mês a mês</h2>
-        <BarrasMensais altura={230} dados={dadosMes} series={[{ chave: 'Receita', nome: 'Receita', cor: 'var(--c-verde)' }, { chave: 'Saídas', nome: 'Saídas', cor: 'var(--c-cinza)' }]} />
-      </section>
+      <div className="grid lg:grid-cols-[320px_minmax(0,1fr)] gap-x-14 gap-y-8 items-start mb-10">
+        <Conta linhas={[{ nome: 'Receita', valor: tRec }, ...composicao.map((c) => ({ ...c, valor: -c.valor }))]}
+          total={{ nome: `${tRes >= 0 ? 'Sobrou' : 'Faltou'} em ${ano}`, nota: tRec > 0 ? `${pct(tRes)} da receita` : null, valor: tRes }} />
+        <section>
+          <h2 className="text-sm font-semibold text-marinho mb-3">Receita e saídas por mês</h2>
+          <BarrasMensais altura={230} dados={dadosMes} series={[{ chave: 'Receita', nome: 'Receita', cor: 'var(--c-verde)' }, { chave: 'Saídas', nome: 'Saídas', cor: 'var(--c-cinza)' }]} />
+        </section>
+      </div>
 
       <div className="flex flex-wrap items-center gap-3 mb-3">
-        <h2 className="font-semibold text-marinho flex-1">Da receita ao resultado <span className="font-normal text-xs text-marinho/75">em reais, sem centavos</span></h2>
+        <h2 className="text-sm font-semibold text-marinho flex-1">Mês a mês <span className="font-normal text-xs text-marinho/75">em reais, sem centavos</span></h2>
         <ExportarCsv nome={`dre-${ano}-${regime}`} cabecalho={['Linha', ...MESES, 'Ano']} linhas={linhas.map((l) => [l.n.replace(/^\([+–=]\)\s*/, ''), ...l.a.map((v) => (l.neg ? -v : v)), l.neg ? -totalAno(l.a) : totalAno(l.a)])} />
       </div>
-      <div className="card rounded-xl overflow-x-auto">
+      <div className="overflow-x-auto border-t border-marinho">
         <table className="w-full text-xs tabular-nums">
           <thead>
             <tr className="text-left text-marinho/75 border-b border-linha">
-              <th className="p-2 min-w-[190px] sticky left-0 bg-white">Linha</th>
+              <th className="p-2 min-w-[190px] sticky left-0 bg-papel">Linha</th>
               {MESES.map((m) => <th key={m} className="p-2 text-right">{m}</th>)}
               <th className="p-2 text-right">Ano</th>
               <th className="p-2 text-right">% receita</th>
@@ -134,8 +131,8 @@ export default async function DrePage({ searchParams }) {
               const tot = totalAno(l.a);
               const forte = l.t === 'sub' || l.t === 'res';
               return (
-                <tr key={l.n} className={`border-b border-linha/60 ${forte ? 'font-semibold bg-papel' : ''} ${l.t === 'res' ? 'text-marinho' : ''}`}>
-                  <td className={`p-2 sticky left-0 ${forte ? 'bg-papel' : 'bg-white'}`}>{l.n}</td>
+                <tr key={l.n} className={`border-b border-linha/60 ${forte ? 'font-semibold' : ''} ${l.t === 'res' ? 'text-marinho' : ''}`}>
+                  <td className={`p-2 sticky left-0 bg-papel`}>{l.n}</td>
                   {l.a.map((v, i) => <td key={i} className="p-2 text-right whitespace-nowrap">{cel(v, l.neg)}</td>)}
                   <td className="p-2 text-right whitespace-nowrap">{cel(tot, l.neg)}</td>
                   <td className="p-2 text-right text-marinho/75">{pct(tot)}</td>
@@ -146,7 +143,7 @@ export default async function DrePage({ searchParams }) {
         </table>
       </div>
       {!escopoNome && porCliente.length > 0 && (
-        <div className="card rounded-xl overflow-x-auto mt-6">
+        <div className="overflow-x-auto mt-10">
           <div className="px-4 py-3 border-b border-linha"><h3 className="font-semibold text-marinho">Resultado por imobiliária em {ano}</h3><p className="text-xs text-marinho/75">Receita menos prestadores, material e impostos de cada uma. Clique para abrir a DRE dela.</p></div>
           <table className="w-full text-sm">
             <thead><tr className="text-left text-xs text-marinho/75 border-b border-linha"><th className="p-3">Imobiliária</th><th className="p-3 text-right">Receita</th><th className="p-3 text-right">Custos</th><th className="p-3 text-right">Resultado</th><th className="p-3 text-right">Margem</th></tr></thead>

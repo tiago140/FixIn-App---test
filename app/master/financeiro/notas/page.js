@@ -2,7 +2,7 @@ import { logErro } from '@/lib/logErro';
 import { redirect } from 'next/navigation';
 import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
-import { TopoFinanceiro } from '@/components/financeiro/Destaque';
+import { TopoFinanceiro } from '@/components/financeiro/Financeiro';
 import { MASTER_TABS } from '@/lib/navTabs';
 import { valoresMoMa } from '@/lib/nfse';
 import { asaasBase } from '@/lib/asaas';
