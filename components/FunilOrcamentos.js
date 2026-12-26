@@ -29,7 +29,7 @@ export default function FunilOrcamentos({ orcamentos, papel = 'master', veValore
   return (
     <section className="mb-6" aria-label={titulo} data-funil>
       <div className="flex items-baseline justify-between gap-3 flex-wrap mb-3">
-        <h2 className="font-slab text-xl font-bold text-marinho">{titulo}</h2>
+        <h2 className="text-xs font-bold uppercase tracking-widest text-marinho/75">{titulo}</h2>
         <span className="text-sm text-marinho/75">
           {v.total.qtd} orçamento(s){veValores ? <> · valor total <b className="text-marinho">{fmtBRL(totalValor)}</b></> : null}
         </span>
@@ -51,7 +51,7 @@ export default function FunilOrcamentos({ orcamentos, papel = 'master', veValore
       )}
 
       <div className="grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-4 mb-4 items-start">
-      <div className="bg-white border border-linha rounded-xl overflow-hidden">
+      <div className="bg-white border border-linha rounded-2xl overflow-hidden">
         {linhas.filter((l) => l.qtd > 0).map((l, i) => {
           const s = SITUACOES.find((x) => x.chave === l.chave);
           const linha = (
@@ -74,15 +74,15 @@ export default function FunilOrcamentos({ orcamentos, papel = 'master', veValore
           </AlvoRolagem>
         )}
       </div>
-      <div className="bg-white border border-linha rounded-xl p-5">
-        <h3 className="font-semibold text-marinho mb-3">Distribuição {veValores ? 'por valor' : 'por quantidade'}</h3>
+      <div className="bg-white border border-linha rounded-2xl p-5">
+        <h3 className="text-xs font-bold uppercase tracking-widest text-marinho/75 mb-3">Distribuição {veValores ? 'por valor' : 'por quantidade'}</h3>
         <Rosca altura={170} formato={veValores ? 'brl' : 'num'} centroTitulo={veValores ? 'valor total' : 'orçamentos'}
           dados={linhas.filter((l) => l.qtd > 0).map((l) => ({ nome: SITUACOES.find((x) => x.chave === l.chave).rotulo[master ? 'master' : 'imobiliaria'], valor: veValores ? l.valor : l.qtd, cor: SITUACOES.find((x) => x.chave === l.chave).cor }))} />
       </div>
       </div>
 
       {v.aguardando.qtd > 0 && (
-        <div className="bg-white border border-linha rounded-lg p-4" data-espera>
+        <div className="bg-white border border-linha rounded-2xl p-5" data-espera>
           <div className="flex items-center gap-2 text-sm font-semibold text-marinho mb-0.5"><Clock size={16} /> {master ? 'Parados esperando resposta da imobiliária' : 'Esperando a sua resposta'}: há quanto tempo?</div>
           <div className="text-xs text-marinho/75 mb-3">Desde a última atualização de cada orçamento.</div>
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">

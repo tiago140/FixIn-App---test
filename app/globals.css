@@ -71,3 +71,81 @@ html, body {
 }
 .kpi-flash { outline: 2px solid #182F50; outline-offset: 2px; animation: kpiFlash 1.1s ease-out 2; }
 @media (prefers-reduced-motion: reduce) { .kpi-flash { animation: none; } }
+
+/* ============ Modo escuro ============
+   Ligado por data-theme="dark" no <html> (botão na barra superior; escolha guardada no navegador) ou num bloco só (o Painel geral do dono é sempre escuro).
+   Só na tela: a impressão continua clara. As cores do app vêm de poucas classes (marinho, linha, papel…),
+   então basta redefini-las aqui em vez de mexer em cada tela. */
+@media not print {
+  [data-theme="dark"] { --paper: #060B16; --linha: rgba(148,163,184,.22); --foco: #60A5FA; color-scheme: dark; color: #E2E8F0; }
+  
+
+  /* superfícies */
+  [data-theme="dark"] .bg-white,
+  [data-theme="dark"] .bg-gray-50,
+  [data-theme="dark"] .bg-gray-100,
+  [data-theme="dark"] .bg-\[\#F3F4F0\],
+  [data-theme="dark"] .card { background-color: #0D1424; }
+  [data-theme="dark"] .bg-gray-200,
+  [data-theme="dark"] .bg-slate-200 { background-color: #1E293B; }
+  [data-theme="dark"] .card { border-color: var(--linha); box-shadow: 0 1px 2px rgba(0,0,0,.4); }
+  [data-theme="dark"] .card-link:hover { border-color: #64748B; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+  [data-theme="dark"] .hover\:bg-papel:hover,
+  [data-theme="dark"] .hover\:bg-marinho\/5:hover { background-color: #131C31; }
+  [data-theme="dark"] .bg-papel\/60, [data-theme="dark"] .bg-papel\/50 { background-color: rgba(6,11,22,.6); }
+  [data-theme="dark"] .bg-verde-claro { background-color: rgba(52,211,153,.14); }
+  [data-theme="dark"] .bg-marinho\/10 { background-color: rgba(148,163,184,.16); }
+  [data-theme="dark"] .bg-marinho\/5 { background-color: rgba(148,163,184,.08); }
+  [data-theme="dark"] .app-topbar, [data-theme="dark"] .app-aside { box-shadow: none; }
+
+  /* texto */
+  [data-theme="dark"] .text-marinho,
+  [data-theme="dark"] .text-\[\#182F50\],
+  [data-theme="dark"] .text-gray-700,
+  [data-theme="dark"] .text-ink { color: #E2E8F0; }
+  [data-theme="dark"] .hover\:text-marinho:hover { color: #fff; }
+  [data-theme="dark"] .text-marinho\/75,
+  [data-theme="dark"] .text-marinho\/80,
+  [data-theme="dark"] .text-marinho\/70,
+  [data-theme="dark"] .text-marinho\/60,
+  [data-theme="dark"] .text-gray-600 { color: #A8B5C7; }
+  [data-theme="dark"] .text-marinho\/50, [data-theme="dark"] .text-gray-500 { color: #94A3B8; }
+  [data-theme="dark"] .text-erro, [data-theme="dark"] .text-\[\#B42318\] { color: #FB7185; }
+  [data-theme="dark"] .text-sucesso, [data-theme="dark"] .text-\[\#17704A\], [data-theme="dark"] .text-verde { color: #34D399; }
+  [data-theme="dark"] .text-verde-escuro { color: #6EE7B7; }
+  [data-theme="dark"] .text-alerta { color: #FBBF24; }
+  [data-theme="dark"] .text-info, [data-theme="dark"] .text-\[\#174C86\] { color: #60A5FA; }
+
+  /* bordas */
+  [data-theme="dark"] .border-\[\#D5DBE3\] { border-color: var(--linha); }
+  [data-theme="dark"] .border-marinho { border-color: #94A3B8; }
+  [data-theme="dark"] .hover\:border-marinho:hover, [data-theme="dark"] .focus\:border-marinho:focus { border-color: #E2E8F0; }
+  [data-theme="dark"] .border-linha-forte { border-color: #475569; }
+  [data-theme="dark"] .bg-linha { background-color: rgba(148,163,184,.22); }
+
+  /* campos e botões */
+  [data-theme="dark"] input:not([type=checkbox]):not([type=radio]):not([type=range]),
+  [data-theme="dark"] select, [data-theme="dark"] textarea { background-color: #0B1220; color: #E2E8F0; border-color: #475569; }
+  [data-theme="dark"] input::placeholder, [data-theme="dark"] textarea::placeholder { color: #7C8BA1; }
+  [data-theme="dark"] .btn-secundario { background: #0D1424; color: #E2E8F0; border-color: #475569; }
+  [data-theme="dark"] .btn-secundario:hover { background: #131C31; }
+  [data-theme="dark"] .btn-primario { background: #168A5B; }
+  [data-theme="dark"] .btn-primario:hover { background: #1B6B45; }
+
+  /* etiquetas de status */
+  [data-theme="dark"] .tag-pendente { background: rgba(251,191,36,.16); color: #FCD34D; }
+  [data-theme="dark"] .tag-em_preparacao { background: rgba(96,165,250,.16); color: #93C5FD; }
+  [data-theme="dark"] .tag-enviado { background: rgba(96,165,250,.22); color: #BFDBFE; }
+  [data-theme="dark"] .tag-aprovado { background: rgba(52,211,153,.16); color: #6EE7B7; }
+  [data-theme="dark"] .tag-rejeitado { background: rgba(251,113,133,.16); color: #FDA4AF; }
+  [data-theme="dark"] .tag-em_execucao { background: rgba(34,211,238,.16); color: #67E8F9; }
+  [data-theme="dark"] .tag-finalizado { background: rgba(148,163,184,.18); color: #CBD5E1; }
+
+  /* calendário */
+  [data-theme="dark"] .cal-head, [data-theme="dark"] .cal-num { color: #94A3B8; }
+
+  /* gráficos (recharts) */
+  [data-theme="dark"] .recharts-cartesian-axis-tick-value, [data-theme="dark"] .recharts-legend-item-text { fill: #CBD5E1 !important; color: #CBD5E1 !important; }
+  [data-theme="dark"] .recharts-cartesian-grid line { stroke: rgba(148,163,184,.2); }
+  [data-theme="dark"] .recharts-default-tooltip { background: #0D1424 !important; border-color: #475569 !important; color: #E2E8F0; }
+}

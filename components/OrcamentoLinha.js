@@ -35,7 +35,7 @@ export default function OrcamentoLinha({ o, basePath, mostrarCliente = false, ve
 
   return (
     <Link href={`${basePath}/${o.id}`} data-kpi={contas.join(' ')}
-      className="group flex items-center gap-3 rounded-lg border border-linha bg-white py-2.5 pl-0 pr-3 shadow-sm transition hover:shadow-md">
+      className="group flex items-center gap-3 rounded-xl border border-linha bg-white py-2.5 pl-0 pr-3 shadow-sm transition hover:shadow-md hover:border-linha-forte">
       <span className="h-10 w-1.5 shrink-0 rounded-r-full" style={{ background: cor }} />
       <div className="min-w-0 flex-1">
         <div className="truncate text-sm font-semibold text-marinho" title={o.endereco}>{o.endereco}</div>
@@ -57,8 +57,8 @@ export default function OrcamentoLinha({ o, basePath, mostrarCliente = false, ve
         <div className="hidden shrink-0 items-center md:flex" title={`Etapa: ${ETAPAS_LINHA[atual] || ''}`} aria-label={`Etapa atual: ${ETAPAS_LINHA[atual] || ''}`}>
           {ETAPAS_LINHA.map((nome, i) => (
             <div key={nome} className="flex items-center">
-              {i > 0 && <span className="h-0.5 w-3" style={{ background: i <= atual ? cor : '#DADCD3' }} />}
-              <span className="h-2.5 w-2.5 rounded-full" style={{ background: i <= atual ? cor : '#fff', border: i <= atual ? 'none' : '2px solid #DADCD3', boxShadow: i === atual ? `0 0 0 3px ${cor}33` : 'none' }} />
+              {i > 0 && <span className="h-0.5 w-3" style={{ background: i <= atual ? cor : 'rgba(148,163,184,.4)' }} />}
+              <span className="h-2.5 w-2.5 rounded-full" style={{ background: i <= atual ? cor : 'transparent', border: i <= atual ? 'none' : '2px solid rgba(148,163,184,.5)', boxShadow: i === atual ? `0 0 0 3px ${cor}33` : 'none' }} />
             </div>
           ))}
         </div>

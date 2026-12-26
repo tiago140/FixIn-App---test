@@ -44,12 +44,12 @@ export default function PainelConteudo({ orcamentos, papel = 'master', veValores
       {master && veValores && !enxuto && <PainelAnalitico orcamentos={lista} escopo={escopo} agora={agora || new Date()} />}
 
       {novasSolicitacoes.length > 0 && (
-        <div className="bg-marinho/5 border border-marinho/30 rounded-lg mb-5 overflow-hidden">
-          <div className="px-4 py-2.5 bg-marinho text-white text-sm font-semibold flex items-center gap-2">
+        <div className="rounded-2xl mb-6 overflow-hidden border border-amber-400/40 bg-amber-400/5">
+          <div className="px-4 py-3 bg-amber-400/15 text-amber-200 text-sm font-bold flex items-center gap-2">
             <Inbox size={18} /> {novasSolicitacoes.length} {novasSolicitacoes.length === 1 ? 'novo orçamento solicitado' : 'novos orçamentos solicitados'} — aguardando você orçar
           </div>
           {novasSolicitacoes.slice(0, 4).map((o) => (
-            <Link key={o.id} href={`/master/orcamentos/${o.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 border-t border-marinho/15 hover:bg-white text-sm">
+            <Link key={o.id} href={`/master/orcamentos/${o.id}`} className="flex items-center justify-between gap-3 px-4 py-2.5 border-t border-linha hover:bg-papel text-sm">
               <span className="min-w-0">
                 <span className="font-mono text-xs text-marinho/75 mr-2">{o.numero}</span>
                 <b>{o.endereco}</b>
@@ -58,7 +58,7 @@ export default function PainelConteudo({ orcamentos, papel = 'master', veValores
               <span className="font-semibold text-marinho whitespace-nowrap inline-flex items-center gap-1">Abrir e orçar <ArrowRight size={14} /></span>
             </Link>
           ))}
-          {novasSolicitacoes.length > 4 && <div className="px-4 py-2 border-t border-marinho/15 text-xs text-marinho/75">+ {novasSolicitacoes.length - 4} outra(s) — veja em Avisos</div>}
+          {novasSolicitacoes.length > 4 && <div className="px-4 py-2 border-t border-linha text-xs text-marinho/75">+ {novasSolicitacoes.length - 4} outra(s) — veja em Avisos</div>}
         </div>
       )}
 
