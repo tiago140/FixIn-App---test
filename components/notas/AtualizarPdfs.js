@@ -20,13 +20,13 @@ export default function AtualizarPdfs() {
     } finally { setBusy(false); }
   }
   return (
-    <section className="card p-4 flex flex-wrap items-center gap-3">
+    <section className="card rounded-xl p-5 flex flex-wrap items-center gap-3">
       <div className="flex-1 min-w-0">
         <div className="font-semibold text-marinho">PDFs antigos dos orçamentos</div>
-        <div className="text-xs text-gray-500">Refaz os PDFs antigos com o QR Pix do banco (100% do valor), o link do cartão e o código/imobiliária/endereço no comprovante. Orçamentos já pagos ficam sem Pix novo.</div>
+        <div className="text-xs text-marinho/75">Refaz os PDFs antigos com o QR Pix do banco (100% do valor), o link do cartão e o código/imobiliária/endereço no comprovante. Orçamentos já pagos ficam sem Pix novo.</div>
         {msg && <div className="text-sm mt-1 text-marinho">{msg}</div>}
       </div>
-      <button onClick={rodar} disabled={busy} className="rounded-full px-5 py-2 text-sm font-semibold bg-marinho text-white disabled:opacity-50">{busy ? 'Atualizando…' : 'Atualizar PDFs'}</button>
+      <button onClick={rodar} disabled={busy} className="btn btn-primario">{busy ? 'Atualizando…' : 'Atualizar PDFs'}</button>
     </section>
   );
 }

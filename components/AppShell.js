@@ -24,7 +24,7 @@ const ICONE_MENU = {
 const GRUPO_MASTER = {
   Painel: 0, Avisos: 0, Orçamentos: 0, Enviados: 0, Chamados: 0, Controle: 0, Visitas: 0, Obras: 0, 'Ordens de serviço': 0, Laudos: 0, Renova: 0,
   Prestadores: 1, Clientes: 1, Cadastros: 1,
-  Financeiro: 2, 'Notas e recibos': 2, Resultados: 2, Estornos: 2, Auditoria: 2, Acessos: 2, Catálogo: 2,
+  Financeiro: 2, Resultados: 2, Estornos: 2, Auditoria: 2, Acessos: 2, Catálogo: 2,
 };
 const NOME_GRUPO = ['Operação', 'Cadastros', 'Gestão'];
 

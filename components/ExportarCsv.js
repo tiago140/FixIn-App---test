@@ -10,5 +10,5 @@ export default function ExportarCsv({ nome, cabecalho, linhas, rotulo = 'Baixar 
     a.href = url; a.download = `${nome}.csv`; a.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  return <button type="button" onClick={baixar} className="rounded-full px-4 py-1.5 border border-linha bg-white text-marinho text-sm font-medium hover:border-marinho">{rotulo}</button>;
+  return <button type="button" onClick={baixar} className="btn btn-secundario">{rotulo}</button>;
 }

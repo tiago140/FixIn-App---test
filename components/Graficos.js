@@ -63,7 +63,7 @@ export function BarrasMensais({ dados, series, altura = 240 }) {
   return (
     <ResponsiveContainer width="100%" height={altura}>
       <BarChart data={dados} margin={{ top: 8, right: 8, left: -8, bottom: 0 }} barGap={3}>
-        <CartesianGrid strokeDasharray="3 3" stroke="#ECEDE6" vertical={false} />
+        <CartesianGrid strokeDasharray="3 3" stroke="var(--p-trilho)" vertical={false} />
         <XAxis dataKey="mes" tick={{ fontSize: 12, fill: '#475569' }} axisLine={false} tickLine={false} />
         <YAxis tick={{ fontSize: 11, fill: '#475569' }} axisLine={false} tickLine={false} tickFormatter={brlCurto} width={56} />
         <Tooltip formatter={(v, n) => [brl(v), n]} cursor={{ fill: 'rgba(24,47,80,.05)' }} contentStyle={dica} />

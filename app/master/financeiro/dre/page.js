@@ -2,15 +2,13 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
-import PageHeader from '@/components/PageHeader';
+import { TopoFinanceiro, Destaque, Divisao } from '@/components/financeiro/Destaque';
 import { MASTER_TABS } from '@/lib/navTabs';
 import { montarDre, totalAno, MESES } from '@/lib/dre';
 import { hojeSP } from '@/lib/lancamentos';
 import { fmtBRL } from '@/lib/format';
-import { Rosca, BarrasMensais } from '@/components/Graficos';
+import { BarrasMensais } from '@/components/Graficos';
 import ExportarCsv from '@/components/ExportarCsv';
-import { CircleDollarSign, TrendingUp, PiggyBank, CalendarCheck } from 'lucide-react';
-import KpiCard from '@/components/KpiCard';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'DRE gerencial' };
@@ -48,19 +46,17 @@ export default async function DrePage({ searchParams }) {
 
   const link = (a, r) => `/master/financeiro/dre?ano=${a}&regime=${r}${filtroOrc ? `&orc=${filtroOrc}` : filtroCliente ? `&cliente=${filtroCliente}` : ''}`;
   const pct = (v) => (tRec > 0 ? `${((v / tRec) * 100).toFixed(1).replace('.', ',')}%` : '—');
-  const cel = (v, neg) => (v === 0 ? <span className="text-marinho/75">–</span> : <span className={v < 0 || neg ? 'text-red-700' : ''}>{neg ? '(' : ''}{fmtBRL(Math.abs(v))}{neg ? ')' : ''}</span>);
+  const cel = (v, neg) => (v === 0 ? <span className="text-marinho/75">–</span> : <span className={v < 0 || neg ? 'text-red-700' : ''}>{neg ? '(' : ''}{Math.abs(v).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}{neg ? ')' : ''}</span>);
 
   const tRes = totalAno(d.resultado);
-  const tMargem = totalAno(d.margem);
   const melhor = d.resultado.reduce((m, v, i) => (v > m.v ? { v, i } : m), { v: -Infinity, i: 0 });
-  const pctMargem = tRec > 0 ? `${((tMargem / tRec) * 100).toFixed(1).replace('.', ',')}% da receita` : undefined;
   const dadosMes = MESES.map((mes, i) => ({ mes, Receita: d.receitaBruta[i], Saídas: d.L.impostos[i] + d.custos[i] + d.despesas[i], Resultado: d.resultado[i] }));
   const composicao = [
-    { nome: 'Prestadores', valor: totalAno(d.L.prestadores), cor: '#8A5A00' },
-    { nome: 'Material', valor: totalAno(d.L.material), cor: '#D9A441' },
-    { nome: 'Impostos e taxas', valor: totalAno(d.L.impostos), cor: '#6C9BB8' },
-    { nome: 'Software, pessoal e outras', valor: totalAno(d.despesas), cor: '#475569' },
-    { nome: 'Sobrou (resultado)', valor: Math.max(0, tRes), cor: '#17704A' },
+    { nome: 'Prestadores', valor: totalAno(d.L.prestadores), cor: 'var(--p-txt)' },
+    { nome: 'Material', valor: totalAno(d.L.material), cor: 'var(--c-azul)' },
+    { nome: 'Impostos e taxas', valor: totalAno(d.L.impostos), cor: 'var(--c-ambar)' },
+    { nome: 'Software, pessoal e outras', valor: totalAno(d.despesas), cor: 'var(--c-cinza)' },
+    { nome: 'Sobrou (resultado)', valor: Math.max(0, tRes), cor: 'var(--c-verde)' },
   ];
 
   // tipo: 'linha' normal, 'sub' subtotal (negrito), 'res' resultado final
@@ -81,68 +77,53 @@ export default async function DrePage({ searchParams }) {
 
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
-      <PageHeader icone="financeiro" titulo="DRE gerencial" subtitulo="Quanto entrou, quanto saiu e quanto sobrou, mês a mês" />
-      <div className="flex flex-wrap items-center gap-2 mb-4 text-sm">
-        <Link href="/master/financeiro" className="rounded-full px-4 py-1.5 border border-linha bg-white text-marinho font-medium hover:border-marinho mr-1">Contas a receber e a pagar</Link>
-        <Link href="/master/financeiro/visao" className="rounded-full px-4 py-1.5 border border-linha bg-white text-marinho font-medium hover:border-marinho mr-1">Visão por orçamento</Link>
-        <span className="rounded-full px-4 py-1.5 bg-marinho text-white font-medium mr-2">DRE gerencial</span>
-        <Link href={link(ano, 'caixa')} className={`rounded-lg px-3 py-1.5 border ${regime === 'caixa' ? 'bg-marinho text-white border-marinho' : 'border-linha'}`}>Caixa (o que foi pago)</Link>
-        <Link href={link(ano, 'previsto')} className={`rounded-lg px-3 py-1.5 border ${regime === 'previsto' ? 'bg-marinho text-white border-marinho' : 'border-linha'}`}>Previsto (tudo lançado)</Link>
-        <span className="mx-2 text-marinho/75">|</span>
-        <Link href={link(ano - 1, regime)} className="rounded-lg px-3 py-1.5 border border-linha">‹ {ano - 1}</Link>
-        <span className="font-semibold">{ano}</span>
-        {ano < anoAtual + 1 && <Link href={link(ano + 1, regime)} className="rounded-lg px-3 py-1.5 border border-linha">{ano + 1} ›</Link>}
-      </div>
-      <div className="mb-3"><ExportarCsv nome={`dre-${ano}-${regime}`} cabecalho={['Linha', ...MESES, 'Ano']} linhas={linhas.map((l) => [l.n.replace(/^\([+–=]\)\s*/, ''), ...l.a.map((v) => (l.neg ? -v : v)), l.neg ? -totalAno(l.a) : totalAno(l.a)])} /></div>
-      <p className="text-xs text-marinho/75 mb-3">
-        {regime === 'caixa'
-          ? 'Caixa: conta só o dinheiro que realmente entrou e saiu, no mês em que foi pago.'
-          : 'Previsto: conta todo valor lançado (pago ou não), no mês do vencimento. Mostra o que ainda vai entrar e sair.'}
-      </p>
-      <form method="get" className="card rounded-xl p-3 mb-5 flex flex-wrap items-end gap-3 text-sm">
+      <TopoFinanceiro aba="resultado" />
+      <form method="get" className="flex flex-wrap items-end gap-3 text-sm mb-6">
         <input type="hidden" name="ano" value={ano} /><input type="hidden" name="regime" value={regime} />
-        <label className="flex flex-col gap-0.5 text-[10.5px] uppercase tracking-wide font-semibold text-marinho/75">Imobiliária
-          <select name="cliente" defaultValue={filtroCliente} className="border border-linha-forte rounded-lg bg-white px-2 py-2 text-sm normal-case font-normal text-marinho min-w-[14rem]">
+        <div className="flex rounded-lg border border-linha-forte overflow-hidden" role="group" aria-label="O que contar">
+          {[['caixa', 'Só o que foi pago'], ['previsto', 'Tudo que está lançado']].map(([k, t]) => <Link key={k} href={link(ano, k)} aria-current={regime === k ? 'true' : undefined} className={`px-3.5 py-2 font-medium ${regime === k ? 'bg-marinho text-white' : 'bg-white text-marinho'}`}>{t}</Link>)}
+        </div>
+        <div className="flex items-center gap-1" role="group" aria-label="Ano">
+          <Link href={link(ano - 1, regime)} aria-label={`Ver ${ano - 1}`} className="px-3 py-2 rounded-lg hover:bg-papel">‹</Link>
+          <b>{ano}</b>
+          {ano < anoAtual + 1 && <Link href={link(ano + 1, regime)} aria-label={`Ver ${ano + 1}`} className="px-3 py-2 rounded-lg hover:bg-papel">›</Link>}
+        </div>
+        <label className="flex flex-col gap-1 text-xs text-marinho/75">Imobiliária
+          <select name="cliente" defaultValue={filtroCliente} className="border border-linha-forte rounded-lg bg-white px-2 py-2 text-sm text-marinho w-44">
             <option value="">Todas (empresa toda)</option>
             {(clientes || []).map((c) => <option key={c.id} value={c.id}>{c.nome_empresa}</option>)}
           </select>
         </label>
-        <label className="flex flex-col gap-0.5 text-[10.5px] uppercase tracking-wide font-semibold text-marinho/75">Obra (orçamento)
-          <select name="orc" defaultValue={filtroOrc} className="border border-linha-forte rounded-lg bg-white px-2 py-2 text-sm normal-case font-normal text-marinho min-w-[16rem]">
+        <label className="flex flex-col gap-1 text-xs text-marinho/75">Obra (orçamento)
+          <select name="orc" defaultValue={filtroOrc} className="border border-linha-forte rounded-lg bg-white px-2 py-2 text-sm text-marinho w-44">
             <option value="">Todas</option>
             {obras.map((o) => <option key={o.id} value={o.id}>{o.numero} · {o.endereco}</option>)}
           </select>
         </label>
-        <button className="rounded-lg bg-marinho text-white font-medium px-4 py-2">Ver DRE</button>
+        <button className="btn btn-secundario">Ver DRE</button>
         {(filtroCliente || filtroOrc) && <Link href={`/master/financeiro/dre?ano=${ano}&regime=${regime}`} className="underline text-marinho/75 pb-2">Limpar</Link>}
         {escopoNome && <span className="ml-auto text-xs text-marinho/75 pb-2">Mostrando só: <b className="text-marinho">{escopoNome}</b> (despesas gerais da empresa ficam de fora)</span>}
       </form>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
-        <KpiCard icone={CircleDollarSign} cor="#182F50" num={fmtBRL(tRec)} lbl="Receita bruta no ano" />
-        <KpiCard icone={TrendingUp} cor="#1D5FA8" num={fmtBRL(tMargem)} lbl="Margem de contribuição" sub={pctMargem} />
-        <KpiCard icone={PiggyBank} cor={tRes >= 0 ? '#17704A' : '#B42318'} num={fmtBRL(tRes)} lbl="Resultado do ano" sub={tRec > 0 ? `${((tRes / tRec) * 100).toFixed(1).replace('.', ',')}% da receita` : undefined} />
-        <KpiCard icone={CalendarCheck} cor="#8A5A00" num={melhor.v > 0 ? MESES[melhor.i] : '—'} lbl="Melhor mês" sub={melhor.v > 0 ? fmtBRL(melhor.v) : undefined} />
-      </div>
+      <Destaque rotulo={`Resultado de ${ano}, ${regime === 'caixa' ? 'só o que já foi pago' : 'com tudo que está lançado'}`} valor={tRes}
+        texto={<>{regime === 'caixa' ? 'Entraram' : 'Receita lançada de'} <b>{fmtBRL(tRec)}</b>.{tRec > 0 && <> De cada R$ 100, {tRes >= 0 ? 'sobraram' : 'faltaram'} <b>{fmtBRL((Math.abs(tRes) / tRec) * 100)}</b>.</>}{melhor.v > 0 && <> Melhor mês: <b>{MESES[melhor.i]}</b>, com {fmtBRL(melhor.v)}.</>}</>}>
+        <Divisao partes={composicao} />
+      </Destaque>
 
-      <div className="grid lg:grid-cols-2 gap-4 mb-5">
-        <div className="card rounded-xl p-5">
-          <h3 className="font-semibold text-marinho mb-0.5">Receita x saídas, mês a mês</h3>
-          <p className="text-xs text-marinho/75 mb-3">{regime === 'caixa' ? 'Dinheiro que entrou e saiu' : 'Tudo que está lançado'} em {ano}</p>
-          <BarrasMensais altura={230} dados={dadosMes} series={[{ chave: 'Receita', nome: 'Receita', cor: '#17704A' }, { chave: 'Saídas', nome: 'Saídas', cor: '#8A5A00' }]} />
-        </div>
-        <div className="card rounded-xl p-5">
-          <h3 className="font-semibold text-marinho mb-0.5">Para onde vai cada R$ 1 de receita</h3>
-          <p className="text-xs text-marinho/75 mb-3">Como a receita do ano se divide entre custos, impostos e o que sobra</p>
-          <Rosca altura={190} centroTitulo="receita" dados={composicao} />
-        </div>
-      </div>
+      <section className="card rounded-xl p-5 mb-5">
+        <h2 className="font-semibold text-marinho mb-3">Receita e saídas, mês a mês</h2>
+        <BarrasMensais altura={230} dados={dadosMes} series={[{ chave: 'Receita', nome: 'Receita', cor: 'var(--c-verde)' }, { chave: 'Saídas', nome: 'Saídas', cor: 'var(--c-cinza)' }]} />
+      </section>
 
-      <div className="card overflow-x-auto">
-        <table className="w-full text-xs">
+      <div className="flex flex-wrap items-center gap-3 mb-3">
+        <h2 className="font-semibold text-marinho flex-1">Da receita ao resultado <span className="font-normal text-xs text-marinho/75">em reais, sem centavos</span></h2>
+        <ExportarCsv nome={`dre-${ano}-${regime}`} cabecalho={['Linha', ...MESES, 'Ano']} linhas={linhas.map((l) => [l.n.replace(/^\([+–=]\)\s*/, ''), ...l.a.map((v) => (l.neg ? -v : v)), l.neg ? -totalAno(l.a) : totalAno(l.a)])} />
+      </div>
+      <div className="card rounded-xl overflow-x-auto">
+        <table className="w-full text-xs tabular-nums">
           <thead>
             <tr className="text-left text-marinho/75 border-b border-linha">
-              <th className="p-2 min-w-[210px] sticky left-0 bg-white">Linha</th>
+              <th className="p-2 min-w-[190px] sticky left-0 bg-white">Linha</th>
               {MESES.map((m) => <th key={m} className="p-2 text-right">{m}</th>)}
               <th className="p-2 text-right">Ano</th>
               <th className="p-2 text-right">% receita</th>

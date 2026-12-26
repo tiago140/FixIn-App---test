@@ -2,7 +2,7 @@ import { logErro } from '@/lib/logErro';
 import { redirect } from 'next/navigation';
 import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
-import PageHeader from '@/components/PageHeader';
+import { TopoFinanceiro } from '@/components/financeiro/Destaque';
 import { MASTER_TABS } from '@/lib/navTabs';
 import { valoresMoMa } from '@/lib/nfse';
 import { asaasBase } from '@/lib/asaas';
@@ -20,7 +20,7 @@ export default async function NotasPage({ searchParams }) {
   if (profile.role !== 'master') redirect('/imobiliaria/dashboard');
   if (!profile.dono) redirect('/master/dashboard');
 
-  const aba = searchParams?.aba === 'recibos' ? 'recibos' : 'notas';
+  const aba = ['recibos', 'ajustes'].includes(searchParams?.aba) ? searchParams.aba : 'notas';
   let historico = [];
   if (aba === 'recibos') {
     const { data: h } = await supabase.from('recibos').select('id, criado_em, valor, dados').gte('criado_em', new Date(Date.now() - 30 * 86400000).toISOString()).order('id', { ascending: false }).limit(200);
@@ -40,14 +40,16 @@ export default async function NotasPage({ searchParams }) {
 
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
-      <PageHeader icone="financeiro" titulo="Notas e recibos" subtitulo="NFS-e da mão de obra pelo Asaas e recibos em PDF" />
-      <div className="flex gap-2 mt-4">
-        {[['notas', 'Notas fiscais'], ['recibos', 'Recibos']].map(([k, l]) => (
-          <Link key={k} href={`/master/financeiro/notas?aba=${k}`} className={`rounded-full px-5 py-1.5 text-sm font-medium border ${aba === k ? 'bg-marinho text-white border-marinho' : 'bg-white text-marinho border-linha'}`}>{l}</Link>
+      <TopoFinanceiro aba="notas" />
+      <nav aria-label="Notas e recibos" className="flex flex-wrap gap-2 mb-5">
+        {[['notas', 'Notas fiscais'], ['recibos', 'Recibos'], ['ajustes', 'Ajustes fiscais']].map(([k, l]) => (
+          <Link key={k} href={`/master/financeiro/notas?aba=${k}`} aria-current={aba === k ? 'page' : undefined} className={`btn border ${aba === k ? 'bg-marinho text-white border-marinho' : 'bg-white text-marinho border-linha'}`}>{l}</Link>
         ))}
-      </div>
-      <div className="mt-4"><AtualizarPdfs /></div>
-      {aba === 'recibos' ? <ReciboForm historico={historico} /> : <NotasFiscais cfg={cfg || {}} opcoes={opcoes} notas={lista} ambiente={ambiente} orcInicial={searchParams?.orc || ''} />}
+      </nav>
+      {aba === 'recibos'
+        ? <ReciboForm historico={historico} />
+        : <NotasFiscais key={aba} ajustes={aba === 'ajustes'} cfg={cfg || {}} opcoes={opcoes} notas={lista} ambiente={ambiente} orcInicial={searchParams?.orc || ''} />}
+      {aba === 'ajustes' && <div className="mt-5"><AtualizarPdfs /></div>}
     </AppShell>
   );
 }

@@ -4,7 +4,7 @@ import { urlArquivo } from '@/lib/arquivos';
 import PainelLancamentos from '@/components/lancamentos/PainelLancamentos';
 
 // Contas a receber e a pagar, dentro da página Financeiro. Só o DONO vê (o banco também bloqueia os demais).
-export default async function ContasSecao({ supabase }) {
+export default async function ContasSecao({ supabase, filaInicial }) {
   const [{ data: lancamentos }, { data: clientes }, { data: prestadores }] = await Promise.all([
     supabase.from('lancamentos').select('*, clientes(nome_empresa), prestadores(nome)').order('vencimento', { ascending: true }),
     supabase.from('clientes').select('id, nome_empresa').order('nome_empresa'),
@@ -35,9 +35,7 @@ export default async function ContasSecao({ supabase }) {
   const asaasPronto = !!process.env.ASAAS_API_KEY;
 
   return (
-    <section id="contas" className="mb-10 scroll-mt-20">
-      <h2 className="font-semibold text-xl mb-1">Contas a receber e a pagar</h2>
-      <p className="text-xs text-marinho/75 mb-3">Controle interno, visível somente para você</p>
+    <section id="contas">
       <PainelLancamentos
         lancamentos={lancamentos || []}
         clientes={clientes || []}
@@ -49,6 +47,7 @@ export default async function ContasSecao({ supabase }) {
         tikpagPronto={tikpagConfigurado()}
         ambiente={process.env.ASAAS_AMBIENTE === 'producao' ? 'producao' : 'sandbox'}
         hoje={hojeSP()}
+        filaInicial={filaInicial}
       />
     </section>
   );
