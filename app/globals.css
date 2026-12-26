@@ -67,7 +67,7 @@ html, body {
 @media (prefers-reduced-motion: reduce) { .kpi-flash { animation: none; } }
 
 /* Cores de destaque do Painel geral: tons escuros e legíveis no claro, vivos no escuro. */
-:root { --c-ciano:#0E7490; --c-verde:#17704A; --c-azul:#1D5FA8; --c-ambar:#B45309; --c-rosa:#B42318; --c-violeta:#6D3FD0; --c-cinza:#64748B; --card:#FFFFFF; --brilho:16%; --p-txt:#182F50; --p-mut:#475569; --p-trilho:rgba(24,47,80,.12); }
+:root { --c-ciano:#0E7490; --c-verde:#17704A; --c-azul:#1D5FA8; --c-ambar:#B45309; --c-rosa:#B42318; --c-violeta:#6D3FD0; --c-cinza:#64748B; --card:#FFFFFF; --brilho:16%; --p-txt:#182F50; --p-mut:#475569; --p-trilho:rgba(24,47,80,.12); --g-entra:#1B9E68; --g-sai:#2F6FD6; }
 
 /* ============ Modo escuro ============
    Ligado por data-theme="dark" no <html> (botão na barra superior; escolha guardada no navegador) ou em qualquer bloco.
@@ -75,7 +75,7 @@ html, body {
    Letras: principal #F8FAFC, secundária #DCE4EE, apoio #B4C0D0 — todas com contraste alto sobre os cartões. */
 @media not print {
   html[data-theme="dark"] body { color: #F1F5F9; } /* o body tem cor própria; sem isto, todo texto sem classe de cor ficava azul-escuro sobre azul-escuro */
-  [data-theme="dark"] { --c-ciano:#22D3EE; --c-verde:#34D399; --c-azul:#60A5FA; --c-ambar:#FBBF24; --c-rosa:#FB7185; --c-violeta:#A78BFA; --c-cinza:#94A3B8; --card:#0B1526; --brilho:0%; --p-txt:#F1F5F9; --p-mut:#CBD5E1; --p-trilho:rgba(148,163,184,.22); --paper: #0B1526; --linha: rgba(148,163,184,.24); --foco: #7DB4F5; color-scheme: dark; color: #F1F5F9; }
+  [data-theme="dark"] { --c-ciano:#22D3EE; --c-verde:#34D399; --c-azul:#60A5FA; --c-ambar:#FBBF24; --c-rosa:#FB7185; --c-violeta:#A78BFA; --c-cinza:#94A3B8; --card:#0B1526; --brilho:0%; --p-txt:#F1F5F9; --p-mut:#CBD5E1; --p-trilho:rgba(148,163,184,.22); --g-entra:#17A673; --g-sai:#4C8DF0; --paper: #0B1526; --linha: rgba(148,163,184,.24); --foco: #7DB4F5; color-scheme: dark; color: #F1F5F9; }
 
   /* superfícies */
   [data-theme="dark"] .bg-white, [data-theme="dark"] .bg-white\/95, [data-theme="dark"] .bg-white\/90,

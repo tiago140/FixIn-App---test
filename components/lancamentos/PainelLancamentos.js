@@ -3,10 +3,10 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { ChevronDown } from 'lucide-react';
-import { Conta } from '@/components/financeiro/Financeiro';
+import { Conta, Colunas, Barras, ENTRA, SAI } from '@/components/financeiro/Financeiro';
 import { fmtBRL, fmtDate } from '@/lib/format';
 import { STATUS_LANC, CATEGORIAS_RECEBER, CATEGORIAS_PAGAR, emAberto, saldoAberto, vencido, somarDias } from '@/lib/lancamentos';
-import { agruparMovimento, previsao30, FILAS } from '@/lib/movimento';
+import { agruparMovimento, porPrazo, maiores, FILAS } from '@/lib/movimento';
 
 const VERBO = { conferir: 'Conferir', liberar: 'Liberar', pagar: 'Pagar', cobrar: 'Cobrar' };
 const ABAS = [['resolver', 'Para resolver'], ['receber', 'A receber'], ['pagar', 'A pagar'], ['tudo', 'Tudo']];
@@ -111,10 +111,6 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
   }
 
   const itens = useMemo(() => agruparMovimento(lancamentos, comprovantes, hoje), [lancamentos, comprovantes, hoje]);
-  const dias = useMemo(() => previsao30(lancamentos, hoje), [lancamentos, hoje]);
-  const entra = dias.reduce((a, x) => a + x.entra, 0);
-  const sai = dias.reduce((a, x) => a + x.sai, 0);
-
   const q = busca.trim().toLowerCase();
   const achados = itens.filter((i) => !q || i.lancs.some((l) => `${l.descricao} ${l.categoria || ''} ${l.clientes?.nome_empresa || ''} ${l.prestadores?.nome || ''}`.toLowerCase().includes(q)));
   const gruposDe = (k) => FILAS[k](achados, hoje).filter(([, linhas]) => linhas.length);
@@ -336,11 +332,6 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
 
   return (
     <div>
-      <section aria-label="Próximos 30 dias" className="grid lg:grid-cols-[300px_minmax(0,1fr)] gap-x-14 gap-y-7 items-start mb-10">
-        <Conta linhas={[{ nome: 'Entra em 30 dias', valor: entra, nota: dias[0].entra > 0 && `${fmtBRL(dias[0].entra)} já venceram` }, { nome: 'Sai em 30 dias', valor: -sai, nota: dias[0].sai > 0 && `${fmtBRL(dias[0].sai)} já venceram` }]} total={{ nome: 'Sobra', valor: entra - sai }} />
-        <Linha30 dias={dias} />
-      </section>
-
       <div className="flex flex-wrap items-center gap-x-6 gap-y-3 mb-2">
         <div role="group" aria-label="O que mostrar" className="flex sm:gap-1 overflow-x-auto -ml-2 sm:-ml-3">
           {ABAS.map(([k, nome]) => (
@@ -356,6 +347,8 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
       </div>
 
       {novo && <NovoLancamento tipoInicial={fila === 'pagar' ? 'pagar' : 'receber'} clientes={clientes} prestadores={prestadores} hoje={hoje} onFeito={() => { setNovo(false); router.refresh(); }} />}
+
+      <Resumo fila={fila} itens={itens} lancamentos={lancamentos} hoje={hoje} />
 
       {grupos.length === 0 && <p className="py-14 text-center text-sm text-marinho/75">{q ? `Nada encontrado para “${busca.trim()}”.` : fila === 'resolver' ? 'Tudo em dia. Nada esperando por você.' : 'Nada em aberto aqui.'}</p>}
       {grupos.map(([titulo, linhas]) => (
@@ -401,30 +394,47 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
   );
 }
 
-// Os próximos 30 dias numa linha: para cima o que entra, para baixo o que sai, na mesma escala.
-function Linha30({ dias }) {
-  const maxE = Math.max(0, ...dias.map((d) => d.entra));
-  const maxS = Math.max(0, ...dias.map((d) => d.sai));
-  if (!maxE && !maxS) return <p className="text-sm text-marinho/75">Nenhum vencimento nos próximos 30 dias.</p>;
-  const px = 150 / (maxE + maxS);
-  const altura = (v) => (v > 0 ? Math.max(3, v * px) : 0);
-  const curta = (iso) => iso.slice(8, 10) + '/' + iso.slice(5, 7);
-  return (
+// Os gráficos acompanham a aba: tudo, só o que entra ou só o que sai.
+function Resumo({ fila, itens, lancamentos, hoje }) {
+  const tipo = fila === 'receber' || fila === 'pagar' ? fila : null;
+  const prazos = porPrazo(tipo ? lancamentos.filter((l) => l.tipo === tipo) : lancamentos, hoje);
+  const soma = (k, vencida) => prazos.reduce((a, f) => a + (vencida == null || f.vencida === vencida ? f[k] : 0), 0);
+  const entra = soma('entra'), sai = soma('sai');
+  if (!entra && !sai) return null;
+  const jaVenceu = (k) => (soma(k, true) > 0 ? `${fmtBRL(soma(k, true))} já venceram` : 'nada vencido');
+  const liberado = itens.reduce((a, i) => a + (['liberar', 'pagar'].includes(i.passo) ? i.faltaPagar : 0), 0);
+  const top = maiores(itens, tipo || 'receber', hoje).map((x) => {
+    const obra = tipo === 'pagar' && itens.find((i) => i.key === x.chave);
+    const prazo = x.vencido <= 0 ? 'Nada vencido' : x.vencido >= x.valor ? 'Tudo vencido' : `${fmtBRL(x.vencido)} vencidos`;
+    if (!obra || !obra.recs.length) return { ...x, erro: x.vencido > 0, nota: prazo };
+    return { ...x, erro: false, nota: obra.faltaReceber > 0 ? `Falta o cliente pagar ${fmtBRL(obra.faltaReceber)}` : 'O cliente já pagou' };
+  });
+  // Com tudo no mesmo prazo, o gráfico de vencimento seria uma barra só: quem conta a história são as maiores contas.
+  const espalhado = prazos.filter((f) => f.qtd).length > 1;
+  const lista = top.length > 0 && (
     <div>
-      <div className="grid grid-cols-[3fr_repeat(31,minmax(0,1fr))] " role="img" aria-label="Vencimentos dia a dia. Os valores estão na lista abaixo.">
-        {dias.map((d, n) => (
-          <div key={d.dia || 'vencido'} title={`${d.dia ? fmtDate(d.dia) : 'Já venceu'}: entra ${fmtBRL(d.entra)}, sai ${fmtBRL(d.sai)}`} className={n === 0 ? 'pr-2' : ''}>
-            <div className="flex items-end" style={{ height: maxE * px }}><div className="flex-1 mx-px sm:mx-0.5 rounded-t-[2px]" style={{ height: altura(d.entra), background: 'var(--c-verde)' }} /></div>
-            <div className="border-t border-marinho" style={{ height: maxS * px + 4 }}><div className="mx-px sm:mx-0.5 rounded-b-[2px]" style={{ height: altura(d.sai), background: 'var(--c-cinza)' }} /></div>
-            <div className="h-5 text-xs text-marinho/75 whitespace-nowrap overflow-visible">{n === 0 ? 'Já venceu' : n === 1 ? 'Hoje' : (n - 1) % 7 === 0 && n < 28 ? curta(d.dia) : ''}</div>
-          </div>
-        ))}
-      </div>
-      <p className="flex gap-5 text-xs text-marinho/75 mt-2">
-        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-[2px]" style={{ background: 'var(--c-verde)' }} />Entra</span>
-        <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-[2px]" style={{ background: 'var(--c-cinza)' }} />Sai</span>
-      </p>
+      <h2 className="text-sm font-semibold text-marinho mb-3">{tipo !== 'pagar' ? 'Quem mais deve' : espalhado ? 'Maiores contas a pagar' : 'O que falta para pagar cada conta'}</h2>
+      <Barras cor={(tipo === 'pagar' ? SAI : ENTRA).cor} itens={top} />
     </div>
+  );
+
+  return (
+    <section aria-label="Resumo" className="grid lg:grid-cols-[300px_minmax(0,1fr)] gap-x-14 gap-y-9 items-start mt-6 mb-10">
+      <div className="space-y-9">
+        {tipo === 'pagar'
+          ? <Conta linhas={[{ nome: 'Pode pagar agora', valor: liberado }, { nome: 'Ainda não', nota: 'esperando o cliente ou a data', valor: sai - liberado }]} total={{ nome: 'Total a pagar', valor: sai }} />
+          : tipo === 'receber'
+            ? <Conta linhas={[{ nome: 'Já venceu', valor: soma('entra', true) }, { nome: 'Ainda vai vencer', valor: soma('entra', false) }]} total={{ nome: 'Falta receber', valor: entra }} />
+            : <Conta linhas={[{ nome: 'A receber', nota: jaVenceu('entra'), valor: entra }, { nome: 'A pagar', nota: jaVenceu('sai'), valor: -sai }]} total={{ nome: entra >= sai ? 'Sobra' : 'Falta', nota: 'quando tudo for quitado', valor: entra - sai }} />}
+        {espalhado && lista}
+      </div>
+      {!espalhado ? lista : <div className="min-w-0">
+        <h2 className="text-sm font-semibold text-marinho mb-5">{tipo === 'pagar' ? 'Quando vence o que você paga' : tipo === 'receber' ? 'Quando vence o que você recebe' : 'O que está em aberto, por vencimento'}</h2>
+        <Colunas altura={300} series={tipo === 'pagar' ? [SAI] : tipo === 'receber' ? [ENTRA] : [ENTRA, SAI]}
+          grupos={prazos.map((f) => ({ ...f, nota: f.qtd ? `${f.qtd} ${f.qtd === 1 ? 'conta' : 'contas'}` : '' }))}
+          faixas={[{ nome: 'Já venceu há', tamanho: 4, erro: true }, { nome: 'Vai vencer', tamanho: 3 }]} />
+      </div>}
+    </section>
   );
 }
 

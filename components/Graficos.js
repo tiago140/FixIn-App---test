@@ -55,25 +55,6 @@ export function Rosca({ dados, centroTitulo, centroValor, formato = 'brl', altur
   );
 }
 
-// Barras agrupadas por mês: séries = [{ chave, nome, cor }], dados = [{ mes, [chave]: valor }]
-export function BarrasMensais({ dados, series, altura = 240 }) {
-  if (!dados || !dados.some((d) => series.some((s) => Number(d[s.chave]) > 0))) {
-    return <div className="text-sm text-marinho/75 flex items-center justify-center" style={{ height: altura }}>Sem movimento nos últimos meses</div>;
-  }
-  return (
-    <ResponsiveContainer width="100%" height={altura}>
-      <BarChart data={dados} margin={{ top: 8, right: 8, left: -8, bottom: 0 }} barGap={3}>
-        <CartesianGrid strokeDasharray="3 3" stroke="var(--p-trilho)" vertical={false} />
-        <XAxis dataKey="mes" tick={{ fontSize: 12, fill: '#475569' }} axisLine={false} tickLine={false} />
-        <YAxis tick={{ fontSize: 11, fill: '#475569' }} axisLine={false} tickLine={false} tickFormatter={brlCurto} width={56} />
-        <Tooltip formatter={(v, n) => [brl(v), n]} cursor={{ fill: 'rgba(24,47,80,.05)' }} contentStyle={dica} />
-        <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12 }} />
-        {series.map((s) => <Bar key={s.chave} dataKey={s.chave} name={s.nome} fill={s.cor} radius={[6, 6, 0, 0]} maxBarSize={34} />)}
-      </BarChart>
-    </ResponsiveContainer>
-  );
-}
-
 // Ranking em barras horizontais (nome comprido cabe, sem girar o texto)
 export function BarrasRanking({ dados, cor = 'var(--c-azul)', formato = 'brl' }) {
   if (!dados || !dados.length) return <div className="text-sm text-marinho/75 flex items-center justify-center h-40">Sem dados ainda</div>;

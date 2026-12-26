@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { agruparMovimento, previsao30, FILAS } from '../lib/movimento.js';
+import { agruparMovimento, porPrazo, maiores, FILAS } from '../lib/movimento.js';
 
 const hoje = '2026-12-26';
 const rec = (o) => ({ id: 'r', tipo: 'receber', orcamento_id: 'A', descricao: 'Orçamento ORC-1 — Rua X, 10', status: 'previsto', valor: 1000, valor_pago: 0, vencimento: '2027-01-05', ...o });
@@ -36,9 +36,15 @@ test('filas por data: grupos, saldo da parte certa e nenhuma conta perdida', () 
   assert.deepEqual(FILAS.pagar(g, hoje).map(([, l]) => l.map((x) => x.valor)), [[], [400], [], []]);
   assert.equal(FILAS.tudo(g, hoje).flatMap(([, l]) => l).length, 2);
 });
-test('previsão: vencido num bloco, dia 30 entra, dia 31 fica de fora', () => {
-  const d = previsao30([rec({ vencimento: '2026-11-01' }), pag({ vencimento: hoje }), pag({ vencimento: '2027-01-25' }), rec({ vencimento: '2027-01-26' })], hoje);
-  assert.equal(d.length, 32);
-  assert.deepEqual([d[0].entra, d[1].sai, d[31].sai], [1000, 400, 400]);
-  assert.equal(d.reduce((a, x) => a + x.entra, 0), 1000);
+test('prazo: cada vencimento cai na faixa certa e a soma fecha', () => {
+  const datas = ['2026-09-26', '2026-09-27', '2026-10-26', '2026-11-25', '2026-11-26', '2026-12-25', hoje, '2027-01-02', '2027-01-03', '2027-01-25', '2027-01-26'];
+  const f = porPrazo([...datas.map((vencimento) => rec({ vencimento })), pag({ vencimento: hoje }), rec({ status: 'pago' }), rec({ status: 'cancelado' })], hoje);
+  assert.deepEqual(f.map((x) => x.entra / 1000), [1, 2, 1, 2, 2, 2, 1]);
+  assert.equal(f[4].sai, 400);
+  assert.equal(f.reduce((a, x) => a + x.qtd, 0), datas.length + 1);
+});
+test('maiores: soma por imobiliária, separa o vencido e junta o resto sem perder valor', () => {
+  const ls = ['a', 'b', 'c', 'd'].map((n, i) => rec({ id: n, orcamento_id: n, valor: (i + 1) * 100, clientes: { nome_empresa: n }, vencimento: i ? '2027-01-05' : '2026-12-01' }));
+  const g = agruparMovimento([...ls, rec({ id: 'a2', orcamento_id: 'a2', valor: 900, clientes: { nome_empresa: 'a' } })], [], hoje);
+  assert.deepEqual(maiores(g, 'receber', hoje, 2).map((x) => [x.nome, x.valor, x.vencido]), [['a', 1000, 100], ['d', 400, 0], ['Outras 2', 500, 0]]);
 });

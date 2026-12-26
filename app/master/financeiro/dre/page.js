@@ -2,12 +2,11 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
-import { TopoFinanceiro, Conta } from '@/components/financeiro/Financeiro';
+import { TopoFinanceiro, Conta, Colunas } from '@/components/financeiro/Financeiro';
 import { MASTER_TABS } from '@/lib/navTabs';
 import { montarDre, totalAno, MESES } from '@/lib/dre';
 import { hojeSP } from '@/lib/lancamentos';
 import { fmtBRL } from '@/lib/format';
-import { BarrasMensais } from '@/components/Graficos';
 import ExportarCsv from '@/components/ExportarCsv';
 
 export const dynamic = 'force-dynamic';
@@ -49,7 +48,8 @@ export default async function DrePage({ searchParams }) {
   const cel = (v, neg) => (v === 0 ? <span className="text-marinho/75">–</span> : <span className={v < 0 ? 'text-erro' : ''}>{neg ? '(' : ''}{Math.abs(v).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}{neg ? ')' : ''}</span>);
 
   const tRes = totalAno(d.resultado);
-  const dadosMes = MESES.map((mes, i) => ({ mes, Receita: d.receitaBruta[i], Saídas: d.L.impostos[i] + d.custos[i] + d.despesas[i], Resultado: d.resultado[i] }));
+  const nomeMes = (r) => (r === 0 ? '' : `${r > 0 ? '+' : '−'}${Math.abs(r / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil`);
+  const dadosMes = MESES.map((nome, i) => ({ nome, curto: nome[0], nota: nomeMes(d.resultado[i]), entra: d.receitaBruta[i], sai: d.L.impostos[i] + d.custos[i] + d.despesas[i] }));
   const composicao = [
     { nome: 'Prestadores', valor: totalAno(d.L.prestadores) },
     { nome: 'Material', valor: totalAno(d.L.material) },
@@ -107,8 +107,8 @@ export default async function DrePage({ searchParams }) {
         <Conta linhas={[{ nome: 'Receita', valor: tRec }, ...composicao.map((c) => ({ ...c, valor: -c.valor }))]}
           total={{ nome: `${tRes >= 0 ? 'Sobrou' : 'Faltou'} em ${ano}`, nota: tRec > 0 ? `${pct(tRes)} da receita` : null, valor: tRes }} />
         <section>
-          <h2 className="text-sm font-semibold text-marinho mb-3">Receita e saídas por mês</h2>
-          <BarrasMensais altura={230} dados={dadosMes} series={[{ chave: 'Receita', nome: 'Receita', cor: 'var(--c-verde)' }, { chave: 'Saídas', nome: 'Saídas', cor: 'var(--c-cinza)' }]} />
+          <h2 className="text-sm font-semibold text-marinho mb-5">Receita e saídas por mês <span className="hidden sm:inline font-normal text-xs text-marinho/75">embaixo de cada mês, o que sobrou</span></h2>
+          <Colunas altura={260} valores={false} grupos={dadosMes} series={[{ chave: 'entra', nome: 'Receita', cor: 'var(--g-entra)' }, { chave: 'sai', nome: 'Saídas', cor: 'var(--g-sai)' }]} />
         </section>
       </div>
 
