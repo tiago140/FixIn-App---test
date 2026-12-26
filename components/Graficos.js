@@ -123,11 +123,9 @@ export function Cascata({ dados, altura = 300 }) {
 }
 
 // Evolução mensal: barras de faturamento e linhas de margem bruta e caixa livre (com pontos).
-export function EvolucaoMensal({ dados, altura = 280, escuro = false }) {
+export function EvolucaoMensal({ dados, altura = 280, escuro = false, semMargem = false, nomeCaixa = 'Caixa livre' }) {
   if (!dados || !dados.some((d) => d.faturamento > 0)) return <div className={`text-sm flex items-center justify-center ${escuro ? 'text-slate-400' : 'text-marinho/75'}`} style={{ height: altura }}>Sem movimento nos últimos meses</div>;
-  const t = escuro
-    ? { grade: 'rgba(148,163,184,.18)', eixo: 'rgba(148,163,184,.3)', x: '#F1F5F9', y: '#CBD5E1', barra: 'rgba(34,211,238,.35)', margem: '#60A5FA', caixa: '#34D399', borda: '#122038', legenda: '#E2E8F0', cursor: 'rgba(255,255,255,.05)', dica: { ...dica, background: '#122038', border: '1px solid rgba(148,163,184,.3)', color: '#E2E8F0' } }
-    : { grade: '#D5DBE3', eixo: '#C9CCC2', x: '#182F50', y: '#475569', barra: '#C9D3E3', margem: '#1D5FA8', caixa: '#17704A', borda: '#fff', legenda: undefined, cursor: 'rgba(24,47,80,.04)', dica };
+  const t = { grade: 'var(--p-trilho)', eixo: 'var(--p-trilho)', x: 'var(--p-txt)', y: 'var(--p-mut)', barra: 'color-mix(in srgb, var(--c-ciano) 38%, transparent)', margem: 'var(--c-azul)', caixa: 'var(--c-verde)', borda: 'var(--card)', legenda: 'var(--p-txt)', cursor: 'color-mix(in srgb, var(--p-txt) 6%, transparent)', dica: { ...dica, background: 'var(--card)', border: '1px solid var(--p-trilho)', color: 'var(--p-txt)' } };
   return (
     <ResponsiveContainer width="100%" height={altura}>
       <ComposedChart data={dados} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
@@ -137,8 +135,8 @@ export function EvolucaoMensal({ dados, altura = 280, escuro = false }) {
         <Tooltip formatter={(v, n) => [brl(v), n]} cursor={{ fill: t.cursor }} contentStyle={t.dica} />
         <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, paddingTop: 6, color: t.legenda }} />
         <Bar dataKey="faturamento" name="Faturamento" fill={t.barra} radius={[3, 3, 0, 0]} maxBarSize={44} />
-        <Line type="monotone" dataKey="margem" name="Margem bruta" stroke={t.margem} strokeWidth={2.5} dot={{ r: 4, fill: t.margem, stroke: t.borda, strokeWidth: 1.5 }} />
-        <Line type="monotone" dataKey="caixa" name="Caixa livre" stroke={t.caixa} strokeWidth={2.5} dot={{ r: 4, fill: t.caixa, stroke: t.borda, strokeWidth: 1.5 }} />
+        {!semMargem && <Line type="monotone" dataKey="margem" name="Margem bruta" stroke={t.margem} strokeWidth={2.5} dot={{ r: 4, fill: t.margem, stroke: t.borda, strokeWidth: 1.5 }} />}
+        <Line type="monotone" dataKey="caixa" name={nomeCaixa} stroke={t.caixa} strokeWidth={2.5} dot={{ r: 4, fill: t.caixa, stroke: t.borda, strokeWidth: 1.5 }} />
       </ComposedChart>
     </ResponsiveContainer>
   );

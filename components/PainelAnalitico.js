@@ -11,18 +11,18 @@ const rotPct = (arr) => (arr.length === 1 ? `${arr[0]}%` : 'variável');
 const limita = (x) => Math.max(0, Math.min(100, x));
 
 // Paleta do painel de comando (fundo escuro, um acento por assunto)
-const COR = { ciano: '#22D3EE', verde: '#34D399', azul: '#60A5FA', ambar: '#FBBF24', rosa: '#FB7185', violeta: '#A78BFA', cinza: '#94A3B8' };
+const COR = { ciano: 'var(--c-ciano)', verde: 'var(--c-verde)', azul: 'var(--c-azul)', ambar: 'var(--c-ambar)', rosa: 'var(--c-rosa)', violeta: 'var(--c-violeta)', cinza: 'var(--c-cinza)' };
 
 // "R$ 10.939,43" -> R$ pequeno, reais grandes, centavos pequenos
 function ValorGrande({ valor }) {
   const [inteiro, cent] = fmtBRL(Math.abs(valor)).replace(/^R\$\s*/, '').split(',');
   const neg = valor < 0;
   return (
-    <span className="font-slab font-bold leading-none tabular-nums" style={{ color: neg ? COR.rosa : '#fff' }}>
+    <span className="font-slab font-bold leading-none tabular-nums" style={{ color: neg ? COR.rosa : 'var(--p-txt)' }}>
       {neg && <span className="text-3xl mr-1">−</span>}
-      <span className="text-xl text-slate-300 mr-1.5">R$</span>
+      <span className="text-xl text-marinho/75 mr-1.5">R$</span>
       <span className="text-5xl 2xl:text-6xl">{inteiro}</span>
-      <span className="text-2xl text-slate-300">,{cent}</span>
+      <span className="text-2xl text-marinho/75">,{cent}</span>
     </span>
   );
 }
@@ -33,12 +33,12 @@ function Anel({ pct, rotulo }) {
   return (
     <div className="relative w-32 h-32 shrink-0" role="img" aria-label={`${pctTxt(pct)} ${rotulo}`}>
       <svg viewBox="0 0 128 128" className="w-full h-full -rotate-90">
-        <circle cx="64" cy="64" r={r} fill="none" stroke="rgba(148,163,184,.18)" strokeWidth="10" />
-        <circle cx="64" cy="64" r={r} fill="none" stroke={COR.verde} strokeWidth="10" strokeLinecap="round" strokeDasharray={`${(v / 100) * c} ${c}`} style={{ filter: 'drop-shadow(0 0 6px rgba(52,211,153,.6))' }} />
+        <circle cx="64" cy="64" r={r} fill="none" stroke="var(--p-trilho)" strokeWidth="10" />
+        <circle cx="64" cy="64" r={r} fill="none" stroke={COR.verde} strokeWidth="10" strokeLinecap="round" strokeDasharray={`${(v / 100) * c} ${c}`} style={{ filter: 'drop-shadow(0 0 6px color-mix(in srgb, var(--c-verde) 55%, transparent))' }} />
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-        <span className="font-slab text-2xl font-bold tabular-nums text-white">{pctTxt(pct)}</span>
-        <span className="text-xs text-slate-300 leading-tight">{rotulo}</span>
+        <span className="font-slab text-2xl font-bold tabular-nums text-marinho">{pctTxt(pct)}</span>
+        <span className="text-xs text-marinho/75 leading-tight">{rotulo}</span>
       </div>
     </div>
   );
@@ -47,12 +47,12 @@ function Anel({ pct, rotulo }) {
 // Cartão escuro com um fio de luz no topo
 function Painel({ titulo, nota, cor = COR.verde, className = '', children }) {
   return (
-    <section className={`relative overflow-hidden rounded-2xl border border-white/10 bg-[#122038] ${className}`}>
+    <section className={`relative overflow-hidden rounded-2xl border border-linha bg-white ${className}`}>
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px" style={{ background: `linear-gradient(90deg, ${cor}, transparent 70%)` }} />
       {(titulo || nota) && (
         <header className="px-5 pt-4 pb-2 flex items-baseline justify-between gap-3 flex-wrap">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-slate-100">{titulo}</h3>
-          {nota && <span className="text-xs text-slate-300">{nota}</span>}
+          <h3 className="text-xs font-bold uppercase tracking-widest text-marinho">{titulo}</h3>
+          {nota && <span className="text-xs text-marinho/75">{nota}</span>}
         </header>
       )}
       <div className="px-5 pb-5 pt-2">{children}</div>
@@ -63,14 +63,14 @@ function Painel({ titulo, nota, cor = COR.verde, className = '', children }) {
 // Indicador grande do topo
 function Tile({ icone: Icone, cor, rotulo, valor, sub, alerta = false }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-[#122038] p-5">
+    <div className="relative overflow-hidden rounded-2xl border border-linha bg-white p-5">
       <span aria-hidden="true" className="absolute -top-10 -right-10 w-28 h-28 rounded-full opacity-20 blur-2xl" style={{ background: cor }} />
-      <div className="relative flex items-center gap-2.5 text-xs font-semibold uppercase tracking-wider text-slate-100">
-        <span className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `${cor}22`, color: cor }}><Icone size={18} /></span>
+      <div className="relative flex items-center gap-2.5 text-xs font-semibold uppercase tracking-wider text-marinho">
+        <span className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `color-mix(in srgb, ${cor} 16%, transparent)`, color: cor }}><Icone size={18} /></span>
         {rotulo}
       </div>
-      <div className="relative font-slab text-3xl font-bold tabular-nums mt-3 whitespace-nowrap" style={{ color: alerta ? COR.rosa : '#fff' }}>{valor}</div>
-      <div className="relative text-xs text-slate-300 mt-1.5 leading-snug">{sub}</div>
+      <div className="relative font-slab text-3xl font-bold tabular-nums mt-3 whitespace-nowrap" style={{ color: alerta ? COR.rosa : 'var(--p-txt)' }}>{valor}</div>
+      <div className="relative text-xs text-marinho/75 mt-1.5 leading-snug">{sub}</div>
     </div>
   );
 }
@@ -78,13 +78,13 @@ function Tile({ icone: Icone, cor, rotulo, valor, sub, alerta = false }) {
 // Linha de indicador compacta (ícone, rótulo, valor, explicação e barra opcional)
 function Indicador({ icone: Icone, cor, rotulo, valor, sub, barra = null }) {
   return (
-    <div className="py-3 border-t border-white/10 first:border-t-0 first:pt-0 last:pb-0">
+    <div className="py-3 border-t border-linha first:border-t-0 first:pt-0 last:pb-0">
       <div className="flex items-center justify-between gap-3">
-        <span className="inline-flex items-center gap-2 text-sm text-slate-100"><Icone size={16} style={{ color: cor }} />{rotulo}</span>
-        <b className="font-slab text-lg tabular-nums text-white whitespace-nowrap">{valor}</b>
+        <span className="inline-flex items-center gap-2 text-sm text-marinho"><Icone size={16} style={{ color: cor }} />{rotulo}</span>
+        <b className="font-slab text-lg tabular-nums text-marinho whitespace-nowrap">{valor}</b>
       </div>
-      {barra != null && <div className="h-1.5 rounded-full bg-white/10 overflow-hidden mt-2"><div className="h-full rounded-full" style={{ width: `${limita(barra)}%`, background: cor }} /></div>}
-      <div className="text-xs text-slate-300 mt-1.5 leading-snug">{sub}</div>
+      {barra != null && <div className="h-1.5 rounded-full bg-marinho/10 overflow-hidden mt-2"><div className="h-full rounded-full" style={{ width: `${limita(barra)}%`, background: cor }} /></div>}
+      <div className="text-xs text-marinho/75 mt-1.5 leading-snug">{sub}</div>
     </div>
   );
 }
@@ -98,14 +98,14 @@ function Cascata({ linhas, max }) {
         {linhas.map((d) => {
           const ini = Math.min(d.de, d.ate), tam = Math.abs(d.ate - d.de);
           return (
-            <li key={d.nome} className={`flex-1 min-w-0 text-center rounded-xl px-1 py-2 ${d.destaque ? 'bg-emerald-400/10' : ''}`}>
-              <b className={`block font-mono tabular-nums text-sm ${d.total ? 'text-white' : 'text-slate-100'}`} style={d.destaque ? { color: d.negativo ? COR.rosa : COR.verde } : undefined}>{d.rotulo}</b>
-              <div className="relative mx-auto my-2 w-12 rounded-md bg-white/[.04]" style={{ height: alt }}>
+            <li key={d.nome} className={`flex-1 min-w-0 text-center rounded-xl px-1 py-2 ${d.destaque ? 'bg-verde-claro' : ''}`}>
+              <b className={`block font-mono tabular-nums text-sm whitespace-nowrap ${d.total ? 'text-marinho' : 'text-marinho'}`} style={d.destaque ? { color: d.negativo ? COR.rosa : COR.verde } : undefined}>{d.rotulo}</b>
+              <div className="relative mx-auto my-2 w-12 rounded-md bg-marinho/5" style={{ height: alt }}>
                 <div className="absolute inset-x-0 rounded-md" style={{ bottom: `${limita((ini / max) * 100)}%`, height: `max(4px, ${limita((tam / max) * 100)}%)`, background: d.cor }} />
               </div>
-              <span className={`block text-sm leading-tight ${d.total ? 'font-bold text-white' : 'text-slate-100'}`}>{d.nome}</span>
-              {d.nota && <span className="block text-xs text-slate-300 leading-tight mt-0.5">{d.nota}</span>}
-              <span className="block font-mono tabular-nums text-xs text-slate-300 mt-1">{d.sub} do fat.</span>
+              <span className={`block text-sm leading-tight ${d.total ? 'font-bold text-marinho' : 'text-marinho'}`}>{d.nome}</span>
+              {d.nota && <span className="block text-xs text-marinho/75 leading-tight mt-0.5">{d.nota}</span>}
+              <span className="block font-mono tabular-nums text-xs text-marinho/75 mt-1">{d.sub} do fat.</span>
             </li>
           );
         })}
@@ -165,48 +165,48 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
   const kRot = (x) => `R$ ${Math.round(x).toLocaleString('pt-BR')}`;
 
   return (
-    <div className="mb-8 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 pt-1 pb-6 space-y-4 bg-[#0B1526] text-slate-200" data-analitico>
+    <div className="mb-8 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 pt-1 pb-6 space-y-4" data-analitico>
       <div className="flex items-end justify-between gap-3 flex-wrap">
         <div>
           <div className="text-xs font-bold uppercase tracking-widest" style={{ color: COR.verde }}>Visão do dono</div>
-          <h2 className="font-slab text-2xl font-bold text-white">Resultado{escopo ? ` — ${escopo}` : ''}</h2>
+          <h2 className="font-slab text-2xl font-bold text-marinho">Resultado{escopo ? ` — ${escopo}` : ''}</h2>
         </div>
-        <span className="inline-flex items-center gap-2 text-xs text-slate-200 bg-white/5 border border-white/10 rounded-full px-3 py-1">
+        <span className="inline-flex items-center gap-2 text-xs text-marinho bg-marinho/5 border border-linha rounded-full px-3 py-1">
           <span className="w-1.5 h-1.5 rounded-full" style={{ background: COR.verde }} />
           Base: {f.qtd} orçamento(s) fechados (aprovados, em execução e finalizados)
         </span>
       </div>
 
       {/* Topo: caixa livre + evolução mensal do caixa + para cada R$ 100 */}
-      <section data-resultado className="relative overflow-hidden rounded-2xl border border-emerald-400/30 p-5 sm:p-7 space-y-6" style={{ background: 'radial-gradient(70% 120% at 100% 0%, rgba(52,211,153,.16), transparent 60%), #122038' }}>
+      <section data-resultado className="relative overflow-hidden rounded-2xl border border-verde/40 p-5 sm:p-7 space-y-6" style={{ background: 'radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--c-verde) 16%, transparent), transparent 60%), var(--card)' }}>
         <div className="grid lg:grid-cols-2 gap-8">
           <div className="min-w-0 space-y-4">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-slate-200">
+            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-marinho">
               <span className="relative flex w-2 h-2"><span className="absolute inline-flex w-full h-full rounded-full opacity-60 animate-ping" style={{ background: COR.verde }} /><span className="relative inline-flex w-2 h-2 rounded-full" style={{ background: COR.verde }} /></span>
               Caixa livre · lucro líquido do que já fechou
             </div>
             <div><ValorGrande valor={f.sobra} /></div>
-            <div className="text-sm text-slate-100">{pctTxt(f.sobraPct)} de margem líquida sobre {fmtBRL(f.receita)} faturados</div>
+            <div className="text-sm text-marinho">{pctTxt(f.sobraPct)} de margem líquida sobre {fmtBRL(f.receita)} faturados</div>
             <div>
-              <div className="flex items-baseline justify-between gap-3 text-xs text-slate-300 mb-1.5"><span>Já realizado ({Math.round(realizadoPct)}%)</span><span>A realizar ({100 - Math.round(realizadoPct)}%)</span></div>
-              <div className="h-3 rounded-full bg-white/10 overflow-hidden"><div className="h-full rounded-full" style={{ width: `${realizadoPct}%`, background: `linear-gradient(90deg, #059669, ${COR.verde})`, boxShadow: '0 0 12px rgba(52,211,153,.5)' }} /></div>
+              <div className="flex items-baseline justify-between gap-3 text-xs text-marinho/75 mb-1.5"><span>Já realizado ({Math.round(realizadoPct)}%)</span><span>A realizar ({100 - Math.round(realizadoPct)}%)</span></div>
+              <div className="h-3 rounded-full bg-marinho/10 overflow-hidden"><div className="h-full rounded-full" style={{ width: `${realizadoPct}%`, background: `linear-gradient(90deg, color-mix(in srgb, var(--c-verde) 70%, #000), ${COR.verde})`, boxShadow: '0 0 12px color-mix(in srgb, var(--c-verde) 45%, transparent)' }} /></div>
               <div className="flex justify-between gap-4 mt-2.5">
-                <div><b className="font-mono tabular-nums text-lg text-white">{fmtBRL(f.sobraRealizada)}</b><span className="block text-xs text-slate-300">proporcional ao já recebido</span></div>
-                <div className="text-right"><b className="font-mono tabular-nums text-lg text-white">{fmtBRL(f.sobraAReceber)}</b><span className="block text-xs text-slate-300">quando o cliente pagar o resto</span></div>
+                <div><b className="font-mono tabular-nums text-lg text-marinho">{fmtBRL(f.sobraRealizada)}</b><span className="block text-xs text-marinho/75">proporcional ao já recebido</span></div>
+                <div className="text-right"><b className="font-mono tabular-nums text-lg text-marinho">{fmtBRL(f.sobraAReceber)}</b><span className="block text-xs text-marinho/75">quando o cliente pagar o resto</span></div>
               </div>
             </div>
           </div>
           <div className="min-w-0">
-            <div className="text-xs font-semibold uppercase tracking-widest text-slate-200 mb-1">Caixa livre por mês · últimos {n} meses</div>
+            <div className="text-xs font-semibold uppercase tracking-widest text-marinho mb-1">Caixa livre por mês · últimos {n} meses</div>
             <svg viewBox="0 0 460 150" className="w-full" role="img" aria-label={`Caixa livre por mês: ${serie.map((x) => `${x.mes} ${kRot(x.caixa)}`).join(', ')}`}>
-              <defs><linearGradient id="gCaixa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#34D399" stopOpacity=".35" /><stop offset="1" stopColor="#34D399" stopOpacity="0" /></linearGradient></defs>
+              <defs><linearGradient id="gCaixa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--c-verde)" stopOpacity=".35" /><stop offset="1" stopColor="var(--c-verde)" stopOpacity="0" /></linearGradient></defs>
               {area && <path d={area} fill="url(#gCaixa)" />}
-              {linha && <path d={linha} fill="none" stroke="#34D399" strokeWidth="3" strokeLinejoin="round" />}
+              {linha && <path d={linha} fill="none" stroke="var(--c-verde)" strokeWidth="3" strokeLinejoin="round" />}
               {serie.map((x, k) => (
                 <g key={x.mes + k}>
-                  <circle cx={pts[k][0]} cy={pts[k][1]} r="4.5" fill="#122038" stroke="#34D399" strokeWidth="2.5" />
-                  <text x={pts[k][0]} y={pts[k][1] - 12} textAnchor="middle" fontSize="12" fontWeight="600" fill="#F1F5F9">{kRot(x.caixa)}</text>
-                  <text x={pts[k][0]} y="146" textAnchor="middle" fontSize="12" fill="#CBD5E1">{x.mes}</text>
+                  <circle cx={pts[k][0]} cy={pts[k][1]} r="4.5" fill="var(--card)" stroke="var(--c-verde)" strokeWidth="2.5" />
+                  <text x={pts[k][0]} y={pts[k][1] - 12} textAnchor="middle" fontSize="12" fontWeight="600" fill="var(--p-txt)">{kRot(x.caixa)}</text>
+                  <text x={pts[k][0]} y="146" textAnchor="middle" fontSize="12" fill="var(--p-mut)">{x.mes}</text>
                 </g>
               ))}
             </svg>
@@ -214,15 +214,15 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
         </div>
         {centavos.length > 0 && (
           <div>
-            <div className="text-xs font-semibold uppercase tracking-widest text-slate-200 mb-2">Para cada R$ 100 que o cliente paga</div>
-            <div className="flex h-4 rounded-full overflow-hidden bg-white/10 gap-0.5">
+            <div className="text-xs font-semibold uppercase tracking-widest text-marinho mb-2">Para cada R$ 100 que o cliente paga</div>
+            <div className="flex h-4 rounded-full overflow-hidden bg-marinho/10 gap-0.5">
               {centavos.map(([nome, , p, c]) => <div key={nome} title={`${nome}: ${pctTxt(p)}`} style={{ width: `${limita(p)}%`, background: c }} />)}
             </div>
             <ul className="flex flex-wrap gap-x-8 gap-y-2 mt-3">
               {centavos.map(([nome, d, p, c]) => (
                 <li key={nome} className="flex items-start gap-2 text-sm">
                   <span className="w-2.5 h-2.5 rounded-sm mt-1.5 shrink-0" style={{ background: c }} />
-                  <span className="leading-tight"><span className="text-slate-200">{nome}</span> <b className="font-mono tabular-nums text-white">R$ {p.toFixed(2).replace('.', ',')}</b><span className="block text-xs text-slate-300">{d}</span></span>
+                  <span className="leading-tight"><span className="text-marinho">{nome}</span> <b className="font-mono tabular-nums text-marinho">R$ {p.toFixed(2).replace('.', ',')}</b><span className="block text-xs text-marinho/75">{d}</span></span>
                 </li>
               ))}
             </ul>
@@ -244,18 +244,18 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
           {f.qtd ? (
             <>
               <Cascata linhas={linhas} max={f.receita || 1} />
-              <p className="text-xs text-slate-300 mt-3 leading-relaxed">Margem bruta = o que não vai para o prestador. A comissão da imobiliária é sobre o total do orçamento. A da equipe é sobre o lucro que sobra depois do prestador e da imobiliária. Caixa livre = lucro menos a comissão da equipe.</p>
+              <p className="text-xs text-marinho/75 mt-3 leading-relaxed">Margem bruta = o que não vai para o prestador. A comissão da imobiliária é sobre o total do orçamento. A da equipe é sobre o lucro que sobra depois do prestador e da imobiliária. Caixa livre = lucro menos a comissão da equipe.</p>
             </>
-          ) : <p className="text-sm text-slate-300">Ainda não há orçamentos fechados neste filtro.</p>}
+          ) : <p className="text-sm text-marinho/75">Ainda não há orçamentos fechados neste filtro.</p>}
         </Painel>
         <Painel className="xl:col-span-5" titulo="Funil de orçamentos" nota="em R$" cor={COR.ambar}>
           {funilLinhas.map((x) => (
             <Indicador key={x.rotulo} icone={x.icone} cor={x.cor} rotulo={x.rotulo} valor={fmtBRL(x.valor)} sub={x.sub} barra={(x.valor / maxFunil) * 100} />
           ))}
-          <div className="mt-4 pt-4 border-t border-white/10 grid sm:grid-cols-3 gap-4">
-            <div><div className="text-xs text-slate-300 inline-flex items-center gap-1.5"><Coins size={14} style={{ color: COR.ambar }} />Comissões a pagar</div><b className="block font-slab text-lg tabular-nums text-white">{fmtBRL(f.imob + f.equipe)}</b><span className="text-xs text-slate-300">imobiliária {fmtBRL(f.imob)} · equipe {fmtBRL(f.equipe)}</span></div>
-            <div><div className="text-xs text-slate-300 inline-flex items-center gap-1.5"><Ticket size={14} style={{ color: COR.ciano }} />Ticket médio</div><b className="block font-slab text-lg tabular-nums text-white">{fmtBRL(f.ticket)}</b><span className="text-xs text-slate-300">margem bruta média {pctTxt(f.margemPct)}</span></div>
-            <div><div className="text-xs text-slate-300 inline-flex items-center gap-1.5"><BadgeCheck size={14} style={{ color: COR.verde }} />Taxa de aprovação</div><b className="block font-slab text-lg tabular-nums text-white">{v.taxaAprovacao != null ? `${v.taxaAprovacao}%` : '—'}</b><span className="text-xs text-slate-300">{v.aprovados.qtd} aprovados de {v.decididos} decididos</span></div>
+          <div className="mt-4 pt-4 border-t border-linha grid sm:grid-cols-3 gap-4">
+            <div><div className="text-xs text-marinho/75 inline-flex items-center gap-1.5"><Coins size={14} style={{ color: COR.ambar }} />Comissões a pagar</div><b className="block font-slab text-lg tabular-nums text-marinho">{fmtBRL(f.imob + f.equipe)}</b><span className="text-xs text-marinho/75">imobiliária {fmtBRL(f.imob)} · equipe {fmtBRL(f.equipe)}</span></div>
+            <div><div className="text-xs text-marinho/75 inline-flex items-center gap-1.5"><Ticket size={14} style={{ color: COR.ciano }} />Ticket médio</div><b className="block font-slab text-lg tabular-nums text-marinho">{fmtBRL(f.ticket)}</b><span className="text-xs text-marinho/75">margem bruta média {pctTxt(f.margemPct)}</span></div>
+            <div><div className="text-xs text-marinho/75 inline-flex items-center gap-1.5"><BadgeCheck size={14} style={{ color: COR.verde }} />Taxa de aprovação</div><b className="block font-slab text-lg tabular-nums text-marinho">{v.taxaAprovacao != null ? `${v.taxaAprovacao}%` : '—'}</b><span className="text-xs text-marinho/75">{v.aprovados.qtd} aprovados de {v.decididos} decididos</span></div>
           </div>
         </Painel>
       </div>
@@ -275,7 +275,7 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
           <div className="overflow-x-auto -mx-5">
             <table className="w-full min-w-[56rem] text-sm">
               <thead>
-                <tr className="text-xs uppercase tracking-wide text-slate-300 border-b border-white/10">
+                <tr className="text-xs uppercase tracking-wide text-marinho/75 border-b border-linha">
                   <th className="text-left font-semibold px-5 pb-2">Imobiliária</th>
                   <th className="text-right font-semibold px-2 pb-2">Fechados</th>
                   <th className="text-right font-semibold px-2 pb-2">Faturamento</th>
@@ -289,21 +289,21 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
               </thead>
               <tbody>
                 {imobs.map((x) => (
-                  <tr key={x.id} className="border-b border-white/5 hover:bg-white/5">
-                    <td className="px-5 py-2.5"><Link href={`?cliente=${x.id}`} className="font-semibold text-slate-100 hover:underline">{x.nome}</Link></td>
+                  <tr key={x.id} className="border-b border-linha hover:bg-papel">
+                    <td className="px-5 py-2.5"><Link href={`?cliente=${x.id}`} className="font-semibold text-marinho hover:underline">{x.nome}</Link></td>
                     <td className="px-2 py-2.5 text-right font-mono tabular-nums">{x.qtd}</td>
                     <td className="px-2 py-2.5 text-right font-mono tabular-nums">{fmtBRL(x.receita)}</td>
-                    <td className="px-2 py-2.5 text-right font-mono tabular-nums text-slate-300">{fmtBRL(x.prestador)}</td>
+                    <td className="px-2 py-2.5 text-right font-mono tabular-nums text-marinho/75">{fmtBRL(x.prestador)}</td>
                     <td className="px-2 py-2.5 text-right font-mono tabular-nums">{fmtBRL(x.margem)}</td>
                     <td className="px-2 py-2.5 text-right font-mono tabular-nums">{pctTxt(x.margemPct)}</td>
-                    <td className="px-2 py-2.5 text-right font-mono tabular-nums text-slate-300">{fmtBRL(x.imob + x.equipe)}</td>
+                    <td className="px-2 py-2.5 text-right font-mono tabular-nums text-marinho/75">{fmtBRL(x.imob + x.equipe)}</td>
                     <td className="px-2 py-2.5 text-right font-mono tabular-nums font-bold" style={{ color: x.sobra >= 0 ? COR.verde : COR.rosa }}>{fmtBRL(x.sobra)}</td>
                     <td className="px-5 py-2.5 text-right font-mono tabular-nums">{x.taxa != null ? `${x.taxa}%` : '—'}</td>
                   </tr>
                 ))}
               </tbody>
               <tfoot>
-                <tr className="font-bold text-white bg-white/5">
+                <tr className="font-bold text-marinho bg-marinho/5">
                   <td className="px-5 py-2.5">Total</td>
                   <td className="px-2 py-2.5 text-right font-mono tabular-nums">{f.qtd}</td>
                   <td className="px-2 py-2.5 text-right font-mono tabular-nums">{fmtBRL(f.receita)}</td>

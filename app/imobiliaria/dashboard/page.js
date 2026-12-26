@@ -7,7 +7,7 @@ import PainelConteudo from '@/components/PainelConteudo';
 import { imobiliariaTabs } from '@/lib/navTabs';
 import { veValores } from '@/lib/permissoes';
 import { contagensFunil } from '@/lib/painel';
-import SuaComissao from '@/components/SuaComissao';
+import PainelImobiliaria from '@/components/PainelImobiliaria';
 
 export const dynamic = 'force-dynamic';
 
@@ -42,7 +42,7 @@ export default async function ImobiliariaDashboard() {
           </>
         }
       />
-      {veValores(profile) === true && <SuaComissao orcamentos={lista} />}
+      <PainelImobiliaria orcamentos={lista} veValores={veValores(profile) === true} />
       <PainelConteudo orcamentos={lista} papel="imobiliaria" veValores={veValores(profile)} />
     </AppShell>
   );

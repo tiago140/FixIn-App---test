@@ -45,7 +45,7 @@ export default function PainelConteudo({ orcamentos, papel = 'master', veValores
 
       {novasSolicitacoes.length > 0 && (
         <div className="rounded-2xl mb-6 overflow-hidden border border-amber-400/40 bg-amber-400/5">
-          <div className="px-4 py-3 bg-amber-400/15 text-amber-200 text-sm font-bold flex items-center gap-2">
+          <div className="px-4 py-3 bg-amber-400/15 text-alerta text-sm font-bold flex items-center gap-2">
             <Inbox size={18} /> {novasSolicitacoes.length} {novasSolicitacoes.length === 1 ? 'novo orçamento solicitado' : 'novos orçamentos solicitados'} — aguardando você orçar
           </div>
           {novasSolicitacoes.slice(0, 4).map((o) => (
