@@ -78,6 +78,7 @@ html, body {
      página #0B1526  <  cartões #122038  <  moldura (barra de cima + menu lateral) #0F1F36 com filete claro
    Letras: principal #F8FAFC, secundária #DCE4EE, apoio #B4C0D0 — todas com contraste alto sobre os cartões. */
 @media not print {
+  html[data-theme="dark"] body { color: #F1F5F9; } /* o body tem cor própria; sem isto, todo texto sem classe de cor ficava azul-escuro sobre azul-escuro */
   [data-theme="dark"] { --paper: #0B1526; --linha: rgba(148,163,184,.24); --foco: #7DB4F5; color-scheme: dark; color: #F1F5F9; }
 
   /* superfícies */
@@ -159,4 +160,13 @@ html, body {
   [data-theme="dark"] .recharts-cartesian-axis-tick-value, [data-theme="dark"] .recharts-legend-item-text { fill: #DCE4EE !important; color: #DCE4EE !important; }
   [data-theme="dark"] .recharts-cartesian-grid line { stroke: rgba(148,163,184,.22); }
   [data-theme="dark"] .recharts-default-tooltip { background: #122038 !important; border-color: #55698A !important; color: #F1F5F9; }
+
+  /* caixas de aviso feitas com a paleta clara do Tailwind (vermelho, âmbar, verde) */
+  [data-theme="dark"] .bg-red-50, [data-theme="dark"] .bg-red-100 { background-color: rgba(251,113,133,.14); }
+  [data-theme="dark"] .text-red-700, [data-theme="dark"] .text-red-800 { color: #FDA4AF; }
+  [data-theme="dark"] .border-red-300 { border-color: rgba(251,113,133,.45); }
+  [data-theme="dark"] .bg-amber-100 { background-color: rgba(251,191,36,.14); }
+  [data-theme="dark"] .text-amber-700, [data-theme="dark"] .text-amber-800, [data-theme="dark"] .text-amber-900 { color: #FCD34D; }
+  [data-theme="dark"] .bg-emerald-50, [data-theme="dark"] .bg-emerald-100 { background-color: rgba(52,211,153,.14); }
+  [data-theme="dark"] .text-emerald-700, [data-theme="dark"] .text-emerald-800 { color: #6EE7B7; }
 }
