@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { fmtBRL, calcularTotalItens, calcularTotalComMargem } from '@/lib/format';
+import { fmtBRL, calcularTotalItens, calcularTotalComMargem, ACRESCIMO_PADRAO } from '@/lib/format';
 import EditorItensOrcamento from '@/components/EditorItensOrcamento';
 
 let uidCounter = 0;
@@ -55,7 +55,7 @@ export default function NovoOrcamentoForm({ clientes, catalogo, tipoInicial, end
 
   const margemEfetiva = margem === 'custom' ? Number(margemCustom) || 0 : Number(margem);
   const totalBase = useMemo(() => calcularTotalItens(itens), [itens]);
-  const totalFinal = useMemo(() => calcularTotalComMargem(itens, margemEfetiva), [itens, margemEfetiva]);
+  const totalFinal = useMemo(() => calcularTotalComMargem(itens, margemEfetiva, ACRESCIMO_PADRAO), [itens, margemEfetiva]);
 
   async function handleUploadVistoria(e) {
     const file = e.target.files?.[0];
@@ -194,7 +194,7 @@ export default function NovoOrcamentoForm({ clientes, catalogo, tipoInicial, end
           </label>
           {avisoVistoria && <div className="text-sm text-marinho/75 mt-2 whitespace-pre-line">{avisoVistoria}</div>}
         </div>
-        <EditorItensOrcamento veCusto={veMargem} itens={itens} setItens={setItens} endereco={endereco} catalogo={catalogo} seguroFianca={seguroFianca} margem={margemEfetiva} />
+        <EditorItensOrcamento veCusto={veMargem} itens={itens} setItens={setItens} endereco={endereco} catalogo={catalogo} seguroFianca={seguroFianca} margem={margemEfetiva} acrescimo={ACRESCIMO_PADRAO} />
       </Secao>
 
       <Secao n={3} titulo="Condições e margem" dica="Validade, prazo, pagamento, garantia e a margem da FixIn.">
@@ -269,7 +269,7 @@ export default function NovoOrcamentoForm({ clientes, catalogo, tipoInicial, end
             </div>
             {veMargem && (
               <div className="hidden sm:block">
-                <div className="text-xs text-marinho/75">Custo base, margem {margemEfetiva}%</div>
+                <div className="text-xs text-marinho/75">Custo base, margem {margemEfetiva}% + {fmtBRL(ACRESCIMO_PADRAO)} de emissão</div>
                 <div className="text-sm font-semibold tabular-nums text-marinho/75">{fmtBRL(totalBase)}</div>
               </div>
             )}

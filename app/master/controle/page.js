@@ -16,7 +16,7 @@ export default async function ControlePage() {
 
   const { data: orcamentos } = await supabase
     .from('orcamentos')
-    .select('id, numero, endereco, status, numero_contrato, data_deposito, data_inicio, comissao_percentual, comissao_equipe_percentual, aprovado_em, aprovado_por_nome, margem_percentual, clientes(nome_empresa), prestadores(nome), orcamento_itens(mo, ma)')
+    .select('id, numero, endereco, status, numero_contrato, data_deposito, data_inicio, comissao_percentual, comissao_equipe_percentual, aprovado_em, aprovado_por_nome, margem_percentual, acrescimo, clientes(nome_empresa), prestadores(nome), orcamento_itens(mo, ma)')
     .order('criado_em', { ascending: false })
     .limit(2000);
 
@@ -26,7 +26,7 @@ export default async function ControlePage() {
   for (const a of auditoria || []) { if (!audPorOrc.has(a.alvo_id)) audPorOrc.set(a.alvo_id, []); audPorOrc.get(a.alvo_id).push(a); }
 
   const linhas = (orcamentos || []).map((o) => {
-    const total = calcularTotalComMargem(o.orcamento_itens, o.margem_percentual);
+    const total = calcularTotalComMargem(o.orcamento_itens, o.margem_percentual, o.acrescimo);
     const comissao = o.comissao_percentual != null ? Number(o.comissao_percentual) : 10;
     const valorImob = (total * comissao) / 100;
     const comissaoEquipe = o.comissao_equipe_percentual != null ? Number(o.comissao_equipe_percentual) : 10;

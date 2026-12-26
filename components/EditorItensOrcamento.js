@@ -48,7 +48,7 @@ const COLUNAS = 'md:grid-cols-[minmax(0,1.3fr)_minmax(0,2.4fr)_8.5rem_8.5rem_7.5
 const campo = 'w-full border border-linha-forte rounded-lg px-2.5 py-1.5 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-marinho/30 focus:border-marinho';
 
 // Itens do orçamento (tabela agrupada por ambiente) + ferramentas de IA logo abaixo, para quem é o dono.
-export default function EditorItensOrcamento({ itens, setItens, endereco = '', catalogo = [], seguroFianca = false, margem = 0, veCusto = true }) {
+export default function EditorItensOrcamento({ itens, setItens, endereco = '', catalogo = [], seguroFianca = false, margem = 0, acrescimo = 0, veCusto = true }) {
   const [marcas, setMarcas] = useState({});
   const [desfazer, setDesfazer] = useState(null);
   const [ocupado, setOcupado] = useState(null); // 'valores' | 'editar' | 'criar'
@@ -134,7 +134,7 @@ export default function EditorItensOrcamento({ itens, setItens, endereco = '', c
     if (!comando.trim()) return setMsg({ tipo: 'erro', texto: 'Escreva o que você quer mudar nos itens.' });
     setMsg(null);
     setOcupado('editar');
-    const { data, erro } = await chamarIA('/api/orcamentos/editar-ia', { itens, endereco, instrucao: comando, margem });
+    const { data, erro } = await chamarIA('/api/orcamentos/editar-ia', { itens, endereco, instrucao: comando, margem, acrescimo });
     setOcupado(null);
     if (erro) return setMsg({ tipo: 'erro', texto: erro });
     const c = data.contagem || {};

@@ -23,7 +23,7 @@ export default async function ClienteDetalhePage({ params }) {
     .select('*, orcamento_itens(mo, ma)')
     .eq('cliente_id', params.id)
     .order('criado_em', { ascending: false });
-  const orcamentos = (orcamentosRaw || []).map((o) => ({ ...o, total: calcularTotalComMargem(o.orcamento_itens, o.margem_percentual) }));
+  const orcamentos = (orcamentosRaw || []).map((o) => ({ ...o, total: calcularTotalComMargem(o.orcamento_itens, o.margem_percentual, o.acrescimo) }));
 
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">

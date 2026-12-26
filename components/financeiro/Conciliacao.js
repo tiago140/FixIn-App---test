@@ -4,8 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { fmtBRL, fmtDate, fmtDataHoraSP } from '@/lib/format';
 import { candidatos, varredura } from '@/lib/conciliacao';
-import { Conta } from '@/components/financeiro/Financeiro';
-import { Grupo, Linha, Vazio } from '@/components/Lista';
+import { Check, Equal, CircleQuestionMark, X } from 'lucide-react';
 
 const AVISO = { ligado: 'Ligado', parado: 'Parado pelo Asaas depois de falhas', desligado: 'Desligado' };
 const falta = (c) => Math.max(0, Number(c.valor) - Number(c.valor_pago || 0));
@@ -16,6 +15,7 @@ export default function Conciliacao({ estado, pendentes, recentes, contas, aCair
   const [ocupado, setOcupado] = useState('');
   const [msg, setMsg] = useState(null); // { texto, erro }
   const [aberto, setAberto] = useState(null);
+  const [todos, setTodos] = useState(false);
 
   async function enviar(chave, corpo, texto, url = '/api/asaas/conciliacao') {
     setOcupado(chave); setMsg(null);
@@ -41,76 +41,150 @@ export default function Conciliacao({ estado, pendentes, recentes, contas, aCair
 
   const sincronizar = () => enviar('sinc', { acao: 'sincronizar' }, (j) => (j.novos ? `${j.novos} movimento(s) novo(s): ${j.baixas} com baixa automática, ${j.conferir} para você ver.` : 'Tudo já estava conferido. Nada novo no extrato.'));
 
+  const partes = [['Já ligado a uma conta', soma(conciliados), 'var(--g-entra)'], ['Pronto para dar baixa', soma(confirmar), 'var(--g-entra2)'], ['Precisa de você', soma(conferir.filter((m) => Number(m.valor) > 0)), '#D99A1C']];
+  const entrou = partes.reduce((a, x) => a + x[1], 0);
+  const comPix = new Set(entradasPend.map((m) => m.lancamentos?.orcamento_id)); // já aparecem ligados ao Pix, nos quadros de cima
+  const semDinheiro = enviados.filter((c) => !c.movimento && !comPix.has(c.orcamento_id));
+  const compDe = (conta) => comprovantes.find((c) => conta?.orcamento_id && c.orcamento_id === conta.orcamento_id);
+  const dias = [...new Set([...conciliados, ...outros].map((m) => m.data))].sort().reverse();
+
   return (
-    <div>
-      <div className="grid lg:grid-cols-[300px_minmax(0,1fr)] gap-x-14 gap-y-8 items-start mb-10">
-        <Conta linhas={[{ nome: 'Já ligado a uma conta', nota: 'últimos 30 dias', valor: soma(conciliados) }, { nome: 'Esperando você', nota: `${entradasPend.length} recebimento(s)`, valor: soma(entradasPend) }]} total={{ nome: 'Entrou no Asaas', valor: soma(conciliados) + soma(entradasPend) }} />
-        <div>
-          <dl className="grid sm:grid-cols-3 gap-x-8 gap-y-5 text-sm text-marinho">
-            <div><dt className="text-marinho/75">Saldo no Asaas</dt><dd className="text-base font-semibold tabular-nums">{estado.saldo != null ? fmtBRL(estado.saldo) : 'Ainda não buscado'}</dd></div>
-            <div><dt className="text-marinho/75">Última conferência</dt><dd className="text-base font-semibold">{estado.ultima_em ? fmtDataHoraSP(estado.ultima_em) : 'Nunca'}</dd><dd className="text-xs text-marinho/75">repete sozinha a cada 3 horas</dd></div>
-            <div><dt className="text-marinho/75">Aviso na hora do pagamento</dt><dd className={`text-base font-semibold ${avisoRuim ? 'text-erro' : ''}`}>{AVISO[estado.aviso] || 'Ainda não verificado'}</dd></div>
-          </dl>
-          <div className="flex flex-wrap items-center gap-3 mt-6">
-            <button type="button" className="btn btn-primario" disabled={!!ocupado} onClick={sincronizar}>{ocupado === 'sinc' ? 'Conferindo…' : 'Conferir agora'}</button>
+    <div className="space-y-5 text-sm text-marinho">
+      <section className="painel p-5 sm:p-6" aria-label="Resumo da conciliação">
+        <div className="flex flex-wrap items-start gap-x-10 gap-y-4">
+          <div><p className="text-marinho/75">Entrou no Asaas em 30 dias</p><p className="text-3xl font-semibold tabular-nums whitespace-nowrap">{fmtBRL(entrou)}</p></div>
+          <div><p className="text-xs text-marinho/75">Saldo no Asaas</p><p className="text-lg font-semibold tabular-nums whitespace-nowrap">{estado.saldo != null ? fmtBRL(estado.saldo) : 'Falta buscar'}</p></div>
+          <div className="text-xs text-marinho/75 leading-relaxed">{estado.ultima_em ? <>Conferido em {fmtDataHoraSP(estado.ultima_em)}<br />Repete sozinho a cada 3 horas</> : 'Nunca conferido'}<br />Aviso na hora do pagamento: <b className={`font-semibold ${avisoRuim ? 'text-erro' : 'text-marinho'}`}>{AVISO[estado.aviso] || 'ainda não verificado'}</b></div>
+          <div className="flex flex-wrap gap-3 sm:ml-auto">
             {avisoRuim && <button type="button" className="btn btn-secundario" disabled={!!ocupado} onClick={() => enviar('aviso', {}, () => 'Aviso religado. Clique em Conferir agora para atualizar esta tela.', '/api/asaas/webhook')}>{ocupado === 'aviso' ? 'Ligando…' : 'Religar o aviso'}</button>}
+            <button type="button" className="btn btn-primario" disabled={!!ocupado} onClick={sincronizar}>{ocupado === 'sinc' ? 'Conferindo…' : 'Conferir agora'}</button>
           </div>
-          {msg && <p role={msg.erro ? 'alert' : 'status'} className={`mt-4 text-sm font-semibold ${msg.erro ? 'text-erro' : 'text-marinho'}`}>{msg.texto}</p>}
-          {estado.erro && <p className="mt-4 text-sm font-semibold text-erro">A última busca falhou: {estado.erro}</p>}
-          <p className="mt-5 text-xs text-marinho/75 max-w-xl">Só aparece aqui o que passou pela conta do Asaas. Pagamentos pela InfinitePay e depósitos em outro banco continuam com a conferência deles.</p>
         </div>
-      </div>
+        {entrou > 0 && <>
+          <div aria-hidden="true" className="flex gap-[3px] h-4 mt-6">{partes.filter((x) => x[1] > 0).map(([n, v, c]) => <div key={n} className="rounded-[5px] min-w-[6px]" style={{ flex: `${v} 0 0`, background: c }} />)}</div>
+          <ul className="flex flex-wrap gap-x-8 gap-y-2 mt-3 text-xs">{partes.map(([n, v, c]) => <li key={n} className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-[3px]" style={{ background: c }} /><b className="font-semibold tabular-nums">{fmtBRL(v)}</b><span className="text-marinho/75">{n}</span></li>)}</ul>
+        </>}
+        {msg && <p role={msg.erro ? 'alert' : 'status'} className={`mt-4 font-semibold ${msg.erro ? 'text-erro' : 'text-verde'}`}>{msg.texto}</p>}
+        {estado.erro && <p className="mt-4 font-semibold text-erro">A última busca falhou: {estado.erro}</p>}
+      </section>
 
-      <Grupo titulo="Cobrança encontrada, falta você confirmar" qtd={confirmar.length} total={soma(confirmar)}
-        acao={<button type="button" className="btn btn-primario !px-3 !py-1.5" disabled={!!ocupado} onClick={() => window.confirm(`Dar baixa em ${confirmar.length} recebimento(s), total de ${fmtBRL(soma(confirmar))}?`) && enviar('conf', { acao: 'confirmar' }, (j) => `${j.baixas} baixa(s) feita(s).${j.falhas ? ` ${j.falhas} foram para conferência.` : ''}`)}>{ocupado === 'conf' ? 'Dando baixa…' : 'Dar baixa em todos'}</button>}>
-        {confirmar.map((m) => <Movimento key={m.id} m={m} />)}
-      </Grupo>
+      {confirmar.length > 0 && <Quadro titulo="Pronto para dar baixa" qtd={confirmar.length}
+        acao={<button type="button" className="btn btn-primario" disabled={!!ocupado} onClick={() => window.confirm(`Dar baixa em ${confirmar.length} recebimento(s), total de ${fmtBRL(soma(confirmar))}?`) && enviar('conf', { acao: 'confirmar' }, (j) => `${j.baixas} baixa(s) feita(s).${j.falhas ? ` ${j.falhas} foram para conferência.` : ''}`)}>{ocupado === 'conf' ? 'Dando baixa…' : confirmar.length === 1 ? `Dar baixa de ${fmtBRL(soma(confirmar))}` : `Dar baixa nos ${confirmar.length}, ${fmtBRL(soma(confirmar))}`}</button>}>
+        {confirmar.map((m) => <Par key={m.id} m={m} conta={m.lancamentos} certo comp={compDe(m.lancamentos)} />)}
+      </Quadro>}
 
-      <Grupo titulo="Precisa da sua decisão" qtd={conferir.length} total={soma(conferir.filter((m) => Number(m.valor) > 0))}>
-        {conferir.map((m) => (
-          <Movimento key={m.id} m={m} motivo sugestao={sugestoes.get(m.id)?.[0]} acoes={<button type="button" aria-expanded={aberto === m.id} className="btn btn-secundario !px-3 !py-1.5" onClick={() => setAberto(aberto === m.id ? null : m.id)}>{aberto === m.id ? 'Fechar' : 'Resolver'}</button>}>
-            {aberto === m.id && <Resolver m={m} contas={contas} sugestoes={sugestoes.get(m.id) || []} ocupado={ocupado === m.id} enviar={(corpo, texto) => enviar(m.id, { id: m.id, ...corpo }, () => texto)} />}
-          </Movimento>
-        ))}
-      </Grupo>
+      {conferir.length > 0 && <Quadro titulo="Precisa de você" qtd={conferir.length}>
+        {conferir.map((m) => {
+          const s = sugestoes.get(m.id)?.[0];
+          return (
+            <Par key={m.id} m={m} conta={m.lancamentos || s?.conta} comp={compDe(m.lancamentos || s?.conta)} motivo={s ? `Parece ser esta conta: ${s.motivos.join(', ')}.` : m.motivo}
+              acoes={<button type="button" aria-expanded={aberto === m.id} className="btn btn-secundario" onClick={() => setAberto(aberto === m.id ? null : m.id)}>{aberto === m.id ? 'Fechar' : 'Resolver'}</button>}>
+              {aberto === m.id && <Resolver m={m} contas={contas} sugestoes={sugestoes.get(m.id) || []} ocupado={ocupado === m.id} enviar={(corpo, texto) => enviar(m.id, { id: m.id, ...corpo }, () => texto)} />}
+            </Par>
+          );
+        })}
+      </Quadro>}
 
-      <Grupo titulo="Orçamentos aprovados com comprovante, sem baixa" qtd={enviados.length}>
-        {enviados.map((c) => (
-          <Linha key={c.id} href={`/master/orcamentos/${c.orcamento_id}`} titulo={nomeConta(daConta.get(c.orcamento_id))} sub={daConta.get(c.orcamento_id).clientes?.nome_empresa}
-            quem={c.movimento ? <span className="font-semibold text-verde">Achei no Asaas, entrou em {fmtDate(c.movimento.data)}</span> : estado.ultima_em ? 'Não apareceu no Asaas' : 'Falta buscar o extrato'}
-            info={`Pago em ${fmtDate(c.data_pagamento)}`} valor={fmtBRL(c.valor)}
-            acoes={<a href={c.url} target="_blank" rel="noreferrer" className="btn btn-secundario !px-3 !py-1.5">Ver</a>} />
-        ))}
-      </Grupo>
+      {!estado.ultima_em && <p className="painel py-12 px-5 text-center text-marinho/75">Clique em Conferir agora para buscar o extrato pela primeira vez. Nenhuma baixa é feita nessa primeira busca sem você confirmar.</p>}
+      {estado.ultima_em && !pendentes.length && <p className="painel py-10 px-5 text-center"><b className="block text-base font-semibold text-verde">Tudo ligado</b><span className="text-marinho/75">Todo o dinheiro que entrou no Asaas tem uma conta no sistema.</span></p>}
 
-      {estado.ultima_em && !pendentes.length && <Vazio>Tudo conciliado. Nada esperando por você.</Vazio>}
-      {!estado.ultima_em && <Vazio>Clique em Conferir agora para buscar o extrato pela primeira vez. Nenhuma baixa é feita nessa primeira busca sem você confirmar.</Vazio>}
+      {semDinheiro.length > 0 && <Quadro titulo="Comprovante enviado, dinheiro não encontrado no Asaas" qtd={semDinheiro.length} total={soma(semDinheiro)} nota="Pode ter entrado pela InfinitePay ou por outro banco. Abra o comprovante e confira lá.">
+        {semDinheiro.slice(0, todos ? undefined : 5).map((c) => { const conta = daConta.get(c.orcamento_id); return (
+          <Encaixe key={c.id} estado="nao" acoes={<a href={c.url} target="_blank" rel="noreferrer" className="btn btn-secundario">Ver comprovante</a>}
+            esquerda={<Lado vazio>{estado.ultima_em ? 'Não apareceu no extrato' : 'Falta buscar o extrato'}</Lado>}
+            direita={<Lado href={`/master/orcamentos/${c.orcamento_id}`} titulo={nomeConta(conta)} sub={[conta.clientes?.nome_empresa, `cliente diz que pagou em ${fmtDate(c.data_pagamento)}`].filter(Boolean).join(', ')} valor={fmtBRL(c.valor)} nota={`falta ${fmtBRL(falta(conta))}`} />} />
+        ); })}
+        {semDinheiro.length > 5 && <li className="border-t border-linha"><button type="button" aria-expanded={todos} onClick={() => setTodos(!todos)} className="w-full py-3.5 font-semibold hover:bg-marinho/5">{todos ? 'Mostrar menos' : `Ver os outros ${semDinheiro.length - 5}`}</button></li>}
+      </Quadro>}
 
-      <Grupo titulo="Cartão aprovado, dinheiro ainda a cair" qtd={aCair.length} total={soma(aCair)}>
-        {aCair.map((c) => <Linha key={c.id} titulo={nomeConta(c.lancamentos)} quem={c.lancamentos?.clientes?.nome_empresa || ''} info={c.pago_em ? `Aprovado em ${fmtDate(c.pago_em)}` : ''} valor={fmtBRL(c.valor)} acoes={null} />)}
-      </Grupo>
-      <Grupo titulo="Conciliados nos últimos 30 dias" qtd={conciliados.length} total={soma(conciliados)}>
-        {conciliados.map((m) => <Movimento key={m.id} m={m} />)}
-      </Grupo>
-      {outros.length > 0 && (
-        <details>
-          <summary className="cursor-pointer text-sm text-marinho/75 mb-3">Tarifas, transferências e outros, {outros.length}</summary>
-          <Grupo titulo="Fora das obras" qtd={outros.length} total={soma(outros)}>{outros.map((m) => <Movimento key={m.id} m={m} />)}</Grupo>
-        </details>
-      )}
+      {aCair.length > 0 && <Quadro titulo="Cartão aprovado, dinheiro a caminho" qtd={aCair.length}>
+        {aCair.map((c) => <Encaixe key={c.id} estado="caminho" esquerda={<Lado vazio>Ainda não caiu no Asaas</Lado>} direita={<Lado titulo={nomeConta(c.lancamentos)} sub={[c.lancamentos?.clientes?.nome_empresa, c.pago_em && `aprovado em ${fmtDate(c.pago_em)}`].filter(Boolean).join(', ')} valor={fmtBRL(c.valor)} />} />)}
+      </Quadro>}
+
+      {dias.length > 0 && <section aria-label="Já resolvido">
+        <h2 className="text-base font-semibold mt-8 mb-3">Já resolvido, por dia</h2>
+        <div className="painel overflow-hidden">
+          {dias.map((d) => (
+            <div key={d} className="grid sm:grid-cols-[110px_minmax(0,1fr)] border-b border-linha last:border-0">
+              <p className="px-5 pt-3.5 sm:pb-3.5 font-semibold tabular-nums">{fmtDate(d)}</p>
+              <ul>{[...conciliados, ...outros].filter((m) => m.data === d).map((m) => (
+                <li key={m.id} className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 px-5 py-3.5">
+                  <span className="flex-1 min-w-[200px]"><b className="font-medium">{m.lancamentos ? nomeConta(m.lancamentos) : m.descricao || 'Movimento sem descrição'}</b><span className="block text-xs text-marinho/75">{m.situacao === 'neutro' ? 'Não é de obra' : [m.lancamentos?.clientes?.nome_empresa, m.resolvido_por === 'Conciliação automática' ? 'baixa automática' : `${m.somou ? 'baixa' : 'conferido'} por ${m.resolvido_por}`].filter(Boolean).join(', ')}</span></span>
+                  <b className={`font-semibold tabular-nums whitespace-nowrap ${m.situacao === 'neutro' ? 'text-marinho/75' : 'text-verde'}`}>{fmtBRL(m.valor)}</b>
+                </li>))}</ul>
+            </div>
+          ))}
+        </div>
+      </section>}
+      <p className="text-xs text-marinho/75">Só aparece aqui o que passou pela conta do Asaas. Pagamentos pela InfinitePay e depósitos em outro banco continuam com a conferência deles.</p>
     </div>
   );
 }
 
-const nomeConta = (c) => c?.descricao || 'Conta não encontrada';
+// "Orçamento ORC-0195 — Rua X, 336" vira "Rua X, 336, ORC-0195": o endereço é o que o dono reconhece primeiro.
+const nomeConta = (c) => String(c?.descricao || 'Conta não encontrada').replace(/^Orçamento\s+(\S+)\s+[—–]\s+(.+)$/, '$2, $1');
 
-function Movimento({ m, motivo, sugestao, acoes = null, children }) {
+function Quadro({ titulo, qtd, total, nota, acao, children }) {
   return (
-    <Linha titulo={m.lancamentos ? nomeConta(m.lancamentos) : m.descricao || 'Movimento sem descrição'} sub={m.lancamentos ? m.descricao : null}
-      quem={motivo ? <span className="text-marinho">{sugestao ? <><b className="font-semibold">Parece ser {nomeConta(sugestao.conta)}</b><span className="block text-xs">{sugestao.motivos.join(', ')}</span></> : m.motivo}</span> : <><span className="block">{m.lancamentos?.clientes?.nome_empresa || ''}</span>{m.situacao === 'conciliado' && <span className="block text-xs">{m.resolvido_por === 'Conciliação automática' ? 'Automático' : `Por ${m.resolvido_por}`}{m.somou ? ', baixa feita aqui' : ', já estava baixado'}</span>}</>}
-      info={fmtDate(m.data)} valor={<span className={Number(m.valor) < 0 ? 'text-marinho/75' : ''}>{fmtBRL(m.valor)}</span>} acoes={acoes}>
+    <section className="painel overflow-hidden" aria-label={titulo}>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 sm:px-6 py-4">
+        <div className="flex-1 min-w-[220px]"><h2 className="text-base font-semibold">{titulo} <span className="font-normal text-marinho/75">{qtd}</span></h2>{nota && <p className="text-xs text-marinho/75">{nota}</p>}</div>{total > 0 && <b className="text-base font-semibold tabular-nums">{fmtBRL(total)}</b>}{acao}
+      </div>
+      <div aria-hidden="true" className="hidden lg:grid grid-cols-[minmax(0,1fr)_64px_minmax(0,1.25fr)_170px] px-6 pb-2 text-xs text-marinho/75"><span>No Asaas</span><span /><span>No sistema</span><span /></div>
+      <ul>{children}</ul>
+    </section>
+  );
+}
+
+// Uma ponta do par: o dinheiro ou a conta. vazio = o espaço de quem está faltando.
+function Lado({ href, titulo, sub, valor, nota, vazio, children }) {
+  if (vazio) return <div className="h-full min-h-[64px] grid place-items-center rounded-xl border border-dashed border-linha-forte px-4 py-3 text-marinho/75">{children}</div>;
+  return (
+    <div className="h-full flex items-start justify-between gap-4 rounded-xl border border-linha px-4 py-3">
+      <span className="min-w-0">{href ? <a href={href} className="font-semibold break-words hover:underline">{titulo}</a> : <b className="font-semibold break-words">{titulo}</b>}{sub && <span className="block text-xs text-marinho/75 break-words">{sub}</span>}</span>
+      <span className="text-right whitespace-nowrap"><b className="text-base font-semibold tabular-nums">{valor}</b>{nota && <span className="block text-xs text-marinho/75 tabular-nums">{nota}</span>}</span>
+    </div>
+  );
+}
+
+const SINAL = { certo: [Equal, 'var(--g-entra)', 'solid', 'Combina'], duvida: [CircleQuestionMark, '#B7791F', 'dashed', 'Em dúvida'], nao: [X, 'var(--c-cinza)', 'dashed', 'Sem par'], caminho: [CircleQuestionMark, 'var(--c-azul)', 'dashed', 'A caminho'] };
+function Encaixe({ estado, esquerda, direita, acoes, children }) {
+  const [Icone, cor, traco, rotulo] = SINAL[estado];
+  return (
+    <li className="border-t border-linha px-5 sm:px-6 py-4">
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_64px_minmax(0,1.25fr)_170px] items-center">
+        {esquerda}
+        <span role="img" aria-label={rotulo} className="flex flex-col lg:flex-row items-center h-12 lg:h-auto lg:w-full">
+          <span className="flex-1 border-l-2 lg:border-l-0 lg:border-t-2" style={{ borderColor: cor, borderStyle: traco }} />
+          <span className="w-7 h-7 rounded-full grid place-items-center text-white shrink-0" style={{ background: cor }}><Icone size={16} strokeWidth={2.6} aria-hidden="true" /></span>
+          <span className="flex-1 border-l-2 lg:border-l-0 lg:border-t-2" style={{ borderColor: cor, borderStyle: traco }} />
+        </span>
+        {direita}
+        <span className="flex lg:justify-end mt-3 lg:mt-0">{acoes}</span>
+      </div>
       {children}
-    </Linha>
+    </li>
+  );
+}
+
+// O pagamento do extrato encaixado na conta, com o que bateu e o que não bateu.
+function Par({ m, conta, certo, comp, motivo, acoes, children }) {
+  const v = Number(m.valor), f = conta && falta(conta), igual = (a, b) => Math.abs(a - b) < 0.01;
+  const provas = !conta || v < 0 ? [] : [
+    (m.cobranca_id || m.pix_id) && [true, 'É a cobrança deste orçamento'],
+    igual(v, f) ? [true, 'Valor igual ao que falta'] : v < f ? [igual(v, Number(conta.valor) / 2), igual(v, Number(conta.valor) / 2) ? 'É a metade combinada' : `Ainda ficam faltando ${fmtBRL(f - v)}`] : [false, f > 0 ? `Passa ${fmtBRL(v - f)} do que falta` : 'A conta já está quitada'],
+    comp && (igual(Number(comp.valor), v) ? [true, 'Comprovante do cliente confere'] : [false, `O comprovante do cliente diz ${fmtBRL(comp.valor)}`]),
+  ].filter(Boolean);
+  return (
+    <Encaixe estado={certo ? 'certo' : conta ? 'duvida' : 'nao'} acoes={acoes}
+      esquerda={<Lado titulo={v < 0 ? 'Dinheiro devolvido' : String(m.descricao || '').match(/fatura nr\. \d+/)?.[0].replace('fatura nr.', 'Fatura') || m.descricao || 'Movimento sem descrição'} sub={fmtDate(m.data)} valor={fmtBRL(v)} />}
+      direita={conta ? <Lado href={conta.orcamento_id && `/master/orcamentos/${conta.orcamento_id}`} titulo={nomeConta(conta)} sub={conta.clientes?.nome_empresa} valor={fmtBRL(conta.valor)} nota={f > 0 ? `falta ${fmtBRL(f)}` : 'quitada'} /> : <Lado vazio>Nenhuma conta combina</Lado>}>
+      {(provas.length > 0 || motivo) && <ul className="flex flex-wrap gap-x-5 gap-y-1.5 mt-3 text-xs">
+        {motivo && !provas.some(([ok]) => !ok) && <li className="text-marinho">{motivo}</li>}
+        {provas.map(([ok, txt]) => <li key={txt} className={`flex items-center gap-1.5 ${ok ? 'text-verde' : 'text-amber-700'}`}>{ok ? <Check size={14} strokeWidth={2.6} aria-hidden="true" /> : <CircleQuestionMark size={14} aria-hidden="true" />}{txt}</li>)}
+      </ul>}
+      {children && <div className="mt-4">{children}</div>}
+    </Encaixe>
   );
 }
 

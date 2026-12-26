@@ -46,10 +46,10 @@ export default async function OrdemPage({ params }) {
     supabase.from('pagamentos_prestador').select('*').eq('os_id', os.id).order('data_pagamento', { ascending: true }),
     supabase.from('os_mensagens').select('*').eq('os_id', os.id).order('criado_em', { ascending: true }),
     supabase.from('clientes').select('id, nome_empresa').eq('ativo', true).order('nome_empresa'),
-    os.orcamento_id ? supabase.from('orcamentos').select('margem_percentual, orcamento_itens(mo, ma)').eq('id', os.orcamento_id).maybeSingle() : Promise.resolve({ data: null }),
+    os.orcamento_id ? supabase.from('orcamentos').select('margem_percentual, acrescimo, orcamento_itens(mo, ma)').eq('id', os.orcamento_id).maybeSingle() : Promise.resolve({ data: null }),
     os.orcamento_id ? supabase.from('ordens_servico').select('id', { count: 'exact', head: true }).eq('orcamento_id', os.orcamento_id).not('status', 'in', '(cancelada,recusada)') : Promise.resolve({ count: 0 }),
   ]);
-  const recebido = orc ? calcularTotalComMargem(orc.orcamento_itens || [], orc.margem_percentual) : null;
+  const recebido = orc ? calcularTotalComMargem(orc.orcamento_itens || [], orc.margem_percentual, orc.acrescimo) : null;
   const variasOrdens = (nOrd || 0) > 1;
   const editavelValores = itens.length > 0 && !['paga', 'cancelada', 'recusada'].includes(os.status);
   const pago = (pagamentos || []).filter((p) => (p.status || 'confirmado') === 'confirmado').reduce((s, p) => s + Number(p.valor), 0);

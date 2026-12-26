@@ -51,7 +51,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
   const [aviso, setAviso] = useState('');
 
   const totalBase = calcularTotalItens(itens);
-  const totalFinal = calcularTotalComMargem(itens, margem);
+  const totalFinal = calcularTotalComMargem(itens, margem, orcamento.acrescimo);
   const mostrarPagamentoPrestador = prestadorId && ['aprovado', 'em_execucao', 'finalizado'].includes(status);
 
   async function salvar(opcoes = {}) {
@@ -202,7 +202,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
       <label className="card p-4 flex items-center gap-2 text-sm font-semibold text-marinho cursor-pointer">
         <input type="checkbox" checked={seguroFianca} onChange={(e) => setSeguroFianca(e.target.checked)} className="w-4 h-4" /> Seguro fiança {orcamento.solicitado_por ? '(marcado pela imobiliária quando "Sim")' : ''}
       </label>
-      <EditorItensOrcamento veCusto={veMargem} itens={itens} setItens={setItens} endereco={orcamento.endereco} seguroFianca={seguroFianca} margem={Number(margem) || 0} />
+      <EditorItensOrcamento veCusto={veMargem} itens={itens} setItens={setItens} endereco={orcamento.endereco} seguroFianca={seguroFianca} margem={Number(margem) || 0} acrescimo={Number(orcamento.acrescimo) || 0} />
 
       <div className="card p-5 grid sm:grid-cols-2 gap-4">
         <div>
@@ -308,6 +308,12 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
             <span>Custo base (MO + MA)</span>
             <span className="font-mono">{fmtBRL(totalBase)}</span>
           </div>
+          {Number(orcamento.acrescimo) > 0 && (
+            <div className="mt-1 flex justify-between text-sm text-marinho/75">
+              <span>Emissão (IA, boleto e nota), já diluída no preço</span>
+              <span className="font-mono">{fmtBRL(orcamento.acrescimo)}</span>
+            </div>
+          )}
         </div>
         <div className="sm:col-span-2 flex justify-between text-lg font-semibold">
           <span>Total do orçamento</span>

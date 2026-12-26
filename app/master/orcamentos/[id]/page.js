@@ -63,7 +63,7 @@ export default async function OrcamentoDetalhePage({ params }) {
     ...c,
     url: urlArquivo('comprovantes-pagamento', c.arquivo_path),
   }));
-  const total = calcularTotalComMargem(itens, orcamento.margem_percentual);
+  const total = calcularTotalComMargem(itens, orcamento.margem_percentual, orcamento.acrescimo);
   const destino = await destinatariosDoOrcamento(supabase, params.id);
   const { data: ordensDoOrc } = await supabase.from('ordens_servico').select('id, numero, status, prestadores(nome), os_itens(mo, ma)').eq('orcamento_id', params.id).order('criado_em');
   const { data: acomp } = await supabase.from('acompanhamentos').select('id, etapa, percentual, iniciado_em, concluido_em').eq('orcamento_id', params.id).maybeSingle();
@@ -169,7 +169,7 @@ export default async function OrcamentoDetalhePage({ params }) {
           </Recolhivel>
         )}
         {profile.dono && ['aprovado', 'em_execucao', 'finalizado'].includes(orcamento.status) && (() => {
-          const v = valoresMoMa(itens, orcamento.margem_percentual);
+          const v = valoresMoMa(itens, orcamento.margem_percentual, orcamento.acrescimo);
           const f = (x) => x.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
           return (
             <div className="card p-4 flex flex-wrap items-center justify-between gap-3">

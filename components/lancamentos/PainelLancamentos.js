@@ -2,20 +2,27 @@
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { ChevronDown } from 'lucide-react';
-import { Conta, Colunas, Barras, ENTRA, SAI } from '@/components/financeiro/Financeiro';
+import { BellRing, SearchCheck, Banknote, ChevronDown } from 'lucide-react';
+import { Conta, Barras, ENTRA } from '@/components/financeiro/Financeiro';
+import CaixaPrevisto from '@/components/financeiro/CaixaPrevisto';
+import Agenda from '@/components/financeiro/Agenda';
 import { fmtBRL, fmtDate } from '@/lib/format';
 import { STATUS_LANC, CATEGORIAS_RECEBER, CATEGORIAS_PAGAR, emAberto, saldoAberto, vencido, somarDias } from '@/lib/lancamentos';
-import { agruparMovimento, porPrazo, maiores, FILAS } from '@/lib/movimento';
+import { agruparMovimento, porPrazo, maiores, preverCaixa, semCusto, FILAS } from '@/lib/movimento';
 
 const VERBO = { conferir: 'Conferir', liberar: 'Liberar', pagar: 'Pagar', cobrar: 'Cobrar' };
 const ABAS = [['resolver', 'Para resolver'], ['receber', 'A receber'], ['pagar', 'A pagar'], ['tudo', 'Tudo']];
+const SITUACAO = { conferir: ['Comprovante enviado', 'var(--c-ambar)'], liberar: ['Pronto para liberar', 'var(--c-azul)'], pagar: ['Pronto para pagar', 'var(--c-azul)'], cobrar: ['Cliente atrasado', 'var(--c-rosa)'], aguardar: ['No prazo', 'var(--c-cinza)'], concluido: ['Concluído', 'var(--c-verde)'], cancelado: ['Cancelado', 'var(--c-cinza)'] };
+const PASSOS = [['cobrar', BellRing, '--c-rosa', '--t-erro', (n) => `Cobrar ${n} ${n === 1 ? 'conta atrasada' : 'contas atrasadas'}`], ['conferir', SearchCheck, '--c-ambar', '--t-alerta', (n) => `Conferir ${n} ${n === 1 ? 'comprovante' : 'comprovantes'}`], ['pagar', Banknote, '--c-azul', '--t-sai', (n) => `Pagar ${n} ${n === 1 ? 'conta liberada' : 'contas liberadas'}`]];
+const passoDe = (i) => (i.passo === 'liberar' ? 'pagar' : i.passo);
 const campo = 'border border-linha-forte rounded px-3 py-2 bg-white text-sm w-full';
 
-export default function PainelLancamentos({ lancamentos, clientes, prestadores, comprovantes = [], cobrancas = [], negociados = [], extrato = [], extratoPendente = 0, asaasPronto = false, tikpagPronto = false, ambiente = 'sandbox', hoje, filaInicial = 'resolver' }) {
+export default function PainelLancamentos({ lancamentos, clientes, prestadores, comprovantes = [], cobrancas = [], negociados = [], extrato = [], extratoPendente = 0, jaEntrou, asaasPronto = false, tikpagPronto = false, ambiente = 'sandbox', saldo = null, hoje, filaInicial = 'resolver' }) {
   const router = useRouter();
   const [fila, setFila] = useState(filaInicial);
   const [sel, setSel] = useState(null); // a obra aberta na lista
+  const [foco, setFoco] = useState(null); // dentro de "Para resolver", só um dos passos
+  const [dia, setDia] = useState(null); // com um dia escolhido, a lista vira agenda
   const [busca, setBusca] = useState('');
   const [novo, setNovo] = useState(false);
   const [msg, setMsg] = useState('');
@@ -114,11 +121,14 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
   const q = busca.trim().toLowerCase();
   const achados = itens.filter((i) => !q || i.lancs.some((l) => `${l.descricao} ${l.categoria || ''} ${l.clientes?.nome_empresa || ''} ${l.prestadores?.nome || ''}`.toLowerCase().includes(q)));
   const gruposDe = (k) => FILAS[k](achados, hoje).filter(([, linhas]) => linhas.length);
-  const grupos = gruposDe(fila);
+  const grupos = gruposDe(fila).map(([nome, ls]) => [nome, fila === 'resolver' && foco ? ls.filter((x) => passoDe(x.item) === foco) : ls]).filter(([, ls]) => ls.length);
+  const caixa = useMemo(() => preverCaixa(lancamentos, saldo, hoje, jaEntrou), [lancamentos, saldo, hoje, jaEntrou]);
+  const faltaCusto = semCusto(itens);
+  const resolver = FILAS.resolver(itens).flatMap(([, ls]) => ls);
   const nomes = (ls, k) => [...new Set(ls.map((l) => l[k]?.nome_empresa || l[k]?.nome).filter(Boolean))].join(', ');
 
-  function trocarFila(k) {
-    setFila(k); setSel(null);
+  function trocarFila(k, passo = null) {
+    setFila(k); setFoco(passo); setDia(null); setSel(null);
     window.history.replaceState(null, '', k === 'resolver' ? '/master/financeiro' : `/master/financeiro?f=${k}`); // recarregar ou voltar mantém a lista
   }
 
@@ -331,57 +341,89 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
     );
   }
 
+  const obraAberta = sel && itens.find((i) => i.key === sel);
+
   return (
-    <div>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-3 mb-2">
-        <div role="group" aria-label="O que mostrar" className="flex sm:gap-1 overflow-x-auto -ml-2 sm:-ml-3">
-          {ABAS.map(([k, nome]) => (
-            <button key={k} type="button" aria-pressed={fila === k} onClick={() => trocarFila(k)} className={`rounded-lg px-2 sm:px-3 py-2 text-sm font-medium whitespace-nowrap ${fila === k ? 'bg-marinho/10 text-marinho' : 'text-marinho/75 hover:text-marinho'}`}>
-              {nome} <span className="tabular-nums font-normal">{gruposDe(k).reduce((a, [, ls]) => a + ls.length, 0)}</span>
-            </button>
-          ))}
+    <div className="space-y-5">
+      <div className="grid lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] gap-5">
+        <CaixaPrevisto caixa={caixa} saldo={saldo} hoje={hoje} onDia={(d) => { setDia(d); setSel(null); }} />
+        <section className="painel overflow-hidden flex flex-col" aria-label="Para resolver agora">
+          <div className="px-5 pt-5 pb-4"><h2 className="text-sm font-semibold text-marinho">Para resolver agora</h2><p className="text-xs text-marinho/75">Toque para ver as contas na lista</p></div>
+          {PASSOS.map(([k, Icone, cor, fundo, frase]) => {
+            const ls = resolver.filter((x) => passoDe(x.item) === k), on = !dia && fila === 'resolver' && foco === k;
+            return (
+              <button key={k} type="button" aria-pressed={on} disabled={!ls.length} onClick={() => trocarFila('resolver', on ? null : k)} className={`flex-1 min-h-[68px] flex items-center gap-3.5 border-t border-linha px-5 py-3 text-left text-marinho enabled:hover:bg-marinho/5 ${on ? 'bg-marinho/5' : ''}`}>
+                <span className="w-10 h-10 rounded-[10px] grid place-items-center shrink-0" style={{ background: `var(${ls.length ? fundo : '--t-entra'})`, color: `var(${ls.length ? cor : '--c-verde'})` }}><Icone size={20} aria-hidden="true" /></span>
+                <span className="flex-1 min-w-0 text-sm font-semibold">{ls.length ? frase(ls.length) : { cobrar: 'Ninguém para cobrar', conferir: 'Nenhum comprovante parado', pagar: 'Nada para pagar agora' }[k]}</span>
+                {ls.length > 0 && <span className="font-semibold tabular-nums whitespace-nowrap">{fmtBRL(ls.reduce((a, x) => a + x.valor, 0))}</span>}
+              </button>
+            );
+          })}
+          {extratoPendente > 0 && <Link href="/master/financeiro/conciliacao" className="border-t border-linha px-5 py-3.5 text-sm font-semibold text-marinho underline">{extratoPendente === 1 ? '1 movimento do Asaas espera' : `${extratoPendente} movimentos do Asaas esperam`} você na Conciliação</Link>}
+        </section>
+      </div>
+
+      <EmAberto itens={itens} lancamentos={lancamentos} hoje={hoje} />
+
+      {faltaCusto.length > 0 && <p className="rounded-xl px-5 py-3.5 text-sm text-marinho" style={{ background: 'var(--t-alerta)' }}><b className="font-semibold">{faltaCusto.length === 1 ? '1 obra a receber está' : `${faltaCusto.length} obras a receber estão`} sem o custo do prestador.</b> O caixa e a sobra aparecem maiores do que são. Abra a obra e use “Atribuir prestador”.</p>}
+
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-2">
+        <h2 className="text-base font-semibold text-marinho">Contas</h2>
+        <div role="group" aria-label="Ver como" className="painel !rounded-xl flex gap-1 p-1">
+          {[['Lista', !dia, () => { setDia(null); setSel(null); }], ['Agenda', !!dia, () => { if (!dia) { setDia(lancamentos.some((l) => vencido(l, hoje)) ? 'atrasados' : hoje); setSel(null); } }]].map(([n, on, ir]) => <button key={n} type="button" aria-pressed={on} onClick={ir} className={`rounded-lg px-4 py-1.5 text-sm font-semibold ${on ? 'bg-marinho text-white' : 'text-marinho/75 hover:text-marinho'}`}>{n}</button>)}
         </div>
         <div className="flex flex-1 flex-wrap justify-end gap-3">
-          <input type="search" aria-label="Buscar" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Obra, imobiliária ou prestador" className="flex-1 min-w-[180px] max-w-xs border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm text-marinho" />
+          {!dia && <input type="search" aria-label="Buscar" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Obra, imobiliária ou prestador" className="flex-1 min-w-[180px] max-w-xs border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm text-marinho" />}
           <button type="button" aria-expanded={novo} onClick={() => setNovo(!novo)} className="btn btn-secundario">{novo ? 'Fechar' : 'Novo lançamento'}</button>
         </div>
       </div>
 
       {novo && <NovoLancamento tipoInicial={fila === 'pagar' ? 'pagar' : 'receber'} clientes={clientes} prestadores={prestadores} hoje={hoje} onFeito={() => { setNovo(false); router.refresh(); }} />}
 
-      {extratoPendente > 0 && <p className="mt-5 text-sm text-marinho"><Link href="/master/financeiro/conciliacao" className="font-semibold underline">{extratoPendente === 1 ? '1 movimento do Asaas espera' : `${extratoPendente} movimentos do Asaas esperam`} você na Conciliação</Link></p>}
-
-      <Resumo fila={fila} itens={itens} lancamentos={lancamentos} hoje={hoje} />
-
-      {grupos.length === 0 && <p className="py-14 text-center text-sm text-marinho/75">{q ? `Nada encontrado para “${busca.trim()}”.` : fila === 'resolver' ? 'Tudo em dia. Nada esperando por você.' : 'Nada em aberto aqui.'}</p>}
-      {grupos.map(([titulo, linhas]) => (
-        <section key={titulo} aria-label={titulo} className="mt-7">
-          <div className="flex items-baseline justify-between gap-4 border-b border-marinho pb-2">
-            <h2 className="text-sm font-semibold text-marinho">{titulo} <span className="font-normal text-marinho/75">{linhas.length}</span></h2>
-            <span className="text-sm font-semibold tabular-nums text-marinho">{fmtBRL(linhas.reduce((a, x) => a + x.valor, 0))}</span>
+      {dia ? (<>
+        <Agenda lancamentos={lancamentos} caixa={caixa} hoje={hoje} dia={dia} setDia={(d) => { setDia(d); setSel(null); }} aberta={sel} abrir={(k) => { setSel(sel === k ? null : k); setMsg(''); }} tituloDe={(l) => itens.find((i) => i.key === (l.orcamento_id || l.id))?.titulo || l.descricao} />
+        {obraAberta && <section className="painel px-5 pt-4" aria-label={obraAberta.titulo}><h3 className="text-base font-semibold text-marinho mb-3">{obraAberta.titulo} {obraAberta.numero && <span className="text-sm font-normal text-marinho/75">{obraAberta.numero}</span>}</h3>{detalhe(obraAberta)}</section>}
+      </>) : (
+        <section className="painel overflow-hidden" aria-label="Lista de contas">
+          <div role="group" aria-label="O que mostrar" className="flex gap-1 overflow-x-auto px-3 py-3">
+            {ABAS.map(([k, nome]) => (
+              <button key={k} type="button" aria-pressed={fila === k} onClick={() => trocarFila(k)} className={`rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap ${fila === k ? 'bg-marinho text-white' : 'text-marinho/75 hover:text-marinho'}`}>
+                {nome} <span className="tabular-nums font-normal">{gruposDe(k).reduce((a, [, ls]) => a + ls.length, 0)}</span>
+              </button>
+            ))}
           </div>
-          <ul>
-            {linhas.map(({ item: i, valor, vence }) => {
-              const aberta = sel === i.key;
-              const quem = (fila === 'pagar' || ['liberar', 'pagar'].includes(i.passo)) && nomes(i.pags, 'prestadores') ? nomes(i.pags, 'prestadores') : nomes(i.lancs, 'clientes') || i.lancs[0].categoria;
-              const verbo = fila === 'resolver' && VERBO[i.passo];
-              return (
-                <li key={i.key} className="border-b border-linha">
-                  <button type="button" aria-expanded={aberta} onClick={() => { setSel(aberta ? null : i.key); setMsg(''); }}
-                    className="-mx-3 w-[calc(100%+1.5rem)] text-left grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_110px_120px_104px] gap-x-4 gap-y-0.5 items-center rounded-lg px-3 py-3 text-sm text-marinho hover:bg-marinho/5">
-                    <span className="min-w-0"><span className="block font-medium break-words">{i.titulo}</span>{i.numero && <span className="block text-xs text-marinho/75">{i.numero}</span>}</span>
-                    <span className="md:order-none order-3 min-w-0 text-xs md:text-sm text-marinho/75 md:text-marinho truncate">{quem}</span>
-                    <span className={`md:order-none order-4 text-right md:text-left text-xs md:text-sm tabular-nums ${vence && vence < hoje ? 'text-erro font-semibold' : 'text-marinho/75'}`}>{fmtDate(vence)}</span>
-                    <span className="md:order-none order-2 text-right tabular-nums font-semibold whitespace-nowrap">{fmtBRL(valor)}</span>
-                    <span className="hidden md:flex items-center justify-end gap-1.5 font-medium">{verbo || 'Ver'}<ChevronDown size={16} aria-hidden="true" className={aberta ? 'rotate-180' : ''} /></span>
-                  </button>
-                  {aberta && detalhe(i)}
-                </li>
-              );
-            })}
-          </ul>
+          {grupos.length === 0 && <p className="border-t border-linha py-14 text-center text-sm text-marinho/75">{q ? `Nada encontrado para “${busca.trim()}”.` : fila === 'resolver' ? 'Tudo em dia. Nada esperando por você.' : 'Nada em aberto aqui.'}</p>}
+          {grupos.map(([titulo, linhas]) => (
+            <div key={titulo}>
+              <div className="flex items-baseline justify-between gap-4 border-y border-linha px-5 py-2.5" style={{ background: 'var(--paper)' }}>
+                <h3 className="text-sm font-semibold text-marinho">{titulo} <span className="font-normal text-marinho/75">{linhas.length}</span></h3>
+                <span className="text-sm font-semibold tabular-nums text-marinho">{fmtBRL(linhas.reduce((a, x) => a + x.valor, 0))}</span>
+              </div>
+              <ul>
+                {linhas.map(({ item: i, valor, vence }) => {
+                  const aberta = sel === i.key;
+                  const quem = (fila === 'pagar' || ['liberar', 'pagar'].includes(i.passo)) && nomes(i.pags, 'prestadores') ? nomes(i.pags, 'prestadores') : nomes(i.lancs, 'clientes') || i.lancs[0].categoria;
+                  const [sit, cor] = SITUACAO[i.passo];
+                  return (
+                    <li key={i.key} className="border-b border-linha last:border-0">
+                      <button type="button" aria-expanded={aberta} onClick={() => { setSel(aberta ? null : i.key); setMsg(''); }}
+                        className={`w-full text-left grid grid-cols-[minmax(0,1fr)_auto] lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_96px_minmax(0,1fr)_112px_92px] gap-x-4 gap-y-1 items-center px-5 py-3 text-sm text-marinho hover:bg-marinho/5 ${aberta ? 'bg-marinho/5' : ''}`}>
+                        <span className="min-w-0"><span className="block font-semibold break-words">{i.titulo}</span>{i.numero && <span className="block text-xs text-marinho/75">{i.numero}</span>}</span>
+                        <span className="lg:order-none order-3 min-w-0 text-xs lg:text-sm text-marinho/75 lg:text-marinho truncate">{quem}</span>
+                        <span className={`lg:order-none order-4 text-right lg:text-left text-xs lg:text-sm tabular-nums ${vence && vence < hoje && i.passo !== 'concluido' ? 'text-erro font-semibold' : 'text-marinho/75'}`}>{fmtDate(vence)}</span>
+                        <span className="lg:order-none order-5 col-span-2 lg:col-span-1 min-w-0 flex items-center gap-2 text-xs lg:text-sm" style={{ color: cor }}><span className="w-2 h-2 rounded-full shrink-0" style={{ background: 'currentColor' }} />{sit}</span>
+                        <span className="lg:order-none order-2 text-right tabular-nums font-semibold whitespace-nowrap">{fmtBRL(valor)}</span>
+                        <span className="hidden lg:flex items-center justify-end gap-1.5 font-medium">{(fila === 'resolver' && VERBO[i.passo]) || 'Ver'}<ChevronDown size={16} aria-hidden="true" className={aberta ? 'rotate-180' : ''} /></span>
+                      </button>
+                      {aberta && <div className="px-5 pt-2">{detalhe(i)}</div>}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
         </section>
-      ))}
+      )}
 
       {asaasPronto && (
         <details className="mt-10 text-sm">
@@ -397,47 +439,30 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
   );
 }
 
-// Os gráficos acompanham a aba: tudo, só o que entra ou só o que sai.
-function Resumo({ fila, itens, lancamentos, hoje }) {
-  const tipo = fila === 'receber' || fila === 'pagar' ? fila : null;
-  const prazos = porPrazo(tipo ? lancamentos.filter((l) => l.tipo === tipo) : lancamentos, hoje);
-  const soma = (k, vencida) => prazos.reduce((a, f) => a + (vencida == null || f.vencida === vencida ? f[k] : 0), 0);
-  const entra = soma('entra'), sai = soma('sai');
-  if (!entra && !sai) return null;
-  const jaVenceu = (k) => (soma(k, true) > 0 ? `${fmtBRL(soma(k, true))} já venceram` : 'nada vencido');
-  const liberado = itens.reduce((a, i) => a + (['liberar', 'pagar'].includes(i.passo) ? i.faltaPagar : 0), 0);
-  const top = maiores(itens, tipo || 'receber', hoje).map((x) => {
-    const obra = tipo === 'pagar' && itens.find((i) => i.key === x.chave);
-    const prazo = x.vencido <= 0 ? 'Nada vencido' : x.vencido >= x.valor ? 'Tudo vencido' : `${fmtBRL(x.vencido)} vencidos`;
-    if (!obra || !obra.recs.length) return { ...x, erro: x.vencido > 0, nota: prazo };
-    return { ...x, erro: false, nota: obra.faltaReceber > 0 ? `Falta o cliente pagar ${fmtBRL(obra.faltaReceber)}` : 'O cliente já pagou' };
-  });
-  // Com tudo no mesmo prazo, o gráfico de vencimento seria uma barra só: quem conta a história são as maiores contas.
-  const espalhado = prazos.filter((f) => f.qtd).length > 1;
-  const lista = top.length > 0 && (
-    <div>
-      <h2 className="text-sm font-semibold text-marinho mb-3">{tipo !== 'pagar' ? 'Quem mais deve' : espalhado ? 'Maiores contas a pagar' : 'O que falta para pagar cada conta'}</h2>
-      <Barras cor={(tipo === 'pagar' ? SAI : ENTRA).cor} itens={top} />
-    </div>
-  );
-
+// Tudo que falta receber e pagar, dividido por prazo, e quem mais deve.
+const PRAZOS = [['atrasado há mais de 60 dias', [0, 1], '--g-erro', '--g-erro'], ['atrasado até 60 dias', [2, 3], '--g-erro2', '--g-erro2'], ['próximos 7 dias', [4], '--g-entra', '--g-sai'], ['depois', [5, 6], '--g-entra2', '--g-sai2']];
+function EmAberto({ itens, lancamentos, hoje }) {
+  const prazos = porPrazo(lancamentos, hoje), tot = (k) => prazos.reduce((a, f) => a + f[k], 0);
+  const maior = Math.max(tot('entra'), tot('sai'));
+  if (!maior) return null;
+  const top = maiores(itens, 'receber', hoje, 4).map((x) => ({ ...x, erro: x.vencido > 0, nota: x.vencido <= 0 ? 'Nada vencido' : x.vencido >= x.valor ? 'Tudo vencido' : `${fmtBRL(x.vencido)} vencidos` }));
   return (
-    <section aria-label="Resumo" className="grid lg:grid-cols-[300px_minmax(0,1fr)] gap-x-14 gap-y-9 items-start mt-6 mb-10">
-      <div className="min-w-0 space-y-9">
-        {tipo === 'pagar'
-          ? <Conta linhas={[{ nome: 'Pode pagar agora', valor: liberado }, { nome: 'Ainda não', nota: 'esperando o cliente ou a data', valor: sai - liberado }]} total={{ nome: 'Total a pagar', valor: sai }} />
-          : tipo === 'receber'
-            ? <Conta linhas={[{ nome: 'Já venceu', valor: soma('entra', true) }, { nome: 'Ainda vai vencer', valor: soma('entra', false) }]} total={{ nome: 'Falta receber', valor: entra }} />
-            : <Conta linhas={[{ nome: 'A receber', nota: jaVenceu('entra'), valor: entra }, { nome: 'A pagar', nota: jaVenceu('sai'), valor: -sai }]} total={{ nome: entra >= sai ? 'Sobra' : 'Falta', nota: 'quando tudo for quitado', valor: entra - sai }} />}
-        {espalhado && lista}
-      </div>
-      {!espalhado ? lista : <div className="min-w-0">
-        <h2 className="text-sm font-semibold text-marinho mb-5">{tipo === 'pagar' ? 'Quando vence o que você paga' : tipo === 'receber' ? 'Quando vence o que você recebe' : 'O que está em aberto, por vencimento'}</h2>
-        <Colunas altura={300} series={tipo === 'pagar' ? [SAI] : tipo === 'receber' ? [ENTRA] : [ENTRA, SAI]}
-          grupos={prazos.map((f) => ({ ...f, nota: f.qtd ? `${f.qtd} ${f.qtd === 1 ? 'conta' : 'contas'}` : '' }))}
-          faixas={[{ nome: 'Já venceu há', tamanho: 4, erro: true }, { nome: 'Vai vencer', tamanho: 3 }]} />
-      </div>}
-    </section>
+    <div className="grid lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] gap-5">
+      <section className="painel p-5 sm:p-6 space-y-7">
+        <h2 className="text-sm font-semibold text-marinho">Tudo que está em aberto</h2>
+        {[['A receber', 'entra', 2], ['A pagar', 'sai', 3]].map(([nome, k, cor]) => {
+          const partes = PRAZOS.map((p) => ({ nome: p[0], cor: p[cor], valor: p[1].reduce((a, n) => a + prazos[n][k], 0) })).filter((x) => x.valor > 0);
+          return (
+            <div key={k} className="text-sm text-marinho">
+              <div className="flex items-baseline justify-between gap-4 mb-2"><span>{nome}</span><b className="text-lg font-semibold tabular-nums">{fmtBRL(tot(k))}</b></div>
+              <div aria-hidden="true" className="flex gap-[3px] h-6" style={{ width: `${Math.max(2, tot(k) / maior * 100)}%` }}>{partes.map((x) => <div key={x.nome} className="rounded-[5px] min-w-[4px]" style={{ flex: `${x.valor} 0 0`, background: `var(${x.cor})` }} />)}</div>
+              <ul className="flex flex-wrap gap-x-7 gap-y-2 mt-3 text-xs">{partes.length ? partes.map((x) => <li key={x.nome} className="flex items-baseline gap-2"><span className="w-2.5 h-2.5 rounded-[3px] shrink-0 self-center" style={{ background: `var(${x.cor})` }} /><b className="font-semibold tabular-nums">{fmtBRL(x.valor)}</b><span className="text-marinho/75">{x.nome}</span></li>) : <li className="text-marinho/75">Nada em aberto</li>}</ul>
+            </div>
+          );
+        })}
+      </section>
+      {top.length > 0 && <section className="painel p-5 sm:p-6"><h2 className="text-sm font-semibold text-marinho mb-4">Quem mais deve</h2><Barras cor={ENTRA.cor} itens={top} /></section>}
+    </div>
   );
 }
 

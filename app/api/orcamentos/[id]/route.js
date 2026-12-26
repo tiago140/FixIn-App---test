@@ -25,7 +25,7 @@ export async function DELETE(req, { params }) {
 
   const { data: orc } = await supabase
     .from('orcamentos')
-    .select('numero, endereco, status, valor_pago, margem_percentual, clientes(nome_empresa), orcamento_itens(mo, ma)')
+    .select('numero, endereco, status, valor_pago, margem_percentual, acrescimo, clientes(nome_empresa), orcamento_itens(mo, ma)')
     .eq('id', id)
     .single();
   if (!orc) return NextResponse.json({ error: 'orçamento não encontrado' }, { status: 404 });
@@ -45,7 +45,7 @@ export async function DELETE(req, { params }) {
   if (!count) return NextResponse.json({ error: 'não foi possível excluir (sem permissão ou já excluído)' }, { status: 400 });
 
   // Guarda uma "foto" do que foi apagado, já que depois não dá mais para consultar.
-  const total = calcularTotalComMargem(orc.orcamento_itens, orc.margem_percentual);
+  const total = calcularTotalComMargem(orc.orcamento_itens, orc.margem_percentual, orc.acrescimo);
   await registrarAuditoria(
     supabase, user, profile, 'Excluiu orçamento',
     `${orc.numero} · ${orc.clientes?.nome_empresa || '—'} · ${orc.endereco} · ${STATUS_LABEL[orc.status] || orc.status} · total ${fmtBRL(total)} · pago ${fmtBRL(orc.valor_pago || 0)}`,

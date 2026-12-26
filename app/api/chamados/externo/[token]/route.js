@@ -19,12 +19,12 @@ export async function GET(req, { params }) {
 
   let orcamento = null;
   if (ch.orcamento_id) {
-    const { data: o } = await admin.from('orcamentos').select('numero, status, margem_percentual, validade_dias, forma_pagamento, orcamento_itens(ambiente, servico, descricao, mo, ma)').eq('id', ch.orcamento_id).maybeSingle();
+    const { data: o } = await admin.from('orcamentos').select('numero, status, margem_percentual, acrescimo, validade_dias, forma_pagamento, orcamento_itens(ambiente, servico, descricao, mo, ma)').eq('id', ch.orcamento_id).maybeSingle();
     if (o && ['enviado', 'aprovado', 'em_execucao', 'finalizado', 'rejeitado'].includes(o.status)) {
       const itens = (o.orcamento_itens || []).map((it) => ({ ambiente: it.ambiente, servico: it.servico, descricao: it.descricao }));
       orcamento = {
         numero: o.numero, status: o.status, validade_dias: o.validade_dias, forma_pagamento: o.forma_pagamento, itens,
-        total: calcularTotalComMargem(o.orcamento_itens, o.margem_percentual), // o cliente vê o preço cheio, nunca margem/custo
+        total: calcularTotalComMargem(o.orcamento_itens, o.margem_percentual, o.acrescimo), // o cliente vê o preço cheio, nunca margem/custo
         pode_responder: o.status === 'enviado' && !ch.aprovado_externo_em,
       };
     }

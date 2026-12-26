@@ -42,12 +42,12 @@ export async function POST(req) {
         if (reg.nota_fiscal?.id && !['ERROR', 'CANCELED', 'ERRO'].includes(reg.nota_fiscal.status)) return NextResponse.json({ error: 'Esta nota já foi pedida ao Asaas.' }, { status: 400 });
       } else {
         if (!UUID.test(String(b.orcamento_id || ''))) return NextResponse.json({ error: 'Escolha o orçamento.' }, { status: 400 });
-        const { data: o } = await admin.from('orcamentos').select('id, numero, endereco, cliente_id, margem_percentual, orcamento_itens(mo, ma)').eq('id', b.orcamento_id).maybeSingle();
+        const { data: o } = await admin.from('orcamentos').select('id, numero, endereco, cliente_id, margem_percentual, acrescimo, orcamento_itens(mo, ma)').eq('id', b.orcamento_id).maybeSingle();
         if (!o) return NextResponse.json({ error: 'Orçamento não encontrado.' }, { status: 404 });
         // já existe nota válida para este orçamento? evita emitir duas vezes sem querer
         const { data: ja } = await admin.from('notas_fiscais').select('id, nota_fiscal').eq('orcamento_id', o.id);
         if ((ja || []).some((x) => !['ERROR', 'ERRO', 'CANCELED'].includes(x.nota_fiscal?.status || 'ERRO') && x.nota_fiscal?.id) && b.confirmar_outra !== true) return NextResponse.json({ error: 'Este orçamento já tem uma nota fiscal. Cancele a anterior ou confirme que é outra nota.', ja_tem: true }, { status: 409 });
-        const { mo, ma } = valoresMoMa(o.orcamento_itens, o.margem_percentual);
+        const { mo, ma } = valoresMoMa(o.orcamento_itens, o.margem_percentual, o.acrescimo);
         // valor: o da mão de obra (padrão). O dono pode ajustar para menos (ex.: nota parcial), nunca acima da mão de obra.
         let valor = mo;
         if (b.valor != null && b.valor !== '') { valor = Math.round(Number(String(b.valor).replace(',', '.')) * 100) / 100; }

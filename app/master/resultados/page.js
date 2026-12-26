@@ -23,7 +23,7 @@ export default async function ResultadosPage() {
   const todos = orcamentos || [];
   const comTotal = todos.map((o) => ({
     ...o,
-    total: calcularTotalComMargem(o.orcamento_itens, o.margem_percentual),
+    total: calcularTotalComMargem(o.orcamento_itens, o.margem_percentual, o.acrescimo),
     base: calcularTotalItens(o.orcamento_itens),
   }));
   const aprovados = comTotal.filter((o) => ['aprovado', 'em_execucao', 'finalizado'].includes(o.status));

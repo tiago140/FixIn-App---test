@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { arredondarParaCima, calcularTotalComMargem, calcularProximoStatusAutomatico } from '../lib/format.js';
+import { arredondarParaCima, calcularTotalComMargem, precosFinais, calcularProximoStatusAutomatico } from '../lib/format.js';
 import { organizarSeguroFianca, categoriaSeguroFianca, GRUPOS_SEGURO_FIANCA } from '../lib/seguroFianca.js';
 import { veValores, rotuloPerfil } from '../lib/permissoes.js';
 import { validarSenhaForte, gerarSenha } from '../lib/senha.js';
@@ -66,4 +66,13 @@ test('senha: rejeita curta, sem número, comum; aceita boa; gerada passa na regr
 
 test('total dos itens da OS ignora lixo', () => {
   assert.equal(totalItensOS([{ mo: '10', ma: 5 }, { mo: null }, {}]), 15);
+});
+
+test('acréscimo de emissão entra uma vez só, sem margem em cima, e a soma das linhas bate com o total', () => {
+  const itens = [{ mo: 0, ma: 40 }, { mo: 100, ma: 50 }];
+  assert.equal(calcularTotalComMargem(itens, 20, 10), calcularTotalComMargem(itens, 20) + 10);
+  assert.deepEqual(precosFinais(itens, 20, 10), [{ mo: 0, ma: 48 }, { mo: 130, ma: 60 }]);
+  assert.deepEqual(precosFinais([{ mo: 0, ma: 40 }], 0, 10), [{ mo: 0, ma: 50 }]);
+  assert.equal(calcularTotalComMargem([{ mo: 0, ma: 0 }], 20, 10), 0); // sem preço continua zero
+  assert.equal(calcularTotalComMargem(itens, 20, undefined), calcularTotalComMargem(itens, 20)); // orçamentos antigos não mudam
 });

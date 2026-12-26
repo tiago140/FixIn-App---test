@@ -62,7 +62,7 @@ export default async function MasterDashboard({ searchParams }) {
   const agora = new Date();
 
   const lista = (orcamentos || []).map((o) => {
-    const total = calcularTotalComMargem(o.orcamento_itens, o.margem_percentual);
+    const total = calcularTotalComMargem(o.orcamento_itens, o.margem_percentual, o.acrescimo);
     const acomp = acPor.get(o.id) || null;
     const lt = montarLinhaDoTempo({ orcamento: o, auditoria: audPor.get(o.id) || [], ordens: osPor.get(o.id) || [], acomp, eventosEtapa: acomp ? evPor.get(acomp.id) || [] : [], lancamento: lancPor.get(o.id) || null }, agora);
     const ult = lt.marcos[lt.marcos.length - 1];

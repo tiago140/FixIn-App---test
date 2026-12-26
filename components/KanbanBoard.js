@@ -66,7 +66,7 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
   const nEncerrados = visiveis.filter((o) => ['finalizado', 'rejeitado'].includes(o.status)).length;
   const mostrarEncerrados = verEncerrados || termos.length > 0 || filtro !== 'todos' || !!periodo || !!quem;
 
-  const totalDe = (o) => (o.total != null ? Number(o.total) : o.orcamento_itens ? calcularTotalComMargem(o.orcamento_itens, o.margem_percentual) : Infinity);
+  const totalDe = (o) => (o.total != null ? Number(o.total) : o.orcamento_itens ? calcularTotalComMargem(o.orcamento_itens, o.margem_percentual, o.acrescimo) : Infinity);
   const qtdItensDe = (o) => (o.orcamento_itens ? o.orcamento_itens.length : Number(o.qtd_itens) || 0);
   const especiaisDe = (o) => (o.orcamento_itens ? resumoEspeciais(o.orcamento_itens).total : 0);
   const tempoAprov = (o) => (o.aprovado_em ? new Date(o.aprovado_em).getTime() : Infinity);
@@ -177,7 +177,7 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
               {doStatus.map((o, posicao) => {
                 const idxAtual = KANBAN_COLS.indexOf(status);
                 // Dono: calcula pelos itens. Imobiliária: o banco já entrega o total (ou nulo, para o operacional).
-                const total = o.total != null ? Number(o.total) : o.orcamento_itens ? calcularTotalComMargem(o.orcamento_itens, o.margem_percentual) : null;
+                const total = o.total != null ? Number(o.total) : o.orcamento_itens ? calcularTotalComMargem(o.orcamento_itens, o.margem_percentual, o.acrescimo) : null;
                 return (
                   <div
                     key={o.id}

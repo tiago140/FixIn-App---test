@@ -27,9 +27,10 @@ export default async function ContasSecao({ supabase, filaInicial }) {
   } catch (e) {}
 
   // Pagamentos já conferidos no extrato do Asaas e os que ainda esperam o dono.
-  const [{ data: extrato }, { count: extratoPendente }] = await Promise.all([
+  const [{ data: extrato }, { data: pendentes }, { data: asaas }] = await Promise.all([
     supabase.from('asaas_extrato').select('id, lancamento_id, data, valor').eq('situacao', 'conciliado').not('lancamento_id', 'is', null),
-    supabase.from('asaas_extrato').select('id', { count: 'exact', head: true }).in('situacao', ['confirmar', 'conferir']),
+    supabase.from('asaas_extrato').select('id, lancamento_id, valor').in('situacao', ['confirmar', 'conferir']),
+    supabase.from('asaas_conciliacao').select('saldo').eq('id', 1).maybeSingle(),
   ]);
 
   let negociados = [];
@@ -50,10 +51,12 @@ export default async function ContasSecao({ supabase, filaInicial }) {
         cobrancas={cobrancas}
         negociados={negociados}
         extrato={extrato || []}
-        extratoPendente={extratoPendente || 0}
+        extratoPendente={(pendentes || []).length}
+        jaEntrou={Object.fromEntries((pendentes || []).filter((m) => m.lancamento_id && Number(m.valor) > 0).map((m) => [m.lancamento_id, Number(m.valor)]))}
         asaasPronto={asaasPronto}
         tikpagPronto={tikpagConfigurado()}
         ambiente={process.env.ASAAS_AMBIENTE === 'producao' ? 'producao' : 'sandbox'}
+        saldo={asaas?.saldo ?? null}
         hoje={hojeSP()}
         filaInicial={filaInicial}
       />

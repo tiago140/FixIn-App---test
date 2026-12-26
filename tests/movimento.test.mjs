@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { agruparMovimento, porPrazo, maiores, FILAS } from '../lib/movimento.js';
+import { agruparMovimento, porPrazo, maiores, FILAS, preverCaixa } from '../lib/movimento.js';
+import { somarDias } from '../lib/lancamentos.js';
 
 const hoje = '2026-12-26';
 const rec = (o) => ({ id: 'r', tipo: 'receber', orcamento_id: 'A', descricao: 'Orçamento ORC-1 — Rua X, 10', status: 'previsto', valor: 1000, valor_pago: 0, vencimento: '2027-01-05', ...o });
@@ -53,4 +54,18 @@ test('comprovante que sobrou em conta quitada não pede conferência', () => {
   const passo = (o) => agruparMovimento([rec({ orcamento_id: 'o1', ...o })], comp, hoje)[0].passo;
   assert.equal(passo({}), 'conferir');
   assert.equal(passo({ status: 'pago', valor_pago: 1000 }), 'concluido');
+});
+
+test('previsão do caixa: atrasado fica de fora, prestador espera o cliente dele', () => {
+  const p = preverCaixa([
+    rec({ id: 'a', orcamento_id: 'o1', valor: 1000, vencimento: '2020-01-01' }), pag({ id: 'b', orcamento_id: 'o1', valor: 400, vencimento: '2020-01-01' }),
+    rec({ id: 'c', orcamento_id: 'o2', valor: 500, vencimento: somarDias(hoje, 5) }), pag({ id: 'd', orcamento_id: 'o2', valor: 200, vencimento: hoje }),
+    pag({ id: 'e', orcamento_id: null, valor: 50, vencimento: '2020-01-01' }), rec({ id: 'f', orcamento_id: 'o3', valor: 9, vencimento: somarDias(hoje, 31) }),
+  ], 100, hoje);
+  assert.deepEqual(p.pontos.map((x) => [x.data, x.saldo]), [[hoje, 50], [somarDias(hoje, 5), 350]]);
+  assert.equal(p.fim, 350);
+  assert.equal(p.atrasado, 1000);
+  assert.equal(p.seAtrasados, 950);
+  // Pix que já está no saldo e só espera a baixa não entra de novo
+  assert.equal(preverCaixa([rec({ id: 'a', orcamento_id: 'o1', valor: 1000, vencimento: hoje })], 1000, hoje, { a: 1000 }).fim, 1000);
 });

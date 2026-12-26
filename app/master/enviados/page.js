@@ -36,7 +36,7 @@ export default async function EnviadosPage({ searchParams }) {
   const ids = [...resumos.keys()];
   const [{ data: orcs }, { data: itens }] = await Promise.all([
     ids.length
-      ? supabase.from('orcamentos').select('id, numero, endereco, status, cliente_id, margem_percentual, criado_em, clientes(nome_empresa)').in('id', ids)
+      ? supabase.from('orcamentos').select('id, numero, endereco, status, cliente_id, margem_percentual, acrescimo, criado_em, clientes(nome_empresa)').in('id', ids)
       : { data: [] },
     ids.length ? supabase.from('orcamento_itens').select('orcamento_id, mo, ma').in('orcamento_id', ids) : { data: [] },
   ]);
@@ -47,7 +47,7 @@ export default async function EnviadosPage({ searchParams }) {
 
   const linhas = (orcs || []).map((o) => {
     const r = resumos.get(o.id);
-    return { o, r, total: calcularTotalComMargem((itens || []).filter((i) => i.orcamento_id === o.id), o.margem_percentual) };
+    return { o, r, total: calcularTotalComMargem((itens || []).filter((i) => i.orcamento_id === o.id), o.margem_percentual, o.acrescimo) };
   }).filter(({ o, r }) => (!cli || o.cliente_id === cli) && (!quem || r.feitoPorId === quem || r.enviadoPorId === quem) && (so !== 'enviados' || r.enviadoEm))
     .sort((a, b) => new Date(b.r.enviadoEm || b.r.feitoEm) - new Date(a.r.enviadoEm || a.r.feitoEm));
 

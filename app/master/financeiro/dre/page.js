@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
-import { TopoFinanceiro, Conta, Colunas } from '@/components/financeiro/Financeiro';
+import { TopoFinanceiro, Cascata, Barras, ENTRA } from '@/components/financeiro/Financeiro';
+import ResultadoMes from '@/components/financeiro/ResultadoMes';
 import { MASTER_TABS } from '@/lib/navTabs';
 import { montarDre, totalAno, MESES } from '@/lib/dre';
 import { hojeSP } from '@/lib/lancamentos';
@@ -48,14 +49,9 @@ export default async function DrePage({ searchParams }) {
   const cel = (v, neg) => (v === 0 ? <span className="text-marinho/75">–</span> : <span className={v < 0 ? 'text-erro' : ''}>{neg ? '(' : ''}{Math.abs(v).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}{neg ? ')' : ''}</span>);
 
   const tRes = totalAno(d.resultado);
-  const nomeMes = (r) => (r === 0 ? '' : `${r > 0 ? '+' : '−'}${Math.abs(r / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil`);
-  const dadosMes = MESES.map((nome, i) => ({ nome, curto: nome[0], nota: nomeMes(d.resultado[i]), entra: d.receitaBruta[i], sai: d.L.impostos[i] + d.custos[i] + d.despesas[i] }));
-  const composicao = [
-    { nome: 'Prestadores', valor: totalAno(d.L.prestadores) },
-    { nome: 'Material', valor: totalAno(d.L.material) },
-    { nome: 'Impostos e taxas', valor: totalAno(d.L.impostos) },
-    { nome: 'Software, pessoal e outras', valor: totalAno(d.despesas) },
-  ];
+  const partesDe = (de) => [['Prestadores', de(d.L.prestadores)], ['Material', de(d.L.material)], ['Impostos', de(d.L.impostos)], ['Despesas', de(d.despesas)]].map(([nome, v]) => ({ nome, valor: -v || 0 }));
+  const meses = MESES.map((curto, i) => ({ curto, entra: d.receitaBruta[i], sai: d.L.impostos[i] + d.custos[i] + d.despesas[i], sobra: d.resultado[i], linhas: [{ nome: 'Receita', valor: d.receitaBruta[i] }, ...partesDe((a) => a[i])] }));
+  const ultimo = meses.findLastIndex((m) => m.entra || m.sai);
 
   // tipo: 'linha' normal, 'sub' subtotal (negrito), 'res' resultado final
   const linhas = [
@@ -103,24 +99,30 @@ export default async function DrePage({ searchParams }) {
         {escopoNome && <span className="ml-auto text-xs text-marinho/75 pb-2">Mostrando só: <b className="text-marinho">{escopoNome}</b> (despesas gerais da empresa ficam de fora)</span>}
       </form>
 
-      <div className="grid lg:grid-cols-[320px_minmax(0,1fr)] gap-x-14 gap-y-8 items-start mb-10">
-        <Conta linhas={[{ nome: 'Receita', valor: tRec }, ...composicao.map((c) => ({ ...c, valor: -c.valor }))]}
-          total={{ nome: `${tRes >= 0 ? 'Sobrou' : 'Faltou'} em ${ano}`, nota: tRec > 0 ? `${pct(tRes)} da receita` : null, valor: tRes }} />
-        <section>
-          <h2 className="text-sm font-semibold text-marinho mb-5">Receita e saídas por mês <span className="hidden sm:inline font-normal text-xs text-marinho/75">embaixo de cada mês, o que sobrou</span></h2>
-          <Colunas altura={260} valores={false} grupos={dadosMes} series={[{ chave: 'entra', nome: 'Receita', cor: 'var(--g-entra)' }, { chave: 'sai', nome: 'Saídas', cor: 'var(--g-sai)' }]} />
-        </section>
+      <div className="space-y-5 mb-5">
+        <ResultadoMes key={`${ano}${regime}${filtroOrc}${filtroCliente}`} ano={ano} meses={meses} inicial={ultimo < 0 ? 0 : ultimo}>
+          <section className="painel p-5 sm:p-6"><h2 className="text-sm font-semibold text-marinho mb-2">Para onde foi em {ano} <span className="font-normal text-xs text-marinho/75">em reais</span></h2>
+            <Cascata etapas={[{ nome: 'Receita', valor: tRec, total: true }, ...partesDe(totalAno), { nome: tRes >= 0 ? 'Sobrou' : 'Faltou', valor: tRes, total: true }]} />
+          </section>
+          <section className="painel p-5 sm:p-6 md:col-span-2 xl:col-span-1">
+            <p className="text-sm text-marinho/75">{tRes >= 0 ? 'Sobrou' : 'Faltou'} em {ano}</p>
+            <p className={`text-3xl font-semibold tabular-nums whitespace-nowrap ${tRes < 0 ? 'text-erro' : 'text-marinho'}`}>{fmtBRL(tRes)}</p>
+            {tRec > 0 && <p className="text-xs text-marinho/75">{pct(tRes)} da receita</p>}
+            {porCliente.some((r) => r.rec > 0) && <div className="border-t border-linha mt-5 pt-4"><h3 className="text-sm font-semibold text-marinho mb-3">Receita por imobiliária</h3><Barras cor={ENTRA.cor} itens={porCliente.filter((r) => r.rec > 0).sort((a, b) => b.rec - a.rec).slice(0, 5).map((r) => ({ chave: r.id, nome: r.nome, valor: r.rec }))} /></div>}
+          </section>
+        </ResultadoMes>
       </div>
 
+      <section className="painel p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-3 mb-3">
         <h2 className="text-sm font-semibold text-marinho flex-1">Mês a mês <span className="font-normal text-xs text-marinho/75">em reais, sem centavos</span></h2>
         <ExportarCsv nome={`dre-${ano}-${regime}`} cabecalho={['Linha', ...MESES, 'Ano']} linhas={linhas.map((l) => [l.n.replace(/^\([+–=]\)\s*/, ''), ...l.a.map((v) => (l.neg ? -v : v)), l.neg ? -totalAno(l.a) : totalAno(l.a)])} />
       </div>
-      <div className="overflow-x-auto border-t border-marinho">
+      <div className="overflow-x-auto border-t border-linha">
         <table className="[&_tr>*:first-child]:pl-0 [&_tr>*:last-child]:pr-0 w-full text-xs tabular-nums">
           <thead>
             <tr className="text-left text-marinho/75 border-b border-linha">
-              <th className="p-2 min-w-[190px] sticky left-0 bg-papel">Linha</th>
+              <th className="p-2 min-w-[190px] sticky left-0 bg-white">Linha</th>
               {MESES.map((m) => <th key={m} className="p-2 text-right">{m}</th>)}
               <th className="p-2 text-right">Ano</th>
               <th className="p-2 text-right">% receita</th>
@@ -132,7 +134,7 @@ export default async function DrePage({ searchParams }) {
               const forte = l.t === 'sub' || l.t === 'res';
               return (
                 <tr key={l.n} className={`border-b border-linha/60 ${forte ? 'font-semibold' : ''} ${l.t === 'res' ? 'text-marinho' : ''}`}>
-                  <td className={`p-2 sticky left-0 bg-papel`}>{l.n}</td>
+                  <td className={`p-2 sticky left-0 bg-white`}>{l.n}</td>
                   {l.a.map((v, i) => <td key={i} className="p-2 text-right whitespace-nowrap">{cel(v, l.neg)}</td>)}
                   <td className="p-2 text-right whitespace-nowrap">{cel(tot, l.neg)}</td>
                   <td className="p-2 text-right text-marinho/75">{pct(tot)}</td>
@@ -142,9 +144,10 @@ export default async function DrePage({ searchParams }) {
           </tbody>
         </table>
       </div>
+      </section>
       {!escopoNome && porCliente.length > 0 && (
-        <div className="overflow-x-auto mt-10">
-          <div className="pb-3 border-b border-marinho"><h3 className="text-sm font-semibold text-marinho">Resultado por imobiliária em {ano}</h3><p className="text-xs text-marinho/75">Receita menos prestadores, material e impostos de cada uma. Clique para abrir a DRE dela.</p></div>
+        <div className="painel p-5 sm:p-6 overflow-x-auto mt-5">
+          <div className="pb-3 border-b border-linha"><h3 className="text-sm font-semibold text-marinho">Resultado por imobiliária em {ano}</h3><p className="text-xs text-marinho/75">Receita menos prestadores, material e impostos de cada uma. Clique para abrir a DRE dela.</p></div>
           <table className="[&_tr>*:first-child]:pl-0 [&_tr>*:last-child]:pr-0 w-full text-sm">
             <thead><tr className="text-left text-xs text-marinho/75 border-b border-linha"><th className="p-3">Imobiliária</th><th className="p-3 text-right">Receita</th><th className="p-3 text-right">Custos</th><th className="p-3 text-right">Resultado</th><th className="p-3 text-right">Margem</th></tr></thead>
             <tbody>

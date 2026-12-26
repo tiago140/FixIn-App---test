@@ -31,7 +31,7 @@ export async function POST(req) {
     // aplica sobre os itens ORIGINAIS (com todos os campos que a tela mandou), não sobre a versão resumida
     const originais = entrada.map((it, i) => ({ ...it, id: itens[i].id }));
     // pedido de "fechar num valor total": a IA só dá os pesos; a conta exata é feita aqui
-    if (patch?.redistribuir && typeof patch.redistribuir === 'object') return NextResponse.json(redistribuirTotal(originais, patch.redistribuir, margem));
+    if (patch?.redistribuir && typeof patch.redistribuir === 'object') return NextResponse.json(redistribuirTotal(originais, patch.redistribuir, margem, Number(corpo.acrescimo) || 0));
     const resultado = aplicarEdicao(originais, patch);
     if (cortada) resultado.aviso = 'A resposta da IA era grande e veio incompleta: apliquei só o que veio completo. Se faltou algo, peça de novo o que ficou de fora.';
     return NextResponse.json(resultado);
