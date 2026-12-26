@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { BarChart3, Hammer, Send, Undo2, Wrench, UserRound, Bell, BookOpen, Building2, CalendarDays, ChevronDown, ChevronsLeft, ChevronsRight, ClipboardCheck, FileSpreadsheet, HardHat, KeyRound, LayoutDashboard, LogOut, Menu, MessageCircle, MessageSquare, ShieldCheck, Table2, Users, Volume2, VolumeX, Wallet } from 'lucide-react';
+import { BarChart3, ExternalLink, FolderPlus, Hammer, Send, Undo2, Wrench, UserRound, Bell, BookOpen, Building2, CalendarDays, ChevronDown, ChevronsLeft, ChevronsRight, ClipboardCheck, FileSpreadsheet, HardHat, KeyRound, LayoutDashboard, LogOut, Menu, MessageCircle, MessageSquare, ShieldCheck, Table2, Users, Volume2, VolumeX, Wallet } from 'lucide-react';
 import { rotuloPerfil } from '@/lib/permissoes';
 import BuscaRapida from '@/components/BuscaRapida';
 import AlternarTema from '@/components/AlternarTema';
@@ -17,7 +17,7 @@ const COR_PERFIL = { Dono: '#8A5A00', 'Equipe FixIn': '#1D5FA8', Administrador: 
 const ICONE_MENU = {
   Painel: LayoutDashboard, Garantias: ShieldCheck, Avisos: Bell, Orçamentos: FileSpreadsheet, Chamados: MessageSquare, Laudos: ClipboardCheck,
   Controle: Table2, Visitas: CalendarDays, Prestadores: HardHat, Financeiro: Wallet, Resultados: BarChart3, 'Ordens de serviço': Wrench, 'Meus dados': UserRound,
-  Enviados: Send, Estornos: Undo2, Obras: Hammer, Auditoria: ShieldCheck, Clientes: Building2, Acessos: KeyRound, Catálogo: BookOpen, Equipe: Users,
+  Enviados: Send, Estornos: Undo2, Obras: Hammer, Auditoria: ShieldCheck, Clientes: Building2, Acessos: KeyRound, Catálogo: BookOpen, Equipe: Users, Renova: ExternalLink, Cadastros: FolderPlus,
 };
 
 // Agrupamento visual do menu do time FixIn (só a ordem de exibição muda; rotas e permissões ficam como estão)

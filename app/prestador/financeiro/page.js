@@ -39,7 +39,7 @@ export default async function PrestadorFinanceiro() {
       {semNota.length > 0 && <div className="mb-5 rounded-xl border border-alerta/40 bg-alerta/10 px-4 py-3 text-sm"><b>{semNota.length}</b> ordem(ns) sem nota fiscal anexada. Anexe na própria ordem para agilizar o pagamento.</div>}
       {!lista.length ? <div className="border border-dashed border-linha rounded-xl p-8 text-center text-marinho/75">Quando um serviço for liberado, os valores e pagamentos aparecem aqui.</div> : (
         <div className="overflow-x-auto border-t border-marinho">
-          <table className="w-full text-sm">
+          <table className="[&_tr>*:first-child]:pl-0 [&_tr>*:last-child]:pr-0 w-full text-sm">
             <thead><tr className="text-left text-xs text-marinho/75 border-b border-linha">
               <th className="px-4 py-3">Ordem</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Valor</th><th className="px-4 py-3 text-right">Pago</th><th className="px-4 py-3 text-right">Saldo</th><th className="px-4 py-3">NF</th><th className="px-4 py-3">Comprovantes</th>
             </tr></thead>

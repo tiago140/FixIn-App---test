@@ -41,9 +41,9 @@ export default async function NotasPage({ searchParams }) {
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
       <TopoFinanceiro aba="notas" />
-      <nav aria-label="Notas e recibos" className="flex flex-wrap gap-2 mb-5">
+      <nav aria-label="Notas e recibos" className="flex sm:gap-1 overflow-x-auto -ml-2 sm:-ml-3 mb-5">
         {[['notas', 'Notas fiscais'], ['recibos', 'Recibos'], ['ajustes', 'Ajustes fiscais']].map(([k, l]) => (
-          <Link key={k} href={`/master/financeiro/notas?aba=${k}`} aria-current={aba === k ? 'page' : undefined} className={`btn border ${aba === k ? 'bg-marinho text-white border-marinho' : 'bg-white text-marinho border-linha'}`}>{l}</Link>
+          <Link key={k} href={`/master/financeiro/notas?aba=${k}`} aria-current={aba === k ? 'page' : undefined} className={`rounded-lg px-2 sm:px-3 py-2 text-sm font-medium whitespace-nowrap ${aba === k ? 'bg-marinho/10 text-marinho' : 'text-marinho/75 hover:text-marinho'}`}>{l}</Link>
         ))}
       </nav>
       {aba === 'recibos'

@@ -36,12 +36,12 @@ export default async function ImobiliariaFinanceiro() {
         <Conta linhas={[{ nome: 'Aprovado', valor: totalAprovado, nota: aguardando.length > 0 && `mais ${aguardando.length} aguardando sua aprovação` }, { nome: 'Já pago', valor: -totalPago }]} total={{ nome: 'Falta pagar', valor: totalFalta }} />
       </div>
 
-      <h2 className="text-sm font-semibold text-marinho border-b border-marinho pb-2 px-4">Orçamentos aprovados</h2>
+      <h2 className="text-sm font-semibold text-marinho border-b border-marinho pb-2">Orçamentos aprovados</h2>
       {aprovados.length === 0 ? (
         <p className="p-10 text-center text-sm text-marinho/75">Nenhum orçamento aprovado ainda.</p>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="[&_tr>*:first-child]:pl-0 [&_tr>*:last-child]:pr-0 w-full text-sm">
             <thead><tr className="text-left text-xs text-marinho/75 border-b border-linha">
               <th className="px-4 py-2.5 font-medium">Obra</th><th className="px-3 py-2.5 font-medium text-right">Valor</th><th className="px-3 py-2.5 font-medium text-right">Pago</th><th className="px-3 py-2.5 font-medium text-right">Falta pagar</th><th className="px-4 py-2.5 font-medium">Situação</th>
             </tr></thead>

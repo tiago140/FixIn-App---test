@@ -55,7 +55,7 @@ export default function NotasFiscais({ ajustes = false, cfg, opcoes, notas, ambi
   const setTt = (k) => (e) => setT({ ...t, [k]: e.target.value });
 
   const formulario = o && (
-          <div className="px-3 sm:px-4 pb-6 pt-1 max-w-3xl space-y-3">
+          <div className="pb-6 pt-1 max-w-3xl space-y-3">
             <p className="text-sm text-marinho">A nota cobre só a mão de obra, {brl(o.mo)}. O material, {brl(o.ma)}, vai em NF-e de produto e fica fora desta nota.</p>
             <label className="block text-xs text-marinho/75 max-w-[220px]">Valor da nota (até {brl(o.mo)})<input className={inp} value={valor} onChange={(e) => setValor(e.target.value)} inputMode="decimal" /></label>
             <div className="grid sm:grid-cols-2 gap-3">
@@ -133,7 +133,7 @@ function Grupo({ titulo, qtd, total, acao, children }) {
   if (!qtd) return null;
   return (
     <section aria-label={titulo} className="pt-3">
-      <div className="flex items-center gap-4 border-b border-marinho pb-2 px-3 sm:px-4">
+      <div className="flex items-center gap-4 border-b border-marinho pb-2">
         <h2 className="text-sm font-semibold text-marinho flex-1">{titulo} <span className="font-normal text-marinho/75">{qtd}</span></h2>
         {acao}
         <span className="text-sm font-semibold tabular-nums text-marinho">{brl(total)}</span>
@@ -145,8 +145,8 @@ function Grupo({ titulo, qtd, total, acao, children }) {
 
 function Linha({ titulo, sub, quem, valor, acoes, children }) {
   return (
-    <li className={`border-b border-linha ${children ? 'bg-marinho/5' : ''}`}>
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3 sm:px-4 py-3 text-sm text-marinho">
+    <li className="border-b border-linha">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3 text-sm text-marinho">
         <span className="flex-1 min-w-[180px]"><span className="block font-medium break-words">{titulo}</span><span className="block text-xs text-marinho/75">{sub}</span></span>
         <span className="flex-1 min-w-[160px] text-marinho/75">{quem}</span>
         <span className="tabular-nums font-semibold whitespace-nowrap">{brl(valor)}</span>

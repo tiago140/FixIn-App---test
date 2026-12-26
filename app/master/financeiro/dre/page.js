@@ -117,7 +117,7 @@ export default async function DrePage({ searchParams }) {
         <ExportarCsv nome={`dre-${ano}-${regime}`} cabecalho={['Linha', ...MESES, 'Ano']} linhas={linhas.map((l) => [l.n.replace(/^\([+–=]\)\s*/, ''), ...l.a.map((v) => (l.neg ? -v : v)), l.neg ? -totalAno(l.a) : totalAno(l.a)])} />
       </div>
       <div className="overflow-x-auto border-t border-marinho">
-        <table className="w-full text-xs tabular-nums">
+        <table className="[&_tr>*:first-child]:pl-0 [&_tr>*:last-child]:pr-0 w-full text-xs tabular-nums">
           <thead>
             <tr className="text-left text-marinho/75 border-b border-linha">
               <th className="p-2 min-w-[190px] sticky left-0 bg-papel">Linha</th>
@@ -144,8 +144,8 @@ export default async function DrePage({ searchParams }) {
       </div>
       {!escopoNome && porCliente.length > 0 && (
         <div className="overflow-x-auto mt-10">
-          <div className="px-4 py-3 border-b border-linha"><h3 className="font-semibold text-marinho">Resultado por imobiliária em {ano}</h3><p className="text-xs text-marinho/75">Receita menos prestadores, material e impostos de cada uma. Clique para abrir a DRE dela.</p></div>
-          <table className="w-full text-sm">
+          <div className="pb-3 border-b border-marinho"><h3 className="text-sm font-semibold text-marinho">Resultado por imobiliária em {ano}</h3><p className="text-xs text-marinho/75">Receita menos prestadores, material e impostos de cada uma. Clique para abrir a DRE dela.</p></div>
+          <table className="[&_tr>*:first-child]:pl-0 [&_tr>*:last-child]:pr-0 w-full text-sm">
             <thead><tr className="text-left text-xs text-marinho/75 border-b border-linha"><th className="p-3">Imobiliária</th><th className="p-3 text-right">Receita</th><th className="p-3 text-right">Custos</th><th className="p-3 text-right">Resultado</th><th className="p-3 text-right">Margem</th></tr></thead>
             <tbody>
               {porCliente.map((r) => (

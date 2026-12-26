@@ -53,7 +53,7 @@ export default function SimuladorCaixa({ receita = 0, margem = 0, imob = 0, equi
       <div className="border-t border-linha pt-3 space-y-1.5 text-sm">
         <div className="flex justify-between"><span className="text-marinho/75">Caixa livre do fechado</span><b className="tabular-nums text-marinho">{fmtBRL(sim.fech)}</b></div>
         <div className="flex justify-between"><span className="text-marinho/75">+ esperado do funil ({fmtBRL(funilReceita)} enviados)</span><b className="tabular-nums text-marinho">{fmtBRL(sim.fun)}</b></div>
-        <div className="flex justify-between items-baseline gap-3"><span className="text-xs font-semibold uppercase tracking-wider text-marinho/75">Caixa livre projetado</span><b className="font-slab text-2xl tabular-nums text-marinho">{fmtBRL(sim.tot)}</b></div>
+        <div className="flex justify-between items-baseline gap-3"><span className="text-sm font-semibold text-marinho/75">Caixa livre projetado</span><b className="font-slab text-2xl tabular-nums text-marinho">{fmtBRL(sim.tot)}</b></div>
         <div className="flex justify-between"><span className="text-marinho/75">Diferença para hoje</span><b className="tabular-nums" style={{ color: delta > 0.5 ? 'var(--c-verde)' : delta < -0.5 ? 'var(--c-rosa)' : 'var(--p-mut)' }}>{delta > 0.5 ? '+ ' : ''}{fmtBRL(delta)}</b></div>
       </div>
       <p className="text-xs text-marinho/75 leading-relaxed">Simulação na tela: nada é gravado. Parte das taxas de hoje: comissão da imobiliária {pc(base.imob)} do total e da equipe {pc(base.eq)} do lucro, aprovação {pc(base.apr)}{aprovacao == null ? ' (sem histórico ainda, valor de partida)' : ''}.</p>

@@ -51,7 +51,7 @@ function Painel({ titulo, nota, cor = COR.verde, className = '', children }) {
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px" style={{ background: `linear-gradient(90deg, ${cor}, transparent 70%)` }} />
       {(titulo || nota) && (
         <header className="px-5 pt-4 pb-2 flex items-baseline justify-between gap-3 flex-wrap">
-          <h3 className="text-xs font-bold uppercase tracking-widest text-marinho">{titulo}</h3>
+          <h3 className="text-sm font-semibold text-marinho">{titulo}</h3>
           {nota && <span className="text-xs text-marinho/75">{nota}</span>}
         </header>
       )}
@@ -65,7 +65,7 @@ function Tile({ icone: Icone, cor, rotulo, valor, sub, alerta = false }) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-linha bg-white p-5">
       <span aria-hidden="true" className="absolute -top-10 -right-10 w-28 h-28 rounded-full blur-2xl" style={{ background: `color-mix(in srgb, ${cor} var(--brilho), transparent)` }} />
-      <div className="relative flex items-center gap-2.5 text-xs font-semibold uppercase tracking-wider text-marinho">
+      <div className="relative flex items-center gap-2.5 text-sm font-semibold text-marinho">
         <span className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `color-mix(in srgb, ${cor} 16%, transparent)`, color: cor }}><Icone size={18} /></span>
         {rotulo}
       </div>
@@ -168,7 +168,6 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
     <div className="mb-8 -mx-4 sm:-mx-6 lg:-mx-8 px-4 sm:px-6 lg:px-8 pt-1 pb-6 space-y-4" data-analitico>
       <div className="flex items-end justify-between gap-3 flex-wrap">
         <div>
-          <div className="text-xs font-bold uppercase tracking-widest" style={{ color: COR.verde }}>Visão do dono</div>
           <h2 className="font-slab text-2xl font-bold text-marinho">Resultado{escopo ? ` — ${escopo}` : ''}</h2>
         </div>
         <span className="inline-flex items-center gap-2 text-xs text-marinho bg-marinho/5 border border-linha rounded-full px-3 py-1">
@@ -181,9 +180,9 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
       <section data-resultado className="relative overflow-hidden rounded-2xl border border-verde/40 p-5 sm:p-7 space-y-6" style={{ background: 'radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--c-verde) var(--brilho), transparent), transparent 60%), var(--card)' }}>
         <div className="grid lg:grid-cols-2 gap-8">
           <div className="min-w-0 space-y-4">
-            <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-marinho">
+            <div className="inline-flex items-center gap-2 text-sm font-semibold text-marinho">
               <span className="relative flex w-2 h-2"><span className="absolute inline-flex w-full h-full rounded-full opacity-60 animate-ping" style={{ background: COR.verde }} /><span className="relative inline-flex w-2 h-2 rounded-full" style={{ background: COR.verde }} /></span>
-              Caixa livre · lucro líquido do que já fechou
+              Caixa livre, o lucro líquido do que já fechou
             </div>
             <div><ValorGrande valor={f.sobra} /></div>
             <div className="text-sm text-marinho">{pctTxt(f.sobraPct)} de margem líquida sobre {fmtBRL(f.receita)} faturados</div>
@@ -197,7 +196,7 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
             </div>
           </div>
           <div className="min-w-0">
-            <div className="text-xs font-semibold uppercase tracking-widest text-marinho mb-1">Caixa livre por mês · últimos {n} meses</div>
+            <div className="text-sm font-semibold text-marinho mb-1">Caixa livre por mês, últimos {n} meses</div>
             <svg viewBox="0 0 460 150" className="w-full" role="img" aria-label={`Caixa livre por mês: ${serie.map((x) => `${x.mes} ${kRot(x.caixa)}`).join(', ')}`}>
               <defs><linearGradient id="gCaixa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="var(--c-verde)" stopOpacity=".35" /><stop offset="1" stopColor="var(--c-verde)" stopOpacity="0" /></linearGradient></defs>
               {area && <path d={area} fill="url(#gCaixa)" />}
@@ -214,7 +213,7 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
         </div>
         {centavos.length > 0 && (
           <div>
-            <div className="text-xs font-semibold uppercase tracking-widest text-marinho mb-2">Para cada R$ 100 que o cliente paga</div>
+            <div className="text-sm font-semibold text-marinho mb-2">Para cada R$ 100 que o cliente paga</div>
             <div className="flex h-4 rounded-full overflow-hidden bg-marinho/10 gap-0.5">
               {centavos.map(([nome, , p, c]) => <div key={nome} title={`${nome}: ${pctTxt(p)}`} style={{ width: `${limita(p)}%`, background: c }} />)}
             </div>
@@ -232,9 +231,9 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
 
       {/* Os quatro números do dinheiro */}
       <div className="grid grid-cols-1 min-[560px]:grid-cols-2 xl:grid-cols-4 gap-4">
-        <Tile icone={Banknote} cor={COR.ciano} rotulo="Faturamento" valor={fmtBRL(f.receita)} sub={`o que o cliente paga · ${f.qtd} fechados`} />
-        <Tile icone={Coins} cor={COR.azul} rotulo="Margem bruta" valor={fmtBRL(f.margem)} sub={`${pctTxt(f.margemPct)} do faturamento · antes das comissões`} />
-        <Tile icone={Coins} cor={COR.ambar} rotulo="Lucro antes da equipe" valor={fmtBRL(f.lucroAntes)} sub={`${pf(f.lucroAntes)} do faturamento · depois da imobiliária`} />
+        <Tile icone={Banknote} cor={COR.ciano} rotulo="Faturamento" valor={fmtBRL(f.receita)} sub={`o que o cliente paga, ${f.qtd} fechados`} />
+        <Tile icone={Coins} cor={COR.azul} rotulo="Margem bruta" valor={fmtBRL(f.margem)} sub={`${pctTxt(f.margemPct)} do faturamento, antes das comissões`} />
+        <Tile icone={Coins} cor={COR.ambar} rotulo="Lucro antes da equipe" valor={fmtBRL(f.lucroAntes)} sub={`${pf(f.lucroAntes)} do faturamento, depois da imobiliária`} />
         <Tile icone={Wallet} cor={COR.rosa} rotulo="A receber dos clientes" valor={fmtBRL(f.aReceber)} sub={`recebido ${fmtBRL(f.recebido)} de ${fmtBRL(f.receita)} (${Math.round(recebidoPct)}%)`} alerta={v.atraso.qtd > 0} />
       </div>
 
@@ -265,17 +264,17 @@ export default function PainelAnalitico({ orcamentos, escopo = null, agora = new
         <Painel className="xl:col-span-7" titulo="Evolução mensal" nota="por mês de aprovação, últimos 6 meses" cor={COR.ciano}>
           <EvolucaoMensal dados={serie} altura={320} escuro />
         </Painel>
-        <Painel className="xl:col-span-5" titulo="Simulador · e se…?" nota="arraste e veja o caixa livre mudar" cor={COR.verde}>
+        <Painel className="xl:col-span-5" titulo="Simulador: e se…?" nota="arraste e veja o caixa livre mudar" cor={COR.verde}>
           <SimuladorCaixa receita={f.receita} margem={f.margem} imob={f.imob} equipe={f.equipe} lucroAntes={f.lucroAntes} funilReceita={funil.receita} funilMargem={funil.margem} aprovacao={v.taxaAprovacao} />
         </Painel>
       </div>
 
       {mostraRanking && (
-        <Painel titulo="Desempenho por imobiliária" nota="clique no nome para filtrar · ordenado por caixa livre" cor={COR.verde}>
+        <Painel titulo="Desempenho por imobiliária" nota="clique no nome para filtrar, ordenado por caixa livre" cor={COR.verde}>
           <div className="overflow-x-auto -mx-5">
             <table className="w-full min-w-[56rem] text-sm">
               <thead>
-                <tr className="text-xs uppercase tracking-wide text-marinho/75 border-b border-linha">
+                <tr className="text-sm font-semibold text-marinho/75 border-b border-linha">
                   <th className="text-left font-semibold px-5 pb-2">Imobiliária</th>
                   <th className="text-right font-semibold px-2 pb-2">Fechados</th>
                   <th className="text-right font-semibold px-2 pb-2">Faturamento</th>

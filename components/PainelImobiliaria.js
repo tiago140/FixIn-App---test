@@ -12,7 +12,7 @@ function Painel({ titulo, nota, cor = COR.verde, className = '', children }) {
     <section className={`relative overflow-hidden rounded-2xl border border-linha bg-white ${className}`}>
       <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px" style={{ background: `linear-gradient(90deg, ${cor}, transparent 70%)` }} />
       <header className="px-5 pt-4 pb-2 flex items-baseline justify-between gap-3 flex-wrap">
-        <h3 className="text-xs font-bold uppercase tracking-widest text-marinho/75">{titulo}</h3>
+        <h3 className="text-sm font-semibold text-marinho/75">{titulo}</h3>
         {nota && <span className="text-xs text-marinho/75">{nota}</span>}
       </header>
       <div className="px-5 pb-5 pt-2">{children}</div>
@@ -24,7 +24,7 @@ function Tile({ icone: Icone, cor, rotulo, valor, sub, alerta = false }) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-linha bg-white p-5">
       <span aria-hidden="true" className="absolute -top-10 -right-10 w-28 h-28 rounded-full blur-2xl" style={{ background: `color-mix(in srgb, ${cor} var(--brilho), transparent)` }} />
-      <div className="relative flex items-center gap-2.5 text-xs font-semibold uppercase tracking-wider text-marinho/75">
+      <div className="relative flex items-center gap-2.5 text-sm font-semibold text-marinho/75">
         <span className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `color-mix(in srgb, ${cor} 16%, transparent)`, color: cor }}><Icone size={18} /></span>
         {rotulo}
       </div>
@@ -71,7 +71,6 @@ export default function PainelImobiliaria({ orcamentos, veValores = false, agora
     <div className="mb-8 space-y-4" data-painel-imobiliaria>
       <div className="flex items-end justify-between gap-3 flex-wrap">
         <div>
-          <div className="text-xs font-bold uppercase tracking-widest" style={{ color: COR.verde }}>{ver ? 'Sua visão' : 'Visão geral'}</div>
           <h2 className="font-slab text-2xl font-bold text-marinho">Seus orçamentos</h2>
         </div>
         <span className="inline-flex items-center gap-2 text-xs text-marinho bg-marinho/5 border border-linha rounded-full px-3 py-1">
@@ -84,7 +83,7 @@ export default function PainelImobiliaria({ orcamentos, veValores = false, agora
         <section data-sua-comissao className="relative overflow-hidden rounded-2xl border border-verde/40 p-5 sm:p-7" style={{ background: 'radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--c-verde) var(--brilho), transparent), transparent 60%), var(--card)' }}>
           <div className="grid lg:grid-cols-2 gap-8">
             <div className="space-y-4 min-w-0">
-              <div className="text-xs font-semibold uppercase tracking-widest text-marinho">Sua comissão · {pctRot} sobre cada orçamento aprovado</div>
+              <div className="text-sm font-semibold text-marinho">Sua comissão, {pctRot} sobre cada orçamento aprovado</div>
               <div className="font-slab font-bold leading-none tabular-nums text-marinho"><span className="text-xl text-marinho/75 mr-1.5">R$</span><span className="text-5xl 2xl:text-6xl">{fmtBRL(comissaoTotal).replace(/^R\$\s*/, '').split(',')[0]}</span><span className="text-2xl text-marinho/75">,{fmtBRL(comissaoTotal).split(',')[1]}</span></div>
               <div className="text-sm text-marinho">nos {comAprov.length} orçamento(s) aprovados</div>
               <div>
@@ -97,14 +96,14 @@ export default function PainelImobiliaria({ orcamentos, veValores = false, agora
               </div>
             </div>
             <div className="min-w-0">
-              <div className="text-xs font-semibold uppercase tracking-widest text-marinho mb-1">Sua comissão e o valor aprovado por mês</div>
+              <div className="text-sm font-semibold text-marinho mb-1">Sua comissão e o valor aprovado por mês</div>
               <EvolucaoMensal dados={serie} altura={230} semMargem nomeCaixa="Sua comissão" />
             </div>
           </div>
         </section>
       ) : (
         <section className="relative overflow-hidden rounded-2xl border border-verde/40 p-5 sm:p-7" style={{ background: 'radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--c-verde) var(--brilho), transparent), transparent 60%), var(--card)' }}>
-          <div className="text-xs font-semibold uppercase tracking-widest text-marinho">Orçamentos aprovados</div>
+          <div className="text-sm font-semibold text-marinho">Orçamentos aprovados</div>
           <div className="font-slab text-6xl font-bold tabular-nums text-marinho mt-3 leading-none">{aprovados.length}</div>
           <div className="text-sm text-marinho mt-2">{emExecucao} em execução · {finalizados} finalizado(s) · taxa de aprovação {taxa != null ? `${taxa}%` : '—'}</div>
         </section>

@@ -305,7 +305,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
     const [frase, rotulo, fazer, chave] = decisao(i);
     const lados = [['O cliente paga', i.lancs.filter((l) => l.tipo === 'receber')], ['Você paga', i.lancs.filter((l) => l.tipo === 'pagar')]].filter(([, ls]) => ls.length);
     return (
-      <div className="px-3 sm:px-4 pb-6 pt-1">
+      <div className="pb-6 pt-1">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pb-5">
           <p className="text-sm text-marinho flex-1 min-w-[240px]">{frase}</p>
           {rotulo && <button type="button" disabled={ocupado === chave} onClick={fazer} className="btn btn-primario">{ocupado === chave ? 'Aguarde…' : rotulo}</button>}
@@ -360,7 +360,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
       {grupos.length === 0 && <p className="py-14 text-center text-sm text-marinho/75">{q ? `Nada encontrado para “${busca.trim()}”.` : fila === 'resolver' ? 'Tudo em dia. Nada esperando por você.' : 'Nada em aberto aqui.'}</p>}
       {grupos.map(([titulo, linhas]) => (
         <section key={titulo} aria-label={titulo} className="mt-7">
-          <div className="flex items-baseline justify-between gap-4 border-b border-marinho pb-2 px-3 sm:px-4">
+          <div className="flex items-baseline justify-between gap-4 border-b border-marinho pb-2">
             <h2 className="text-sm font-semibold text-marinho">{titulo} <span className="font-normal text-marinho/75">{linhas.length}</span></h2>
             <span className="text-sm font-semibold tabular-nums text-marinho">{fmtBRL(linhas.reduce((a, x) => a + x.valor, 0))}</span>
           </div>
@@ -370,9 +370,9 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
               const quem = (fila === 'pagar' || ['liberar', 'pagar'].includes(i.passo)) && nomes(i.pags, 'prestadores') ? nomes(i.pags, 'prestadores') : nomes(i.lancs, 'clientes') || i.lancs[0].categoria;
               const verbo = fila === 'resolver' && VERBO[i.passo];
               return (
-                <li key={i.key} className={`border-b border-linha ${aberta ? 'bg-marinho/5' : ''}`}>
+                <li key={i.key} className="border-b border-linha">
                   <button type="button" aria-expanded={aberta} onClick={() => { setSel(aberta ? null : i.key); setMsg(''); }}
-                    className="w-full text-left grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_110px_120px_104px] gap-x-4 gap-y-0.5 items-center px-3 sm:px-4 py-3 text-sm text-marinho hover:bg-marinho/5">
+                    className="-mx-3 w-[calc(100%+1.5rem)] text-left grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_110px_120px_104px] gap-x-4 gap-y-0.5 items-center rounded-lg px-3 py-3 text-sm text-marinho hover:bg-marinho/5">
                     <span className="min-w-0"><span className="block font-medium break-words">{i.titulo}</span>{i.numero && <span className="block text-xs text-marinho/75">{i.numero}</span>}</span>
                     <span className="md:order-none order-3 min-w-0 text-xs md:text-sm text-marinho/75 md:text-marinho truncate">{quem}</span>
                     <span className={`md:order-none order-4 text-right md:text-left text-xs md:text-sm tabular-nums ${vence && vence < hoje ? 'text-erro font-semibold' : 'text-marinho/75'}`}>{fmtDate(vence)}</span>
