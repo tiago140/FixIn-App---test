@@ -4,6 +4,7 @@ import { semNul } from '@/lib/semNul';
 import { getProfile } from '@/lib/getProfile';
 import { calcularProximoStatusAutomatico, calcularTotalComMargem, fmtBRL, STATUS_LABEL } from '@/lib/format';
 import { enviarEmailStatusOrcamento } from '@/lib/email';
+import { cancelarAbertas } from '@/lib/baixaCobranca';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { destinatariosDoOrcamento } from '@/lib/destinatarios';
 import { liberarOrdensDoOrcamento, avisarPrestadorOS, garantirOrdemDoOrcamento } from '@/lib/ordens';
@@ -109,6 +110,10 @@ export async function PATCH(req, { params }) {
       }
       if (camposOrcamento.valor_pago != null) {
         await registrarAuditoria(supabase, user, profile, 'Registrou pagamento', `${antes.numero}`, 'orcamento', id);
+        if (Number(camposOrcamento.valor_pago) > Number(antes.valor_pago || 0)) {
+          const { data: conta } = await supabase.from('lancamentos').select('id').eq('orcamento_id', id).eq('tipo', 'receber').eq('origem', 'orcamento').neq('status', 'cancelado').maybeSingle();
+          if (conta) await cancelarAbertas(createAdminClient(), conta.id);
+        }
       }
       if (camposOrcamento.prestador_id !== undefined) {
         await registrarAuditoria(supabase, user, profile, 'Atribuiu prestador', `${antes.numero}`, 'orcamento', id);

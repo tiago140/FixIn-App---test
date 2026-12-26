@@ -5,6 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { asaas } from '@/lib/asaas';
 import { aplicarTransferencia } from '@/lib/pixPrestador';
 import { aplicarNotaDoAsaas } from '@/lib/nfse';
+import { darBaixa } from '@/lib/baixaCobranca';
 
 export const dynamic = 'force-dynamic';
 
@@ -57,21 +58,8 @@ export async function POST(req) {
     }
     const noCaixa = real.status === 'RECEIVED' || real.status === 'RECEIVED_IN_CASH';
     const novo = noCaixa ? 'no_caixa' : 'aprovado';
-    // dinheiro conta uma única vez: só na primeira vez que a cobrança vira aprovada/no caixa
-    // "reivindica" a cobrança de forma atômica: se dois avisos chegarem juntos, só um deles dá baixa no valor
-    const { data: reivindicada } = await admin.from('cobrancas').update({ status: novo, pago_em: cob.pago_em || agora, atualizado_em: agora }).eq('id', cob.id).in('status', ['pendente', 'vencida']).select('id');
-    const primeira = (reivindicada || []).length > 0;
-    if (!primeira) await admin.from('cobrancas').update({ status: novo, pago_em: cob.pago_em || agora, atualizado_em: agora }).eq('id', cob.id).in('status', ['aprovado']);
-    if (primeira) {
-      const { data: l } = await admin.from('lancamentos').select('*').eq('id', cob.lancamento_id).single();
-      const pago = Math.min(Number(l.valor), Math.round((Number(l.valor_pago || 0) + Number(cob.valor)) * 100) / 100);
-      const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
-      await admin.from('lancamentos').update({ valor_pago: pago, status: pago >= Number(l.valor) ? 'pago' : l.status, data_pagamento: hoje, atualizado_em: agora }).eq('id', l.id);
-      if (l.orcamento_id) {
-        await admin.from('orcamentos').update({ valor_pago: pago, pagamento_cliente_status: pago >= Number(l.valor) ? 'pago_total' : 'entrada_paga', pagamento_verificado_em: agora, atualizado_em: agora }).eq('id', l.orcamento_id);
-      }
-      try { await admin.from('auditoria').insert({ acao: 'Pagamento recebido (Asaas)', detalhe: `${l.descricao} · R$ ${Number(cob.valor).toFixed(2)}`, alvo_tipo: 'lancamento', alvo_id: l.id, autor_nome: 'Asaas', autor_role: 'sistema' }); } catch (e) { logErro('api/webhooks/asaas', e); }
-    }
+    try { await darBaixa(admin, { cobranca: cob, novoStatus: novo, origem: cob.tipo_cobranca === 'TIKPAG' ? 'TikPag' : 'Asaas' }); }
+    catch (e) { logErro('api/webhooks/asaas', e); return NextResponse.json({ error: 'tente de novo' }, { status: 500 }); }
   } else if (evento === 'PAYMENT_OVERDUE') {
     if (cob.status === 'pendente') await admin.from('cobrancas').update({ status: 'vencida', atualizado_em: agora }).eq('id', cob.id);
   } else if (['PAYMENT_DELETED', 'PAYMENT_REFUNDED'].includes(evento)) {
@@ -92,19 +80,7 @@ async function baixaPixEstatico(admin, qrId, pid) {
     try { await admin.from('auditoria').insert({ acao: 'Pix do orçamento com valor divergente (Asaas)', detalhe: `Pago R$ ${Number(real.value).toFixed(2)} · esperado R$ ${Number(q.valor).toFixed(2)} · ${q.descricao || ''}`, alvo_tipo: 'orcamento', alvo_id: q.orcamento_id, autor_nome: 'Asaas', autor_role: 'sistema' }); } catch (e) { logErro('api/webhooks/asaas', e); }
     return NextResponse.json({ ok: true, divergente: true });
   }
-  // reivindica de forma atômica: se dois avisos chegarem juntos, só um dá baixa
-  const { data: reiv } = await admin.from('orcamento_pix_estatico').update({ status: 'pago', pago_em: agora, asaas_payment_id: pid }).eq('id', q.id).eq('status', 'ativo').select('id');
-  if (!(reiv || []).length) return NextResponse.json({ ok: true });
-  const { data: l } = await admin.from('lancamentos').select('*').eq('orcamento_id', q.orcamento_id).eq('tipo', 'receber').eq('origem', 'orcamento').neq('status', 'cancelado').maybeSingle();
-  if (!l) {
-    // pagou antes de o orçamento ser aprovado: não há lançamento para dar baixa. Fica registrado para conciliar.
-    try { await admin.from('auditoria').insert({ acao: 'Pix recebido antes da aprovação do orçamento (Asaas)', detalhe: `R$ ${Number(q.valor).toFixed(2)} · ${q.descricao || ''} · conciliar ao aprovar`, alvo_tipo: 'orcamento', alvo_id: q.orcamento_id, autor_nome: 'Asaas', autor_role: 'sistema' }); } catch (e) { logErro('api/webhooks/asaas', e); }
-    return NextResponse.json({ ok: true, sem_lancamento: true });
-  }
-  const pago = Math.min(Number(l.valor), Math.round((Number(l.valor_pago || 0) + Number(q.valor)) * 100) / 100);
-  const hoje = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
-  await admin.from('lancamentos').update({ valor_pago: pago, status: pago >= Number(l.valor) ? 'pago' : l.status, data_pagamento: hoje, atualizado_em: agora }).eq('id', l.id);
-  await admin.from('orcamentos').update({ valor_pago: pago, pagamento_cliente_status: pago >= Number(l.valor) ? 'pago_total' : 'entrada_paga', pagamento_verificado_em: agora, atualizado_em: agora }).eq('id', q.orcamento_id);
-  try { await admin.from('auditoria').insert({ acao: 'Pagamento recebido por Pix do PDF (Asaas)', detalhe: `${l.descricao} · R$ ${Number(q.valor).toFixed(2)}`, alvo_tipo: 'lancamento', alvo_id: l.id, autor_nome: 'Asaas', autor_role: 'sistema' }); } catch (e) { logErro('api/webhooks/asaas', e); }
+  try { await darBaixa(admin, { pix: q, pagamentoId: pid, novoStatus: 'no_caixa', origem: 'Pix do PDF, Asaas' }); }
+  catch (e) { logErro('api/webhooks/asaas', e); return NextResponse.json({ error: 'tente de novo' }, { status: 500 }); }
   return NextResponse.json({ ok: true });
 }

@@ -1,5 +1,7 @@
 import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
+import { cancelarAbertas } from '@/lib/baixaCobranca';
+import { createAdminClient } from '@/lib/supabase/admin';
 import { getProfile } from '@/lib/getProfile';
 import { hojeSP, dataValida, VALOR_MAXIMO } from '@/lib/lancamentos';
 
@@ -85,6 +87,7 @@ export async function PATCH(req, { params }) {
 
   const { error } = await supabase.from('lancamentos').update(campos).eq('id', l.id);
   if (error) return NextResponse.json({ error: 'Não foi possível salvar.' }, { status: 400 });
+  if (b.acao === 'pagar' && l.tipo === 'receber') await cancelarAbertas(createAdminClient(), l.id);
   try { await supabase.from('auditoria').insert({ acao: rotulo, detalhe: `${l.descricao} · R$ ${Number(l.valor).toFixed(2)}`, alvo_tipo: 'lancamento', alvo_id: l.id, autor_id: user.id, autor_nome: profile.nome_completo, autor_role: profile.role }); } catch (e) { logErro('api/lancamentos/[id]', e); }
   return NextResponse.json({ ok: true });
 }

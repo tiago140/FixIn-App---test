@@ -4,18 +4,25 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { fmtBRL, fmtDate, fmtDataHoraSP } from '@/lib/format';
 import { candidatos, varredura } from '@/lib/conciliacao';
-import { Check, Equal, CircleQuestionMark, X } from 'lucide-react';
+import { Check, Clock, Equal, CircleQuestionMark, X } from 'lucide-react';
 
 const AVISO = { ligado: 'Ligado', parado: 'Parado pelo Asaas depois de falhas', desligado: 'Desligado' };
 const falta = (c) => Math.max(0, Number(c.valor) - Number(c.valor_pago || 0));
 const soma = (ls) => ls.reduce((a, m) => a + Number(m.valor), 0);
 
-export default function Conciliacao({ estado, pendentes, recentes, contas, aCair, comprovantes }) {
+// Por onde o dinheiro entrou. O boleto do TikPag só nasce quando o cliente clica em parcelar, então boleto dele pago é TikPag com certeza.
+const meioDe = (m) => (m.cobrancas?.tipo_cobranca === 'TIKPAG' ? 'TikPag' : m.pix_id || /pix/i.test(m.tipo) ? 'Pix' : 'Outros');
+
+export default function Conciliacao({ estado, pendentes: todosPendentes, recentes: todosRecentes, contas, aCair, tikpag, comprovantes }) {
   const router = useRouter();
   const [ocupado, setOcupado] = useState('');
   const [msg, setMsg] = useState(null); // { texto, erro }
   const [aberto, setAberto] = useState(null);
   const [todos, setTodos] = useState(false);
+  const [meio, setMeio] = useState(null);
+  const doMeio = (m) => !meio || meioDe(m) === meio;
+  const pendentes = todosPendentes.filter(doMeio), recentes = todosRecentes.filter(doMeio);
+  const entradas = [...todosPendentes, ...todosRecentes.filter((m) => m.situacao === 'conciliado')].filter((m) => Number(m.valor) > 0);
 
   async function enviar(chave, corpo, texto, url = '/api/asaas/conciliacao') {
     setOcupado(chave); setMsg(null);
@@ -32,7 +39,7 @@ export default function Conciliacao({ estado, pendentes, recentes, contas, aCair
   const conferir = pendentes.filter((m) => m.situacao === 'conferir');
   const conciliados = recentes.filter((m) => m.situacao === 'conciliado');
   const outros = recentes.filter((m) => m.situacao === 'neutro');
-  const entradasPend = pendentes.filter((m) => Number(m.valor) > 0);
+  const entradasPend = todosPendentes.filter((m) => Number(m.valor) > 0);
   const semConta = (m) => Number(m.valor) > 0 && !m.lancamento_id;
   const sugestoes = new Map(conferir.filter(semConta).map((m) => [m.id, candidatos(m, contas, comprovantes)]));
   const daConta = new Map(contas.filter((c) => c.orcamento_id && c.status !== 'pago').map((c) => [c.orcamento_id, c]));
@@ -60,8 +67,11 @@ export default function Conciliacao({ estado, pendentes, recentes, contas, aCair
             <button type="button" className="btn btn-primario" disabled={!!ocupado} onClick={sincronizar}>{ocupado === 'sinc' ? 'Conferindo…' : 'Conferir agora'}</button>
           </div>
         </div>
+        <div role="group" aria-label="Por onde entrou" className="flex flex-wrap gap-2 mt-6">
+          {[null, 'Pix', 'TikPag', 'Outros'].map((k) => { const ls = entradas.filter((m) => !k || meioDe(m) === k); return (k === 'Outros' && !ls.length) ? null : <button key={k || 'tudo'} type="button" aria-pressed={meio === k} onClick={() => setMeio(k)} className={`rounded-lg border px-3.5 py-2 text-left ${meio === k ? 'bg-marinho text-white border-marinho' : 'border-linha hover:border-marinho/50'}`}><span className="block text-xs">{k === 'Pix' ? 'Pix à vista' : k === 'TikPag' ? 'TikPag, cartão' : k || 'Tudo'}</span><b className="font-semibold tabular-nums">{fmtBRL(soma(ls))}</b></button>; })}
+        </div>
         {entrou > 0 && <>
-          <div aria-hidden="true" className="flex gap-[3px] h-4 mt-6">{partes.filter((x) => x[1] > 0).map(([n, v, c]) => <div key={n} className="rounded-[5px] min-w-[6px]" style={{ flex: `${v} 0 0`, background: c }} />)}</div>
+          <div aria-hidden="true" className="flex gap-[3px] h-4 mt-5">{partes.filter((x) => x[1] > 0).map(([n, v, c]) => <div key={n} className="rounded-[5px] min-w-[6px]" style={{ flex: `${v} 0 0`, background: c }} />)}</div>
           <ul className="flex flex-wrap gap-x-8 gap-y-2 mt-3 text-xs">{partes.map(([n, v, c]) => <li key={n} className="flex items-center gap-2"><span className="w-2.5 h-2.5 rounded-[3px]" style={{ background: c }} /><b className="font-semibold tabular-nums">{fmtBRL(v)}</b><span className="text-marinho/75">{n}</span></li>)}</ul>
         </>}
         {msg && <p role={msg.erro ? 'alert' : 'status'} className={`mt-4 font-semibold ${msg.erro ? 'text-erro' : 'text-verde'}`}>{msg.texto}</p>}
@@ -86,9 +96,13 @@ export default function Conciliacao({ estado, pendentes, recentes, contas, aCair
       </Quadro>}
 
       {!estado.ultima_em && <p className="painel py-12 px-5 text-center text-marinho/75">Clique em Conferir agora para buscar o extrato pela primeira vez. Nenhuma baixa é feita nessa primeira busca sem você confirmar.</p>}
-      {estado.ultima_em && !pendentes.length && <p className="painel py-10 px-5 text-center"><b className="block text-base font-semibold text-verde">Tudo ligado</b><span className="text-marinho/75">Todo o dinheiro que entrou no Asaas tem uma conta no sistema.</span></p>}
+      {estado.ultima_em && !todosPendentes.length && <p className="painel py-10 px-5 text-center"><b className="block text-base font-semibold text-verde">Tudo ligado</b><span className="text-marinho/75">Todo o dinheiro que entrou no Asaas tem uma conta no sistema.</span></p>}
 
-      {semDinheiro.length > 0 && <Quadro titulo="Comprovante enviado, dinheiro não encontrado no Asaas" qtd={semDinheiro.length} total={soma(semDinheiro)} nota="Pode ter entrado pela InfinitePay ou por outro banco. Abra o comprovante e confira lá.">
+      {tikpag.length > 0 && (!meio || meio === 'TikPag') && <Quadro titulo="Cliente abriu o TikPag" qtd={tikpag.length} total={soma(tikpag)} nota="Se o cartão foi aprovado, o TikPag paga o boleto em até 48 horas úteis e a baixa é automática. Passou disso, o cliente deve ter desistido: cobre de novo.">
+        {tikpag.map((c) => <Encaixe key={c.id} estado="caminho" esquerda={<Lado vazio>Boleto ainda não pago</Lado>} direita={<Lado href={c.lancamentos?.orcamento_id && `/master/orcamentos/${c.lancamentos.orcamento_id}`} titulo={nomeConta(c.lancamentos)} sub={[c.lancamentos?.clientes?.nome_empresa, `aberto em ${fmtDataHoraSP(c.atualizado_em)}`].filter(Boolean).join(', ')} valor={fmtBRL(c.valor)} />} />)}
+      </Quadro>}
+
+      {semDinheiro.length > 0 && !meio && <Quadro titulo="Comprovante enviado, dinheiro não encontrado no Asaas" qtd={semDinheiro.length} total={soma(semDinheiro)} nota="Pode ter entrado pela InfinitePay ou por outro banco. Abra o comprovante e confira lá.">
         {semDinheiro.slice(0, todos ? undefined : 5).map((c) => { const conta = daConta.get(c.orcamento_id); return (
           <Encaixe key={c.id} estado="nao" acoes={<a href={c.url} target="_blank" rel="noreferrer" className="btn btn-secundario">Ver comprovante</a>}
             esquerda={<Lado vazio>{estado.ultima_em ? 'Não apareceu no extrato' : 'Falta buscar o extrato'}</Lado>}
@@ -109,7 +123,7 @@ export default function Conciliacao({ estado, pendentes, recentes, contas, aCair
               <p className="px-5 pt-3.5 sm:pb-3.5 font-semibold tabular-nums">{fmtDate(d)}</p>
               <ul>{[...conciliados, ...outros].filter((m) => m.data === d).map((m) => (
                 <li key={m.id} className="flex flex-wrap items-baseline gap-x-4 gap-y-0.5 px-5 py-3.5">
-                  <span className="flex-1 min-w-[200px]"><b className="font-medium">{m.lancamentos ? nomeConta(m.lancamentos) : m.descricao || 'Movimento sem descrição'}</b><span className="block text-xs text-marinho/75">{m.situacao === 'neutro' ? 'Não é de obra' : [m.lancamentos?.clientes?.nome_empresa, m.resolvido_por === 'Conciliação automática' ? 'baixa automática' : `${m.somou ? 'baixa' : 'conferido'} por ${m.resolvido_por}`].filter(Boolean).join(', ')}</span></span>
+                  <span className="flex-1 min-w-[200px]"><b className="font-medium">{m.lancamentos ? nomeConta(m.lancamentos) : m.descricao || 'Movimento sem descrição'}</b><span className="block text-xs text-marinho/75">{m.situacao === 'neutro' ? 'Não é de obra' : [m.lancamentos?.clientes?.nome_empresa, { Pix: 'Pix', TikPag: 'TikPag' }[meioDe(m)], m.resolvido_por === 'Conciliação automática' ? 'baixa automática' : `${m.somou ? 'baixa' : 'conferido'} por ${m.resolvido_por}`].filter(Boolean).join(', ')}</span></span>
                   <b className={`font-semibold tabular-nums whitespace-nowrap ${m.situacao === 'neutro' ? 'text-marinho/75' : 'text-verde'}`}>{fmtBRL(m.valor)}</b>
                 </li>))}</ul>
             </div>
@@ -147,7 +161,7 @@ function Lado({ href, titulo, sub, valor, nota, vazio, children }) {
   );
 }
 
-const SINAL = { certo: [Equal, 'var(--g-entra)', 'solid', 'Combina'], duvida: [CircleQuestionMark, '#B7791F', 'dashed', 'Em dúvida'], nao: [X, 'var(--c-cinza)', 'dashed', 'Sem par'], caminho: [CircleQuestionMark, 'var(--c-azul)', 'dashed', 'A caminho'] };
+const SINAL = { certo: [Equal, 'var(--g-entra)', 'solid', 'Combina'], duvida: [CircleQuestionMark, '#B7791F', 'dashed', 'Em dúvida'], nao: [X, 'var(--c-cinza)', 'dashed', 'Sem par'], caminho: [Clock, 'var(--c-azul)', 'dashed', 'A caminho'] };
 function Encaixe({ estado, esquerda, direita, acoes, children }) {
   const [Icone, cor, traco, rotulo] = SINAL[estado];
   return (
@@ -177,7 +191,7 @@ function Par({ m, conta, certo, comp, motivo, acoes, children }) {
   ].filter(Boolean);
   return (
     <Encaixe estado={certo ? 'certo' : conta ? 'duvida' : 'nao'} acoes={acoes}
-      esquerda={<Lado titulo={v < 0 ? 'Dinheiro devolvido' : String(m.descricao || '').match(/fatura nr\. \d+/)?.[0].replace('fatura nr.', 'Fatura') || m.descricao || 'Movimento sem descrição'} sub={fmtDate(m.data)} valor={fmtBRL(v)} />}
+      esquerda={<Lado titulo={v < 0 ? 'Dinheiro devolvido' : String(m.descricao || '').match(/fatura nr\. \d+/)?.[0].replace('fatura nr.', 'Fatura') || m.descricao || 'Movimento sem descrição'} sub={`${{ Pix: 'Pix, ', TikPag: 'TikPag, ' }[meioDe(m)] || ''}${fmtDate(m.data)}`} valor={fmtBRL(v)} />}
       direita={conta ? <Lado href={conta.orcamento_id && `/master/orcamentos/${conta.orcamento_id}`} titulo={nomeConta(conta)} sub={conta.clientes?.nome_empresa} valor={fmtBRL(conta.valor)} nota={f > 0 ? `falta ${fmtBRL(f)}` : 'quitada'} /> : <Lado vazio>Nenhuma conta combina</Lado>}>
       {(provas.length > 0 || motivo) && <ul className="flex flex-wrap gap-x-5 gap-y-1.5 mt-3 text-xs">
         {motivo && !provas.some(([ok]) => !ok) && <li className="text-marinho">{motivo}</li>}

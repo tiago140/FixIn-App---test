@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { conferirPagamento } from '@/lib/infinitepay';
-import { darBaixaCobranca } from '@/lib/baixaCobranca';
+import { darBaixa } from '@/lib/baixaCobranca';
 
 export const dynamic = 'force-dynamic';
 
@@ -21,6 +21,6 @@ export async function POST(req) {
   // o "amount" é o valor original (sem taxa repassada); o paid_amount pode ser maior, então só o amount precisa bater
   if (Math.round(Number(real.amount)) !== Math.round(Number(cob.valor) * 100)) return NextResponse.json({ ok: true, divergente: true });
   const pix = String(real.capture_method || '').toLowerCase().includes('pix');
-  await darBaixaCobranca(admin, cob, { novoStatus: pix ? 'no_caixa' : 'aprovado', origem: 'InfinitePay' });
+  await darBaixa(admin, { cobranca: cob, novoStatus: pix ? 'no_caixa' : 'aprovado', origem: 'InfinitePay' });
   return NextResponse.json({ ok: true });
 }

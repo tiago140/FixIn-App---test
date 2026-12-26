@@ -9,10 +9,12 @@ export async function GET(req, { params }) {
   const token = String(params.token || '');
   if (!/^[0-9a-f-]{36}$/i.test(token)) return NextResponse.redirect(new URL('/', req.url));
   // Só aqui (ao clicar) gera o boleto + Pix que a TikPag precisa; quem paga pela InfinitePay não cria cobrança extra sem pedir.
-  const d = await dadosPagamento(createAdminClient(), token, { forcarAsaas: true });
+  const d = await dadosPagamento(createAdminClient(), token, { tikpag: true });
   const destino = d.estado === 'ok' && d.tikpagOk ? linkTikpag(d) : null;
   if (destino) return NextResponse.redirect(destino, 302);
   const motivo = !d.tikpagOk && d.estado === 'ok' ? 'A TikPag não está habilitada para este cliente.'
+    : d.estado === 'pago' ? 'Este orçamento já está pago.'
+    : d.estado === 'em_conferencia' ? 'Já recebemos um pagamento deste orçamento e estamos conferindo. Não pague de novo.'
     : d.estado === 'aguardando_aprovacao' ? 'O orçamento ainda não foi aprovado.'
     : d.erro ? `Não foi possível gerar o boleto/Pix para a TikPag (${d.erro}).`
     : d.estado === 'ok' ? 'O boleto e o Pix não vieram com dados suficientes para montar o checkout.'

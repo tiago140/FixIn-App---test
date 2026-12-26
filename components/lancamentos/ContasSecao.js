@@ -1,5 +1,4 @@
 import { hojeSP } from '@/lib/lancamentos';
-import { tikpagConfigurado } from '@/lib/tikpag';
 import { urlArquivo } from '@/lib/arquivos';
 import PainelLancamentos from '@/components/lancamentos/PainelLancamentos';
 
@@ -22,7 +21,7 @@ export default async function ContasSecao({ supabase, filaInicial }) {
   // Cobranças do Asaas (se a tabela ainda não existir, a tela continua funcionando sem elas).
   let cobrancas = [];
   try {
-    const { data } = await supabase.from('cobrancas').select('id, lancamento_id, parcela, valor, url, status, vencimento, pago_em, observacao, provedor').order('criado_em', { ascending: true });
+    const { data } = await supabase.from('cobrancas').select('id, lancamento_id, parcela, valor, url, status, vencimento, pago_em, observacao, provedor, tipo_cobranca, atualizado_em').order('criado_em', { ascending: true });
     cobrancas = data || [];
   } catch (e) {}
 
@@ -54,7 +53,6 @@ export default async function ContasSecao({ supabase, filaInicial }) {
         extratoPendente={(pendentes || []).length}
         jaEntrou={Object.fromEntries((pendentes || []).filter((m) => m.lancamento_id && Number(m.valor) > 0).map((m) => [m.lancamento_id, Number(m.valor)]))}
         asaasPronto={asaasPronto}
-        tikpagPronto={tikpagConfigurado()}
         ambiente={process.env.ASAAS_AMBIENTE === 'producao' ? 'producao' : 'sandbox'}
         saldo={asaas?.saldo ?? null}
         hoje={hojeSP()}

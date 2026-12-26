@@ -17,7 +17,7 @@ const PASSOS = [['cobrar', BellRing, '--c-rosa', '--t-erro', (n) => `Cobrar ${n}
 const passoDe = (i) => (i.passo === 'liberar' ? 'pagar' : i.passo);
 const campo = 'border border-linha-forte rounded px-3 py-2 bg-white text-sm w-full';
 
-export default function PainelLancamentos({ lancamentos, clientes, prestadores, comprovantes = [], cobrancas = [], negociados = [], extrato = [], extratoPendente = 0, jaEntrou, asaasPronto = false, tikpagPronto = false, ambiente = 'sandbox', saldo = null, hoje, filaInicial = 'resolver' }) {
+export default function PainelLancamentos({ lancamentos, clientes, prestadores, comprovantes = [], cobrancas = [], negociados = [], extrato = [], extratoPendente = 0, jaEntrou, asaasPronto = false, ambiente = 'sandbox', saldo = null, hoje, filaInicial = 'resolver' }) {
   const router = useRouter();
   const [fila, setFila] = useState(filaInicial);
   const [sel, setSel] = useState(null); // a obra aberta na lista
@@ -74,10 +74,10 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
     return m;
   }, [cobrancas]);
 
-  async function gerarCobranca(id, parcela, pagador, provedor = 'asaas') {
+  async function gerarCobranca(id, parcela, pagador) {
     setOcupado(id); setMsg('');
     try {
-      const r = await fetch(`/api/lancamentos/${id}/${provedor === 'tikpag' ? 'tikpag' : 'cobranca'}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ parcela, pagador }) });
+      const r = await fetch(`/api/lancamentos/${id}/cobranca`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ parcela, pagador }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok) setMsg(j.error || 'Não foi possível gerar a cobrança.');
       else { setGerando(null); router.refresh(); }
@@ -202,14 +202,14 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
           <div className="mt-2 space-y-1">
                     {(cobrDoLanc[l.id] || []).map((c) => (
                       <div key={c.id} className="flex flex-wrap items-center gap-2 text-xs py-1.5">
-                        <span className="font-semibold">Cobrança {c.parcela === 'entrada' ? 'entrada 50%' : c.parcela === 'saldo' ? 'saldo' : 'integral'}</span>
+                        <span className="font-semibold">{c.tipo_cobranca === 'TIKPAG' ? 'Boleto do TikPag,' : 'Cobrança'} {c.parcela === 'entrada' ? 'entrada 50%' : c.parcela === 'saldo' ? 'saldo' : 'integral'}</span>
                         <span className="text-marinho/75">{fmtBRL(c.valor)}, vence {fmtDate(c.vencimento)}</span>
                         {c.observacao && <span className="basis-full text-xs text-marinho/75 break-all">Ref. do comprovante: {c.observacao}</span>}
                         <span className="flex-1" />
                         {c.status === 'no_caixa' && <span className="text-verde font-semibold">✓ No caixa</span>}
                         {c.status === 'aprovado' && <span className="text-verde font-semibold">Aprovado (aguardando repasse)</span>}
                         {c.status === 'pendente' && (<>
-                          <span className="text-amber-700 font-semibold">Cobrança enviada</span>
+                          <span className="text-amber-700 font-semibold">{c.tipo_cobranca === 'TIKPAG' ? `Cliente abriu em ${fmtDate(c.atualizado_em)}` : 'Cobrança enviada'}</span>
                           {c.url && <><Btn onClick={() => copiar(c.url)}>{copiado === c.url ? 'Copiado!' : 'Copiar link'}</Btn><a href={c.url} target="_blank" rel="noreferrer" className="underline text-marinho">Abrir</a></>}
                           <Btn suave onClick={() => cancelarCobranca(l.id)} off={ocupado === l.id}>Cancelar</Btn>
                         </>)}
@@ -243,7 +243,6 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
                     )}
                     <div className="flex gap-2">
                       <Btn onClick={() => gerarCobranca(l.id, gerando.parcela, gerando.avulso ? { nome: gerando.nome, documento: gerando.documento, email: gerando.email } : undefined)} off={ocupado === l.id}>Gerar link (Pix, boleto ou cartão)</Btn>
-                      <BotaoTikpag pronto={tikpagPronto} off={ocupado === l.id} onClick={() => gerarCobranca(l.id, gerando.parcela, gerando.avulso ? { nome: gerando.nome, documento: gerando.documento, email: gerando.email } : undefined, 'tikpag')} />
                       <Btn suave onClick={() => setGerando(null)}>Fechar</Btn>
                     </div>
                   </div>
@@ -518,21 +517,5 @@ function NovoLancamento({ tipoInicial, clientes, prestadores, hoje, onFeito }) {
       {erro && <p className="text-sm text-red-700 sm:col-span-2">{erro}</p>}
       <div className="sm:col-span-2"><button disabled={salvando} className="btn btn-primario disabled:opacity-50">{salvando ? 'Salvando…' : 'Salvar lançamento'}</button></div>
     </form>
-  );
-}
-
-// "Pague com o TikPag". O logo é o arquivo public/tikpag-logo.png (se faltar, aparece o nome em texto).
-function BotaoTikpag({ pronto, off, onClick }) {
-  const [semLogo, setSemLogo] = useState(false);
-  return (
-    <button type="button" onClick={pronto ? onClick : undefined} disabled={!pronto || off}
-      title={pronto ? 'Pagar com cartão pelo TikPag' : 'TikPag: aguardando a documentação do checkout'}
-      className="inline-flex items-center gap-2 text-xs font-semibold px-3 py-1.5 rounded border border-linha bg-white text-marinho disabled:opacity-60">
-      <span>Pague com o</span>
-      {semLogo
-        ? <span className="font-bold tracking-tight">TikPag</span>
-        : <img src="/tikpag-logo.png" alt="TikPag" height="16" style={{ height: 16, width: 'auto' }} onError={() => setSemLogo(true)} />}
-      {!pronto && <span className="text-xs font-normal text-marinho/75">(em breve)</span>}
-    </button>
   );
 }

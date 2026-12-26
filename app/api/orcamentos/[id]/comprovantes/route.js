@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
+import { cancelarAbertas } from '@/lib/baixaCobranca';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { veValores } from '@/lib/permissoes';
 
@@ -120,6 +121,8 @@ export async function PATCH(req, { params }) {
     .update(atualizacao)
     .eq('id', id);
   if (erroOrc) return NextResponse.json({ error: erroOrc.message }, { status: 400 });
+  const { data: conta } = await supabase.from('lancamentos').select('id').eq('orcamento_id', id).eq('tipo', 'receber').eq('origem', 'orcamento').neq('status', 'cancelado').maybeSingle();
+  if (conta) await cancelarAbertas(createAdminClient(), conta.id);
 
   await supabase.from('auditoria').insert({
     acao: 'Confirmou pagamento do cliente',
