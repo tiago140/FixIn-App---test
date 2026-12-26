@@ -23,7 +23,7 @@ function Painel({ titulo, nota, cor = COR.verde, className = '', children }) {
 function Tile({ icone: Icone, cor, rotulo, valor, sub, alerta = false }) {
   return (
     <div className="relative overflow-hidden rounded-2xl border border-linha bg-white p-5">
-      <span aria-hidden="true" className="absolute -top-10 -right-10 w-28 h-28 rounded-full opacity-20 blur-2xl" style={{ background: cor }} />
+      <span aria-hidden="true" className="absolute -top-10 -right-10 w-28 h-28 rounded-full blur-2xl" style={{ background: `color-mix(in srgb, ${cor} var(--brilho), transparent)` }} />
       <div className="relative flex items-center gap-2.5 text-xs font-semibold uppercase tracking-wider text-marinho/75">
         <span className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `color-mix(in srgb, ${cor} 16%, transparent)`, color: cor }}><Icone size={18} /></span>
         {rotulo}
@@ -81,7 +81,7 @@ export default function PainelImobiliaria({ orcamentos, veValores = false, agora
       </div>
 
       {ver ? (
-        <section data-sua-comissao className="relative overflow-hidden rounded-2xl border border-verde/40 p-5 sm:p-7" style={{ background: 'radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--c-verde) 16%, transparent), transparent 60%), var(--card)' }}>
+        <section data-sua-comissao className="relative overflow-hidden rounded-2xl border border-verde/40 p-5 sm:p-7" style={{ background: 'radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--c-verde) var(--brilho), transparent), transparent 60%), var(--card)' }}>
           <div className="grid lg:grid-cols-2 gap-8">
             <div className="space-y-4 min-w-0">
               <div className="text-xs font-semibold uppercase tracking-widest text-marinho">Sua comissão · {pctRot} sobre cada orçamento aprovado</div>
@@ -103,7 +103,7 @@ export default function PainelImobiliaria({ orcamentos, veValores = false, agora
           </div>
         </section>
       ) : (
-        <section className="relative overflow-hidden rounded-2xl border border-verde/40 p-5 sm:p-7" style={{ background: 'radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--c-verde) 16%, transparent), transparent 60%), var(--card)' }}>
+        <section className="relative overflow-hidden rounded-2xl border border-verde/40 p-5 sm:p-7" style={{ background: 'radial-gradient(70% 120% at 100% 0%, color-mix(in srgb, var(--c-verde) var(--brilho), transparent), transparent 60%), var(--card)' }}>
           <div className="text-xs font-semibold uppercase tracking-widest text-marinho">Orçamentos aprovados</div>
           <div className="font-slab text-6xl font-bold tabular-nums text-marinho mt-3 leading-none">{aprovados.length}</div>
           <div className="text-sm text-marinho mt-2">{emExecucao} em execução · {finalizados} finalizado(s) · taxa de aprovação {taxa != null ? `${taxa}%` : '—'}</div>

@@ -73,38 +73,36 @@ html, body {
 @media (prefers-reduced-motion: reduce) { .kpi-flash { animation: none; } }
 
 /* Cores de destaque do Painel geral: tons escuros e legíveis no claro, vivos no escuro. */
-:root { --c-ciano:#0E7490; --c-verde:#17704A; --c-azul:#1D5FA8; --c-ambar:#B45309; --c-rosa:#B42318; --c-violeta:#6D3FD0; --c-cinza:#64748B; --card:#FFFFFF; --p-txt:#182F50; --p-mut:#475569; --p-trilho:rgba(24,47,80,.12); }
+:root { --c-ciano:#0E7490; --c-verde:#17704A; --c-azul:#1D5FA8; --c-ambar:#B45309; --c-rosa:#B42318; --c-violeta:#6D3FD0; --c-cinza:#64748B; --card:#FFFFFF; --brilho:16%; --p-txt:#182F50; --p-mut:#475569; --p-trilho:rgba(24,47,80,.12); }
 
 /* ============ Modo escuro ============
-   Ligado por data-theme="dark" no <html> (botão na barra superior; escolha guardada no navegador) ou num bloco só
-   (o Painel geral do dono é sempre escuro). Uma só família de azul-marinho da marca, em degraus:
-     página #0B1526  <  cartões #122038  <  moldura (barra de cima + menu lateral) #0F1F36 com filete claro
+   Ligado por data-theme="dark" no <html> (botão na barra superior; escolha guardada no navegador) ou em qualquer bloco.
+   Uma cor só, a pedido do dono: página, menu, barra de cima, cartões e campos usam --paper (#0B1526); o que separa é o filete.
    Letras: principal #F8FAFC, secundária #DCE4EE, apoio #B4C0D0 — todas com contraste alto sobre os cartões. */
 @media not print {
   html[data-theme="dark"] body { color: #F1F5F9; } /* o body tem cor própria; sem isto, todo texto sem classe de cor ficava azul-escuro sobre azul-escuro */
-  [data-theme="dark"] { --c-ciano:#22D3EE; --c-verde:#34D399; --c-azul:#60A5FA; --c-ambar:#FBBF24; --c-rosa:#FB7185; --c-violeta:#A78BFA; --c-cinza:#94A3B8; --card:#122038; --p-txt:#F1F5F9; --p-mut:#CBD5E1; --p-trilho:rgba(148,163,184,.22); --paper: #0B1526; --linha: rgba(148,163,184,.24); --foco: #7DB4F5; color-scheme: dark; color: #F1F5F9; }
+  [data-theme="dark"] { --c-ciano:#22D3EE; --c-verde:#34D399; --c-azul:#60A5FA; --c-ambar:#FBBF24; --c-rosa:#FB7185; --c-violeta:#A78BFA; --c-cinza:#94A3B8; --card:#0B1526; --brilho:0%; --p-txt:#F1F5F9; --p-mut:#CBD5E1; --p-trilho:rgba(148,163,184,.22); --paper: #0B1526; --linha: rgba(148,163,184,.24); --foco: #7DB4F5; color-scheme: dark; color: #F1F5F9; }
 
   /* superfícies */
   [data-theme="dark"] .bg-white,
   [data-theme="dark"] .bg-gray-50,
   [data-theme="dark"] .bg-gray-100,
   [data-theme="dark"] .bg-\[\#F3F4F0\],
-  [data-theme="dark"] .card { background-color: #122038; }
+  [data-theme="dark"] .card { background-color: var(--paper); }
   [data-theme="dark"] .bg-gray-200, [data-theme="dark"] .bg-slate-200 { background-color: #1D3050; }
   [data-theme="dark"] .card { border-color: var(--linha); box-shadow: none; }
   [data-theme="dark"] .card-link:hover { border-color: #5B7394; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
   [data-theme="dark"] .hover\:bg-papel:hover, [data-theme="dark"] .hover\:bg-marinho\/5:hover { background-color: #19294A; }
-  [data-theme="dark"] .bg-papel { background-color: #0B1526; }
   [data-theme="dark"] .bg-papel\/60, [data-theme="dark"] .bg-papel\/50 { background-color: rgba(11,21,38,.6); }
   [data-theme="dark"] .bg-verde-claro { background-color: rgba(52,211,153,.16); }
   [data-theme="dark"] .bg-marinho { background-color: #2A4A78; }
   [data-theme="dark"] .hover\:bg-marinho-escuro:hover { background-color: #34588C; }
   [data-theme="dark"] .bg-marinho\/10 { background-color: rgba(148,163,184,.18); }
-  [data-theme="dark"] .bg-marinho\/5 { background-color: rgba(148,163,184,.10); }
+  [data-theme="dark"] .bg-marinho\/5 { background-color: transparent; }
 
   /* moldura: barra de cima e menu lateral no mesmo marinho, separados por um filete */
-  [data-theme="dark"] .app-topbar { background-color: #0F1F36; border-color: rgba(148,163,184,.18); box-shadow: none; }
-  [data-theme="dark"] .app-aside { background-color: #0F1F36; border-right: 1px solid rgba(148,163,184,.14); box-shadow: none; }
+  [data-theme="dark"] .app-topbar { background-color: var(--paper); border-color: var(--linha); box-shadow: none; }
+  [data-theme="dark"] .app-aside { background-color: var(--paper); border-right: 1px solid var(--linha); box-shadow: none; }
   [data-theme="dark"] .app-topbar .btn-secundario, [data-theme="dark"] .app-topbar button.border-linha-forte { background: rgba(255,255,255,.06); border-color: rgba(148,163,184,.35); color: #F1F5F9; }
   [data-theme="dark"] .app-topbar .btn-secundario:hover { background: rgba(255,255,255,.12); }
   [data-theme="dark"] .app-topbar .hover\:bg-papel:hover { background-color: rgba(255,255,255,.08); }
@@ -140,9 +138,9 @@ html, body {
 
   /* campos e botões */
   [data-theme="dark"] input:not([type=checkbox]):not([type=radio]):not([type=range]),
-  [data-theme="dark"] select, [data-theme="dark"] textarea { background-color: #0A1322; color: #F1F5F9; border-color: #55698A; }
+  [data-theme="dark"] select, [data-theme="dark"] textarea { background-color: var(--paper); color: #F1F5F9; border-color: #55698A; }
   [data-theme="dark"] input::placeholder, [data-theme="dark"] textarea::placeholder { color: #93A3BA; }
-  [data-theme="dark"] .btn-secundario { background: #122038; color: #F1F5F9; border-color: #55698A; }
+  [data-theme="dark"] .btn-secundario { background: var(--paper); color: #F1F5F9; border-color: #55698A; }
   [data-theme="dark"] .btn-secundario:hover { background: #19294A; }
   [data-theme="dark"] .btn-primario { background: #17895B; }
   [data-theme="dark"] .btn-primario:hover { background: #1B6B45; }
@@ -162,7 +160,7 @@ html, body {
   /* gráficos (recharts) */
   [data-theme="dark"] .recharts-cartesian-axis-tick-value, [data-theme="dark"] .recharts-legend-item-text { fill: #DCE4EE !important; color: #DCE4EE !important; }
   [data-theme="dark"] .recharts-cartesian-grid line { stroke: rgba(148,163,184,.22); }
-  [data-theme="dark"] .recharts-default-tooltip { background: #122038 !important; border-color: #55698A !important; color: #F1F5F9; }
+  [data-theme="dark"] .recharts-default-tooltip { background: var(--paper) !important; border-color: #55698A !important; color: #F1F5F9; }
 
   /* caixas de aviso feitas com a paleta clara do Tailwind (vermelho, âmbar, verde) */
   [data-theme="dark"] .bg-red-50, [data-theme="dark"] .bg-red-100 { background-color: rgba(251,113,133,.14); }
