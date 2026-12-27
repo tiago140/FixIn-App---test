@@ -1,3 +1,5 @@
+import { redirect } from 'next/navigation';
+import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
 import AcoesRenova from '@/components/AcoesRenova';
 import { totalRv } from '@/lib/rvOrcamentos';
@@ -7,6 +9,8 @@ export const dynamic = 'force-dynamic';
 const ROTULO = { recebido: 'Processando…', para_conferir: 'Para conferir', pronto: 'Pronto (a Renova já vê)', aprovado: 'Aprovado, virou orçamento FixIn' };
 
 export default async function RenovaPage() {
+  const { profile } = await getProfile();
+  if (profile?.role !== 'master') redirect('/login'); // lê com a chave de serviço: confere antes
   const admin = createAdminClient();
   const { data: lista } = await admin.from('rv_orcamentos').select('*, orcamentos(numero)').order('criado_em', { ascending: false }).limit(80);
   const abertos = (lista || []).filter((r) => r.status !== 'aprovado');
