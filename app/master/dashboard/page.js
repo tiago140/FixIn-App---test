@@ -2,13 +2,10 @@ import { redirect } from 'next/navigation';
 import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
 import PageHeader from '@/components/PageHeader';
-import ChipIndicador from '@/components/ChipIndicador';
-import PainelConteudo from '@/components/PainelConteudo';
+import PainelEquipe from '@/components/PainelEquipe';
 import { MASTER_TABS } from '@/lib/navTabs';
 import { calcularTotalComMargem, estaAtrasado } from '@/lib/format';
-import { contagensFunil } from '@/lib/painel';
 import { montarLinhaDoTempo } from '@/lib/linhaTempoOrcamento';
-import HojeAcao from '@/components/HojeAcao';
 import FiltroImobiliaria from '@/components/FiltroImobiliaria';
 import { resolverFiltro, opcoesFiltro, resolverPeriodo, mesesComOrcamento } from '@/lib/filtroPainel';
 
@@ -69,33 +66,21 @@ export default async function MasterDashboard({ searchParams }) {
     const tempo = { decisao: lt.decisao, etapa: ult?.rotulo || null, diasNaEtapa: ult?.emAndamento ? ult.dias : null, previsao: lt.previsao, atrasoDias: lt.atrasoDias, percentual: lt.percentual, totalDias: lt.totalDias, encerrado: lt.encerrado };
     return { ...o, total, em_atraso: estaAtrasado({ ...o, total }), prestador_nome: o.prestadores?.nome || null, tempo };
   });
-  const n = contagensFunil(lista);
   const [nRascunho, nConclusao, nValores, nAPagar] = await contagensP;
   const hoje = [
-    { n: nRascunho, rotulo: 'ordens prontas para enviar ao prestador', href: '/master/ordens?status=rascunho' },
-    { n: nConclusao, rotulo: 'conclusões para aprovar', href: '/master/ordens?status=conclusao_pendente' },
-    { n: nValores, rotulo: 'prestadores com valores para aplicar', href: '/master/ordens?status=orcada' },
-    { n: n.atrasados, rotulo: 'orçamentos em atraso', href: '/master/dashboard?foco=atraso', tom: 'erro' },
-    ...(profile.dono ? [{ n: nAPagar, rotulo: 'serviços finalizados a pagar', href: '/master/ordens?status=aprovada' }] : []),
+    { n: nRascunho, rotulo: 'ordens para enviar ao prestador', icone: 'enviar', href: '/master/ordens?status=rascunho' },
+    { n: nConclusao, rotulo: 'conclusões para aprovar', icone: 'aprovar', href: '/master/ordens?status=conclusao_pendente' },
+    { n: nValores, rotulo: 'valores de prestador para aplicar', icone: 'valores', href: '/master/ordens?status=orcada' },
+    ...(profile.dono ? [{ n: nAPagar, rotulo: 'serviços finalizados a pagar', icone: 'pagar', href: '/master/ordens?status=aprovada' }] : []),
   ];
 
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
-      <div>
       <PageHeader
         titulo="Painel geral"
-        subtitulo="Resultado, margem e caixa livre de todas as imobiliárias"
-        direita={
-          <>
-            <ChipIndicador n={n.aguardando} texto="aguardando aprovação" tom="info" alvo="aguardando" />
-            <ChipIndicador n={n.atrasados} texto="em atraso" tom="erro" alvo="atraso" />
-          </>
-        }
+        direita={<FiltroImobiliaria opcoes={opcoes} selecionado={filtro?.id || null} totalGeral={(contagem || []).length} meses={mesesComOrcamento(contagem)} de={periodo.de} ate={periodo.ate} />}
       />
-      <HojeAcao itens={hoje} />
-      <FiltroImobiliaria opcoes={opcoes} selecionado={filtro?.id || null} totalGeral={(contagem || []).length} meses={mesesComOrcamento(contagem)} de={periodo.de} ate={periodo.ate} qtdNoPeriodo={lista.length} />
-      <PainelConteudo orcamentos={lista} papel="master" veValores enxuto={!profile.dono} escopo={filtro?.nome_empresa || null} />
-      </div>
+      <PainelEquipe orcamentos={lista} hoje={hoje} dono={!!profile.dono} escopo={filtro?.nome_empresa || null} />
     </AppShell>
   );
 }

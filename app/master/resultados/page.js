@@ -3,10 +3,13 @@ import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
 import PageHeader from '@/components/PageHeader';
 import { MASTER_TABS } from '@/lib/navTabs';
-import { Conta } from '@/components/financeiro/Financeiro';
-import { Grupo, Linha } from '@/components/Lista';
+import { TrendingUp } from 'lucide-react';
+import { Colunas, RoscaComLista } from '@/components/PainelGraficos';
+import { BarraPartida, BarrasEmPartes, Falta, inteiro, Numero, Quadro, TaxaAprovacao } from '@/components/Quadros';
+import ListaOrcamentos from '@/components/ListaOrcamentos';
+import { Linha } from '@/components/Lista';
+import { visaoDoTodo } from '@/lib/painel';
 import ToggleAtraso from '@/components/ToggleAtraso';
-import { GraficoBarrasClientes, GraficoBarrasAprovadoReprovado } from '@/components/DashboardCharts';
 import { PAGAMENTO_CLIENTE_LABEL, fmtBRL, calcularTotalComMargem, calcularTotalItens, estaAtrasado } from '@/lib/format';
 
 export const dynamic = 'force-dynamic';
@@ -34,24 +37,29 @@ export default async function ResultadosPage() {
   const margemGeral = aprovados.reduce((a, o) => a + (o.total - o.base), 0);
   const atrasadosGeral = comTotal.filter(estaAtrasado);
 
-  const dadosBarrasClientes = (clientes || [])
-    .map((c) => ({
-      nome: c.nome_empresa,
-      valor: comTotal.filter((o) => o.cliente_id === c.id && ['aprovado', 'em_execucao', 'finalizado'].includes(o.status)).reduce((a, o) => a + o.total, 0),
-    }))
-    .filter((d) => d.valor > 0)
-    .sort((a, b) => b.valor - a.valor)
-    .slice(0, 8);
-
   const dadosAprovadoReprovado = [
-    { tipo: 'Rescisão', Aprovado: aprovados.filter((o) => (o.tipo || 'rescisao') === 'rescisao').reduce((a, o) => a + o.total, 0), Reprovado: reprovados.filter((o) => (o.tipo || 'rescisao') === 'rescisao').reduce((a, o) => a + o.total, 0) },
-    { tipo: 'Manutenção', Aprovado: aprovados.filter((o) => o.tipo === 'manutencao').reduce((a, o) => a + o.total, 0), Reprovado: reprovados.filter((o) => o.tipo === 'manutencao').reduce((a, o) => a + o.total, 0) },
+    { nome: 'Rescisão', Aprovado: aprovados.filter((o) => (o.tipo || 'rescisao') === 'rescisao').reduce((a, o) => a + o.total, 0), Recusado: reprovados.filter((o) => (o.tipo || 'rescisao') === 'rescisao').reduce((a, o) => a + o.total, 0) },
+    { nome: 'Manutenção', Aprovado: aprovados.filter((o) => o.tipo === 'manutencao').reduce((a, o) => a + o.total, 0), Recusado: reprovados.filter((o) => o.tipo === 'manutencao').reduce((a, o) => a + o.total, 0) },
   ];
 
+  const falta = (os) => os.reduce((a, o) => a + Math.max(0, o.total - (Number(o.valor_pago) || 0)), 0);
   const porCliente = (clientes || []).map((c) => {
     const os = aprovados.filter((o) => o.cliente_id === c.id);
-    return { c, qtd: os.length, reprovadosQtd: reprovados.filter((o) => o.cliente_id === c.id).length, total: os.reduce((a, o) => a + o.total, 0), pago: os.reduce((a, o) => a + (Number(o.valor_pago) || 0), 0), atrasados: os.filter(estaAtrasado).length };
-  }).sort((a, b) => b.total - a.total);
+    const atrasado = falta(os.filter(estaAtrasado)), aberto = falta(os) - atrasado, total = os.reduce((a, o) => a + o.total, 0);
+    return { chave: c.id, nome: c.nome_empresa, href: `/master/clientes/${c.id}`, valor: total, partes: [total - aberto - atrasado, aberto, atrasado] };
+  }).filter((c) => c.valor > 0).sort((a, b) => b.valor - a.valor);
+  const v = visaoDoTodo(comTotal);
+  const linhas = (ls, recusado) => ls.map((o) => (
+    <Linha key={o.id} href={`/master/orcamentos/${o.id}`} titulo={o.endereco} sub={`${o.numero}, ${o.clientes?.nome_empresa || ''}`}
+      quem={recusado ? '' : <><span className="block">{PAGAMENTO_CLIENTE_LABEL[o.pagamento_cliente_status] || PAGAMENTO_CLIENTE_LABEL.aguardando}</span><span className="block text-xs">Falta {fmtBRL(Math.max(0, o.total - (o.valor_pago || 0)))}</span></>}
+      valor={fmtBRL(o.total)} larguraAcoes="120px" acoes={recusado ? null : <ToggleAtraso orcamentoId={o.id} atrasado={estaAtrasado(o)} />} />
+  ));
+  const grupos = [
+    ['atraso', 'Pagamento em atraso', 'var(--g-erro)', atrasadosGeral],
+    ['prazo', 'Aprovados, em aberto', 'var(--v1)', aprovados.filter((o) => !estaAtrasado(o) && falta([o]) > 0)],
+    ['pago', 'Aprovados e pagos', 'var(--v3)', aprovados.filter((o) => !estaAtrasado(o) && falta([o]) <= 0)],
+    ['recusado', 'Recusados', 'var(--vn)', reprovados],
+  ].filter((g) => g[3].length).map(([chave, rotulo, cor, ls]) => ({ chave, rotulo, cor, qtd: ls.length, valor: ls.reduce((a, o) => a + o.total, 0), conteudo: <ListaOrcamentos limite={6}>{linhas(ls, chave === 'recusado')}</ListaOrcamentos> }));
 
   return (
     <AppShell profile={profile} tabs={MASTER_TABS} homeHref="/master/dashboard">
@@ -60,35 +68,20 @@ export default async function ResultadosPage() {
         subtitulo="Totais aprovados, margem interna e desempenho por serviço e por imobiliária"
       />
 
-      <div className="grid lg:grid-cols-[300px_minmax(0,1fr)_minmax(0,1fr)] gap-x-12 gap-y-8 items-start mb-10">
-        <Conta linhas={[{ nome: 'Aprovado', valor: totalAprovadoGeral, nota: `margem FixIn de ${fmtBRL(margemGeral)}, só aqui` }, { nome: 'Já recebido', valor: -totalPagoGeral }]}
-          total={{ nome: 'Falta receber', nota: atrasadosGeral.length ? `${atrasadosGeral.length} em atraso` : 'nada em atraso', valor: totalAprovadoGeral - totalPagoGeral }} />
-        <section>
-          <h2 className="text-sm font-semibold text-marinho mb-3">Valor aprovado por imobiliária</h2>
-          <GraficoBarrasClientes dados={dadosBarrasClientes} />
-        </section>
-        <section>
-          <h2 className="text-sm font-semibold text-marinho mb-3">Aprovado e reprovado por tipo</h2>
-          <GraficoBarrasAprovadoReprovado dados={dadosAprovadoReprovado} />
-        </section>
+      <div className="space-y-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-3 gap-4">
+          <Falta nome="Falta receber" pago={totalPagoGeral} falta={totalAprovadoGeral - totalPagoGeral} atraso={v.atraso} />
+          <Numero icone={TrendingUp} cor="var(--v3)" nome="Margem FixIn" valor={inteiro(margemGeral)} nota="só você vê este número">
+            <BarraPartida fmt={fmtBRL} partes={[{ nome: 'Prestador', valor: totalAprovadoGeral - margemGeral, cor: 'var(--v1)' }, { nome: 'Margem', valor: margemGeral, cor: 'var(--v3)' }]} />
+          </Numero>
+          <TaxaAprovacao v={v} nota={`${inteiro(totalAprovadoGeral)} aprovados`} />
+        </div>
+        <div className="grid grid-cols-[minmax(0,1fr)] lg:grid-cols-12 gap-4">
+          <Quadro titulo="Aprovado por imobiliária" sub="clique no nome para abrir" className="lg:col-span-7"><BarrasEmPartes itens={porCliente} legenda={[['Pago', 'var(--v3)'], ['A receber', 'var(--v1)'], ['Em atraso', 'var(--g-erro)']]} /></Quadro>
+          <Quadro titulo="Aprovado e recusado por tipo" className="lg:col-span-5"><Colunas empilhada={false} dados={dadosAprovadoReprovado} series={[['Aprovado', 'var(--v3)'], ['Recusado', 'var(--vn)']]} vazio="Nada decidido ainda" /></Quadro>
+          <Quadro titulo="Orçamentos decididos" sub="clique numa cor para ver a lista" className="lg:col-span-12"><RoscaComLista grupos={grupos} inicial="atraso" total={aprovados.length + reprovados.length} nomeTotal="orçamentos" veTotais /></Quadro>
+        </div>
       </div>
-
-      <Grupo titulo="Por imobiliária" qtd={porCliente.length} total={totalAprovadoGeral}>
-        {porCliente.map(({ c, qtd, reprovadosQtd, total, pago, atrasados }) => (
-          <Linha key={c.id} href={`/master/clientes/${c.id}`} titulo={c.nome_empresa} sub={`${qtd} aprovado(s), ${reprovadosQtd} reprovado(s)`}
-            quem={`Pago ${fmtBRL(pago)}, falta ${fmtBRL(Math.max(0, total - pago))}`} info={atrasados ? <span className="font-semibold text-erro">{atrasados} em atraso</span> : ''} valor={fmtBRL(total)} />
-        ))}
-      </Grupo>
-
-      {[['Aprovados em atraso', aprovados.filter(estaAtrasado)], ['Aprovados', aprovados.filter((o) => !estaAtrasado(o))], ['Reprovados', reprovados]].map(([titulo, ls]) => (
-        <Grupo key={titulo} titulo={titulo} qtd={ls.length} total={ls.reduce((a, o) => a + o.total, 0)}>
-          {ls.map((o) => (
-            <Linha key={o.id} href={`/master/orcamentos/${o.id}`} titulo={o.endereco} sub={`${o.numero}, ${o.clientes?.nome_empresa || ''}`}
-              quem={titulo === 'Reprovados' ? '' : <><span className="block">{PAGAMENTO_CLIENTE_LABEL[o.pagamento_cliente_status] || PAGAMENTO_CLIENTE_LABEL.aguardando}</span><span className="block text-xs">Pago {fmtBRL(o.valor_pago || 0)}, falta {fmtBRL(Math.max(0, o.total - (o.valor_pago || 0)))}</span></>}
-              valor={fmtBRL(o.total)} larguraAcoes="120px" acoes={titulo === 'Reprovados' ? null : <ToggleAtraso orcamentoId={o.id} atrasado={estaAtrasado(o)} />} />
-          ))}
-        </Grupo>
-      ))}
     </AppShell>
   );
 }

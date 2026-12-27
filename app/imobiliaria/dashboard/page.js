@@ -1,12 +1,10 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
 import PageHeader from '@/components/PageHeader';
-import ChipIndicador from '@/components/ChipIndicador';
-import PainelConteudo from '@/components/PainelConteudo';
 import { imobiliariaTabs } from '@/lib/navTabs';
 import { veValores } from '@/lib/permissoes';
-import { contagensFunil } from '@/lib/painel';
 import PainelImobiliaria from '@/components/PainelImobiliaria';
 
 export const dynamic = 'force-dynamic';
@@ -27,22 +25,15 @@ export default async function ImobiliariaDashboard() {
     .limit(1000);
 
   const lista = (linhas || []).map((o) => ({ ...o, total: num(o.total), valor_pago: num(o.valor_pago), valor_pendente: num(o.valor_pendente), comissao_percentual: num(o.comissao_percentual) }));
-  const n = contagensFunil(lista);
 
   return (
     <AppShell profile={profile} tabs={imobiliariaTabs(profile)} homeHref="/imobiliaria/dashboard">
       <PageHeader
         titulo="Seus orçamentos"
         etiqueta={profile.empresa}
-        direita={
-          <>
-            <ChipIndicador n={n.aguardando} texto="aguardando você" tom="info" alvo="aguardando" />
-            <ChipIndicador n={n.atrasados} texto="em atraso" tom="erro" alvo="atraso" />
-          </>
-        }
+        direita={<Link href="/imobiliaria/solicitar" className="btn btn-primario">Nova solicitação</Link>}
       />
       <PainelImobiliaria orcamentos={lista} veValores={veValores(profile) === true} />
-      <PainelConteudo orcamentos={lista} papel="imobiliaria" veValores={veValores(profile)} />
     </AppShell>
   );
 }

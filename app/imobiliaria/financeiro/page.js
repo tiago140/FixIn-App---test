@@ -5,9 +5,10 @@ import AppShell from '@/components/AppShell';
 import PageHeader from '@/components/PageHeader';
 import { imobiliariaTabs } from '@/lib/navTabs';
 import { veValores } from '@/lib/permissoes';
-import { Conta } from '@/components/financeiro/Financeiro';
+import { CheckCircle2 } from 'lucide-react';
+import { BarrasEmPartes, Espera, Falta, inteiro, Medidor, Numero, Quadro } from '@/components/Quadros';
 import { fmtBRL } from '@/lib/format';
-import { ESTAGIOS_APROVADO } from '@/lib/painel';
+import { ESTAGIOS_APROVADO, visaoDoTodo } from '@/lib/painel';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,19 +23,32 @@ export default async function ImobiliariaFinanceiro() {
 
   const { data: linhas } = await supabase.from('orcamentos_cliente').select('*').order('criado_em', { ascending: false });
   const todos = (linhas || []).map((o) => ({ ...o, total: num(o.total), valor_pago: num(o.valor_pago), valor_pendente: num(o.valor_pendente) }));
-  const aguardando = todos.filter((o) => o.status === 'enviado');
+  const v = visaoDoTodo(todos);
   const aprovados = todos.filter((o) => ESTAGIOS_APROVADO.includes(o.status));
   const totalAprovado = aprovados.reduce((a, o) => a + (o.total || 0), 0);
   const totalPago = aprovados.reduce((a, o) => a + (o.valor_pago || 0), 0);
   const totalFalta = aprovados.reduce((a, o) => a + (o.valor_pendente || 0), 0);
 
+  const abertos = aprovados.filter((o) => o.valor_pendente > 0).sort((a, b) => b.valor_pendente - a.valor_pendente);
+
   return (
     <AppShell profile={profile} tabs={imobiliariaTabs(profile)} homeHref="/imobiliaria/dashboard">
       <PageHeader titulo="Financeiro" etiqueta={profile.empresa} subtitulo="Situação dos seus orçamentos" />
 
-      <div className="max-w-sm mb-10">
-        <Conta linhas={[{ nome: 'Aprovado', valor: totalAprovado, nota: aguardando.length > 0 && `mais ${aguardando.length} aguardando sua aprovação` }, { nome: 'Já pago', valor: -totalPago }]} total={{ nome: 'Falta pagar', valor: totalFalta }} />
+      <div className="grid grid-cols-[minmax(0,1fr)] md:grid-cols-3 gap-4 mb-4">
+        <Falta nome="Falta pagar" rotuloPago="Pago" pago={totalPago} falta={totalFalta} atraso={v.atraso} />
+        <Numero icone={CheckCircle2} cor="var(--v3)" nome="Aprovado" valor={inteiro(totalAprovado)} nota={`${aprovados.length} orçamento(s)`}>
+          <Medidor pct={totalAprovado > 0 ? (totalPago / totalAprovado) * 100 : 0} cor="var(--v3)" />
+          <p className="text-xs text-marinho/75 mt-2">{totalAprovado > 0 ? Math.round((totalPago / totalAprovado) * 100) : 0}% já pago</p>
+        </Numero>
+        <Espera nome="Esperando você" v={v} veValores />
       </div>
+      {abertos.length > 0 && (
+        <Quadro titulo="Obras com pagamento em aberto" sub="clique na obra para abrir" className="mb-10">
+          <BarrasEmPartes legenda={[['Pago', 'var(--v3)'], ['Falta pagar', 'var(--v1)'], ['Em atraso', 'var(--g-erro)']]}
+            itens={abertos.slice(0, 8).map((o) => ({ chave: o.id, nome: o.endereco || o.numero, href: `/imobiliaria/orcamentos/${o.id}`, valor: o.total || 0, partes: [o.valor_pago || 0, o.em_atraso ? 0 : o.valor_pendente, o.em_atraso ? o.valor_pendente : 0] }))} />
+        </Quadro>
+      )}
 
       <h2 className="text-sm font-semibold text-marinho border-b border-marinho pb-2">Orçamentos aprovados</h2>
       {aprovados.length === 0 ? (

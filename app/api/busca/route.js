@@ -37,7 +37,7 @@ export async function GET(req) {
   ]);
   const idsCli = (cliQ.data || []).map((c) => c.id);
   const colsOrc = 'id, numero, endereco, status';
-  const filtroOrc = ['numero', 'endereco', 'nome_cliente_final'].map((c) => supabase.from('orcamentos').select(colsOrc).ilike(c, padrao).order('criado_em', { ascending: false }).limit(LIMITE));
+  const filtroOrc = ['numero', 'endereco', 'nome_cliente_final', 'numero_contrato'].map((c) => supabase.from('orcamentos').select(colsOrc).ilike(c, padrao).order('criado_em', { ascending: false }).limit(LIMITE));
   if (idsCli.length) filtroOrc.push(supabase.from('orcamentos').select(colsOrc).in('cliente_id', idsCli).order('criado_em', { ascending: false }).limit(LIMITE));
   const [orcRes, osRes] = await Promise.all([
     Promise.all(filtroOrc),

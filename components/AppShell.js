@@ -20,13 +20,14 @@ const ICONE_MENU = {
   Enviados: Send, Estornos: Undo2, Obras: Hammer, Auditoria: ShieldCheck, Atendimento: MessageCircle, Clientes: Building2, Acessos: KeyRound, Catálogo: BookOpen, Equipe: Users, Renova: ExternalLink, Cadastros: FolderPlus,
 };
 
-// Agrupamento visual do menu do time FixIn (só a ordem de exibição muda; rotas e permissões ficam como estão)
-const GRUPO_MASTER = {
-  Painel: 0, Avisos: 0, Atendimento: 0, Orçamentos: 0, Enviados: 0, Chamados: 0, Controle: 0, Visitas: 0, Obras: 0, 'Ordens de serviço': 0, Laudos: 0, Renova: 0,
-  Prestadores: 1, Clientes: 1, Cadastros: 1,
-  Financeiro: 2, Resultados: 2, Estornos: 2, Auditoria: 2, Acessos: 2, Catálogo: 2,
-};
-const NOME_GRUPO = ['Operação', 'Cadastros', 'Gestão'];
+// Menu do time FixIn: o que não está em grupo nenhum fica solto no topo. Rotas e permissões ficam como estão.
+const GRUPOS_MASTER = [
+  ['Orçamentos', ['Orçamentos', 'Enviados', 'Controle', 'Renova'], true],
+  ['Serviços', ['Chamados', 'Visitas', 'Ordens de serviço', 'Obras', 'Laudos'], true],
+  ['Dinheiro', ['Financeiro', 'Resultados', 'Estornos'], true],
+  ['Cadastros', ['Prestadores', 'Clientes', 'Cadastros', 'Catálogo'], false],
+  ['Administração', ['Acessos', 'Auditoria'], false],
+];
 
 function iniciais(nome) {
   const partes = String(nome || '').trim().split(/\s+/).filter(Boolean);
@@ -140,12 +141,35 @@ export default function AppShell({ profile, tabs, children, homeHref, fullWidth 
 
   const perfilRotulo = rotuloPerfil(profile);
 
-  // Menu do time FixIn: agrupado em Operação / Cadastros / Gestão (ordem estável dentro de cada grupo)
-  const ehMaster = profile?.role === 'master';
   const itens = tabs.filter((t) => !t.dono || profile?.dono);
-  const itensOrdenados = ehMaster
-    ? itens.map((t, i) => ({ t, i })).sort((x, y) => ((GRUPO_MASTER[x.t.label] ?? 0) - (GRUPO_MASTER[y.t.label] ?? 0)) || (x.i - y.i)).map((x) => x.t)
-    : itens;
+  const grupos = profile?.role === 'master' ? GRUPOS_MASTER.map(([nome, rotulos, aberto]) => ({ nome, aberto, itens: rotulos.map((r) => itens.find((t) => t.label === r)).filter(Boolean) })).filter((g) => g.itens.length) : [];
+  const soltos = itens.filter((t) => !grupos.some((g) => g.itens.includes(t)));
+  const ativo = (t) => pathname === t.href || pathname.startsWith(t.href + '/');
+  const linkMenu = (t) => {
+    const active = ativo(t);
+    const Icone = ICONE_MENU[t.label];
+    return (
+      <Link
+        key={t.href}
+        href={t.href}
+        onClick={() => setOpen(false)}
+        title={t.label}
+        aria-current={active ? 'page' : undefined}
+        className={`relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] whitespace-nowrap transition-colors ${
+          collapsed ? 'md:justify-center md:px-0' : ''
+        } ${active ? 'bg-white/10 text-white font-semibold' : 'text-white/90 hover:bg-white/5 hover:text-white font-medium'}`}
+      >
+        {active && <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-[#3DBA7E]" aria-hidden="true" />}
+        {Icone && <Icone size={18} strokeWidth={active ? 2.4 : 2} className="shrink-0" />}
+        <span className={collapsed ? 'md:hidden' : ''}>{t.label}</span>
+        {t.href.endsWith('/avisos') && contagemAvisos > 0 && (
+          <span className={`inline-flex items-center justify-center bg-erro text-white text-xs font-bold rounded-full min-w-[18px] h-[18px] px-1 ${collapsed ? 'md:absolute md:top-0.5 md:right-1' : 'ml-auto'}`}>
+            {contagemAvisos}
+          </span>
+        )}
+      </Link>
+    );
+  };
   const botaoTopo = 'inline-flex items-center gap-2 rounded-lg border border-linha-forte bg-white text-marinho hover:bg-papel px-2.5 sm:px-3 py-2 font-semibold whitespace-nowrap';
 
   return (
@@ -226,40 +250,17 @@ export default function AppShell({ profile, tabs, children, homeHref, fullWidth 
           }`}
         >
           <div className="flex-1 flex flex-col gap-0.5">
-            {itensOrdenados.map((t, idx) => {
-              const active = pathname === t.href || pathname.startsWith(t.href + '/');
-              const ehAvisos = t.href.endsWith('/avisos');
-              const Icone = ICONE_MENU[t.label];
-              const grupo = ehMaster ? (GRUPO_MASTER[t.label] ?? 0) : null;
-              const grupoAnterior = idx > 0 && ehMaster ? (GRUPO_MASTER[itensOrdenados[idx - 1].label] ?? 0) : null;
-              const novoGrupo = ehMaster && grupo !== grupoAnterior && idx > 0;
-              return (
-                <div key={t.href} className="contents">
-                  {ehMaster && (idx === 0 || novoGrupo) && (
-                    <div className={`${collapsed ? 'md:hidden' : ''} px-2.5 ${idx === 0 ? 'pt-1' : 'pt-4'} pb-1 text-xs font-semibold text-white/85`}>{NOME_GRUPO[grupo]}</div>
-                  )}
-                  {ehMaster && novoGrupo && collapsed && <div className="hidden md:block border-t border-white/15 my-2" />}
-                  <Link
-                    href={t.href}
-                    onClick={() => setOpen(false)}
-                    title={t.label}
-                    aria-current={active ? 'page' : undefined}
-                    className={`relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] whitespace-nowrap transition-colors ${
-                      collapsed ? 'md:justify-center md:px-0' : ''
-                    } ${active ? 'bg-white/10 text-white font-semibold' : 'text-white/90 hover:bg-white/5 hover:text-white font-medium'}`}
-                  >
-                    {active && <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-[#3DBA7E]" aria-hidden="true" />}
-                    {Icone && <Icone size={18} strokeWidth={active ? 2.4 : 2} className="shrink-0" />}
-                    <span className={collapsed ? 'md:hidden' : ''}>{t.label}</span>
-                    {ehAvisos && contagemAvisos > 0 && (
-                      <span className={`inline-flex items-center justify-center bg-erro text-white text-xs font-bold rounded-full min-w-[18px] h-[18px] px-1 ${collapsed ? 'md:absolute md:top-0.5 md:right-1' : 'ml-auto'}`}>
-                        {contagemAvisos}
-                      </span>
-                    )}
-                  </Link>
-                </div>
-              );
-            })}
+            {soltos.map(linkMenu)}
+            {/* menu minimizado mostra só ícones: os grupos ficam abertos e o título some */}
+            {grupos.map((g) => (
+              <details key={g.nome} open={collapsed || g.aberto || g.itens.some(ativo)} className="group">
+                <summary className={`${collapsed ? 'md:hidden' : ''} flex items-center justify-between rounded-lg px-2.5 mt-3 py-1 text-xs font-semibold text-white/85 hover:text-white cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden`}>
+                  {g.nome} <ChevronDown size={14} className="-rotate-90 group-open:rotate-0 transition-transform" aria-hidden="true" />
+                </summary>
+                {collapsed && <div className="hidden md:block border-t border-white/15 my-2" />}
+                {g.itens.map(linkMenu)}
+              </details>
+            ))}
           </div>
           <button
             onClick={alternarColapso}

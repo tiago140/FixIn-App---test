@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
 import PageHeader from '@/components/PageHeader';
-import { Conta } from '@/components/financeiro/Financeiro';
+import NumerosPrestador from '@/components/NumerosPrestador';
 import StatusOS from '@/components/StatusOS';
 import { PRESTADOR_TABS } from '@/lib/navTabs';
 import { totalItensOS } from '@/lib/ordensStatus';
@@ -25,18 +25,20 @@ export default async function PrestadorFinanceiro() {
     const pago = meus.filter((p) => (p.status || 'confirmado') === 'confirmado').reduce((s, p) => s + Number(p.valor), 0);
     return { ...o, total, pago, saldo: Math.max(0, total - pago), pags: meus, temNota: (notas || []).some((n) => n.os_id === o.id) };
   });
-  const aReceber = lista.filter((o) => ['aprovada', 'paga'].includes(o.status)).reduce((s, o) => s + o.saldo, 0);
-  const emExecucao = lista.filter((o) => ['em_execucao', 'reprovada', 'conclusao_pendente'].includes(o.status)).reduce((s, o) => s + o.total, 0);
-  const recebido = (pags || []).filter((p) => (p.status || 'confirmado') === 'confirmado').reduce((s, p) => s + Number(p.valor), 0);
-  const semNota = lista.filter((o) => ['conclusao_pendente', 'aprovada', 'paga'].includes(o.status) && !o.temNota);
+  const precisamNota = lista.filter((o) => ['conclusao_pendente', 'aprovada', 'paga'].includes(o.status));
+  const comNota = precisamNota.filter((o) => o.temNota).length;
+  const fin = {
+    aReceber: lista.filter((o) => ['aprovada', 'paga'].includes(o.status)).reduce((s, o) => s + o.saldo, 0),
+    emExecucao: lista.filter((o) => ['em_execucao', 'reprovada', 'conclusao_pendente'].includes(o.status)).reduce((s, o) => s + o.total, 0),
+    recebido: (pags || []).filter((p) => (p.status || 'confirmado') === 'confirmado').reduce((s, p) => s + Number(p.valor), 0),
+    processando: (pags || []).filter((p) => p.status === 'processando').reduce((s, p) => s + Number(p.valor), 0),
+    comNota, semNota: precisamNota.length - comNota,
+  };
 
   return (
     <AppShell profile={profile} tabs={PRESTADOR_TABS} homeHref="/prestador/dashboard">
       <PageHeader titulo="Financeiro" subtitulo="O que você já recebeu, o que falta e os comprovantes" />
-      <div className="max-w-sm mb-8">
-        <Conta linhas={[{ nome: 'A receber', nota: 'serviços aprovados', valor: aReceber }, { nome: 'Em execução ou análise', valor: emExecucao }, { nome: 'Já recebido', valor: recebido }]} />
-      </div>
-      {semNota.length > 0 && <div className="mb-5 rounded-xl border border-alerta/40 bg-alerta/10 px-4 py-3 text-sm"><b>{semNota.length}</b> ordem(ns) sem nota fiscal anexada. Anexe na própria ordem para agilizar o pagamento.</div>}
+      <NumerosPrestador fin={fin} />
       {!lista.length ? <div className="py-14 text-center text-sm text-marinho/75">Quando um serviço for liberado, os valores e pagamentos aparecem aqui.</div> : (
         <div className="overflow-x-auto border-t border-marinho">
           <table className="[&_tr>*:first-child]:pl-0 [&_tr>*:last-child]:pr-0 w-full text-sm">

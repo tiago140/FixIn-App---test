@@ -21,7 +21,7 @@ export function Conta({ linhas, total }) {
   );
 }
 
-// Da receita até o que sobrou, uma etapa por coluna. etapas: [{ nome, valor (negativo tira, positivo soma), total }]; total mostra a coluna inteira desde o zero.
+// Da receita até o que sobrou, uma etapa por coluna. etapas: [{ nome, valor (negativo tira, positivo soma), total, cor }]; total mostra a coluna inteira desde o zero.
 export function Cascata({ etapas }) {
   let atual = 0;
   const cols = etapas.map((e) => {
@@ -36,7 +36,7 @@ export function Cascata({ etapas }) {
         <li key={c.nome} className="flex-1 min-w-0 text-center">
           <div className="relative h-56">
             <span aria-hidden="true" className="absolute inset-x-0 border-t" style={{ bottom: `${pct(0)}%`, borderColor: 'var(--p-mut)' }} />
-            <span aria-hidden="true" className="absolute inset-x-0 rounded-[5px]" style={{ bottom: `${pct(c.baixo)}%`, height: `max(2px, ${pct(c.alto) - pct(c.baixo)}%)`, background: c.total && c.valor < 0 ? 'var(--g-erro)' : c.total ? 'var(--g-entra)' : 'var(--g-sai)' }} />
+            <span aria-hidden="true" className="absolute inset-x-0 rounded-[5px]" style={{ bottom: `${pct(c.baixo)}%`, height: `max(2px, ${pct(c.alto) - pct(c.baixo)}%)`, background: c.cor ? c.cor : c.total && c.valor < 0 ? 'var(--g-erro)' : c.total ? 'var(--g-entra)' : 'var(--g-sai)' }} />
             <b className="absolute inset-x-0 pb-1 font-semibold tabular-nums whitespace-nowrap" style={{ bottom: `${pct(c.alto)}%` }}>{Math.round(c.valor).toLocaleString('pt-BR').replace('-', '−')}</b>
           </div>
           <span className="block pt-2 text-marinho/75">{c.nome}</span>
@@ -46,14 +46,14 @@ export function Cascata({ etapas }) {
   );
 }
 
-// Barras deitadas, da maior para a menor. itens: [{ chave, nome, valor, nota, erro }]
+// Barras deitadas, da maior para a menor. itens: [{ chave, nome, valor, nota, erro, href }]
 export function Barras({ itens, cor }) {
   const max = Math.max(...itens.map((x) => x.valor), 1);
   return (
     <ul className="space-y-3 text-sm text-marinho">
       {itens.map((x) => (
         <li key={x.chave}>
-          <div className="flex items-baseline justify-between gap-3"><span className="min-w-0 truncate" title={x.nome}>{x.nome}</span><span className="font-semibold tabular-nums whitespace-nowrap">{fmtBRL(x.valor)}</span></div>
+          <div className="flex items-baseline justify-between gap-3"><span className="min-w-0 truncate" title={x.nome}>{x.href ? <Link href={x.href} className="hover:underline">{x.nome}</Link> : x.nome}</span><span className="font-semibold tabular-nums whitespace-nowrap">{fmtBRL(x.valor)}</span></div>
           <div className="h-2 mt-1.5 rounded-full overflow-hidden" style={{ background: 'var(--p-trilho)' }}><div className="h-full rounded-full" style={{ width: `${Math.max(1, (x.valor / max) * 100)}%`, background: cor }} /></div>
           {x.nota && <p className={`mt-1 text-xs ${x.erro ? 'text-erro' : 'text-marinho/75'}`}>{x.nota}</p>}
         </li>
