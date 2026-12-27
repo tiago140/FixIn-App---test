@@ -11,7 +11,7 @@ import { laudoAssinado, exigeLaudo } from '@/lib/laudoObrigatorio';
 
 // Ações da equipe FixIn sobre uma ordem: cancelar, devolver para o prestador corrigir, aplicar os valores ao orçamento.
 export async function PATCH(req, { params }) {
-  const { user, profile } = await getProfile();
+  const { user, profile, supabase } = await getProfile();
   if (!user || profile?.role !== 'master') return NextResponse.json({ error: 'sem permissão' }, { status: 403 });
 
   const body = await req.json();
@@ -134,7 +134,6 @@ export async function PATCH(req, { params }) {
       if (!['pendente', 'em_preparacao'].includes(o.status)) {
         return NextResponse.json({ error: `O orçamento ${o.numero} já foi enviado ou aprovado. Edite os itens nele manualmente.` }, { status: 409 });
       }
-      await admin.from('orcamento_itens').delete().eq('orcamento_id', orcId);
     } else {
       const cli = cliente_id || os.cliente_id;
       if (!cli) return NextResponse.json({ error: 'escolha a imobiliária para criar o orçamento' }, { status: 400 });
@@ -144,7 +143,7 @@ export async function PATCH(req, { params }) {
       if (eNovo) return NextResponse.json({ error: eNovo.message }, { status: 400 });
       orcId = novo.id;
     }
-    const { error: eItens } = await admin.from('orcamento_itens').insert(itens.map((i, n) => ({ orcamento_id: orcId, ambiente: i.ambiente || '', servico: i.servico, descricao: i.descricao || null, mo: i.mo, ma: i.ma, ordem: n })));
+    const { error: eItens } = await supabase.rpc('salvar_valores_orcamento', { p_id: orcId, p_itens: itens.map((i) => ({ ambiente: i.ambiente || '', servico: i.servico, descricao: i.descricao, mo: i.mo, ma: i.ma })) });
     if (eItens) return NextResponse.json({ error: eItens.message }, { status: 400 });
     await admin.from('orcamentos').update({ prestador_id: os.prestador_id, valor_combinado_prestador: totalItensOS(itens), atualizado_em: agora }).eq('id', orcId);
     await admin.from('ordens_servico').update({ status: 'aplicada', orcamento_id: orcId, atualizado_em: agora }).eq('id', os.id);

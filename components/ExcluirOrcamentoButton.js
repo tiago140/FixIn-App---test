@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { fmtBRL } from '@/lib/format';
+import ConfirmarNumero, { numeroConfere } from '@/components/ConfirmarNumero';
 
 // Exclusão em dois passos. Se o orçamento já foi aprovado/executado ou tem pagamento registrado,
 // o dono precisa digitar o número do orçamento — evita apagar um registro financeiro por engano.
@@ -15,7 +16,7 @@ export default function ExcluirOrcamentoButton({ orcamentoId, numero, endereco, 
 
   const pago = Number(valorPago) || 0;
   const sensivel = pago > 0 || ['aprovado', 'em_execucao', 'finalizado'].includes(status);
-  const podeConfirmar = !sensivel || digitado.trim().toUpperCase() === String(numero).toUpperCase();
+  const podeConfirmar = !sensivel || numeroConfere(digitado, numero);
 
   async function excluir() {
     setErro('');
@@ -56,17 +57,10 @@ export default function ExcluirOrcamentoButton({ orcamentoId, numero, endereco, 
           </div>
 
           {sensivel && (
-            <div className="bg-erro/10 border border-erro text-erro text-xs rounded px-3 py-2">
+            <ConfirmarNumero numero={numero} valor={digitado} onChange={setDigitado}>
               Este orçamento está <b>{statusLabel}</b>
-              {pago > 0 && <> e tem <b>{fmtBRL(pago)}</b> de pagamento registrado</>}. Para confirmar, digite o número <b>{numero}</b> abaixo.
-              <input
-                value={digitado}
-                onChange={(e) => setDigitado(e.target.value)}
-                placeholder={numero}
-                aria-label="Digite o número do orçamento para confirmar"
-                className="mt-2 block w-full max-w-xs border border-erro/50 rounded px-2 py-1.5 bg-white text-marinho text-sm"
-              />
-            </div>
+              {pago > 0 && <> e tem <b>{fmtBRL(pago)}</b> de pagamento registrado</>}.
+            </ConfirmarNumero>
           )}
 
           {erro && <div className="text-xs bg-erro/10 border border-erro text-erro px-3 py-2 rounded">{erro}</div>}
