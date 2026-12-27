@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
+import { lerValor } from '@/lib/valor';
 import { PIX_TIPOS, VALOR_MAXIMO_ESTORNO } from '@/lib/estornos';
 
 export const dynamic = 'force-dynamic';
@@ -11,7 +12,7 @@ export async function POST(req) {
   if (!user || profile?.role !== 'imobiliaria') return NextResponse.json({ error: 'sem permissão' }, { status: 403 });
   if (profile.subrole === 'operacional') return NextResponse.json({ error: 'Só o administrador da imobiliária pede estorno.' }, { status: 403 });
   const b = await req.json().catch(() => ({}));
-  const valor = Math.round(Number(String(b.valor ?? '').replace(/\./g, '').replace(',', '.')) * 100) / 100;
+  const valor = lerValor(b.valor);
   const motivo = String(b.motivo || '').trim();
   const favorecido = String(b.favorecido || '').trim();
   const chave = String(b.pix_chave || '').trim();

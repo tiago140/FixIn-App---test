@@ -1,6 +1,7 @@
 import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
+import { lerValor } from '@/lib/valor';
 import { TIPOS, VALOR_MAXIMO, dataValida } from '@/lib/lancamentos';
 
 export const dynamic = 'force-dynamic';
@@ -14,7 +15,7 @@ export async function POST(req) {
   const b = await req.json().catch(() => ({}));
   const tipo = b.tipo;
   const descricao = String(b.descricao || '').trim().slice(0, 300);
-  const valor = Math.round(Number(String(b.valor).replace(',', '.')) * 100) / 100;
+  const valor = lerValor(b.valor);
   if (!TIPOS[tipo]) return NextResponse.json({ error: 'Tipo inválido.' }, { status: 400 });
   if (!descricao) return NextResponse.json({ error: 'Informe a descrição.' }, { status: 400 });
   if (!(valor > 0) || valor > VALOR_MAXIMO) return NextResponse.json({ error: 'Informe um valor válido.' }, { status: 400 });

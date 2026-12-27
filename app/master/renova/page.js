@@ -10,7 +10,8 @@ const ROTULO = { recebido: 'Processando…', para_conferir: 'Para conferir', pro
 
 export default async function RenovaPage() {
   const { profile } = await getProfile();
-  if (profile?.role !== 'master') redirect('/login'); // lê com a chave de serviço: confere antes
+  if (!profile) redirect('/login');
+  if (profile.role !== 'master') redirect('/imobiliaria/dashboard');
   const admin = createAdminClient();
   const { data: lista } = await admin.from('rv_orcamentos').select('*, orcamentos(numero)').order('criado_em', { ascending: false }).limit(80);
   const abertos = (lista || []).filter((r) => r.status !== 'aprovado');

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { lerValor } from '@/lib/valor';
 
 const ent = 'border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm';
 
@@ -22,7 +23,7 @@ export default function PagarPixOS({ osId, saldo, chaveMasc, ativo, motivo, temP
   }
   function pagar(e) {
     e.preventDefault();
-    const v = Number(String(valor).replace(',', '.'));
+    const v = lerValor(valor);
     if (!(v > 0)) return setErro('Informe um valor válido.');
     if (!window.confirm(`Enviar Pix de R$ ${v.toFixed(2).replace('.', ',')} para a chave ${chaveMasc}? Não dá para desfazer.`)) return;
     chamar({ acao: 'pagar', valor: v });

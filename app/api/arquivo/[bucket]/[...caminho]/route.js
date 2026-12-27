@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { BUCKETS_PRIVADOS } from '@/lib/arquivos';
+import { veValores } from '@/lib/permissoes';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -43,6 +44,11 @@ export async function GET(req, { params }) {
     if (bucket === 'orcamentos-pdfs' && /orcamento[ _-]?2/i.test(caminho)) return NextResponse.json({ error: 'sem permissão' }, { status: 403 });
     const { data: visivel } = await supabase.from('orcamentos_cliente').select('id').eq('id', orcamentoId).maybeSingle();
     if (!visivel) return NextResponse.json({ error: 'sem permissão' }, { status: 403 });
+    // comprovante, nota e boleto têm R$: o operacional só abre os do orçamento que ele mesmo pediu (mesma regra das telas)
+    if (['comprovantes-pagamento', 'documentos-fiscais'].includes(bucket) && !veValores(profile)) {
+      const { data: ve } = await supabase.rpc('vejo_valores_do_orcamento', { p_id: orcamentoId });
+      if (ve !== true) return NextResponse.json({ error: 'Este arquivo tem valores: só o administrador da imobiliária abre.' }, { status: 403 });
+    }
   }
 
   const admin = createAdminClient();

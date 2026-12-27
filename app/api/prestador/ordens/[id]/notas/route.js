@@ -2,6 +2,7 @@ import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { lerValor } from '@/lib/valor';
 import { guardarArquivo, removerArquivo, TAMANHO_MAX_DOC } from '@/lib/ordensArquivos';
 
 export const runtime = 'nodejs';
@@ -24,11 +25,11 @@ export async function POST(req, { params }) {
   let form; try { form = await req.formData(); } catch (e) { return erro('envio inválido'); }
   const r = await guardarArquivo(c.os.id, 'nf', form, { permitePdf: true, max: TAMANHO_MAX_DOC });
   if (r.erro) return erro(r.erro, r.status);
-  const valor = Number(String(form.get('valor') || '').replace(',', '.'));
+  const valor = lerValor(form.get('valor'));
   const { error } = await c.admin.from('os_notas').insert({
     os_id: c.os.id, path: r.path, nome_arquivo: r.nome || null,
     numero: String(form.get('numero') || '').trim().slice(0, 40) || null,
-    valor: Number.isFinite(valor) && valor > 0 ? Math.round(valor * 100) / 100 : null,
+    valor: valor > 0 ? valor : null,
   });
   if (error) { await removerArquivo(r.path); return erro(error.message); }
   try { await c.admin.from('auditoria').insert({ acao: 'Prestador anexou nota fiscal', detalhe: `${c.os.numero} · ${c.os.endereco}`, alvo_tipo: 'ordem_servico', alvo_id: c.os.id, autor_nome: c.profile.nome_completo, autor_role: 'prestador' }); } catch (e) { logErro('api/prestador/ordens/[id]/notas', e); }

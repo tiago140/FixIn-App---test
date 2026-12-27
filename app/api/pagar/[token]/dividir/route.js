@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { randomUUID } from 'crypto';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { calcularAlvo, textoComprovante, urlPagamento, SITE, MAX_PARTES, MIN_PARTE } from '@/lib/pagamentoOrcamento';
+import { lerValor } from '@/lib/valor';
 import { criarLink } from '@/lib/infinitepay';
 import { hojeSP, somarDias } from '@/lib/lancamentos';
 
@@ -14,7 +15,7 @@ export async function POST(req, { params }) {
   const token = String(params.token || '');
   if (!/^[0-9a-f-]{36}$/i.test(token)) return NextResponse.json({ error: 'link inválido' }, { status: 404 });
   const b = await req.json().catch(() => ({}));
-  const centavos = (Array.isArray(b.valores) ? b.valores : []).map((v) => Math.round(Number(String(v).replace(',', '.')) * 100));
+  const centavos = (Array.isArray(b.valores) ? b.valores : []).map((v) => Math.round(lerValor(v) * 100));
   if (centavos.length < 1 || centavos.length > MAX_PARTES || centavos.some((c) => !Number.isFinite(c) || c <= 0)) return NextResponse.json({ error: `Divida em 1 a ${MAX_PARTES} partes.` }, { status: 400 });
 
   const admin = createAdminClient();

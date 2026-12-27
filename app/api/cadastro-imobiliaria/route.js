@@ -30,8 +30,11 @@ export async function POST(req) {
   if ((count || 0) >= 5) return NextResponse.json({ error: 'Muitas tentativas. Tente de novo mais tarde.' }, { status: 429 });
 
   // já existe pedido pendente com o mesmo CNPJ ou e-mail? não duplica
-  const { data: pend } = await admin.from('imobiliarias_cadastros').select('id').eq('status', 'pendente').or(`dados->>cnpj.eq.${d.cnpj},dados->>email.eq.${d.email}`).limit(1);
-  if (pend?.length) return NextResponse.json({ ok: true, repetido: true });
+  // uma consulta por campo: o texto do visitante nunca entra num filtro montado à mão
+  for (const campo of ['cnpj', 'email']) {
+    const { data: pend } = await admin.from('imobiliarias_cadastros').select('id').eq('status', 'pendente').eq(`dados->>${campo}`, d[campo]).limit(1);
+    if (pend?.length) return NextResponse.json({ ok: true, repetido: true });
+  }
   const { data: jaTem } = await admin.from('profiles').select('id').eq('email', d.email).limit(1);
   if (jaTem?.length) return NextResponse.json({ error: 'Este e-mail já tem acesso. Fale com a FixIn.' }, { status: 409 });
   const { data: jaCli } = await admin.from('clientes').select('id').in('cnpj', [d.cnpj, fmtCnpj(d.cnpj)]).limit(1);

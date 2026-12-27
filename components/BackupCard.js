@@ -16,11 +16,11 @@ export default function BackupCard({ drivePronto, emailPronto, ultimo }) {
   return (
     <div className="card p-5 space-y-3 max-w-2xl mt-6">
       <h2 className="font-semibold text-sm">Backup completo</h2>
-      <p className="text-sm text-marinho/75">Pacote (.zip) com todos os dados, arquivos, estrutura do banco e o script de restauração. Um programador (ou o Claude) consegue colocar o sistema de pé de novo só com ele.</p>
+      <p className="text-sm text-marinho/75">Pacote (.zip) com as tabelas do sistema, os arquivos, a estrutura do banco e o roteiro de restauração. Ficam de fora as senhas, a chave da integração com a Renova, os PDFs de orçamento (o sistema gera de novo) e a central de WhatsApp.</p>
       <div className="text-sm space-y-1">
         <div>Backup automático diário: <strong>{drivePronto ? 'ligado — enviando ao seu Google Drive' : 'ligado, mas sem destino'}</strong></div>
         {!drivePronto && <div className="text-alerta">Falta ligar o Google Drive (passo a passo abaixo).{emailPronto ? ' Enquanto isso, o backup vai por e-mail.' : ' O envio de e-mail também não está configurado.'}</div>}
-        {ultimo && <div className="text-marinho/75">Último automático: {ultimo}</div>}
+        {ultimo && <div className={ultimo.falhou ? 'text-erro font-semibold' : 'text-marinho/75'}>{ultimo.falhou ? 'O último backup automático FALHOU' : 'Último automático'}: {ultimo.texto}</div>}
       </div>
       <a href="/api/backup" className="inline-block bg-marinho text-white rounded px-4 py-2 text-sm font-semibold">Baixar backup agora</a>
       {drivePronto && <button onClick={enviar} className="ml-2 border border-marinho text-marinho rounded px-4 py-2 text-sm font-semibold">Enviar ao Drive agora</button>}

@@ -3,7 +3,8 @@ import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { asaas } from '@/lib/asaas';
-import { emitirNota, valoresMoMa, validarTomador, aplicarNotaDoAsaas } from '@/lib/nfse';
+import { lerValor } from '@/lib/valor';
+import { emitirNota, acharNota, valoresMoMa, validarTomador, aplicarNotaDoAsaas } from '@/lib/nfse';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -40,17 +41,20 @@ export async function POST(req) {
         const { data } = await admin.from('notas_fiscais').select('*').eq('id', Number(b.id)).maybeSingle(); reg = data;
         if (!reg) return NextResponse.json({ error: 'Nota não encontrada.' }, { status: 404 });
         if (reg.nota_fiscal?.id && !['ERROR', 'CANCELED', 'ERRO'].includes(reg.nota_fiscal.status)) return NextResponse.json({ error: 'Esta nota já foi pedida ao Asaas.' }, { status: 400 });
+        if (reg.nota_fiscal?.status === 'VERIFICAR' && Date.now() - new Date(reg.nota_fiscal.em).getTime() < 120000) return NextResponse.json({ error: 'O Asaas pode ainda estar criando esta nota. Espere 2 minutos e tente de novo.' }, { status: 409 });
       } else {
         if (!UUID.test(String(b.orcamento_id || ''))) return NextResponse.json({ error: 'Escolha o orçamento.' }, { status: 400 });
         const { data: o } = await admin.from('orcamentos').select('id, numero, endereco, cliente_id, margem_percentual, acrescimo, orcamento_itens(mo, ma)').eq('id', b.orcamento_id).maybeSingle();
         if (!o) return NextResponse.json({ error: 'Orçamento não encontrado.' }, { status: 404 });
         // já existe nota válida para este orçamento? evita emitir duas vezes sem querer
         const { data: ja } = await admin.from('notas_fiscais').select('id, nota_fiscal').eq('orcamento_id', o.id);
+        if ((ja || []).some((x) => x.nota_fiscal?.status === 'VERIFICAR')) return NextResponse.json({ error: 'Há uma nota deste orçamento sem resposta do Asaas. Use "Tentar de novo" nela: o sistema confere antes de criar outra.' }, { status: 409 });
         if ((ja || []).some((x) => !['ERROR', 'ERRO', 'CANCELED'].includes(x.nota_fiscal?.status || 'ERRO') && x.nota_fiscal?.id) && b.confirmar_outra !== true) return NextResponse.json({ error: 'Este orçamento já tem uma nota fiscal. Cancele a anterior ou confirme que é outra nota.', ja_tem: true }, { status: 409 });
         const { mo, ma } = valoresMoMa(o.orcamento_itens, o.margem_percentual, o.acrescimo);
         // valor: o da mão de obra (padrão). O dono pode ajustar para menos (ex.: nota parcial), nunca acima da mão de obra.
         let valor = mo;
-        if (b.valor != null && b.valor !== '') { valor = Math.round(Number(String(b.valor).replace(',', '.')) * 100) / 100; }
+        if (b.valor != null && b.valor !== '') { valor = lerValor(b.valor); }
+        if (Number.isNaN(valor)) return NextResponse.json({ error: 'Não consegui ler o valor. Escreva como 1500 ou 1.500,00.' }, { status: 400 });
         if (!(valor > 0)) return NextResponse.json({ error: 'Este orçamento não tem mão de obra para emitir nota.' }, { status: 400 });
         if (valor > mo + 0.009) return NextResponse.json({ error: `A nota de serviço é só da mão de obra (${mo.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}). O material sai em nota de produto.` }, { status: 400 });
         const t = b.tomador || {};
@@ -69,7 +73,7 @@ export async function POST(req) {
         return NextResponse.json({ ok: true, id: reg.id, nota_fiscal: nf });
       } catch (e) {
         const erro = String(e?.message || e).slice(0, 300); const agora = new Date().toISOString();
-        await admin.from('notas_fiscais').update({ nota_fiscal: { status: 'ERRO', erro, em: agora }, atualizado: agora }).eq('id', reg.id);
+        await admin.from('notas_fiscais').update({ nota_fiscal: { status: e?.incerto ? 'VERIFICAR' : 'ERRO', erro: e?.incerto ? `O Asaas não respondeu e a nota pode ter sido criada: use "Tentar de novo", o sistema confere antes. (${erro})` : erro, em: agora }, atualizado: agora }).eq('id', reg.id);
         return NextResponse.json({ ok: false, id: reg.id, error: erro }, { status: 200 });
       }
     }
@@ -92,6 +96,8 @@ export async function POST(req) {
       const { data: reg } = await admin.from('notas_fiscais').select('*').eq('id', Number(b.id)).maybeSingle();
       if (!reg) return NextResponse.json({ error: 'Nota não encontrada.' }, { status: 404 });
       const agora = new Date().toISOString();
+      // sem o número do Asaas: antes de dizer que está cancelada, confere se ela existe lá
+      if (!reg.nota_fiscal?.id) { const n = await acharNota(reg.id); if (n) reg.nota_fiscal = { ...(reg.nota_fiscal || {}), id: n.id, status: n.status, erro: null }; }
       if (reg.nota_fiscal?.id && !['CANCELED', 'ERROR', 'ERRO'].includes(reg.nota_fiscal.status)) {
         const r = await asaas(`/invoices/${reg.nota_fiscal.id}/cancel`, { method: 'POST' });
         const status = r?.status || 'PROCESSING_CANCELLATION';

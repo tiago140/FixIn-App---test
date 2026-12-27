@@ -2,7 +2,7 @@ import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
-import { avisarPrestadorOS } from '@/lib/ordens';
+import { avisarPrestadorOS, totalItensOS } from '@/lib/ordens';
 
 export const dynamic = 'force-dynamic';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -21,7 +21,7 @@ export async function POST(req) {
   if (grupos.length > 8) return NextResponse.json({ error: 'No máximo 8 prestadores por divisão.' }, { status: 400 });
 
   const admin = createAdminClient();
-  const { data: o } = await admin.from('orcamentos').select('id, cliente_id, endereco, status, orcamento_itens(id, ambiente, servico, descricao, mo, ma, ordem)').eq('id', b.orcamento_id).maybeSingle();
+  const { data: o } = await admin.from('orcamentos').select('id, cliente_id, endereco, status, prestador_id, valor_combinado_prestador, orcamento_itens(id, ambiente, servico, descricao, mo, ma, ordem)').eq('id', b.orcamento_id).maybeSingle();
   if (!o) return NextResponse.json({ error: 'orçamento não encontrado' }, { status: 404 });
   const itens = new Map((o.orcamento_itens || []).map((i) => [i.id, i]));
 
@@ -60,6 +60,12 @@ export async function POST(req) {
     } catch (e) { logErro('api/ordens/dividir', e); }
     await avisarPrestadorOS(os, emExecucao ? 'liberada' : 'nova');
     criadas.push({ id: os.id, numero: os.numero, prestador: p.nome, itens: ids.length });
+  }
+  // sem prestador nem valor combinado no orçamento, a conta a pagar não nasceria: usa o total das ordens (a conta é uma só por obra)
+  if (!o.prestador_id || !(Number(o.valor_combinado_prestador) > 0)) {
+    const { data: ordens } = await admin.from('ordens_servico').select('os_itens(mo, ma)').eq('orcamento_id', o.id).not('status', 'in', '(cancelada,recusada)');
+    const { error } = await admin.from('orcamentos').update({ prestador_id: o.prestador_id || plano[0].p.id, valor_combinado_prestador: Number(o.valor_combinado_prestador) || (ordens || []).reduce((s, x) => s + totalItensOS(x.os_itens), 0) }).eq('id', o.id);
+    if (error) logErro('api/ordens/dividir', error);
   }
   return NextResponse.json({ ok: true, criadas });
 }

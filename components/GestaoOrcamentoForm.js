@@ -1,17 +1,29 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { fmtBRL, fmtDataHora, calcularTotalItens, calcularTotalComMargem, STATUS_LABEL } from '@/lib/format';
+import { soMudancas, mesmosItens } from '@/lib/mudancas';
 import EditorItensOrcamento from '@/components/EditorItensOrcamento';
 import AlertaItensEspeciais from '@/components/AlertaItensEspeciais';
 import BotoesPdfOrcamento from '@/components/BotoesPdfOrcamento';
 import { Upload, Save, FileDown, Mail, FileText, Lock, Loader2 } from 'lucide-react';
 
-export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestadores, clientes, emailsDestino = [] }) {
+// Os campos desta tela, no mesmo formato para comparar o que estava salvo com o que está na tela.
+const daTela = (o) => ({
+  status: o.status, seguro_fianca: !!o.seguro_fianca, margem_percentual: Number(o.margem_percentual) || 0, garantia: o.garantia || null, observacoes: (o.observacoes || '').trim() || null, prestador_id: o.prestador_id || null,
+  valor_combinado_prestador: Number(o.valor_combinado_prestador) || 0, valor_entrada_prestador: Number(o.valor_entrada_prestador) || 0, pagamento_prestador_status: o.pagamento_prestador_status || 'aguardando', atrasado: !!o.atrasado,
+});
+
+export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestadores, clientes, emailsDestino = [], dono = false }) {
   const veMargem = true; // a margem é sempre visível para a equipe e o dono
   const router = useRouter();
   const [status, setStatus] = useState(orcamento.status);
+  // O que está salvo, para mandar só o que a pessoa mudou nesta tela.
+  const [salvo, setSalvo] = useState(() => daTela(orcamento));
+  const [itensSalvos, setItensSalvos] = useState(itensIniciais);
+  // o cliente aprovou ou a etapa andou sozinha: a tela acompanha
+  useEffect(() => { setStatus(orcamento.status); setSalvo((s) => ({ ...s, status: orcamento.status })); }, [orcamento.status]);
   const [enviandoVistoria, setEnviandoVistoria] = useState(false);
   const [avisoVistoria, setAvisoVistoria] = useState('');
   const [pdfUrlAtual, setPdfUrlAtual] = useState(orcamento.pdf_url || null);
@@ -58,22 +70,19 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
     setErro('');
     setAviso('');
     setSalvando(true);
+    const tela = daTela({
+      status, seguro_fianca: seguroFianca, margem_percentual: margem, garantia, observacoes, prestador_id: prestadorId,
+      valor_combinado_prestador: valorCombinado, valor_entrada_prestador: valorEntrada, pagamento_prestador_status: statusPagamentoPrestador, atrasado,
+    });
+    const itensTela = itens.map(({ id, ...resto }, ordem) => ({ ...resto, ordem }));
     const res = await fetch(`/api/orcamentos/${orcamento.id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        status,
-        seguro_fianca: seguroFianca,
-        margem_percentual: Number(margem) || 0,
+        status_antes: orcamento.status,
+        ...soMudancas(salvo, tela),
         ...(pagoEditado ? { valor_pago: Number(pagoEditado.valor) || 0, valor_pago_antes: pagoEditado.antes } : {}),
-        garantia,
-        observacoes: observacoes.trim() || null,
-        prestador_id: prestadorId || null,
-        valor_combinado_prestador: Number(valorCombinado) || 0,
-        valor_entrada_prestador: Number(valorEntrada) || 0,
-        pagamento_prestador_status: statusPagamentoPrestador,
-        atrasado,
-        itens: itens.map(({ id, ...resto }) => ({ ...resto, id: String(id).startsWith('novo-') ? undefined : id })),
+        ...(mesmosItens(itensSalvos, itensTela) ? {} : { itens: itensTela }),
       }),
     });
     setSalvando(false);
@@ -83,10 +92,11 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
       return false;
     }
     setPagoEditado(null);
-    if (!opcoes.silencioso) {
-      setAviso('Salvo.');
-      router.refresh();
-    }
+    setSalvo(tela);
+    setItensSalvos(itensTela);
+    if (data.aviso) window.alert(data.aviso);
+    if (!opcoes.silencioso) setAviso('Salvo.');
+    router.refresh();
     return true;
   }
 
@@ -216,7 +226,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
         </div>
         <div>
           <label className="block text-xs text-marinho/75 mb-1">Valor já pago (R$)</label>
-          <input type="number" step="0.01" value={pagoEditado ? pagoEditado.valor : orcamento.valor_pago || 0} onChange={(e) => setPagoEditado({ valor: e.target.value, antes: pagoEditado ? pagoEditado.antes : orcamento.valor_pago || 0 })} className="w-full border border-linha-forte rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-marinho/30 focus:border-marinho" />
+          <input disabled={!dono} title={dono ? undefined : 'Só o dono registra pagamento aqui'} type="number" step="0.01" value={pagoEditado ? pagoEditado.valor : orcamento.valor_pago || 0} onChange={(e) => setPagoEditado({ valor: e.target.value, antes: pagoEditado ? pagoEditado.antes : orcamento.valor_pago || 0 })} className="w-full border border-linha-forte rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-marinho/30 focus:border-marinho" />
         </div>
         <details className="sm:col-span-2 rounded-lg border border-linha bg-papel/60 px-4 py-3 group">
           <summary className="cursor-pointer text-sm font-semibold text-marinho/75 select-none">Mais opções <span className="font-normal text-marinho/75">(imobiliária, aprovação, garantia, atraso)</span></summary>
@@ -388,11 +398,11 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
               </div>
               <div>
                 <label className="block text-xs text-marinho/75 mb-1">Valor de entrada (R$)</label>
-                <input type="number" value={valorEntrada} onChange={(e) => setValorEntrada(e.target.value)} className="w-full border border-linha-forte rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-marinho/30 focus:border-marinho" />
+                <input disabled={!dono} type="number" value={valorEntrada} onChange={(e) => setValorEntrada(e.target.value)} className="w-full border border-linha-forte rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-marinho/30 focus:border-marinho" />
               </div>
               <div>
                 <label className="block text-xs text-marinho/75 mb-1">Status do pagamento</label>
-                <select value={statusPagamentoPrestador} onChange={(e) => setStatusPagamentoPrestador(e.target.value)} className="w-full border border-linha-forte rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-marinho/30 focus:border-marinho">
+                <select disabled={!dono} value={statusPagamentoPrestador} onChange={(e) => setStatusPagamentoPrestador(e.target.value)} className="w-full border border-linha-forte rounded-lg px-3 py-2 bg-white focus:outline-none focus:ring-2 focus:ring-marinho/30 focus:border-marinho">
                   <option value="aguardando">Aguardando pagamento</option>
                   <option value="entrada_paga">Entrada paga — falta parcela final</option>
                   <option value="pago_total">Pago integralmente (realizado)</option>

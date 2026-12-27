@@ -21,8 +21,11 @@ export async function POST(req, { params }) {
   const admin = createAdminClient();
   const tipo = a.profile.role === 'master' ? 'fixin' : 'imobiliaria';
   const nome = a.profile.nome_completo || (tipo === 'fixin' ? 'FixIn' : 'Imobiliária');
-  if (texto) await admin.from('chamado_mensagens').insert({ chamado_id: a.chamado.id, autor_tipo: tipo, autor_nome: nome, texto });
-  if (files.length) await salvarAnexos(admin, a.chamado.id, files, { tipo, nome });
+  if (texto) {
+    const { error } = await admin.from('chamado_mensagens').insert({ chamado_id: a.chamado.id, autor_tipo: tipo, autor_nome: nome, texto });
+    if (error) return NextResponse.json({ error: 'Não foi possível enviar a mensagem. Tente de novo.' }, { status: 500 });
+  }
+  if (files.length && (await salvarAnexos(admin, a.chamado.id, files, { tipo, nome })) < files.length) return NextResponse.json({ error: 'Um dos arquivos não foi enviado. Confira a conversa e envie de novo o que faltou.' }, { status: 500 });
   await admin.from('chamados').update({ atualizado_em: new Date().toISOString() }).eq('id', a.chamado.id);
   await avisarSolicitante(admin, a.chamado, 'resposta');
   if (tipo === 'fixin') await avisarImobiliariaChamado(admin, a.chamado, 'equipe');

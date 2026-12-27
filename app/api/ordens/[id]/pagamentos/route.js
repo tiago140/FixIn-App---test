@@ -5,6 +5,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { guardarArquivo, removerArquivo, TAMANHO_MAX_DOC } from '@/lib/ordensArquivos';
 import { recalcularPagamentoOS } from '@/lib/ordensExec';
 import { avisarPrestadorOS } from '@/lib/ordens';
+import { lerValor } from '@/lib/valor';
 import { fmtBRL } from '@/lib/format';
 import { laudoAssinado, exigeLaudo } from '@/lib/laudoObrigatorio';
 
@@ -22,7 +23,7 @@ export async function POST(req, { params }) {
   if (!['aprovada', 'paga', 'conclusao_pendente', 'em_execucao'].includes(os.status)) return erro('Esta ordem ainda não está em fase de pagamento.', 409);
 
   let form; try { form = await req.formData(); } catch (e) { return erro('envio inválido'); }
-  const valor = Math.round(Number(String(form.get('valor') || '').replace(',', '.')) * 100) / 100;
+  const valor = lerValor(form.get('valor'));
   const data = String(form.get('data_pagamento') || '');
   if (!(valor > 0) || valor > 10000000) return erro('Informe um valor válido.');
   if (!/^\d{4}-\d{2}-\d{2}$/.test(data)) return erro('Informe a data do pagamento.');

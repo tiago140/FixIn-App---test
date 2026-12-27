@@ -4,9 +4,9 @@ import { useRouter } from 'next/navigation';
 import { Grupo, Linha } from '@/components/Lista';
 
 const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const ROT = { SCHEDULED: 'Agendada', SYNCHRONIZED: 'Na prefeitura', AUTHORIZED: 'Emitida', ERROR: 'Erro', ERRO: 'Erro', PROCESSING_CANCELLATION: 'Cancelando', CANCELED: 'Cancelada', CANCELLATION_DENIED: 'Cancelamento negado' };
+const ROT = { SCHEDULED: 'Agendada', SYNCHRONIZED: 'Na prefeitura', AUTHORIZED: 'Emitida', ERROR: 'Erro', ERRO: 'Erro', VERIFICAR: 'Verificar', PROCESSING_CANCELLATION: 'Cancelando', CANCELED: 'Cancelada', CANCELLATION_DENIED: 'Cancelamento negado' };
 const st = (n) => n.nota_fiscal?.status || 'ERRO';
-const deuErro = (n) => ['ERRO', 'ERROR'].includes(st(n));
+const deuErro = (n) => ['ERRO', 'ERROR', 'VERIFICAR'].includes(st(n));
 const inp = 'w-full rounded-lg border border-linha-forte px-3 py-2 text-sm bg-white text-marinho';
 const btn = 'rounded-lg px-3 py-1.5 text-sm font-medium border border-linha bg-white text-marinho hover:border-marinho disabled:opacity-50';
 const btnP = 'btn btn-primario';

@@ -82,13 +82,18 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
   }
 
   async function moverPara(id, novoStatus) {
+    const antes = itens.find((o) => o.id === id)?.status;
     setItens((lista) => lista.map((o) => (o.id === id ? { ...o, status: novoStatus } : o)));
     if (readOnly) return;
-    await fetch(`/api/orcamentos/${id}`, {
+    const r = await fetch(`/api/orcamentos/${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status: novoStatus }),
+      body: JSON.stringify({ status: novoStatus, status_antes: antes }),
     });
+    if (!r.ok) { // não gravou: o cartão volta para a coluna de onde saiu
+      setItens((lista) => lista.map((o) => (o.id === id ? { ...o, status: antes } : o)));
+      window.alert((await r.json().catch(() => ({}))).error || 'Não foi possível mudar a etapa.');
+    }
     router.refresh();
   }
 

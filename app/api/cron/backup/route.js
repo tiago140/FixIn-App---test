@@ -15,7 +15,8 @@ export async function GET(req) {
   }
   const admin = createAdminClient();
   let nome = nomeBackup();
-  const gerado = await gerarBackup(admin);
+  const gerado = await gerarBackup(admin).catch((e) => ({ erro: String(e?.message || e) }));
+  if (gerado.erro) return falhou(admin, gerado.erro);
   const info = gerado.info;
   // Com BACKUP_SENHA definida, o arquivo enviado ao Drive/e-mail vai criptografado (.zip.enc).
   const cifrado = !!process.env.BACKUP_SENHA;
@@ -35,5 +36,13 @@ export async function GET(req) {
 
   const resumo = `${Object.values(info.tabelas).reduce((a, b) => a + b, 0)} linhas, ${info.arquivos} arquivos, ${(zip.length / 1048576).toFixed(1)} MB · Criptografado: ${cifrado ? 'sim' : 'não'} · Drive: ${drive.ok ? 'ok' : drive.motivo} · E-mail: ${email.enviado ? 'ok' : email.motivo || '-'}${info.avisos.length ? ` · avisos: ${info.avisos.length}` : ''}`;
   try { await admin.from('auditoria').insert({ acao: 'Backup automático', detalhe: resumo, alvo_tipo: 'sistema', autor_nome: 'Sistema', autor_role: 'master' }); } catch (e) { logErro('api/cron/backup', e); }
-  return NextResponse.json({ ok: drive.ok || email.enviado, resumo, avisos: info.avisos });
+  // sem destino, ou com tabela ou arquivo de fora, não é backup: a rotina aparece com erro na Vercel e na conta do dono
+  if (!(drive.ok || email.enviado) || info.avisos.length) return falhou(admin, info.avisos.length ? `incompleto: ${info.avisos.join('; ')}` : 'nenhum destino recebeu a cópia', resumo);
+  return NextResponse.json({ ok: true, resumo });
+}
+
+async function falhou(admin, motivo, resumo) {
+  logErro('api/cron/backup', new Error(motivo));
+  try { await admin.from('auditoria').insert({ acao: 'ATENÇÃO: backup automático falhou', detalhe: motivo.slice(0, 500), alvo_tipo: 'sistema', autor_nome: 'Sistema', autor_role: 'master' }); } catch (e) { logErro('api/cron/backup', e); }
+  return NextResponse.json({ ok: false, motivo, resumo }, { status: 500 });
 }

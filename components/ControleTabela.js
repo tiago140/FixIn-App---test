@@ -96,13 +96,13 @@ export default function ControleTabela({ linhas, role = 'master', podeEditar = t
     { k: 'si', r: 'Sem data de início', n: contar((l) => !l.data_inicio), ativo: f.inicio === 'sem', on: alternar('inicio', 'sem'), alerta: true },
   ];
 
-  async function salvar(id, campo, valor) {
+  async function salvar(id, campo, valor, extra = {}) {
     setErro('');
     setSalvando(id);
     const res = await fetch(`/api/orcamentos/${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ [campo]: valor }),
+      body: JSON.stringify({ [campo]: valor, ...extra }),
     });
     setSalvando(null);
     if (!res.ok) {
@@ -260,7 +260,7 @@ export default function ControleTabela({ linhas, role = 'master', podeEditar = t
                   {podeEditar ? (
                     <select
                       value={l.status}
-                      onChange={(e) => salvar(l.id, 'status', e.target.value)}
+                      onChange={(e) => salvar(l.id, 'status', e.target.value, { status_antes: l.status })}
                       className={`text-xs font-semibold bg-transparent rounded px-1 py-1 border border-transparent hover:border-linha-forte ${CLASSE_STATUS[l.status] || 'text-alerta'}`}
                     >
                       {KANBAN_COLS.map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}

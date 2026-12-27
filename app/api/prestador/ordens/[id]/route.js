@@ -4,9 +4,10 @@ import { getProfile } from '@/lib/getProfile';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { avisarEquipeOS } from '@/lib/ordens';
 import { concluirOS } from '@/lib/ordensExec';
+import { lerValor } from '@/lib/valor';
 import { pendenciasLaudo, textoPendencias } from '@/lib/laudoObrigatorio';
 
-const num = (v) => { const n = Number(String(v ?? '').replace(',', '.')); return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null; };
+const num = (v) => { const n = String(v ?? '').trim() === '' ? 0 : lerValor(v); return n >= 0 ? n : null; }; // vazio é zero
 
 // O prestador responde a ordem: aceitar, recusar ou enviar os valores por item.
 export async function POST(req, { params }) {
@@ -43,7 +44,7 @@ export async function POST(req, { params }) {
   if (acao === 'enviar_valores') {
     if (!['aceita', 'orcada'].includes(os.status)) return NextResponse.json({ error: 'aceite a ordem antes de enviar os valores' }, { status: 400 });
     const lista = (Array.isArray(itens) ? itens : []).slice(0, 200).map((i, n) => ({
-      os_id: os.id, ordem: n,
+      ordem: n,
       ambiente: String(i.ambiente ?? '').trim().slice(0, 120),
       servico: String(i.servico ?? '').trim().slice(0, 200),
       descricao: String(i.descricao ?? '').trim().slice(0, 1000) || null,
@@ -51,9 +52,8 @@ export async function POST(req, { params }) {
     }));
     if (!lista.length) return NextResponse.json({ error: 'adicione pelo menos um item' }, { status: 400 });
     if (lista.some((i) => !i.servico)) return NextResponse.json({ error: 'todo item precisa do nome do serviço' }, { status: 400 });
-    if (lista.some((i) => i.mo === null || i.ma === null)) return NextResponse.json({ error: 'valores inválidos: use números iguais ou maiores que zero' }, { status: 400 });
-    await admin.from('os_itens').delete().eq('os_id', os.id);
-    const { error } = await admin.from('os_itens').insert(lista);
+    if (lista.some((i) => i.mo === null || i.ma === null)) return NextResponse.json({ error: 'valores inválidos: escreva como 1500 ou 1.500,00' }, { status: 400 });
+    const { error } = await admin.rpc('trocar_itens_os', { p_os: os.id, p_itens: lista });
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
     await admin.from('ordens_servico').update({ status: 'orcada', orcado_em: agora, atualizado_em: agora }).eq('id', os.id);
     await auditar('Prestador enviou valores da ordem');

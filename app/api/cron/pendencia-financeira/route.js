@@ -48,5 +48,6 @@ export async function GET(req) {
     if (resultado.enviado) enviados++;
   }
 
-  return NextResponse.json({ ok: true, verificados: (orcamentos || []).length, enviados, detalhes });
+  const ok = !detalhes.length || enviados > 0; // havia cobrança para avisar e nenhum aviso saiu: é falha
+  return NextResponse.json({ ok, verificados: (orcamentos || []).length, enviados, detalhes }, { status: ok ? 200 : 500 });
 }

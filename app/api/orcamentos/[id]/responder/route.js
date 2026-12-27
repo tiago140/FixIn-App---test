@@ -7,7 +7,7 @@ import { liberarOrdensDoOrcamento } from '@/lib/ordens';
 
 export async function POST(req, { params }) {
   const { user, profile, supabase } = await getProfile();
-  if (!user || profile?.role === 'master') {
+  if (!user || profile?.role !== 'imobiliaria') {
     return NextResponse.json({ error: 'sem permissão' }, { status: 403 });
   }
   const id = params.id;

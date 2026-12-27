@@ -16,7 +16,7 @@ export async function POST(req, { params }) {
   if (!ch || !ch.orcamento_id) return NextResponse.json({ error: 'Não há orçamento para responder.' }, { status: 404 });
   if (ch.aprovado_externo_em) return NextResponse.json({ error: 'Este orçamento já foi respondido.' }, { status: 409 });
 
-  const { data: o } = await admin.from('orcamentos').select('id, numero, status').eq('id', ch.orcamento_id).single();
+  const { data: o } = await admin.from('orcamentos').select('id, numero, status').eq('id', ch.orcamento_id).eq('cliente_id', ch.cliente_id).maybeSingle();
   if (!o || o.status !== 'enviado') return NextResponse.json({ error: 'Este orçamento não está aguardando resposta.' }, { status: 409 });
 
   const agora = new Date().toISOString();

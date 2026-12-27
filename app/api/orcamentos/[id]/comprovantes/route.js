@@ -112,7 +112,7 @@ export async function PATCH(req, { params }) {
   // vale o primeiro pagamento confirmado (o da entrada).
   if (comp?.data_pagamento && !orc?.data_deposito) atualizacao.data_deposito = comp.data_pagamento;
 
-  const { data: mudou, error: erroOrc } = await supabase.from('orcamentos').update(atualizacao).eq('id', id).eq('valor_pago', orc.valor_pago).select('id');
+  const { data: mudou, error: erroOrc } = await admin.from('orcamentos').update(atualizacao).eq('id', id).eq('valor_pago', orc.valor_pago).select('id');
   if (erroOrc) return NextResponse.json({ error: erroOrc.message }, { status: 400 });
   if (!mudou?.length) return NextResponse.json({ error: 'Entrou um pagamento neste orçamento agora mesmo. Atualize a tela e confira de novo.' }, { status: 409 });
   const { error: erroComp } = await supabase.from('orcamento_comprovantes').update({ verificado: true }).eq('id', comp.id);

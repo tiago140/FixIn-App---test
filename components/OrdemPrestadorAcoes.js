@@ -3,11 +3,13 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { CheckCircle2, Plus, Trash2, XCircle } from 'lucide-react';
+import { lerValor } from '@/lib/valor';
 import { fmtBRL } from '@/lib/format';
 
 const ent = 'w-full border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm';
 const vazio = () => ({ ambiente: '', servico: '', descricao: '', mo: '', ma: '' });
-const n = (v) => Number(String(v ?? '').replace(',', '.')) || 0;
+const n = (v) => lerValor(v) || 0;
+const ini = (v) => (v == null ? '' : Number(v).toFixed(2).replace('.', ','));
 
 // Aceite, recusa e envio de valores por item (mão de obra e material). Nunca mostra margem da FixIn.
 export default function OrdemPrestadorAcoes({ os, itensIniciais = [] }) {
@@ -16,7 +18,7 @@ export default function OrdemPrestadorAcoes({ os, itensIniciais = [] }) {
   const [ocupado, setOcupado] = useState(false);
   const [recusando, setRecusando] = useState(false);
   const [motivo, setMotivo] = useState('');
-  const [itens, setItens] = useState(itensIniciais.length ? itensIniciais.map((i) => ({ ambiente: i.ambiente || '', servico: i.servico, descricao: i.descricao || '', mo: String(i.mo ?? ''), ma: String(i.ma ?? '') })) : [vazio()]);
+  const [itens, setItens] = useState(itensIniciais.length ? itensIniciais.map((i) => ({ ambiente: i.ambiente || '', servico: i.servico, descricao: i.descricao || '', mo: ini(i.mo), ma: ini(i.ma) })) : [vazio()]);
 
   async function enviar(corpo) {
     setErro(''); setOcupado(true);

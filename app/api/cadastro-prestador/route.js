@@ -34,8 +34,11 @@ export async function POST(req) {
 
   // já existe cadastro pendente ou prestador com o mesmo documento/e-mail? não duplica
   const doc = dig(pj ? d.cnpj : d.cpf);
-  const { data: pend } = await admin.from('prestadores_cadastros').select('id').eq('status', 'pendente').or(`dados->>doc.eq.${doc},dados->>email.eq.${d.email}`).limit(1);
-  if (pend?.length) return NextResponse.json({ ok: true, repetido: true });
+  // uma consulta por campo: o texto do visitante nunca entra num filtro montado à mão
+  for (const [campo, valor] of [['doc', doc], ['email', d.email]]) {
+    const { data: pend } = await admin.from('prestadores_cadastros').select('id').eq('status', 'pendente').eq(`dados->>${campo}`, valor).limit(1);
+    if (pend?.length) return NextResponse.json({ ok: true, repetido: true });
+  }
   const { data: jaPrest } = await admin.from('prestadores').select('id').eq('email', d.email).limit(1);
   if (jaPrest?.length) return NextResponse.json({ error: 'Este e-mail já tem cadastro. Fale com a FixIn.' }, { status: 409 });
 

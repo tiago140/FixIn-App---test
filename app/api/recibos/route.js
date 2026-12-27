@@ -1,6 +1,7 @@
 import { logErro } from '@/lib/logErro';
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
+import { lerValor } from '@/lib/valor';
 import { gerarPdfRecibo } from '@/lib/gerarPdfRecibo';
 import { createAdminClient } from '@/lib/supabase/admin';
 
@@ -19,7 +20,7 @@ export async function POST(req) {
     const pdf = await gerarPdfRecibo(r.dados);
     return new NextResponse(pdf, { status: 200, headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': 'inline; filename="recibo.pdf"', 'Cache-Control': 'private, no-store' } });
   }
-  const valor = Math.round(Number(String(b.valor ?? '').replace(/\./g, '').replace(',', '.')) * 100) / 100;
+  const valor = lerValor(b.valor);
   if (!(valor > 0) || valor > 100000000) return NextResponse.json({ error: 'Informe o valor.' }, { status: 400 });
   const data = /^\d{4}-\d{2}-\d{2}$/.test(b.data || '') ? b.data : new Date().toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
   const dados = {

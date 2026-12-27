@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { lerValor } from '@/lib/valor';
 
 const brl = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -12,7 +13,7 @@ export default function DividirPagamento({ token, total, max = 4, min = 100, div
   const [vals, setVals] = useState(['', '']);
   const [erro, setErro] = useState('');
   const [busy, setBusy] = useState(false);
-  const cents = (v) => Math.round(Number(String(v).replace(/\./g, '').replace(',', '.')) * 100) || 0;
+  const cents = (v) => Math.round(lerValor(v) * 100) || 0;
   const soma = vals.slice(0, n).reduce((t, v) => t + cents(v), 0);
   const falta = Math.round(total * 100) - soma;
 

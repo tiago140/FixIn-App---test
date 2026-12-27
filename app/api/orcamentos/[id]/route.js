@@ -10,6 +10,12 @@ import { createAdminClient } from '@/lib/supabase/admin';
 import { destinatariosDoOrcamento } from '@/lib/destinatarios';
 import { liberarOrdensDoOrcamento, avisarPrestadorOS, garantirOrdemDoOrcamento } from '@/lib/ordens';
 import { recalcularPagamentoOS } from '@/lib/ordensExec';
+import { soMudancas, mesmosItens } from '@/lib/mudancas';
+
+// O que esta rota aceita mudar. As três últimas são dinheiro já movimentado: só o dono (o banco também recusa).
+const DO_DONO = ['valor_pago', 'pagamento_prestador_status', 'valor_entrada_prestador'];
+const PERMITIDOS = ['status', 'cliente_id', 'margem_percentual', 'garantia', 'observacoes', 'seguro_fianca', 'atrasado', 'prestador_id', 'valor_combinado_prestador',
+  'numero_contrato', 'data_deposito', 'data_inicio', 'comissao_percentual', 'comissao_equipe_percentual', ...DO_DONO];
 
 // Pastas de arquivos de um orçamento: todos os buckets guardam tudo sob "<id do orçamento>/".
 const BUCKETS_DO_ORCAMENTO = ['orcamentos-pdfs', 'documentos-fiscais', 'comprovantes-pagamento', 'chat-anexos'];
@@ -89,31 +95,55 @@ export async function PATCH(req, { params }) {
 
   const id = params.id;
   const body = semNul(await req.json());
-  const { itens, valor_pago_antes, ...camposOrcamento } = body;
+  const { itens: itensDoCorpo, valor_pago_antes, status_antes, ...corpo } = body;
 
-  const { data: antes } = await supabase.from('orcamentos').select('*, orcamento_itens(mo,ma)').eq('id', id).single();
+  const { data: antes } = await supabase.from('orcamentos').select('*, orcamento_itens(ambiente, servico, descricao, mo, ma, ordem, responsavel)').eq('id', id).single();
+  if (!antes) return NextResponse.json({ error: 'orçamento não encontrado' }, { status: 404 });
+  const proibido = Object.keys(corpo).find((c) => !PERMITIDOS.includes(c));
+  if (proibido) return NextResponse.json({ error: `campo não aceito: ${proibido}` }, { status: 400 });
+
+  // Só o que mudou segue adiante: reenviar a tela inteira não refaz prestador, repasse, itens nem etapa.
+  const camposOrcamento = soMudancas(antes, corpo);
+  const itens = Array.isArray(itensDoCorpo) ? itensDoCorpo.map((it, i) => ({ ambiente: it.ambiente ?? 'Geral', servico: it.servico || '', descricao: it.descricao || '', mo: Number(it.mo) || 0, ma: Number(it.ma) || 0, responsavel: it.responsavel || null, ordem: i })) : null;
+  const itensMudaram = !!itens && !mesmosItens(antes.orcamento_itens, itens);
+
+  if (!profile.dono && DO_DONO.some((c) => c in camposOrcamento && (camposOrcamento[c] || 0) !== (antes[c] || 0))) {
+    return NextResponse.json({ error: 'Só o dono altera pagamentos do orçamento.' }, { status: 403 });
+  }
+  // Etapa: a pessoa precisa ter visto a etapa atual. Tela aberta antes de o cliente aprovar não desfaz a aprovação.
+  if (camposOrcamento.status && status_antes !== antes.status) {
+    return NextResponse.json({ error: `A etapa deste orçamento agora é "${STATUS_LABEL[antes.status]}": ela mudou enquanto a tela estava aberta. Atualize a página.` }, { status: 409 });
+  }
+  // O que já foi pago ao prestador só volta atrás no Financeiro, que é onde fica o registro.
+  const ORDEM_PG = ['aguardando', 'entrada_paga', 'pago_total'];
+  if (camposOrcamento.pagamento_prestador_status && ORDEM_PG.indexOf(camposOrcamento.pagamento_prestador_status) < ORDEM_PG.indexOf(antes.pagamento_prestador_status || 'aguardando')) {
+    return NextResponse.json({ error: 'Este pagamento ao prestador já está registrado. Para desfazer, reabra a conta no Financeiro.' }, { status: 409 });
+  }
 
   // Um pagamento que entrou enquanto a tela estava aberta não pode ser apagado por ela.
-  if (camposOrcamento.valor_pago != null && valor_pago_antes != null && antes && Number(antes.valor_pago) !== Number(valor_pago_antes)) {
+  if (camposOrcamento.valor_pago != null && valor_pago_antes != null && Number(antes.valor_pago) !== Number(valor_pago_antes)) {
     return NextResponse.json({ error: 'Entrou um pagamento neste orçamento enquanto a tela estava aberta. Atualize a página.' }, { status: 409 });
   }
   if (Object.keys(camposOrcamento).length > 0) {
     camposOrcamento.atualizado_em = new Date().toISOString();
     // só marca a aprovação quando o status MUDA para aprovado (salvar de novo não refaz a data nem o nome)
-    if (camposOrcamento.status === 'aprovado' && antes?.status !== 'aprovado') {
+    if (camposOrcamento.status === 'aprovado') {
       camposOrcamento.aprovado_em = new Date().toISOString();
       camposOrcamento.aprovado_por_nome = `${profile.nome_completo} (FixIn)`;
       camposOrcamento.aprovado_por_id = user.id;
     }
     if (camposOrcamento.status) camposOrcamento.migrado_automaticamente = false;
-    const { error } = await supabase.from('orcamentos').update(camposOrcamento).eq('id', id);
+    let gravar = supabase.from('orcamentos').update(camposOrcamento).eq('id', id);
+    if (camposOrcamento.status) gravar = gravar.eq('status', antes.status);
+    const { data: gravou, error } = await gravar.select('id');
     if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    if (!gravou?.length) return NextResponse.json({ error: 'A etapa deste orçamento mudou agora mesmo. Atualize a página.' }, { status: 409 });
 
     if (antes) {
-      if (camposOrcamento.cliente_id && camposOrcamento.cliente_id !== antes.cliente_id) {
+      if (camposOrcamento.cliente_id) {
         await registrarAuditoria(supabase, user, profile, 'Trocou imobiliária do orçamento', `${antes.numero}`, 'orcamento', id);
       }
-      if (camposOrcamento.status && camposOrcamento.status !== antes.status) {
+      if (camposOrcamento.status) {
         await registrarAuditoria(supabase, user, profile, 'Mudou status', `${antes.numero}: ${STATUS_LABEL[antes.status]} → ${STATUS_LABEL[camposOrcamento.status]}`, 'orcamento', id);
         await enviarEmailPorMudancaDeStatus(supabase, id, camposOrcamento.status);
         if (['aprovado', 'em_execucao'].includes(camposOrcamento.status)) await liberarOrdensDoOrcamento(id);
@@ -131,45 +161,41 @@ export async function PATCH(req, { params }) {
       }
       if (camposOrcamento.prestador_id !== undefined) {
         await registrarAuditoria(supabase, user, profile, 'Atribuiu prestador', `${antes.numero}`, 'orcamento', id);
-        const orcAtualizado = { ...antes, prestador_id: camposOrcamento.prestador_id };
+        const orcAtualizado = { ...antes, ...camposOrcamento };
         const novoStatus = await aplicarMigracaoAutomatica(supabase, orcAtualizado, 'prestador');
         if (novoStatus) await enviarEmailPorMudancaDeStatus(supabase, id, novoStatus);
       }
       if (camposOrcamento.valor_pago != null) {
-        const orcAtualizado = { ...antes, valor_pago: camposOrcamento.valor_pago };
+        const orcAtualizado = { ...antes, ...camposOrcamento };
         const novoStatus = await aplicarMigracaoAutomatica(supabase, orcAtualizado, 'pagamento');
         if (novoStatus) await enviarEmailPorMudancaDeStatus(supabase, id, novoStatus);
       }
     }
   }
 
-  if (Array.isArray(itens)) {
-    const { error: erroDelete } = await supabase.from('orcamento_itens').delete().eq('orcamento_id', id);
-    if (erroDelete) return NextResponse.json({ error: erroDelete.message }, { status: 400 });
-
-    let paraInserir = [];
-    if (itens.length > 0) {
-      paraInserir = itens.map((it, i) => ({
-        orcamento_id: id,
-        ambiente: it.ambiente,
-        servico: it.servico,
-        descricao: it.descricao || '',
-        mo: Number(it.mo) || 0,
-        ma: Number(it.ma) || 0,
-        ordem: i,
-      }));
-      const { error: erroInsert } = await supabase.from('orcamento_itens').insert(paraInserir);
-      if (erroInsert) return NextResponse.json({ error: erroInsert.message }, { status: 400 });
-    }
-    if (antes) await registrarAuditoria(supabase, user, profile, 'Editou itens/margem', `${antes.numero}: ${itens.length} item(ns)`, 'orcamento', id);
-    // A ordem de serviço acompanha o orçamento na hora (quando há uma só ordem ativa; com ordens divididas não mexe).
-    try { await sincronizarOrdemComOrcamento(id, paraInserir, antes?.numero); } catch (e) { console.error('sync OS', e?.message); }
+  let aviso;
+  if (itensMudaram) {
+    const { error: erroItens } = await supabase.rpc('trocar_itens_orcamento', { p_orcamento: id, p_itens: itens });
+    if (erroItens) return NextResponse.json({ error: erroItens.message }, { status: 400 });
+    await registrarAuditoria(supabase, user, profile, 'Editou itens/margem', `${antes.numero}: ${itens.length} item(ns)`, 'orcamento', id);
+    // A ordem de serviço acompanha o orçamento na hora (quando há uma só ordem ativa e ela ainda é cópia do orçamento).
+    try { if (await sincronizarOrdemComOrcamento(id, antes.orcamento_itens, itens, antes.numero) === 'propria') aviso = 'A ordem de serviço tem valores próprios e não foi alterada. Confira o repasse na ordem.'; } catch (e) { console.error('sync OS', e?.message); }
+  }
+  // Já aprovado e o total mudou: a conta a receber não pode ficar com o valor antigo sem ninguém saber.
+  if (itensMudaram || 'margem_percentual' in camposOrcamento) {
+    const admin = createAdminClient();
+    const { data: conta, error: erroConta } = await admin.rpc('ajustar_conta_do_orcamento', { p_orcamento: id, p_autor: user.id });
+    if (erroConta) { logErro('api/orcamentos/[id]', erroConta); aviso = 'Orçamento salvo, mas não consegui conferir a conta a receber. Confira o valor no Financeiro.'; }
+    else if (conta?.r === 'atualizada') {
+      const limpo = await cancelarAbertas(admin, conta.lancamento_id); // boleto e Pix com o valor antigo
+      aviso = `Este orçamento já estava aprovado: a conta a receber passou de ${fmtBRL(conta.de)} para ${fmtBRL(conta.para)}. ${limpo ? 'Gere o PDF de novo, o Pix antigo foi cancelado.' : 'ATENÇÃO: uma cobrança com o valor antigo não pôde ser cancelada, confira no Asaas.'}`;
+    } else if (conta) aviso = `ATENÇÃO: este orçamento já foi aprovado e tem pagamento registrado ou em andamento. O total agora é ${fmtBRL(conta.para)}, mas a conta a receber continua em ${fmtBRL(conta.de)}. Acerte com o cliente e no Financeiro.`;
   }
 
   // Atribuiu prestador: a ordem de serviço já nasce pronta para editar os valores do repasse.
   if (camposOrcamento.prestador_id) await garantirOrdemDoOrcamento(id);
 
-  return NextResponse.json({ ok: true });
+  return NextResponse.json({ ok: true, ...(aviso ? { aviso } : {}) });
 }
 
 async function aplicarMigracaoAutomatica(supabase, orcamento, gatilho) {
@@ -212,16 +238,16 @@ async function registrarAuditoria(supabase, user, profile, acao, detalhe, alvoTi
 }
 
 
-async function sincronizarOrdemComOrcamento(orcamentoId, itens, numeroOrc) {
+// Devolve 'propria' quando a ordem tem repasse negociado ou só parte dos itens (divisão): essa a pessoa acerta na própria ordem.
+async function sincronizarOrdemComOrcamento(orcamentoId, itensAntes, itens, numeroOrc) {
   if (!itens?.length) return;
   const admin = createAdminClient();
-  const { data: oss } = await admin.from('ordens_servico').select('*').eq('orcamento_id', orcamentoId).not('status', 'in', '(cancelada,recusada,paga)');
-  if (!oss || oss.length !== 1) return;
+  const { data: oss } = await admin.from('ordens_servico').select('*, os_itens(ambiente, servico, descricao, mo, ma, ordem)').eq('orcamento_id', orcamentoId).not('status', 'in', '(cancelada,recusada,paga)');
+  if (!oss?.length) return;
+  if (oss.length > 1 || (oss[0].os_itens.length && !mesmosItens(oss[0].os_itens, itensAntes, { responsavel: false }))) return 'propria';
   const os = oss[0];
-  const { error: e1 } = await admin.from('os_itens').delete().eq('os_id', os.id);
-  if (e1) throw e1;
-  const { error: e2 } = await admin.from('os_itens').insert(itens.map((it) => ({ os_id: os.id, ambiente: it.ambiente, servico: it.servico, descricao: it.descricao, mo: it.mo, ma: it.ma, ordem: it.ordem })));
-  if (e2) throw e2;
+  const { error } = await admin.rpc('trocar_itens_os', { p_os: os.id, p_itens: itens });
+  if (error) throw new Error(error.message);
   const tMO = itens.reduce((s, i) => s + i.mo, 0), tMA = itens.reduce((s, i) => s + i.ma, 0);
   const f = (v) => v.toFixed(2).replace('.', ',');
   const texto = `O orçamento ${numeroOrc || ''} foi alterado e a ordem foi atualizada: mão de obra R$ ${f(tMO)}, material R$ ${f(tMA)}, total R$ ${f(tMO + tMA)}.`;

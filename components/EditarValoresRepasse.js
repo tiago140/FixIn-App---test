@@ -1,9 +1,11 @@
 'use client';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { lerValor } from '@/lib/valor';
 import { fmtBRL } from '@/lib/format';
 
-const num = (v) => { const s = String(v ?? '').trim(); const x = parseFloat(s.includes(',') ? s.replace(/\./g, '').replace(',', '.') : s); return Number.isFinite(x) && x >= 0 ? x : 0; };
+const num = (v) => lerValor(v) || 0;
+const ruim = (v) => String(v ?? '').trim() !== '' && Number.isNaN(lerValor(v)); // não vira zero calado
 const ini = (v) => String(Number(v) || 0).replace('.', ',');
 
 // A FixIn ajusta o valor que repassa ao prestador (mão de obra e material por serviço) vendo o que recebe do cliente.
@@ -21,6 +23,7 @@ export default function EditarValoresRepasse({ osId, itens, recebido, varias }) 
   const mudou = linhas.some((l, k) => num(l.mo) !== Number(itens[k].mo || 0) || num(l.ma) !== Number(itens[k].ma || 0));
 
   async function salvar() {
+    if (linhas.some((l) => ruim(l.mo) || ruim(l.ma))) return setMsg('Há um valor que não consegui ler. Escreva como 1500 ou 1.500,00.');
     setOcupado(true); setMsg('');
     try {
       const r = await fetch(`/api/ordens/${osId}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'editar_valores', itens: linhas.map((l) => ({ id: l.id, mo: num(l.mo), ma: num(l.ma) })) }) });

@@ -4,6 +4,7 @@ import { cancelarAbertas } from '@/lib/baixaCobranca';
 import { createAdminClient } from '@/lib/supabase/admin';
 import { getProfile } from '@/lib/getProfile';
 import { hojeSP, dataValida, VALOR_MAXIMO } from '@/lib/lancamentos';
+import { lerValor } from '@/lib/valor';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,7 +20,7 @@ export async function PATCH(req, { params }) {
   if (b.acao === 'atribuir') {
     if (l.tipo !== 'receber') return NextResponse.json({ error: 'Só dá para atribuir prestador a partir de um valor a receber.' }, { status: 400 });
     const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    const valor = Math.round(Number(String(b.valor).replace(',', '.')) * 100) / 100;
+    const valor = lerValor(b.valor);
     if (!UUID.test(String(b.prestador_id || ''))) return NextResponse.json({ error: 'Escolha o prestador.' }, { status: 400 });
     if (!(valor > 0) || valor > VALOR_MAXIMO) return NextResponse.json({ error: 'Informe o valor que o prestador cobra.' }, { status: 400 });
     const { data: pr } = await supabase.from('prestadores').select('id, nome').eq('id', b.prestador_id).maybeSingle();
@@ -66,7 +67,7 @@ export async function PATCH(req, { params }) {
   } else if (b.acao === 'pagar') {
     if (!['previsto', 'aprovado'].includes(l.status)) return NextResponse.json({ error: 'Este lançamento não está em aberto.' }, { status: 400 });
     if (l.tipo === 'pagar' && l.status !== 'aprovado') return NextResponse.json({ error: 'Aprove a conta a pagar antes de marcar como paga.' }, { status: 400 });
-    const valorPago = b.valor === undefined || b.valor === '' ? Number(l.valor) : Math.round(Number(String(b.valor).replace(',', '.')) * 100) / 100;
+    const valorPago = b.valor === undefined || b.valor === '' ? Number(l.valor) : lerValor(b.valor);
     if (!(valorPago > 0) || valorPago > VALOR_MAXIMO) return NextResponse.json({ error: 'Informe um valor válido.' }, { status: 400 });
     const data = b.data || hojeSP();
     if (!dataValida(data)) return NextResponse.json({ error: 'Data inválida.' }, { status: 400 });
@@ -85,9 +86,9 @@ export async function PATCH(req, { params }) {
     return NextResponse.json({ error: 'Ação inválida.' }, { status: 400 });
   }
 
-  if (l.tipo === 'receber' && ['pagar', 'reabrir'].includes(b.acao)) {
+  if (['pagar', 'reabrir'].includes(b.acao)) {
     // conta e orçamento juntos, recusando se um pagamento entrou enquanto a tela estava aberta
-    const { error } = await createAdminClient().rpc('ajustar_recebido', { p_lancamento: l.id, p_antes: l.valor_pago, p_pago: campos.valor_pago, p_data: campos.data_pagamento });
+    const { error } = await createAdminClient().rpc(l.tipo === 'receber' ? 'ajustar_recebido' : 'ajustar_pago_prestador', { p_lancamento: l.id, p_antes: l.valor_pago, p_pago: campos.valor_pago, p_data: campos.data_pagamento });
     if (error) return NextResponse.json({ error: `Não foi possível salvar: ${error.message}.` }, { status: 409 });
   } else {
     const { data: mudou, error } = await supabase.from('lancamentos').update(campos).eq('id', l.id).eq('valor_pago', l.valor_pago).eq('status', l.status).select('id');

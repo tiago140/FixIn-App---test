@@ -25,8 +25,8 @@ export default async function MinhaConta() {
   let ultimoBackup = null;
   if (profile.dono) {
     try {
-      const { data } = await createAdminClient().from('auditoria').select('criado_em, detalhe').eq('acao', 'Backup automático').order('criado_em', { ascending: false }).limit(1).maybeSingle();
-      if (data) ultimoBackup = `${fmtDataHoraSP(data.criado_em)} — ${data.detalhe}`;
+      const { data } = await createAdminClient().from('auditoria').select('acao, criado_em, detalhe').in('acao', ['Backup automático', 'ATENÇÃO: backup automático falhou']).order('criado_em', { ascending: false }).limit(1).maybeSingle();
+      if (data) ultimoBackup = { falhou: data.acao !== 'Backup automático', texto: `${fmtDataHoraSP(data.criado_em)} — ${data.detalhe}` };
     } catch (e) { logErro('conta', e); }
   }
   const emailPronto = statusEnvioEmail().ok;

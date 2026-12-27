@@ -41,7 +41,7 @@ export async function GET(req) {
 
   const { data: dono } = await admin.from('profiles').select('email').eq('dono', true).maybeSingle();
   const para = process.env.AVISO_FINANCEIRO_EMAIL || dono?.email;
-  if (!para) return NextResponse.json({ ok: false, motivo: 'sem e-mail do dono' });
+  if (!para) return NextResponse.json({ ok: false, motivo: 'sem e-mail do dono' }, { status: 500 });
   const r = await enviarEmailAvisoImobiliaria({
     para,
     assunto: `Financeiro: ${recAtraso.length + pagAtraso.length} em atraso${proximos.length ? `, ${proximos.length} vencendo` : ''}`,
@@ -50,5 +50,5 @@ export async function GET(req) {
     link: 'https://app.fixinreformas.com/master/financeiro/visao?f=atrasados',
     textoBotao: 'Abrir visão por orçamento',
   });
-  return NextResponse.json({ ok: !!r.enviado, ...r, atrasadosReceber: recAtraso.length, atrasadosPagar: pagAtraso.length, proximos: proximos.length });
+  return NextResponse.json({ ok: !!r.enviado, ...r, atrasadosReceber: recAtraso.length, atrasadosPagar: pagAtraso.length, proximos: proximos.length }, { status: r.enviado ? 200 : 500 });
 }
