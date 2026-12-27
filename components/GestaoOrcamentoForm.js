@@ -7,6 +7,7 @@ import { soMudancas, mesmosItens } from '@/lib/mudancas';
 import EditorItensOrcamento from '@/components/EditorItensOrcamento';
 import AlertaItensEspeciais from '@/components/AlertaItensEspeciais';
 import BotoesPdfOrcamento from '@/components/BotoesPdfOrcamento';
+import ConfirmarNumero, { numeroConfere } from '@/components/ConfirmarNumero';
 import { Upload, Save, FileDown, Mail, FileText, Lock, Loader2 } from 'lucide-react';
 
 // Os campos desta tela, no mesmo formato para comparar o que estava salvo com o que está na tela.
@@ -61,6 +62,7 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
   const [gerandoPdfPrestador, setGerandoPdfPrestador] = useState(false);
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState('');
+  const [mudanca, setMudanca] = useState(null); // { totalAntes, numero, motivo } quando o servidor pede confirmação da mudança de total
 
   const totalBase = calcularTotalItens(itens);
   const totalFinal = calcularTotalComMargem(itens, margem, orcamento.acrescimo);
@@ -83,15 +85,21 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
         ...soMudancas(salvo, tela),
         ...(pagoEditado ? { valor_pago: Number(pagoEditado.valor) || 0, valor_pago_antes: pagoEditado.antes } : {}),
         ...(mesmosItens(itensSalvos, itensTela) ? {} : { itens: itensTela }),
+        ...(opcoes.confirmado ? { confirmacao: mudanca.numero, motivo: mudanca.motivo } : {}),
       }),
     });
     setSalvando(false);
     const data = await res.json().catch(() => ({}));
+    if (data.exige_confirmacao) {
+      setMudanca({ numero: '', motivo: '', ...mudanca, totalAntes: data.total_antes });
+      return false;
+    }
     if (!res.ok) {
       setErro(data.error || 'Erro ao salvar');
       return false;
     }
     setPagoEditado(null);
+    setMudanca(null);
     setSalvo(tela);
     setItensSalvos(itensTela);
     if (data.aviso) window.alert(data.aviso);
@@ -331,6 +339,22 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
           <span className="font-mono">{fmtBRL(totalFinal)}</span>
         </div>
 
+        {mudanca && (
+          <div className="sm:col-span-2 space-y-3">
+            <ConfirmarNumero numero={orcamento.numero} valor={mudanca.numero} onChange={(numero) => setMudanca({ ...mudanca, numero })}>
+              Este orçamento já foi aprovado e a alteração muda o total ao cliente de <b>{fmtBRL(mudanca.totalAntes)}</b> para <b>{fmtBRL(totalFinal)}</b>. Nada foi salvo ainda. Ao confirmar, a imobiliária será avisada por e-mail e a versão anterior ficará guardada. A conta a receber em aberto será ajustada e a cobrança com o valor antigo, cancelada.
+            </ConfirmarNumero>
+            <label className="block text-xs text-marinho/75">Motivo da alteração (registro interno)
+              <textarea autoFocus value={mudanca.motivo} onChange={(e) => setMudanca({ ...mudanca, motivo: e.target.value })} rows={2} maxLength={1000} className="mt-1 w-full border border-linha-forte rounded-lg px-3 py-2 bg-white text-sm text-marinho focus:outline-none focus:ring-2 focus:ring-marinho/30 focus:border-marinho" />
+            </label>
+            <div className="flex gap-2 justify-end">
+              <button type="button" disabled={salvando} onClick={() => setMudanca(null)} className="border border-linha text-sm px-3 py-1.5 rounded">Cancelar</button>
+              <button type="button" disabled={salvando || !mudanca.motivo.trim() || !numeroConfere(mudanca.numero, orcamento.numero)} onClick={() => salvar({ confirmado: true })} className="bg-erro text-white text-sm font-semibold px-3 py-1.5 rounded disabled:opacity-40">
+                {salvando ? 'Salvando…' : 'Confirmar alteração do valor'}
+              </button>
+            </div>
+          </div>
+        )}
         <div className="sm:col-span-2"><AlertaItensEspeciais itens={itens} /></div>
         <div className="sm:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
           <button type="button" onClick={salvar} disabled={salvando} className="btn btn-secundario justify-center disabled:opacity-50">
