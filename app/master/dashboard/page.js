@@ -5,6 +5,7 @@ import PageHeader from '@/components/PageHeader';
 import PainelEquipe from '@/components/PainelEquipe';
 import { MASTER_TABS } from '@/lib/navTabs';
 import { calcularTotalComMargem, estaAtrasado } from '@/lib/format';
+import { diasParado } from '@/lib/painel';
 import { montarLinhaDoTempo } from '@/lib/linhaTempoOrcamento';
 import FiltroImobiliaria from '@/components/FiltroImobiliaria';
 import { resolverFiltro, opcoesFiltro, resolverPeriodo, mesesComOrcamento } from '@/lib/filtroPainel';
@@ -67,7 +68,12 @@ export default async function MasterDashboard({ searchParams }) {
     return { ...o, total, em_atraso: estaAtrasado({ ...o, total }), prestador_nome: o.prestadores?.nome || null, tempo };
   });
   const [nRascunho, nConclusao, nValores, nAPagar] = await contagensP;
+  const parados = lista.filter((o) => o.status === 'enviado' && diasParado(o, agora) > 14).length;
+  // os com # escolhem a situação na rosca do próprio painel
   const hoje = [
+    { n: lista.filter(estaAtrasado).length, rotulo: 'pagamentos em atraso', icone: 'atraso', href: '#atraso' },
+    { n: parados, rotulo: 'sem resposta há mais de 14 dias', icone: 'espera', href: '#aguardando' },
+    { n: lista.filter((o) => ['pendente', 'em_preparacao'].includes(o.status)).length, rotulo: 'orçamentos para fazer', icone: 'orcar', href: '#aorcar' },
     { n: nRascunho, rotulo: 'ordens para enviar ao prestador', icone: 'enviar', href: '/master/ordens?status=rascunho' },
     { n: nConclusao, rotulo: 'conclusões para aprovar', icone: 'aprovar', href: '/master/ordens?status=conclusao_pendente' },
     { n: nValores, rotulo: 'valores de prestador para aplicar', icone: 'valores', href: '/master/ordens?status=orcada' },

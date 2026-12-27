@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Legend, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { fmtBRL } from '@/lib/format';
 
@@ -27,7 +27,7 @@ export function Colunas({ dados, series, empilhada = true, vazio = 'Sem orçamen
       <BarChart data={dados} stackOffset="sign" barGap={2} margin={{ top: 8, right: 4, left: 0, bottom: 0 }}>
         <CartesianGrid stroke="var(--p-trilho)" vertical={false} />
         <XAxis dataKey="nome" tick={{ fontSize: 12, fill: 'var(--p-txt)' }} axisLine={{ stroke: 'var(--p-trilho)' }} tickLine={false} />
-        <YAxis tick={{ fontSize: 12, fill: 'var(--p-mut)' }} axisLine={false} tickLine={false} tickFormatter={curto} width={54} />
+        <YAxis tick={{ fontSize: 12, fill: 'var(--p-mut)' }} axisLine={false} tickLine={false} tickFormatter={curto} width={64} />
         <Tooltip formatter={(v, n) => [fmtBRL(v), n]} labelFormatter={(m, p) => (empilhada ? `${m}, total ${fmtBRL((p || []).reduce((a, x) => a + x.value, 0))}` : m)} cursor={{ fill: 'var(--p-trilho)' }} contentStyle={dica} itemStyle={{ color: 'var(--p-txt)' }} />
         <Legend iconType="circle" iconSize={9} itemSorter={null} formatter={(n) => <span className="text-marinho">{n}</span>} wrapperStyle={{ fontSize: 12, paddingTop: 8 }} />
         {series.map(([k, cor], i) => <Bar key={k} dataKey={k} stackId={empilhada ? 'm' : undefined} fill={cor} stroke="var(--card)" strokeWidth={2} radius={!empilhada || i === series.length - 1 ? [5, 5, 0, 0] : 0} maxBarSize={52} />)}
@@ -40,11 +40,25 @@ export function Colunas({ dados, series, empilhada = true, vazio = 'Sem orçamen
 // grupos: [{ chave, rotulo, nota, cor, qtd, valor, aparte, conteudo }]; aparte = não entra na rosca (atraso repete orçamentos aprovados).
 export function RoscaComLista({ grupos, inicial, total, nomeTotal, veTotais }) {
   const [sel, setSel] = useState((grupos.find((g) => g.chave === inicial) || grupos[0])?.chave);
+  const quadro = useRef(null);
+  // a faixa "para resolver hoje" aponta para #atraso, #aguardando...: escolhe a situação e rola até aqui
+  const chaves = grupos.map((g) => g.chave).join();
+  useEffect(() => {
+    const ir = (e) => {
+      const k = e?.type === 'click' ? e.target.closest?.('a[href^="#"]')?.getAttribute('href').slice(1) : window.location.hash.slice(1);
+      if (!k || !chaves.split(',').includes(k)) return;
+      setSel(k);
+      quadro.current?.scrollIntoView({ block: 'start' });
+    };
+    ir();
+    document.addEventListener('click', ir);
+    return () => document.removeEventListener('click', ir);
+  }, [chaves]);
   const atual = grupos.find((g) => g.chave === sel) || grupos[0];
   const fatias = grupos.filter((g) => !g.aparte);
   if (!atual) return <p className="py-10 text-center text-sm text-marinho/75">Nada por aqui ainda.</p>;
   return (
-    <div className="grid lg:grid-cols-[300px_minmax(0,1fr)] gap-x-8 gap-y-6">
+    <div ref={quadro} className="scroll-mt-32 grid lg:grid-cols-[300px_minmax(0,1fr)] gap-x-8 gap-y-6">
       <div>
         <div className="relative h-[220px]">
           <ResponsiveContainer width="100%" height="100%">

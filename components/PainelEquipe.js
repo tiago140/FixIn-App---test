@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CheckCircle2, Clock, HandCoins, Send, TrendingUp, Wallet } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Clock, FileSpreadsheet, HandCoins, Send, TrendingUp, Wallet } from 'lucide-react';
 import { fmtBRL } from '@/lib/format';
 import { visaoDoTodo } from '@/lib/painel';
 import { porImobiliaria, potencialFunil, resumoFechados, serieMensal } from '@/lib/analitico';
@@ -9,7 +9,7 @@ import { Espera, Falta, Funil, inteiro, Numero, OrcamentosPorSituacao, Quadro, T
 import Recolhivel from '@/components/Recolhivel';
 import SimuladorCaixa from '@/components/SimuladorCaixa';
 
-const ICONES = { enviar: Send, aprovar: CheckCircle2, valores: HandCoins, pagar: Wallet };
+const ICONES = { atraso: AlertTriangle, espera: Clock, orcar: FileSpreadsheet, enviar: Send, aprovar: CheckCircle2, valores: HandCoins, pagar: Wallet };
 const pctTxt = (v, d = 1) => (v == null ? '—' : `${v.toFixed(d).replace('.', ',')}%`);
 
 // Painel da equipe FixIn, no jeito de um quadro de BI: números com gráfico, colunas, cascata, funil e rosca que filtra a lista.
@@ -27,8 +27,8 @@ export default function PainelEquipe({ orcamentos, hoje, dono, escopo = null, ag
           {acoes.map((i) => {
             const Icone = ICONES[i.icone] || Clock;
             return (
-              <Link key={i.rotulo} href={i.href} className="flex items-center gap-3 rounded-[14px] px-4 py-3 text-marinho hover:brightness-95" style={{ background: 'var(--t-alerta)' }}>
-                <Icone size={20} className="shrink-0 text-alerta" aria-hidden="true" /><b className="text-2xl font-semibold tabular-nums">{i.n}</b><span className="text-sm leading-tight">{i.rotulo}</span>
+              <Link key={i.rotulo} href={i.href} className="flex items-center gap-3 rounded-[14px] px-4 py-3 text-marinho hover:brightness-95" style={{ background: i.icone === 'atraso' ? 'var(--t-erro)' : 'var(--t-alerta)' }}>
+                <Icone size={20} className={`shrink-0 ${i.icone === 'atraso' ? 'text-erro' : 'text-alerta'}`} aria-hidden="true" /><b className="text-2xl font-semibold tabular-nums">{i.n}</b><span className="text-sm leading-tight">{i.rotulo}</span>
               </Link>
             );
           })}
