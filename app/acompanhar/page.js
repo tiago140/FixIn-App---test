@@ -4,7 +4,7 @@ export const metadata = { title: 'Acompanhe sua obra, FixIn', robots: { index: f
 
 export default function AcompanharBusca() {
   return (
-    <main className="min-h-screen bg-papel">
+    <main className="min-h-screen">
       <header className="bg-marinho text-white px-4 py-4"><div className="max-w-md mx-auto"><b className="text-2xl">FixIn</b> <span className="text-xs tracking-[0.25em] opacity-80">REFORMAS</span></div></header>
       <div className="max-w-md mx-auto px-4 py-8">
         <h1 className="text-2xl font-bold">Acompanhe sua obra</h1>

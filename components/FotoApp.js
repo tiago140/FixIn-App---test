@@ -53,7 +53,7 @@ export default function FotoApp({ token }) {
   }
 
   const casca = (filhos) => (
-    <main className="min-h-screen bg-[#F3F4F0] text-[#182F50]">
+    <main className="min-h-screen text-[#182F50]">
       <header className="bg-[#182F50] text-white px-4 py-4 sticky top-0 z-10">
         <div className="max-w-xl mx-auto flex items-baseline justify-between">
           <span><b className="text-2xl">FixIn</b> <span className="text-xs tracking-[0.25em] opacity-80">REFORMAS</span></span>

@@ -3,7 +3,7 @@
 export default function CarregandoPagina({ cartoes = 4, linhas = 6 }) {
   const bloco = 'animate-pulse rounded-lg bg-slate-200';
   return (
-    <div role="status" aria-live="polite" aria-label="Carregando" className="min-h-screen bg-papel">
+    <div role="status" aria-live="polite" aria-label="Carregando" className="min-h-screen">
       <div className="h-14 bg-white border-b border-linha flex items-center px-4">
         <div className={`${bloco} h-6 w-28`} />
         <div className={`${bloco} h-8 w-8 rounded-full ml-auto`} />

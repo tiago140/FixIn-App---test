@@ -12,7 +12,7 @@ module.exports = {
         verde: '#1B6B45',
         'verde-escuro': '#14532F',
         'verde-claro': '#E6F4EC',
-        papel: 'var(--paper)',
+        papel: 'var(--papel)',
         linha: 'var(--linha)',
         'linha-forte': '#7B8AA0',
         ink: '#0F172A',

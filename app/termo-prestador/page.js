@@ -14,7 +14,7 @@ export default async function TermoPagina() {
   if (profile.role !== 'prestador') redirect('/');
   if (await prestadorAceitouTermo(createAdminClient(), profile.prestador_id)) redirect('/prestador/dashboard');
   return (
-    <main className="min-h-screen bg-papel">
+    <main className="min-h-screen">
       <header className="bg-marinho text-white px-4 py-4"><div className="max-w-3xl mx-auto"><b className="text-2xl">FixIn</b> <span className="text-xs tracking-[0.25em] opacity-80">REFORMAS</span></div></header>
       <div className="px-4 py-6">
         <TermoPrestador titulo={TERMO_TITULO} clausulas={TERMO_CLAUSULAS} versao={TERMO_VERSAO} nomeEsperado={profile.nome_completo} />

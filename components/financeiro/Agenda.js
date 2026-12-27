@@ -32,7 +32,7 @@ export default function Agenda({ lancamentos, caixa, hoje, dia, setDia, aberta, 
             const ls = abertos.filter((l) => l.vencimento === d), e = soma(ls, 'receber'), s = soma(ls, 'pagar'), passou = d < hoje, on = dia === d;
             const celula = (
               <button key={d} type="button" aria-pressed={on} onClick={() => setDia(d)} aria-label={`${fmtDate(d)}${e ? `, entra ${fmtBRL(e)}` : ''}${s ? `, sai ${fmtBRL(s)}` : ''}`}
-                className={`min-w-0 min-h-[84px] rounded-[10px] border p-2 text-left flex flex-col gap-1 text-xs hover:border-marinho/50 ${on ? 'border-marinho' : 'border-linha'}`} style={{ background: passou ? 'var(--paper)' : 'var(--card)', boxShadow: on ? 'inset 0 0 0 1px currentColor' : 'none' }}>
+                className={`min-w-0 min-h-[84px] rounded-[10px] border p-2 text-left flex flex-col gap-1 text-xs hover:border-marinho/50 ${on ? 'border-marinho' : 'border-linha'}`} style={{ background: passou ? 'var(--papel)' : 'var(--card)', boxShadow: on ? 'inset 0 0 0 1px currentColor' : 'none' }}>
                 <span className={d === hoje ? 'font-semibold text-verde' : passou && ls.length ? 'font-semibold text-erro' : 'text-marinho/75'}>{d === hoje ? `Hoje, ${Number(d.slice(8))}` : d.endsWith('-01') ? fmtDate(d).slice(0, 5) : Number(d.slice(8))}</span>
                 <span className="flex-1" />
                 {e > 0 && <span className="rounded px-1.5 py-0.5 font-semibold tabular-nums text-verde truncate" style={{ background: 'var(--t-entra)' }}>{inteiro(e)}</span>}

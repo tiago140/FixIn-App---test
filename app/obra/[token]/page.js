@@ -20,13 +20,13 @@ export default async function Obra({ params }) {
     }
   }
   if (!a || !o) {
-    return <main className="min-h-screen bg-papel flex items-center justify-center p-6"><div className="card rounded-xl p-8 max-w-md text-center"><h1 className="font-bold text-xl">Link indisponível</h1><p className="text-sm text-marinho/75 mt-2">Este link de acompanhamento não existe ou foi desativado. Fale com a FixIn ou com a sua imobiliária.</p></div></main>;
+    return <main className="min-h-screen flex items-center justify-center p-6"><div className="card rounded-xl p-8 max-w-md text-center"><h1 className="font-bold text-xl">Link indisponível</h1><p className="text-sm text-marinho/75 mt-2">Este link de acompanhamento não existe ou foi desativado. Fale com a FixIn ou com a sua imobiliária.</p></div></main>;
   }
   const idx = ETAPAS.findIndex((e) => e.id === a.etapa);
   const atualizado = new Date(a.atualizado_em).toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' });
 
   return (
-    <main className="min-h-screen bg-papel">
+    <main className="min-h-screen">
       <header className="bg-marinho text-white px-4 py-4"><div className="max-w-2xl mx-auto"><b className="text-2xl">FixIn</b> <span className="text-xs tracking-[0.25em] opacity-80">REFORMAS</span></div></header>
       <div className="max-w-2xl mx-auto px-4 py-6">
         <p className="text-xs text-marinho/75">Acompanhamento da obra</p>

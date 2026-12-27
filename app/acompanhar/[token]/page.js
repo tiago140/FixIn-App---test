@@ -48,7 +48,7 @@ export default async function Acompanhar({ params }) {
     }
   }
   if (!os) {
-    return <main className="min-h-screen bg-papel flex items-center justify-center p-6"><div className="card rounded-xl p-8 max-w-md text-center"><h1 className="font-bold text-xl">Link indisponível</h1><p className="text-sm text-marinho/75 mt-2">Este link de acompanhamento não existe ou foi desativado. Fale com a FixIn.</p></div></main>;
+    return <main className="min-h-screen flex items-center justify-center p-6"><div className="card rounded-xl p-8 max-w-md text-center"><h1 className="font-bold text-xl">Link indisponível</h1><p className="text-sm text-marinho/75 mt-2">Este link de acompanhamento não existe ou foi desativado. Fale com a FixIn.</p></div></main>;
   }
   const concluida = ['aprovada', 'paga'].includes(os.status);
   const inicio = fotos.filter((f) => f.tipo === 'antes');
@@ -59,7 +59,7 @@ export default async function Acompanhar({ params }) {
   const situacao = SITUACAO[os.status] || 'Em andamento';
 
   return (
-    <main className="min-h-screen bg-papel">
+    <main className="min-h-screen">
       <header className="bg-marinho text-white px-4 py-4"><div className="max-w-2xl mx-auto"><b className="text-2xl">FixIn</b> <span className="text-xs tracking-[0.25em] opacity-80">REFORMAS</span></div></header>
       <div className="max-w-2xl mx-auto px-4 py-6">
         <p className="text-xs text-marinho/75">Acompanhamento da obra, {os.numero}</p>

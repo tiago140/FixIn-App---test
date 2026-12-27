@@ -395,7 +395,7 @@ export default function PainelLancamentos({ lancamentos, clientes, prestadores, 
           {grupos.length === 0 && <p className="border-t border-linha py-14 text-center text-sm text-marinho/75">{q ? `Nada encontrado para “${busca.trim()}”.` : fila === 'resolver' ? 'Tudo em dia. Nada esperando por você.' : 'Nada em aberto aqui.'}</p>}
           {grupos.map(([titulo, linhas]) => (
             <div key={titulo}>
-              <div className="flex items-baseline justify-between gap-4 border-y border-linha px-5 py-2.5" style={{ background: 'var(--paper)' }}>
+              <div className="flex items-baseline justify-between gap-4 border-y border-linha px-5 py-2.5" style={{ background: 'var(--papel)' }}>
                 <h3 className="text-sm font-semibold text-marinho">{titulo} <span className="font-normal text-marinho/75">{linhas.length}</span></h3>
                 <span className="text-sm font-semibold tabular-nums text-marinho">{fmtBRL(linhas.reduce((a, x) => a + x.valor, 0))}</span>
               </div>

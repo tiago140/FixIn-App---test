@@ -4,7 +4,7 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { --paper: #F6F8FB; --linha: #D5DBE3; --foco: #1D5FA8; }
+:root { --paper: #FFFFFF; --papel: #F6F8FB; --linha: #D5DBE3; --foco: #1D5FA8; }
 
 html, body {
   background: var(--paper);
@@ -68,13 +68,12 @@ html, body {
    Letras: principal #F8FAFC, secundária #DCE4EE, apoio #B4C0D0 — todas com contraste alto sobre os cartões. */
 @media not print {
   html[data-theme="dark"] body { color: #F1F5F9; } /* o body tem cor própria; sem isto, todo texto sem classe de cor ficava azul-escuro sobre azul-escuro */
-  [data-theme="dark"] { --c-ciano:#22D3EE; --c-verde:#34D399; --c-azul:#60A5FA; --c-ambar:#FBBF24; --c-rosa:#FB7185; --c-violeta:#A78BFA; --c-cinza:#94A3B8; --card:#0B1526; --brilho:0%; --p-txt:#F1F5F9; --p-mut:#CBD5E1; --p-trilho:rgba(148,163,184,.22); --g-entra:#17A673; --g-sai:#4C8DF0; --g-entra2:#0F6B4B; --g-sai2:#2A528F; --g-erro:#E5645A; --g-erro2:#9C433C; --t-entra:rgba(23,166,115,.16); --t-sai:rgba(76,141,240,.16); --t-erro:rgba(229,100,90,.16); --t-alerta:rgba(251,191,36,.14); --v1:#338ced; --v2:#d28e05; --v3:#00a888; --v4:#9887ef; --vn:#64748B; --e1:#1757ac; --e2:#257de0; --e3:#6aabf1; --e4:#cce3fd; --paper: #0B1526; --linha: rgba(148,163,184,.24); --foco: #7DB4F5; color-scheme: dark; color: #F1F5F9; }
+  [data-theme="dark"] { --papel:var(--paper); --c-ciano:#22D3EE; --c-verde:#34D399; --c-azul:#60A5FA; --c-ambar:#FBBF24; --c-rosa:#FB7185; --c-violeta:#A78BFA; --c-cinza:#94A3B8; --card:#0B1526; --brilho:0%; --p-txt:#F1F5F9; --p-mut:#CBD5E1; --p-trilho:rgba(148,163,184,.22); --g-entra:#17A673; --g-sai:#4C8DF0; --g-entra2:#0F6B4B; --g-sai2:#2A528F; --g-erro:#E5645A; --g-erro2:#9C433C; --t-entra:rgba(23,166,115,.16); --t-sai:rgba(76,141,240,.16); --t-erro:rgba(229,100,90,.16); --t-alerta:rgba(251,191,36,.14); --v1:#338ced; --v2:#d28e05; --v3:#00a888; --v4:#9887ef; --vn:#64748B; --e1:#1757ac; --e2:#257de0; --e3:#6aabf1; --e4:#cce3fd; --paper: #0B1526; --linha: rgba(148,163,184,.24); --foco: #7DB4F5; color-scheme: dark; color: #F1F5F9; }
 
   /* superfícies */
   [data-theme="dark"] .bg-white, [data-theme="dark"] .bg-white\/95, [data-theme="dark"] .bg-white\/90,
   [data-theme="dark"] .bg-gray-50,
   [data-theme="dark"] .bg-gray-100,
-  [data-theme="dark"] .bg-\[\#F3F4F0\] { background-color: var(--paper); }
   [data-theme="dark"] .bg-gray-200, [data-theme="dark"] .bg-slate-200 { background-color: #1D3050; }
   [data-theme="dark"] .hover\:bg-papel:hover, [data-theme="dark"] .hover\:bg-marinho\/5:hover { background-color: #19294A; }
   [data-theme="dark"] .bg-papel\/60, [data-theme="dark"] .bg-papel\/50 { background-color: rgba(11,21,38,.6); }

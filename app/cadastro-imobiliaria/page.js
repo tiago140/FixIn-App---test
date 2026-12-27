@@ -4,7 +4,7 @@ export const metadata = { title: 'Cadastro de imobiliária, FixIn Reformas', rob
 
 export default function Page() {
   return (
-    <main className="min-h-screen bg-papel py-8 px-4">
+    <main className="min-h-screen py-8 px-4">
       <div className="max-w-2xl mx-auto">
         <img src="/logo-fixin.png" alt="FixIn Reformas" className="h-14 mb-5" />
         <h1 className="text-2xl font-bold text-marinho">Cadastro de imobiliária parceira</h1>
