@@ -8,7 +8,7 @@ alter default privileges in schema public grant execute on functions to anon, au
 create schema auth; grant usage on schema auth to authenticated, anon;
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('teste.uid', true), '')::uuid $$;
 create table profiles (id uuid primary key, nome_completo text, role text, ativo boolean default true);
-create table orcamentos (id uuid primary key, numero text, status text, margem_percentual numeric not null default 0, acrescimo numeric not null default 10 check (acrescimo >= 0), atualizado_em timestamptz default now());
+create table orcamentos (id uuid primary key, numero text, status text, margem_percentual numeric not null default 0, acrescimo numeric not null default 10 check (acrescimo >= 0), aprovado_em timestamptz, atualizado_em timestamptz default now());
 create table orcamento_itens (id uuid primary key default gen_random_uuid(), orcamento_id uuid not null references orcamentos(id) on delete cascade, ambiente text not null, servico text not null, descricao text,
   mo numeric not null default 0, ma numeric not null default 0, ordem int not null default 0, responsavel text check (responsavel in ('locatario', 'locador')));
 create table auditoria (id uuid primary key default gen_random_uuid(), acao text not null, detalhe text, alvo_tipo text, alvo_id text, autor_id uuid, autor_nome text not null, autor_role text not null, criado_em timestamptz default now());
@@ -69,6 +69,10 @@ begin
   -- pendente: livre, sem versão; enviado: livre, com versão
   perform salvar_valores_orcamento(b, caro); perform salvar_valores_orcamento(c, caro);
   assert (select count(*) from orcamento_versoes where orcamento_id = b) = 0 and (select count(*) from orcamento_versoes where orcamento_id = c) = 1;
+
+  -- aprovado que voltou para "enviado": continua exigindo número e motivo
+  reset role; update orcamentos set aprovado_em = now() where id = c; set local role authenticated;
+  begin perform salvar_valores_orcamento(c, '[{"ambiente":"Sala","servico":"Pintura","mo":999,"ma":0}]'); assert false, 'contornou voltando a etapa'; exception when sqlstate 'PT409' then null; end;
 
   -- ninguém grava, altera nem apaga o histórico por fora
   begin insert into orcamento_versoes (orcamento_id) values (a); assert false; exception when insufficient_privilege then null; end;

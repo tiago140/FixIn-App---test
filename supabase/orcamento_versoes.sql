@@ -62,7 +62,8 @@ begin
   select coalesce(jsonb_agg(to_jsonb(i) - 'id' - 'orcamento_id' - 'ordem' order by i.ordem, i.id), '[]') into v_novos from public.orcamento_itens i where i.orcamento_id = p_id;
   v_depois := public.total_orcamento_interno(p_id);
   v_mudou := v_novos <> v_itens or coalesce(p_margem, o.margem_percentual) <> o.margem_percentual or coalesce(p_acrescimo, o.acrescimo) <> o.acrescimo;
-  v_decidido := o.status in ('aprovado', 'em_execucao', 'finalizado') and v_depois <> v_antes;
+  -- já aprovado alguma vez: voltar a etapa para "Enviado" não dispensa a confirmação
+  v_decidido := (o.aprovado_em is not null or o.status in ('aprovado', 'em_execucao', 'finalizado')) and v_depois <> v_antes;
 
   if v_decidido and (v_motivo is null or upper(btrim(coalesce(p_confirmacao, ''))) <> upper(o.numero)) then
     raise exception 'Este orçamento já foi aprovado e a alteração muda o total ao cliente. Digite o número (%) e informe o motivo para confirmar.', o.numero
