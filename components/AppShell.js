@@ -17,12 +17,12 @@ const COR_PERFIL = { Dono: '#8A5A00', 'Equipe FixIn': '#1D5FA8', Administrador: 
 const ICONE_MENU = {
   Painel: LayoutDashboard, Garantias: ShieldCheck, Avisos: Bell, Orçamentos: FileSpreadsheet, Chamados: MessageSquare, Laudos: ClipboardCheck,
   Controle: Table2, Visitas: CalendarDays, Prestadores: HardHat, Financeiro: Wallet, Resultados: BarChart3, 'Ordens de serviço': Wrench, 'Meus dados': UserRound,
-  Enviados: Send, Estornos: Undo2, Obras: Hammer, Auditoria: ShieldCheck, Clientes: Building2, Acessos: KeyRound, Catálogo: BookOpen, Equipe: Users, Renova: ExternalLink, Cadastros: FolderPlus,
+  Enviados: Send, Estornos: Undo2, Obras: Hammer, Auditoria: ShieldCheck, Atendimento: MessageCircle, Clientes: Building2, Acessos: KeyRound, Catálogo: BookOpen, Equipe: Users, Renova: ExternalLink, Cadastros: FolderPlus,
 };
 
 // Agrupamento visual do menu do time FixIn (só a ordem de exibição muda; rotas e permissões ficam como estão)
 const GRUPO_MASTER = {
-  Painel: 0, Avisos: 0, Orçamentos: 0, Enviados: 0, Chamados: 0, Controle: 0, Visitas: 0, Obras: 0, 'Ordens de serviço': 0, Laudos: 0, Renova: 0,
+  Painel: 0, Avisos: 0, Atendimento: 0, Orçamentos: 0, Enviados: 0, Chamados: 0, Controle: 0, Visitas: 0, Obras: 0, 'Ordens de serviço': 0, Laudos: 0, Renova: 0,
   Prestadores: 1, Clientes: 1, Cadastros: 1,
   Financeiro: 2, Resultados: 2, Estornos: 2, Auditoria: 2, Acessos: 2, Catálogo: 2,
 };
