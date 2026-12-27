@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server';
 import { semNul } from '@/lib/semNul';
 import { getProfile } from '@/lib/getProfile';
 import { calcularProximoStatusAutomatico, calcularTotalComMargem, fmtBRL, STATUS_LABEL } from '@/lib/format';
-import { enviarEmailStatusOrcamento } from '@/lib/email';
+import { enviarEmailStatusOrcamento, enviarEmailAvisoImobiliaria } from '@/lib/email';
 import { cancelarAbertas, cancelarPixs } from '@/lib/baixaCobranca';
 import { asaasConfigurado } from '@/lib/asaas';
 import { createAdminClient } from '@/lib/supabase/admin';
@@ -11,6 +11,7 @@ import { destinatariosDoOrcamento } from '@/lib/destinatarios';
 import { liberarOrdensDoOrcamento, avisarPrestadorOS, garantirOrdemDoOrcamento } from '@/lib/ordens';
 import { recalcularPagamentoOS } from '@/lib/ordensExec';
 import { soMudancas, mesmosItens } from '@/lib/mudancas';
+import { urlSite } from '@/lib/chamados';
 
 // O que esta rota aceita mudar. As três últimas são dinheiro já movimentado: só o dono (o banco também recusa).
 const DO_DONO = ['valor_pago', 'pagamento_prestador_status', 'valor_entrada_prestador'];
@@ -95,7 +96,7 @@ export async function PATCH(req, { params }) {
 
   const id = params.id;
   const body = semNul(await req.json());
-  const { itens: itensDoCorpo, valor_pago_antes, status_antes, ...corpo } = body;
+  const { itens: itensDoCorpo, valor_pago_antes, status_antes, confirmacao, motivo, ...corpo } = body;
 
   const { data: antes } = await supabase.from('orcamentos').select('*, orcamento_itens(ambiente, servico, descricao, mo, ma, ordem, responsavel)').eq('id', id).single();
   if (!antes) return NextResponse.json({ error: 'orçamento não encontrado' }, { status: 404 });
@@ -103,7 +104,7 @@ export async function PATCH(req, { params }) {
   if (proibido) return NextResponse.json({ error: `campo não aceito: ${proibido}` }, { status: 400 });
 
   // Só o que mudou segue adiante: reenviar a tela inteira não refaz prestador, repasse, itens nem etapa.
-  const camposOrcamento = soMudancas(antes, corpo);
+  const { margem_percentual, ...camposOrcamento } = soMudancas(antes, corpo);
   const itens = Array.isArray(itensDoCorpo) ? itensDoCorpo.map((it, i) => ({ ambiente: it.ambiente ?? 'Geral', servico: it.servico || '', descricao: it.descricao || '', mo: Number(it.mo) || 0, ma: Number(it.ma) || 0, responsavel: it.responsavel || null, ordem: i })) : null;
   const itensMudaram = !!itens && !mesmosItens(antes.orcamento_itens, itens);
 
@@ -123,6 +124,17 @@ export async function PATCH(req, { params }) {
   // Um pagamento que entrou enquanto a tela estava aberta não pode ser apagado por ela.
   if (camposOrcamento.valor_pago != null && valor_pago_antes != null && Number(antes.valor_pago) !== Number(valor_pago_antes)) {
     return NextResponse.json({ error: 'Entrou um pagamento neste orçamento enquanto a tela estava aberta. Atualize a página.' }, { status: 409 });
+  }
+  // Itens e margem primeiro, juntos e com a versão anterior guardada. Já aprovado e o total muda: o banco exige o número e o motivo.
+  let valores;
+  if (itensMudaram || margem_percentual !== undefined) {
+    const { data, error } = await supabase.rpc('salvar_valores_orcamento', { p_id: id, p_itens: itensMudaram ? itens : null, p_margem: margem_percentual ?? null, p_confirmacao: confirmacao ?? null, p_motivo: motivo ?? null });
+    if (error?.code === 'PT409') {
+      let t = {}; try { t = JSON.parse(error.details); } catch { /* sem os totais, a tela ainda pede a confirmação */ }
+      return NextResponse.json({ error: error.message, exige_confirmacao: true, ...t }, { status: 409 });
+    }
+    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
+    valores = data;
   }
   if (Object.keys(camposOrcamento).length > 0) {
     camposOrcamento.atualizado_em = new Date().toISOString();
@@ -175,14 +187,12 @@ export async function PATCH(req, { params }) {
 
   let aviso;
   if (itensMudaram) {
-    const { error: erroItens } = await supabase.rpc('trocar_itens_orcamento', { p_orcamento: id, p_itens: itens });
-    if (erroItens) return NextResponse.json({ error: erroItens.message }, { status: 400 });
     await registrarAuditoria(supabase, user, profile, 'Editou itens/margem', `${antes.numero}: ${itens.length} item(ns)`, 'orcamento', id);
     // A ordem de serviço acompanha o orçamento na hora (quando há uma só ordem ativa e ela ainda é cópia do orçamento).
     try { if (await sincronizarOrdemComOrcamento(id, antes.orcamento_itens, itens, antes.numero) === 'propria') aviso = 'A ordem de serviço tem valores próprios e não foi alterada. Confira o repasse na ordem.'; } catch (e) { console.error('sync OS', e?.message); }
   }
   // Já aprovado e o total mudou: a conta a receber não pode ficar com o valor antigo sem ninguém saber.
-  if (itensMudaram || 'margem_percentual' in camposOrcamento) {
+  if (valores) {
     const admin = createAdminClient();
     const { data: conta, error: erroConta } = await admin.rpc('ajustar_conta_do_orcamento', { p_orcamento: id, p_autor: user.id });
     if (erroConta) { logErro('api/orcamentos/[id]', erroConta); aviso = 'Orçamento salvo, mas não consegui conferir a conta a receber. Confira o valor no Financeiro.'; }
@@ -191,6 +201,8 @@ export async function PATCH(req, { params }) {
       aviso = `Este orçamento já estava aprovado: a conta a receber passou de ${fmtBRL(conta.de)} para ${fmtBRL(conta.para)}. ${limpo ? 'Gere o PDF de novo, o Pix antigo foi cancelado.' : 'ATENÇÃO: uma cobrança com o valor antigo não pôde ser cancelada, confira no Asaas.'}`;
     } else if (conta) aviso = `ATENÇÃO: este orçamento já foi aprovado e tem pagamento registrado ou em andamento. O total agora é ${fmtBRL(conta.para)}, mas a conta a receber continua em ${fmtBRL(conta.de)}. Acerte com o cliente e no Financeiro.`;
   }
+
+  if (valores?.total_aprovado_mudou) aviso = [aviso, await avisarMudancaDeTotal(supabase, user, profile, antes, valores)].filter(Boolean).join('\n\n');
 
   // Atribuiu prestador: a ordem de serviço já nasce pronta para editar os valores do repasse.
   if (camposOrcamento.prestador_id) await garantirOrdemDoOrcamento(id);
@@ -224,6 +236,26 @@ async function enviarEmailPorMudancaDeStatus(supabase, orcamentoId, novoStatus) 
     endereco: orc.endereco,
     status: novoStatus,
   }).catch(() => {});
+}
+
+// O total de um orçamento já aprovado mudou: a etapa continua a mesma (voltar para "Enviado" deixaria a conta a receber e a ordem
+// de serviço sem dono), então a imobiliária é avisada por e-mail. Só os administradores recebem, porque o texto leva valores.
+async function avisarMudancaDeTotal(supabase, user, profile, orc, { total_antes, total_depois }) {
+  const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  let r;
+  try {
+    const destino = await destinatariosDoOrcamento(supabase, orc.id, { soAdmins: true });
+    r = await enviarEmailAvisoImobiliaria({
+      para: destino.emails,
+      assunto: `Valor alterado no orçamento ${orc.numero} — ${orc.endereco}`,
+      titulo: 'Valor do orçamento alterado',
+      corpoHtml: `<p>O valor do orçamento <strong>${esc(orc.numero)}</strong>, do imóvel <strong>${esc(orc.endereco)}</strong>, que já estava aprovado, foi alterado de <strong>${fmtBRL(total_antes)}</strong> para <strong>${fmtBRL(total_depois)}</strong>.</p><p>Em caso de dúvida ou discordância, entre em contato com a FixIn pelo chat do orçamento.</p>`,
+      link: `${urlSite()}/imobiliaria/orcamentos/${orc.id}`,
+      textoBotao: 'Abrir o orçamento',
+    });
+  } catch (e) { logErro('api/orcamentos/[id]', e); r = { enviado: false, motivo: 'falha no envio' }; }
+  await registrarAuditoria(supabase, user, profile, 'Aviso de mudança de valor à imobiliária', `${orc.numero}: ${r.enviado ? 'e-mail enviado' : `e-mail NÃO enviado (${r.motivo})`}`, 'orcamento', orc.id);
+  return r.enviado ? 'A imobiliária foi avisada da mudança de valor por e-mail.' : `Atenção: a imobiliária NÃO foi avisada da mudança de valor por e-mail (${r.motivo}).`;
 }
 
 async function registrarAuditoria(supabase, user, profile, acao, detalhe, alvoTipo, alvoId) {
