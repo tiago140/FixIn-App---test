@@ -59,7 +59,6 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
   const [salvando, setSalvando] = useState(false);
   const [gerandoPdf, setGerandoPdf] = useState(false);
   const [enviandoEmail, setEnviandoEmail] = useState(false);
-  const [gerandoPdfPrestador, setGerandoPdfPrestador] = useState(false);
   const [erro, setErro] = useState('');
   const [aviso, setAviso] = useState('');
   const [mudanca, setMudanca] = useState(null); // { totalAntes, numero, motivo } quando o servidor pede confirmação da mudança de total
@@ -161,23 +160,6 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
       setErro(`PDF gerado${data.status_novo ? ' e orçamento marcado como "Enviado" (já aparece, com valor e PDF, no painel da imobiliária)' : ''}, mas o e-mail NÃO foi enviado: ${data.email?.motivo || 'motivo desconhecido'}`);
     }
     router.refresh();
-  }
-
-  // Ordem de serviço interna — só o custo base, sem a margem. Abre numa aba nova, sem salvar link público.
-  async function gerarPdfPrestador() {
-    setGerandoPdfPrestador(true);
-    setErro('');
-    const res = await fetch(`/api/orcamentos/${orcamento.id}/pdf-prestador`, { method: 'POST' });
-    if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      setErro(data.error || 'Erro ao gerar a ordem de serviço');
-      setGerandoPdfPrestador(false);
-      return;
-    }
-    const blob = await res.blob();
-    const url = URL.createObjectURL(blob);
-    window.open(url, '_blank');
-    setGerandoPdfPrestador(false);
   }
 
   async function subirVistoria(e) {
@@ -407,9 +389,9 @@ export default function GestaoOrcamentoForm({ orcamento, itensIniciais, prestado
               ))}
             </select>
           </div>
-          <button type="button" onClick={gerarPdfPrestador} disabled={gerandoPdfPrestador} className="btn btn-secundario justify-center disabled:opacity-50">
-            {gerandoPdfPrestador ? <Loader2 size={16} className="animate-spin" /> : <FileText size={16} />} {gerandoPdfPrestador ? 'Gerando…' : 'Ordem de serviço (sem margem)'}
-          </button>
+          <a href={`/api/orcamentos/${orcamento.id}/pdf-prestador`} target="_blank" rel="noreferrer" className="btn btn-secundario justify-center">
+            <FileText size={16} /> Ordem de serviço (sem margem)
+          </a>
         </div>
 
         {mostrarPagamentoPrestador && (

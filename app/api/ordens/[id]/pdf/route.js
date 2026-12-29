@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getProfile } from '@/lib/getProfile';
 import { pdfDaOrdem } from '@/lib/ordensPdf';
+import { cabecalhosPdf } from '@/lib/gerarPdfPrestador';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -16,5 +17,5 @@ export async function GET(req, { params }) {
   }
   const r = await pdfDaOrdem(params.id);
   if (!r) return NextResponse.json({ error: 'ordem não encontrada' }, { status: 404 });
-  return new NextResponse(r.buffer, { status: 200, headers: { 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="${r.nome}"`, 'Cache-Control': 'private, no-store' } });
+  return new NextResponse(r.buffer, { status: 200, headers: cabecalhosPdf(r.nome) });
 }

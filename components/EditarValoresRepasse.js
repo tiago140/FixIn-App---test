@@ -10,7 +10,7 @@ const ruim = (v) => String(v ?? '').trim() !== '' && Number.isNaN(lerValor(v)); 
 const ini = (v) => String(Number(v) || 0).replace('.', ',');
 
 // A FixIn ajusta o valor que repassa ao prestador (mão de obra e material por serviço) vendo o que recebe do cliente.
-export default function EditarValoresRepasse({ osId, itens, recebido, varias }) {
+export default function EditarValoresRepasse({ osId, endereco, itens, recebido, varias }) {
   const router = useRouter();
   const [linhas, setLinhas] = useState(itens.map((i) => ({ id: i.id, ambiente: i.ambiente, servico: i.servico, descricao: i.descricao, mo: ini(i.mo), ma: ini(i.ma) })));
   const [ocupado, setOcupado] = useState(false);
@@ -64,7 +64,7 @@ export default function EditarValoresRepasse({ osId, itens, recebido, varias }) 
         </>)}
         <div className="flex flex-wrap items-center gap-3 pt-2">
           <button disabled={ocupado || !mudou} onClick={salvar} className="btn btn-primario disabled:opacity-50">{ocupado ? 'Salvando…' : 'Salvar valores'}</button>
-          <ImprimirOS osId={osId} salvarAntes={ocupado || mudou} />
+          <ImprimirOS osId={osId} endereco={endereco} salvarAntes={ocupado || mudou} />
           {(mudou || msg) && <span className="text-sm text-marinho/75">{msg || 'Salve os valores para imprimir.'}</span>}
         </div>
       </div>

@@ -84,9 +84,9 @@ export default async function OrdemPage({ params }) {
             {os.recusa_motivo && <div className="sm:col-span-2 bg-erro/10 border border-erro/30 rounded-lg p-3"><span className="text-xs text-erro block font-semibold">Motivo da recusa</span>{os.recusa_motivo}</div>}
           </div>
 
-          {editavelValores && <EditarValoresRepasse osId={os.id} itens={itens.map((i) => ({ id: i.id, ambiente: i.ambiente, servico: i.servico, descricao: i.descricao, mo: i.mo, ma: i.ma }))} recebido={recebido} varias={variasOrdens} />}
+          {editavelValores && <EditarValoresRepasse osId={os.id} endereco={os.endereco} itens={itens.map((i) => ({ id: i.id, ambiente: i.ambiente, servico: i.servico, descricao: i.descricao, mo: i.mo, ma: i.ma }))} recebido={recebido} varias={variasOrdens} />}
           {!editavelValores && <div className="card rounded-xl overflow-x-auto">
-            <div className="py-3 border-b border-linha font-semibold flex flex-wrap items-center justify-between gap-3">Valores do prestador (custo)<ImprimirOS osId={os.id} /></div>
+            <div className="py-3 border-b border-linha font-semibold flex flex-wrap items-center justify-between gap-3">Valores do prestador (custo)<ImprimirOS osId={os.id} endereco={os.endereco} /></div>
             {!itens.length ? <p className="p-5 text-sm text-marinho/75">O prestador ainda não enviou valores.</p> : (
               <table className="w-full text-sm">
                 <thead><tr className="text-left text-xs text-marinho/75 border-b border-linha">
