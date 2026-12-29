@@ -16,7 +16,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Quem pagou' };
 
 const GRUPOS = [
-  ['tudo', 'Confirme: parece pago por inteiro', 'abra o comprovante, veja se o dinheiro entrou e confirme'],
+  ['tudo', 'Confirme: parece pago por inteiro', 'abra o comprovante, corrija o valor se for outro e confirme'],
   ['parte', 'Confirme: parece paga a entrada', 'depois de confirmar, ainda falta cobrar o resto'],
   ['saldo', 'Falta a segunda parte', 'a entrada já foi confirmada'],
   ['nada', 'Sem nenhum pagamento', 'nenhum comprovante enviado; cobre ou, se já recebeu, dê a baixa em Receber e pagar'],
@@ -79,7 +79,7 @@ export default async function QuemPagouPage() {
                         <div key={c.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
                           <a href={urlArquivo('comprovantes-pagamento', c.arquivo_path)} target="_blank" rel="noreferrer" className="flex-1 min-w-[150px] inline-flex items-start gap-1.5 text-xs underline"><FileText size={14} className="shrink-0 mt-0.5" aria-hidden="true" />{c.tipo_pagamento === 'integral' ? 'Integral' : 'Entrada'} {fmtBRL(c.valor)}, {fmtDate(c.data_pagamento)}</a>
                           {/* com o Pix já no Asaas, a baixa é por lá: confirmar os dois lados confunde a conciliação */}
-                          {!o.banco.length && <ConfirmarComprovante orcamentoId={o.id} comprovanteId={c.id}>Confirmar</ConfirmarComprovante>}
+                          {!o.banco.length && <ConfirmarComprovante orcamentoId={o.id} comprovanteId={c.id} valor={c.valor} />}
                         </div>
                       ))}
                       {!o.banco.length && !o.conferir.length && o.falta > 0 && <Link href={`/master/financeiro?f=${o.pago > 0 ? 'abertos' : 'atrasados'}`} className="text-xs font-semibold underline">Cobrar ou dar baixa</Link>}

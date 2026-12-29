@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { natureza, decidir, candidatos, varredura, numeroNaDescricao, recebidoComComprovante } from '../lib/conciliacao.js';
+import { natureza, decidir, candidatos, varredura, numeroNaDescricao, recebidoComComprovante, valorConferido } from '../lib/conciliacao.js';
 
 const mov = { valor: 500, payment_id: 'pay_1', tipo: 'PAYMENT_RECEIVED' };
 const lanc = { valor: 1000, valor_pago: 0, status: 'previsto' };
@@ -55,4 +55,12 @@ test('comprovantes: entrada mais saldo somam, o repetido não, e nunca passa do 
 });
 test('conta cancelada que recebeu dinheiro sempre vai para conferir', () => {
   assert.equal(decidir(mov, achado({ jaBaixado: true }, { status: 'cancelado' })).situacao, 'conferir');
+});
+test('ao confirmar vale o valor digitado; sem ele, o do envio', () => {
+  assert.deepEqual(valorConferido('551,80', 2448, 2448), { valor: 551.8 });
+  assert.deepEqual(valorConferido(undefined, 325, 650), { valor: 325 });
+  for (const v of ['', '0', '-5', 'abc', '1,500', '24480', null]) assert.ok(valorConferido(v, 325, 2448).erro, String(v));
+  // ORC-0026: 190 + 190 em datas diferentes, digitados como 210 e 420
+  const a = { id: 'a', valor: 190, data_pagamento: '2026-10-08', verificado: true };
+  assert.equal(recebidoComComprovante({ id: 'b', valor: 190, data_pagamento: '2026-12-02' }, [a], 190, 420), 380);
 });

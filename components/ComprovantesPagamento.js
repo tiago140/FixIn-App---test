@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import ConfirmarComprovante from '@/components/financeiro/ConfirmarComprovante';
 import { fmtBRL, fmtDate, fmtDataHora, PAGAMENTO_CLIENTE_LABEL } from '@/lib/format';
 
 // Hoje no fuso do navegador, no formato aaaa-mm-dd (o que o campo de data usa).
@@ -16,7 +17,6 @@ const CLASSE_STATUS = {
 export default function ComprovantesPagamento({ orcamentoId, comprovantes, role, total, valorPago, pagamentoClienteStatus, veValores = true }) {
   const router = useRouter();
   const [enviando, setEnviando] = useState(false);
-  const [verificando, setVerificando] = useState(null);
   const [erro, setErro] = useState('');
   const [tipo, setTipo] = useState('entrada');
   const [valor, setValor] = useState(total ? Math.round(total / 2) : '');
@@ -45,26 +45,6 @@ export default function ComprovantesPagamento({ orcamentoId, comprovantes, role,
     router.refresh();
   }
 
-  async function verificar(comp) {
-    setVerificando(comp.id);
-    setErro('');
-    const res = await fetch(`/api/orcamentos/${orcamentoId}/comprovantes`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        comprovante_id: comp.id,
-      }),
-    });
-    setVerificando(null);
-    if (!res.ok) {
-      const d = await res.json().catch(() => ({}));
-      setErro(d.error || 'Não foi possível confirmar.');
-      return;
-    }
-    if ((await res.json().catch(() => ({}))).somou === false) setErro('Comprovante conferido sem somar: esse dinheiro já estava no recebido. Se for outro pagamento, registre a baixa no Financeiro.');
-    router.refresh();
-  }
-
   const pendente = Math.max(0, (total || 0) - (valorPago || 0));
 
   return (
@@ -88,7 +68,7 @@ export default function ComprovantesPagamento({ orcamentoId, comprovantes, role,
       ) : (
         <div className="mb-3 space-y-2">
           {comprovantes.map((c) => (
-            <div key={c.id} className="flex items-center justify-between border border-linha rounded px-3 py-2">
+            <div key={c.id} className="flex flex-wrap items-center justify-between gap-2 border border-linha rounded px-3 py-2">
               <div>
                 <a href={c.url} target="_blank" rel="noreferrer" className="text-sm font-medium text-marinho underline">
                   Comprovante — {c.tipo_pagamento === 'integral' ? 'Pago integral' : 'Entrada 50%'}
@@ -98,13 +78,7 @@ export default function ComprovantesPagamento({ orcamentoId, comprovantes, role,
               {c.verificado ? (
                 <span className="text-xs text-sucesso font-semibold">✓ Verificado</span>
               ) : role === 'master' ? (
-                <button
-                  onClick={() => verificar(c)}
-                  disabled={verificando === c.id}
-                  className="btn btn-primario !text-xs !px-3 !py-1.5 disabled:opacity-50"
-                >
-                  {verificando === c.id ? 'Confirmando…' : 'Aprovado — confirmar'}
-                </button>
+                <ConfirmarComprovante orcamentoId={orcamentoId} comprovanteId={c.id} valor={c.valor} />
               ) : (
                 <span className="text-xs text-alerta font-semibold">Aguardando o dono conferir</span>
               )}
