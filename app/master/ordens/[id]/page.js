@@ -3,6 +3,7 @@ import { redirect, notFound } from 'next/navigation';
 import Link from 'next/link';
 import EditarChaves from '@/components/EditarChaves';
 import EditarValoresRepasse from '@/components/EditarValoresRepasse';
+import ImprimirOS from '@/components/ImprimirOS';
 import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
 import PageHeader from '@/components/PageHeader';
@@ -85,7 +86,7 @@ export default async function OrdemPage({ params }) {
 
           {editavelValores && <EditarValoresRepasse osId={os.id} itens={itens.map((i) => ({ id: i.id, ambiente: i.ambiente, servico: i.servico, descricao: i.descricao, mo: i.mo, ma: i.ma }))} recebido={recebido} varias={variasOrdens} />}
           {!editavelValores && <div className="card rounded-xl overflow-x-auto">
-            <div className="py-3 border-b border-linha font-semibold">Valores do prestador (custo)</div>
+            <div className="py-3 border-b border-linha font-semibold flex flex-wrap items-center justify-between gap-3">Valores do prestador (custo)<ImprimirOS osId={os.id} /></div>
             {!itens.length ? <p className="p-5 text-sm text-marinho/75">O prestador ainda não enviou valores.</p> : (
               <table className="w-full text-sm">
                 <thead><tr className="text-left text-xs text-marinho/75 border-b border-linha">

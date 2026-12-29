@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { lerValor } from '@/lib/valor';
 import { fmtBRL } from '@/lib/format';
+import ImprimirOS from '@/components/ImprimirOS';
 
 const num = (v) => lerValor(v) || 0;
 const ruim = (v) => String(v ?? '').trim() !== '' && Number.isNaN(lerValor(v)); // não vira zero calado
@@ -61,9 +62,10 @@ export default function EditarValoresRepasse({ osId, itens, recebido, varias }) 
           <div className="flex justify-between border-t border-linha pt-2"><span className="text-marinho/75">Você recebe do cliente{varias ? ' (orçamento inteiro, com todas as ordens)' : ''}</span><span className="font-mono font-semibold">{fmtBRL(recebido)}</span></div>
           <div className={`flex justify-between text-base ${fica < 0 ? 'text-erro' : 'text-sucesso'}`}><span className="font-semibold">{fica < 0 ? 'Prejuízo' : 'Fica com a FixIn'}</span><span className="font-mono font-bold">{fmtBRL(fica)}{pct != null && !varias ? ` (${pct.toFixed(1).replace('.', ',')}%)` : ''}</span></div>
         </>)}
-        <div className="flex items-center gap-3 pt-2">
+        <div className="flex flex-wrap items-center gap-3 pt-2">
           <button disabled={ocupado || !mudou} onClick={salvar} className="btn btn-primario disabled:opacity-50">{ocupado ? 'Salvando…' : 'Salvar valores'}</button>
-          {msg && <span className="text-sm text-marinho/75">{msg}</span>}
+          <ImprimirOS osId={osId} salvarAntes={ocupado || mudou} />
+          {(mudou || msg) && <span className="text-sm text-marinho/75">{msg || 'Salve os valores para imprimir.'}</span>}
         </div>
       </div>
     </div>

@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { Printer, Download, ExternalLink, Loader2 } from 'lucide-react';
+import { imprimirPdf } from '@/lib/imprimirPdf';
 
 // Imprimir / baixar / abrir o PDF do orçamento (imobiliária). Disponível desde o envio e depois da aprovação.
 export default function BotoesPdfOrcamento({ pdfUrl: pdfInicial, nomeArquivo, orcamentoId }) {
@@ -38,26 +39,7 @@ export default function BotoesPdfOrcamento({ pdfUrl: pdfInicial, nomeArquivo, or
     return await r.blob();
   }
 
-  async function imprimir() {
-    setImprimindo(true);
-    try {
-      const blob = await obterBlob();
-      const url = URL.createObjectURL(blob);
-      const f = document.createElement('iframe');
-      f.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
-      f.src = url;
-      f.onload = () => {
-        try { f.contentWindow.focus(); f.contentWindow.print(); }
-        catch { window.open(url, '_blank'); }
-        setTimeout(() => { URL.revokeObjectURL(url); f.remove(); }, 60000);
-      };
-      document.body.appendChild(f);
-    } catch {
-      window.open(pdfUrl, '_blank');
-    } finally {
-      setImprimindo(false);
-    }
-  }
+  async function imprimir() { setImprimindo(true); await imprimirPdf(pdfUrl); setImprimindo(false); }
 
   async function baixar() {
     setBaixando(true);
