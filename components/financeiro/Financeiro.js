@@ -64,7 +64,7 @@ export function Barras({ itens, cor }) {
 
 export const ENTRA = { cor: 'var(--g-entra)' };
 
-const ABAS = [['movimento', 'Receber e pagar', '/master/financeiro'], ['conciliacao', 'Conciliação', '/master/financeiro/conciliacao'], ['resultado', 'Resultado', '/master/financeiro/dre'], ['notas', 'Notas e recibos', '/master/financeiro/notas']];
+const ABAS = [['movimento', 'Receber e pagar', '/master/financeiro'], ['pagamentos', 'Quem pagou', '/master/financeiro/pagamentos'], ['conciliacao', 'Conciliação', '/master/financeiro/conciliacao'], ['resultado', 'Resultado', '/master/financeiro/dre'], ['notas', 'Notas e recibos', '/master/financeiro/notas']];
 
 export function TopoFinanceiro({ aba }) {
   return (
