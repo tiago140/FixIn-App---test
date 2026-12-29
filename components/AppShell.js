@@ -155,7 +155,7 @@ export default function AppShell({ profile, tabs, children, homeHref, fullWidth 
         onClick={() => setOpen(false)}
         title={t.label}
         aria-current={active ? 'page' : undefined}
-        className={`relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[14px] whitespace-nowrap transition-colors ${
+        className={`relative flex items-center gap-2.5 rounded-lg px-2.5 py-2 [@media(min-width:1024px)_and_(max-height:800px)]:py-1 text-[14px] whitespace-nowrap transition-colors ${
           collapsed ? 'md:justify-center md:px-0' : ''
         } ${active ? 'bg-white/10 text-white font-semibold' : 'text-white/90 hover:bg-white/5 hover:text-white font-medium'}`}
       >
@@ -254,7 +254,7 @@ export default function AppShell({ profile, tabs, children, homeHref, fullWidth 
             {/* menu minimizado mostra só ícones: os grupos ficam abertos e o título some */}
             {grupos.map((g) => (
               <details key={g.nome} open={collapsed || g.aberto || g.itens.some(ativo)} className="group">
-                <summary className={`${collapsed ? 'md:hidden' : ''} flex items-center justify-between rounded-lg px-2.5 mt-3 py-1 text-xs font-semibold text-white/85 hover:text-white cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden`}>
+                <summary className={`${collapsed ? 'md:hidden' : ''} flex items-center justify-between rounded-lg px-2.5 mt-3 [@media(min-width:1024px)_and_(max-height:800px)]:mt-1.5 py-1 text-xs font-semibold text-white/85 hover:text-white cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden`}>
                   {g.nome} <ChevronDown size={14} className="-rotate-90 group-open:rotate-0 transition-transform" aria-hidden="true" />
                 </summary>
                 {collapsed && <div className="hidden md:block border-t border-white/15 my-2" />}

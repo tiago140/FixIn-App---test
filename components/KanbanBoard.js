@@ -100,7 +100,7 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
   return (
     <>
     <div className="mb-3 flex items-center gap-3 flex-wrap">
-      <div className="relative flex-1 min-w-[220px] max-w-xl">
+      <div className="relative flex-1 min-w-[220px] xl:max-w-md">
         <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-marinho/75" />
         <input
           type="search"
@@ -116,7 +116,7 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
           </button>
         )}
       </div>
-      <div className="basis-full flex gap-2 flex-wrap items-center">
+      <div className="basis-full xl:basis-auto flex gap-2 flex-wrap items-center">
         {FILTROS.filter(([k]) => ['todos', 'acao', 'atrasados'].includes(k)).map(([k, rotulo]) => (
           <button key={k} type="button" onClick={() => setFiltro(k)} className={`rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap ${filtro === k ? 'bg-marinho/10 text-marinho' : 'text-marinho/75 hover:text-marinho'}`}>{rotulo}</button>
         ))}
@@ -140,6 +140,9 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
             </label>
           </div>
         </details>
+        {(!mostrarEncerrados || (verEncerrados && filtro === 'todos' && termos.length === 0)) && (
+          <button type="button" onClick={() => setVerEncerrados(!verEncerrados)} className="text-xs font-semibold text-marinho/75 hover:text-marinho px-2 py-2">{mostrarEncerrados ? 'Esconder' : 'Mostrar'} finalizados e recusados ({nEncerrados})</button>
+        )}
       </div>
       {ehMaster && (
         <div className="basis-full flex gap-2 flex-wrap items-center">
@@ -165,7 +168,7 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
         return (
           <div
             key={status}
-            className="flex-shrink-0 w-[85vw] sm:w-72 snap-start max-h-[75vh] flex flex-col"
+            className="flex-shrink-0 w-[85vw] sm:w-auto sm:flex-1 sm:min-w-[190px] snap-start max-h-[75vh] flex flex-col"
             onDragOver={(e) => !readOnly && e.preventDefault()}
             onDrop={(e) => {
               if (readOnly) return;
@@ -264,15 +267,6 @@ export default function KanbanBoard({ orcamentos, readOnly, basePath, veValores 
           </div>
         );
       })}
-      {!mostrarEncerrados && (
-        <button type="button" onClick={() => setVerEncerrados(true)} className="flex-shrink-0 w-44 snap-start self-start text-left text-sm text-marinho/75 hover:border-marinho/40">
-          <b className="block text-marinho">Finalizados e recusados</b>
-          Mostrar {nEncerrados} orçamento(s)
-        </button>
-      )}
-      {mostrarEncerrados && verEncerrados && filtro === 'todos' && termos.length === 0 && (
-        <button type="button" onClick={() => setVerEncerrados(false)} className="flex-shrink-0 w-32 snap-start self-start text-left text-xs text-marinho/75 hover:border-marinho/40">Esconder finalizados e recusados</button>
-      )}
     </div>
     </>
   );

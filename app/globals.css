@@ -4,6 +4,8 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Tela baixa (notebook com o Windows em 125%): tudo um pouco menor, para caber mais sem mexer no zoom do navegador */
+@media (min-width: 1024px) and (max-height: 800px) { html { font-size: 15px; } }
 :root { --paper: #FFFFFF; --papel: #F6F8FB; --linha: #D5DBE3; --foco: #1D5FA8; }
 
 html, body {
