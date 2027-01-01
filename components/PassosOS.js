@@ -9,14 +9,14 @@ export default function PassosOS({ status, prazo }) {
   if (pos === null) return null;
   return (
     <div className="card p-4 rounded-xl space-y-3">
-      <ol className="flex items-center">
+      <ol className="flex items-start">
         {PASSOS_OS.map((n, i) => {
           const feito = i < pos; const atual = i === pos;
           return (
             <li key={n} className="flex-1 flex flex-col items-center relative min-w-0">
               {i > 0 && <span className={`absolute top-3 right-1/2 w-full h-0.5 ${i <= pos ? 'bg-sucesso' : 'bg-linha'}`} />}
               <span className={`relative z-10 w-6 h-6 rounded-full border-2 text-xs font-bold flex items-center justify-center ${feito ? 'bg-sucesso border-sucesso text-white' : atual ? 'bg-marinho border-marinho text-white' : 'bg-white border-linha text-marinho/75'}`}>{feito ? '✓' : i + 1}</span>
-              <span className={`mt-1 text-xs sm:text-xs text-center ${atual ? 'font-bold' : feito ? 'text-marinho/75' : 'text-marinho/75'}`}>{n}</span>
+              <span className={`mt-1 text-xs text-center whitespace-nowrap ${atual ? 'font-bold' : 'sr-only sm:not-sr-only text-marinho/75'}`}>{n}</span>
             </li>
           );
         })}

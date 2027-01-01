@@ -154,7 +154,7 @@ export default async function PrestadorOrdem({ params }) {
           </details>
         )}
       </div>
-      {emAndamento && <div className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-linha p-3"><a href="#fotos" className="block text-center bg-verde text-white rounded-xl py-3.5 text-base font-semibold shadow">Enviar fotos da obra</a></div>}
+      {emAndamento && <div className="md:hidden fixed bottom-[calc(3.5rem+env(safe-area-inset-bottom))] inset-x-0 z-20 bg-white border-t border-linha p-3"><a href="#fotos" className="block text-center bg-verde text-white rounded-xl py-3.5 text-base font-semibold shadow">Enviar fotos da obra</a></div>}
     </AppShell>
   );
 }

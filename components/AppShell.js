@@ -15,8 +15,8 @@ const COR_PERFIL = { Dono: '#8A5A00', 'Equipe FixIn': '#1D5FA8', Administrador: 
 
 // Ícone de cada item do menu (pelo rótulo)
 const ICONE_MENU = {
-  Painel: LayoutDashboard, Garantias: ShieldCheck, Avisos: Bell, Orçamentos: FileSpreadsheet, Chamados: MessageSquare, Laudos: ClipboardCheck,
-  Controle: Table2, Visitas: CalendarDays, Prestadores: HardHat, Financeiro: Wallet, Resultados: BarChart3, 'Ordens de serviço': Wrench, 'Meus dados': UserRound,
+  Painel: LayoutDashboard, Início: LayoutDashboard, Serviços: Wrench, Dinheiro: Wallet, Cadastro: UserRound, Garantias: ShieldCheck, Avisos: Bell, Orçamentos: FileSpreadsheet, Chamados: MessageSquare, Laudos: ClipboardCheck,
+  Controle: Table2, Visitas: CalendarDays, Prestadores: HardHat, Financeiro: Wallet, Resultados: BarChart3, 'Ordens de serviço': Wrench,
   Enviados: Send, Estornos: Undo2, Obras: Hammer, Auditoria: ShieldCheck, Atendimento: MessageCircle, Clientes: Building2, Acessos: KeyRound, Catálogo: BookOpen, Equipe: Users, Renova: ExternalLink, Cadastros: FolderPlus,
 };
 
@@ -144,6 +144,7 @@ export default function AppShell({ profile, tabs, children, homeHref, fullWidth 
   const itens = tabs.filter((t) => !t.dono || profile?.dono);
   const grupos = profile?.role === 'master' ? GRUPOS_MASTER.map(([nome, rotulos, aberto]) => ({ nome, aberto, itens: rotulos.map((r) => itens.find((t) => t.label === r)).filter(Boolean) })).filter((g) => g.itens.length) : [];
   const soltos = itens.filter((t) => !grupos.some((g) => g.itens.includes(t)));
+  const noPe = profile?.role === 'prestador'; // no celular, o menu do prestador fica no pé da tela
   const ativo = (t) => pathname === t.href || pathname.startsWith(t.href + '/');
   const linkMenu = (t) => {
     const active = ativo(t);
@@ -176,9 +177,9 @@ export default function AppShell({ profile, tabs, children, homeHref, fullWidth 
     <div className="min-h-screen flex flex-col">
       <div className="app-topbar h-14 flex items-center justify-between px-3 sm:px-6 bg-white border-b border-linha sticky top-0 z-30 gap-3">
         <div className="flex items-center gap-3">
-          <button className={`md:hidden ${botaoTopo}`} onClick={() => setOpen((v) => !v)} aria-label="Abrir menu">
+          {!noPe && <button className={`md:hidden ${botaoTopo}`} onClick={() => setOpen((v) => !v)} aria-label="Abrir menu">
             <Menu size={18} />
-          </button>
+          </button>}
           <Link href={homeHref} className="flex items-center cursor-pointer" aria-label="FixIn Reformas, ir para o painel">
             <img src="/logo-fixin-horizontal.png" alt="FixIn Reformas" className="logo-claro h-8 w-auto" />
             <img src="/logo-fixin-horizontal-branco.png" alt="" aria-hidden="true" className="logo-escuro h-8 w-auto" />
@@ -274,6 +275,14 @@ export default function AppShell({ profile, tabs, children, homeHref, fullWidth 
 
         <main className="flex-1 min-w-0 px-4 sm:px-6 lg:px-8 py-5 pb-16">{children}</main>
       </div>
+      {noPe && (
+        <nav aria-label="Menu" className="md:hidden sticky bottom-0 z-30 flex bg-white border-t border-linha pb-[env(safe-area-inset-bottom)]">
+          {itens.map((t) => {
+            const Icone = ICONE_MENU[t.label];
+            return <Link key={t.href} href={t.href} aria-current={ativo(t) ? 'page' : undefined} className={`flex-1 h-14 flex flex-col items-center justify-center gap-0.5 text-xs ${ativo(t) ? 'font-semibold text-verde' : 'text-marinho/75'}`}><Icone size={20} aria-hidden="true" />{t.label}</Link>;
+          })}
+        </nav>
+      )}
     </div>
   );
 }

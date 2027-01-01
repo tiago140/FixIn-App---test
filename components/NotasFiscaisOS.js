@@ -41,7 +41,7 @@ export default function NotasFiscaisOS({ os, notas }) {
   }
 
   return (
-    <div className="card p-5 rounded-xl space-y-3">
+    <div id="notas" className="card p-5 rounded-xl space-y-3 scroll-mt-20">
       <h3 className="font-semibold">Nota fiscal</h3>
       {erro && <div className="text-sm bg-erro/10 border border-erro text-erro px-3 py-2 rounded-lg">{erro}</div>}
       {notas.length > 0 && (

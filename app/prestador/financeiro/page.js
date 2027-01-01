@@ -3,6 +3,7 @@ import { getProfile } from '@/lib/getProfile';
 import AppShell from '@/components/AppShell';
 import PageHeader from '@/components/PageHeader';
 import NumerosPrestador from '@/components/NumerosPrestador';
+import { Grupo, Linha } from '@/components/Lista';
 import StatusOS from '@/components/StatusOS';
 import { PRESTADOR_TABS } from '@/lib/navTabs';
 import { totalItensOS } from '@/lib/ordensStatus';
@@ -37,29 +38,17 @@ export default async function PrestadorFinanceiro() {
 
   return (
     <AppShell profile={profile} tabs={PRESTADOR_TABS} homeHref="/prestador/dashboard">
-      <PageHeader titulo="Financeiro" subtitulo="O que você já recebeu, o que falta e os comprovantes" />
+      <PageHeader titulo="Dinheiro" subtitulo="O que você já recebeu, o que falta e os comprovantes" />
       <NumerosPrestador fin={fin} />
       {!lista.length ? <div className="py-14 text-center text-sm text-marinho/75">Quando um serviço for liberado, os valores e pagamentos aparecem aqui.</div> : (
-        <div className="overflow-x-auto border-t border-marinho">
-          <table className="[&_tr>*:first-child]:pl-0 [&_tr>*:last-child]:pr-0 w-full text-sm">
-            <thead><tr className="text-left text-xs text-marinho/75 border-b border-linha">
-              <th className="px-4 py-3">Ordem</th><th className="px-4 py-3">Status</th><th className="px-4 py-3 text-right">Valor</th><th className="px-4 py-3 text-right">Pago</th><th className="px-4 py-3 text-right">Saldo</th><th className="px-4 py-3">NF</th><th className="px-4 py-3">Comprovantes</th>
-            </tr></thead>
-            <tbody>
-              {lista.map((o) => (
-                <tr key={o.id} className="border-b border-linha last:border-0 align-top">
-                  <td className="px-4 py-3"><Link href={`/prestador/ordens/${o.id}`} className="font-semibold hover:underline">{o.numero}</Link><span className="block text-xs text-marinho/75 max-w-[220px] truncate">{o.endereco}</span></td>
-                  <td className="px-4 py-3"><StatusOS status={o.status} /></td>
-                  <td className="px-4 py-3 text-right font-mono">{fmtBRL(o.total)}</td>
-                  <td className="px-4 py-3 text-right font-mono text-sucesso">{fmtBRL(o.pago)}</td>
-                  <td className="px-4 py-3 text-right font-mono">{fmtBRL(o.saldo)}</td>
-                  <td className="px-4 py-3">{o.temNota ? 'anexada' : <span className="text-marinho/75">falta</span>}</td>
-                  <td className="px-4 py-3">{o.pags.filter((p) => p.comprovante_url).map((p) => <a key={p.id} href={p.comprovante_url} target="_blank" rel="noreferrer" className="flex items-center gap-1 underline"><FileText size={13} /> {new Date(p.data_pagamento + 'T12:00:00').toLocaleDateString('pt-BR')}</a>)}{o.pags.filter((p) => p.comprovante_path).map((p) => <a key={p.id} href={urlArquivo('ordens-arquivos', p.comprovante_path)} target="_blank" rel="noreferrer" className="flex items-center gap-1 underline"><FileText size={13} /> {new Date(p.data_pagamento + 'T12:00:00').toLocaleDateString('pt-BR')}</a>)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <Grupo titulo="Por serviço" qtd={lista.length}>
+          {lista.map((o) => (
+            <Linha key={o.id} href={`/prestador/ordens/${o.id}`} titulo={o.endereco} sub={`${o.numero}${o.temNota ? ', nota anexada' : ', falta a nota'}`} valor={fmtBRL(o.total)}
+              info={<><StatusOS status={o.status} /><span className="block text-xs">{o.pago > 0 ? `${fmtBRL(o.pago)} pago` : 'nada pago'}{o.saldo > 0 && o.pago > 0 ? `, falta ${fmtBRL(o.saldo)}` : ''}</span></>}>
+              {o.pags.some((p) => p.comprovante_url || p.comprovante_path) && <p className="pb-3 flex flex-wrap gap-x-4 gap-y-1 text-xs">{o.pags.flatMap((p) => [p.comprovante_url, p.comprovante_path && urlArquivo('ordens-arquivos', p.comprovante_path)].filter(Boolean).map((u) => <a key={u} href={u} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline"><FileText size={13} aria-hidden="true" /> Comprovante de {new Date(p.data_pagamento + 'T12:00:00').toLocaleDateString('pt-BR')}</a>))}</p>}
+            </Linha>
+          ))}
+        </Grupo>
       )}
     </AppShell>
   );
